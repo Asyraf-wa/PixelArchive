@@ -112,7 +112,7 @@ Split in two: **1a** media pipeline + CLI (merged), **1b** web UI. 1b landed in 
 - [x] P0 Viewer overlays (objects), provenance chips, inline caption/tag edit (source = human, locked)
 - [x] P1 Saved searches + smart albums (search words and/or filters; open live)
 - [x] P0 Benchmark Malay captions and Malay queries; decide on query translation (PRD open question 3): `pixelarchive benchmark`; Malay = English on SigLIP 2, no query translation
-- [ ] P0 `v0.2.0`
+- [x] P0 `v0.2.0` (tagged 2026-12-09)
 
 ## Phase 3: Organisation features
 
