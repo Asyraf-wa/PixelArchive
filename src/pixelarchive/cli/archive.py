@@ -18,10 +18,10 @@ from pixelarchive.db.models import (
     AssetStatus,
     Collection,
     CompressionMode,
-    File,
     FileRole,
-    Job,
 )
+from pixelarchive.services.stats import archive_stats
+from pixelarchive.services.stats import human_bytes as _human
 
 collections_app = typer.Typer(
     help="Collections and their compression policy.", no_args_is_help=True
@@ -31,14 +31,6 @@ app.add_typer(collections_app, name="collections")
 app.add_typer(trash_app, name="trash")
 
 CLI_ACTOR = "cli"
-
-
-def _human(n: float) -> str:
-    for unit in ("B", "KB", "MB", "GB", "TB"):
-        if abs(n) < 1024 or unit == "TB":
-            return f"{n:.0f} {unit}" if unit == "B" else f"{n:.1f} {unit}"
-        n /= 1024
-    return f"{n:.1f} TB"  # pragma: no cover
 
 
 def _run_jobs(state: AppState) -> int:
@@ -122,51 +114,28 @@ def status() -> None:
     """Archive totals: assets, storage, compression savings, jobs."""
     state = _state()
     with state.session_factory() as s:
-        by_status = dict(s.execute(select(Asset.status, func.count()).group_by(Asset.status)).all())
-        by_role = {
-            r: (n, b or 0)
-            for r, n, b in s.execute(
-                select(File.role, func.count(), func.sum(File.bytes))
-                .where(File.trashed_at.is_(None))
-                .group_by(File.role)
-            ).all()
-        }
-        trashed = s.execute(
-            select(func.count(), func.sum(File.bytes)).where(File.trashed_at.is_not(None))
-        ).one()
-        originals_total = s.scalar(select(func.sum(Asset.bytes_original))) or 0
-        jobs = dict(s.execute(select(Job.status, func.count()).group_by(Job.status)).all())
-        failed_fixity = (
-            s.scalar(select(func.count()).where(File.fixity_failed_at.is_not(None))) or 0
-        )
-        # What the archive costs now: archival files + originals still kept (not trash).
-        archival_bytes = by_role.get(FileRole.ARCHIVAL, (0, 0))[1]
-        kept_originals = by_role.get(FileRole.ORIGINAL, (0, 0))[1]
-        compressed_originals = (
-            s.scalar(
-                select(func.sum(Asset.bytes_original)).where(
-                    Asset.id.in_(select(File.asset_id).where(File.role == FileRole.ARCHIVAL))
-                )
-            )
-            or 0
-        )
+        st = archive_stats(s)
     t = Table(show_header=False, box=None)
-    t.add_row("assets", " · ".join(f"{k} {v}" for k, v in sorted(by_status.items())) or "0")
-    t.add_row("originals ingested", _human(originals_total))
-    if compressed_originals:
-        saved = compressed_originals - archival_bytes
+    t.add_row(
+        "assets", " · ".join(f"{k} {v}" for k, v in sorted(st.assets_by_status.items())) or "0"
+    )
+    t.add_row("originals ingested", _human(st.originals_ingested_bytes))
+    if st.compressed_originals_bytes:
         t.add_row(
             "compressed",
-            f"{_human(compressed_originals)} → {_human(archival_bytes)} "
-            f"([green]-{100 * saved / compressed_originals:.1f}%[/])",
+            f"{_human(st.compressed_originals_bytes)} → {_human(st.archival_bytes)} "
+            f"([green]-{st.saved_percent:.1f}%[/])",
         )
-    t.add_row("originals kept", _human(kept_originals))
-    t.add_row("in trash", f"{trashed[0]} files, {_human(trashed[1] or 0)}")
-    for role in (FileRole.THUMB_S, FileRole.THUMB_M, FileRole.ACCESS):
-        n, b = by_role.get(role, (0, 0))
+    t.add_row("originals kept", _human(st.kept_original_bytes))
+    t.add_row("in trash", f"{st.trash_files} files, {_human(st.trash_bytes)}")
+    for role, (n, b) in st.renditions.items():
         t.add_row(role, f"{n} files, {_human(b)}")
-    t.add_row("jobs", " · ".join(f"{k} {v}" for k, v in sorted(jobs.items())) or "none")
-    t.add_row("fixity", f"[red]{failed_fixity} failed[/]" if failed_fixity else "[green]ok[/]")
+    t.add_row(
+        "jobs", " · ".join(f"{k} {v}" for k, v in sorted(st.jobs_by_status.items())) or "none"
+    )
+    t.add_row(
+        "fixity", f"[red]{st.fixity_failures} failed[/]" if st.fixity_failures else "[green]ok[/]"
+    )
     console.print(t)
 
 

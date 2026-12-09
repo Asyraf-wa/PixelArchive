@@ -1,0 +1,37 @@
+{% from "_macros.html" import job_badge, empty_state %}
+<div class="card-header">
+    <div class="row" style="flex-wrap: wrap; gap: 8px">
+        {% for status in ("queued", "running", "failed", "dead", "done") if counts.get(status) %}
+            {{ job_badge(status) }}<span class="small muted">{{ counts[status] }}</span>
+        {% else %}
+            <span class="small muted">{{ _("No jobs yet") }}</span>
+        {% endfor %}
+    </div>
+</div>
+{% if jobs %}
+<div class="table-wrap">
+    <table class="table">
+        <caption class="sr-only">{{ _("Recent jobs, newest first") }}</caption>
+        <thead><tr>
+            <th>{{ _("Job") }}</th><th>{{ _("Status") }}</th>
+            <th class="num hidden-mobile">{{ _("Attempts") }}</th><th class="hidden-mobile">{{ _("Created") }}</th>
+        </tr></thead>
+        <tbody>
+        {% for j in jobs %}
+            <tr>
+                <td>
+                    <code>{{ j.kind }}</code>
+                    {% if j.payload.get("asset_id") %}<div class="cell-sub"><a class="cell-link" href="/photos/{{ j.payload['asset_id'] }}">{{ _("Photo") }} {{ j.payload["asset_id"][-8:] }}</a></div>{% endif %}
+                    {% if j.last_error and j.status in ("failed", "dead") %}<div class="cell-sub text-danger pa-break">{{ j.last_error|truncate(160) }}</div>{% endif %}
+                </td>
+                <td>{{ job_badge(j.status) }}</td>
+                <td class="num hidden-mobile">{{ j.attempts }}/{{ j.max_attempts }}</td>
+                <td class="hidden-mobile muted">{{ j.created_at|localtime }}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+    {{ empty_state("check-circle", _("Nothing to show") if problems else _("No jobs yet"), _("No failed jobs.") if problems else _("Jobs appear when photos are uploaded or imported.")) }}
+{% endif %}

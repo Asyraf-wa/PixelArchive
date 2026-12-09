@@ -25,7 +25,7 @@ Legend: **P0** must have for the phase · **P1** should · **P2** nice to have
 
 ## Phase 1: Core archive (no AI), MVP
 
-Split in two: **1a** media pipeline + CLI (done on `feat/phase1a-media-pipeline`), **1b** web UI.
+Split in two: **1a** media pipeline + CLI (merged), **1b** web UI. 1b lands in two parts: shell, auth, grid, viewer, upload, storage, jobs first (`feat/phase1b-web-ui`); filters, timeline, map and duplicates next.
 
 **Ingest & storage**
 - [ ] P0 Embedded worker in `pixelarchive serve` for lite mode (single process on SQLite)
@@ -58,18 +58,24 @@ Split in two: **1a** media pipeline + CLI (done on `feat/phase1a-media-pipeline`
 - [ ] P1 Fixity alerts by email/webhook (webhooks land in Phase 3)
 
 **Web UI (CTP design)**
-- [ ] P0 Port CTP tokens, fonts, app shell, sidebar, top bar, toasts, command palette to Jinja
-- [ ] P0 i18n setup (gettext, `en` + `ms`)
-- [ ] P0 Login + single-user mode
-- [ ] P0 Upload page (drop zone) + phone upload page
-- [ ] P0 Photo grid (justified, lazy, keyboard, selection) + date headers
-- [ ] P0 Viewer with info panel (EXIF, files, sizes, history)
+- [x] P0 Port CTP tokens, fonts, app shell, sidebar, top bar, toasts, command palette to Jinja (CTP files copied unchanged into `static/ctp/`)
+- [x] P0 i18n setup (gettext, `en` + `ms`; `.po` read at start-up, `scripts/translations_ms.py`)
+- [x] P0 Login (Argon2id, signed session cookie, CSRF) + first-run setup page + `pixelarchive users` CLI. Roles enforced on upload and job retry
+- [ ] P1 User management page (invite, change role, deactivate); password change in the UI
+- [x] P0 Upload page (drop zone, htmx progress, collection picker)
+- [ ] P1 Phone upload page (camera capture, large touch targets)
+- [x] P0 Photo grid (justified rows, lazy, srcset, arrow keys, infinite scroll with Load more fallback) + sticky month headers
+- [ ] P0 Grid selection (Space, Shift+click range) + bulk bar; windowing past 2,000 tiles
+- [x] P0 Viewer with info panel (EXIF, files, sizes, downloads, history; ←/→, I, Esc)
+- [ ] P1 Viewer zoom (wheel, pinch, +/−) and full-screen mode on `--viewer-bg`
 - [ ] P0 Metadata filters (date, camera, orientation, resolution, type, album)
 - [ ] P0 Timeline view with scrubber
 - [ ] P0 Map view (Leaflet, clusters, area filter)
 - [ ] P0 Duplicates page: exact + pHash groups, compare, keep best
-- [ ] P0 Storage dashboard + sidebar meter
-- [ ] P0 Jobs page (progress, failures, retry)
+- [x] P0 Storage dashboard + sidebar meter
+- [ ] P2 Compression chart per collection (Chart.js from `static/vendor/`)
+- [x] P0 Jobs page (status counts, failures, retry dead jobs, 5 s htmx polling)
+- [ ] P1 axe-core check in CI (0 violations) and a Playwright smoke test
 
 **Release**
 - [ ] P0 `v0.1.0` on PyPI + Docker image; README with screenshots and 5-minute quick start

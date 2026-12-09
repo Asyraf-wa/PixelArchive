@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="{{ locale }}" data-theme="dark" data-accent="green">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}{% endblock %} · PixelArchive</title>
+    <meta name="description" content="{{ _('Self-hosted image archive') }}">
+    <meta name="theme-color" content="#151219">
+    <meta name="csrf-token" content="{{ csrf }}">
+    <link rel="icon" href="{{ static('img/favicon.svg') }}" type="image/svg+xml">
+    <script>
+        // Apply the saved theme and sidebar state before paint (no flash). From CTP head.php.
+        (function () {
+            var root = document.documentElement;
+            try {
+                var theme = localStorage.getItem('theme') || 'dark';
+                if (theme === 'system') {
+                    theme = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+                }
+                root.dataset.theme = theme;
+                var accent = localStorage.getItem('accent');
+                if (accent) root.dataset.accent = accent;
+                if (localStorage.getItem('sidebar') === 'collapsed') root.classList.add('sidebar-collapsed');
+            } catch (e) {}
+        })();
+    </script>
+    <link rel="preload" href="/static/ctp/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="{{ static('ctp/css/fonts.css') }}">
+    <link rel="stylesheet" href="{{ static('ctp/css/tokens.css') }}">
+    <link rel="stylesheet" href="{{ static('ctp/css/app.css') }}">
+    <link rel="stylesheet" href="{{ static('css/archive.css') }}">
+    <script src="{{ static('vendor/htmx.min.js') }}" defer></script>
+    <script src="{{ static('ctp/js/app.js') }}" defer></script>
+    <script src="{{ static('js/archive.js') }}" defer></script>
+</head>
+{% block body %}{% endblock %}
+</html>

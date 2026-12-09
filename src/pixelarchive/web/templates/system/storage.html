@@ -1,0 +1,69 @@
+{% extends "layout.html" %}
+{% from "_macros.html" import page_header, stat, empty_state %}
+{% block title %}{{ _("Storage") }}{% endblock %}
+{% set crumbs = [(_("System"), None), (_("Storage"), None)] %}
+{% block content %}
+{{ page_header(_("Storage"), _("What the archive keeps on disk and what compression saved.")) }}
+
+{% if st.fixity_failures %}
+<div class="alert alert-danger" role="alert">{{ icon("alert-triangle") }}<div>{{ ngettext("%(num)s file failed its checksum. Restore it from a backup.", "%(num)s files failed their checksum. Restore them from a backup.", st.fixity_failures) }} <code>pixelarchive fixity</code></div></div>
+{% endif %}
+
+<div class="grid grid-4">
+    {{ stat(_("Originals ingested"), human_bytes(st.originals_ingested_bytes), "images", ngettext("%(num)s photo", "%(num)s photos", st.assets)) }}
+    {{ stat(_("Stored now"), human_bytes(st.stored_bytes), "hard-drive", _("Archival copies, kept originals, trash and previews")) }}
+    {{ stat(_("Saved by compression"), human_bytes(st.saved_bytes), "archive", _("%(pct)s smaller than the originals", pct=("%.1f"|format(st.saved_percent)) ~ "%") if st.compressed_originals_bytes else _("Nothing compressed yet")) }}
+    {{ stat(_("In trash"), human_bytes(st.trash_bytes), "trash", ngettext("%(num)s original, purged after 30 days", "%(num)s originals, purged after 30 days", st.trash_files)) }}
+</div>
+
+<div class="grid grid-2">
+    <section class="card">
+        <div class="card-header"><div><h2 class="card-title">{{ _("By collection") }}</h2><p class="card-description">{{ _("Original size against what each collection stores now.") }}</p></div></div>
+        {% if st.collections %}
+        <div class="table-wrap">
+            <table class="table" data-sortable>
+                <caption class="sr-only">{{ _("Storage by collection") }}. {{ _("Select a column heading to sort.") }}</caption>
+                <thead><tr>
+                    <th aria-sort="none"><button class="sort-btn" type="button">{{ _("Collection") }}</button></th>
+                    <th class="hidden-mobile" aria-sort="none"><button class="sort-btn" type="button">{{ _("Mode") }}</button></th>
+                    <th class="num" aria-sort="none"><button class="sort-btn" type="button">{{ _("Photos") }}</button></th>
+                    <th class="num" aria-sort="none"><button class="sort-btn" type="button">{{ _("Originals") }}</button></th>
+                    <th class="num" aria-sort="none"><button class="sort-btn" type="button">{{ _("Stored") }}</button></th>
+                </tr></thead>
+                <tbody>
+                {% for c in st.collections %}
+                    <tr>
+                        <td data-sort="{{ c.name }}">{{ c.name or _("No collection") }}</td>
+                        <td class="hidden-mobile"><span class="badge badge-secondary">{{ c.mode }}</span></td>
+                        <td class="num" data-sort="{{ c.assets }}">{{ c.assets }}</td>
+                        <td class="num" data-sort="{{ c.original_bytes }}">{{ human_bytes(c.original_bytes) }}</td>
+                        <td class="num" data-sort="{{ c.stored_bytes }}">{{ human_bytes(c.stored_bytes) }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+            {{ empty_state("folder", _("No photos yet"), _("Collections appear here once they hold photos.")) }}
+        {% endif %}
+    </section>
+
+    <section class="card">
+        <div class="card-header"><div><h2 class="card-title">{{ _("Files") }}</h2><p class="card-description">{{ _("Every file the archive keeps, by kind.") }}</p></div></div>
+        <div class="table-wrap">
+            <table class="table">
+                <caption class="sr-only">{{ _("Files by kind") }}</caption>
+                <thead><tr><th>{{ _("Kind") }}</th><th class="num">{{ _("Size") }}</th></tr></thead>
+                <tbody>
+                    <tr><td>{{ _("Archival copies (JPEG XL)") }}</td><td class="num">{{ human_bytes(st.archival_bytes) }}</td></tr>
+                    <tr><td>{{ _("Originals kept") }}</td><td class="num">{{ human_bytes(st.kept_original_bytes) }}</td></tr>
+                    <tr><td>{{ _("Originals in trash") }}</td><td class="num">{{ human_bytes(st.trash_bytes) }}</td></tr>
+                    {% for role, (n, b) in st.renditions.items() %}
+                    <tr><td>{% if role == "access" %}{{ _("Viewing copies (AVIF)") }}{% elif role == "thumb_m" %}{{ _("Thumbnails, medium") }}{% else %}{{ _("Thumbnails, small") }}{% endif %} <span class="small muted">· {{ n }}</span></td><td class="num">{{ human_bytes(b) }}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+{% endblock %}

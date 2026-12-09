@@ -1,0 +1,31 @@
+{% extends "auth/layout.html" %}
+{% block title %}{{ _("Log in") }}{% endblock %}
+{% block form %}
+<div>
+    <h1>{{ _("Welcome back") }}</h1>
+    <p class="page-description">{{ _("Log in to your archive.") }}</p>
+</div>
+{% if error %}
+<div class="alert alert-danger" role="alert">{{ icon("x-circle") }}<div>{{ error }}</div></div>
+{% endif %}
+<form class="stack" method="post" action="/login" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <input type="hidden" name="next" value="{{ next }}">
+    <div class="field">
+        <label class="label" for="email">{{ _("Email") }}</label>
+        <div class="input-group">
+            {{ icon("mail") }}
+            <input class="input" id="email" name="email" type="email" autocomplete="username" value="{{ email or '' }}" required autofocus{% if error %} aria-invalid="true"{% endif %}>
+        </div>
+    </div>
+    <div class="field">
+        <label class="label" for="password">{{ _("Password") }}</label>
+        <div class="input-group">
+            {{ icon("lock") }}
+            <input class="input" id="password" name="password" type="password" autocomplete="current-password" required{% if error %} aria-invalid="true"{% endif %}>
+        </div>
+    </div>
+    <button class="btn btn-primary btn-lg btn-block" type="submit">{{ _("Log in") }}</button>
+</form>
+<p class="small muted" style="text-align: center">{{ _("Forgot your password? An admin can reset it with") }} <code>pixelarchive users passwd</code></p>
+{% endblock %}

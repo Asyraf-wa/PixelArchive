@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from "_macros.html" import brand_logo %}
+{#- Sign-in layout from CTP auth-start.php: brand panel + centred form. -#}
+{% block body %}
+<body>
+<a class="skip-link" href="#content">{{ _("Skip to content") }}</a>
+<div class="auth">
+    <aside class="auth-panel">
+        <span class="brand">{{ brand_logo("inverse") }}</span>
+        <blockquote class="auth-quote" style="margin: 0">
+            “{{ _("Keep every photo safe, small and easy to find.") }}”
+            <footer>{{ _("Self-hosted image archive") }}</footer>
+        </blockquote>
+    </aside>
+    <main class="auth-form" id="content" tabindex="-1">
+        <div class="auth-box">
+            <div class="auth-mobile-logo">{{ brand_logo() }}</div>
+            {% block form %}{% endblock %}
+        </div>
+        <footer class="auth-footer">
+            <span>PixelArchive v{{ version }}</span>
+            {% for code, name in LOCALES.items() if code != locale %}
+                <a href="?lang={{ code }}" lang="{{ code }}">{{ icon("globe", "icon icon-inline") }} {{ name }}</a>
+            {% endfor %}
+        </footer>
+    </main>
+</div>
+<div class="toasts" aria-live="polite" role="status" data-flash='{{ flashes|tojson_attr }}'></div>
+</body>
+{% endblock %}

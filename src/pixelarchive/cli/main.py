@@ -146,6 +146,11 @@ def doctor() -> None:
     except Exception as e:
         table.add_row("storage", f"[red]error[/] {e}")
         ok = False
+    if s.secret_key.get_secret_value() == "dev-insecure-change-me":
+        # A warning, not a failure: fine on a laptop, unsafe on a shared server.
+        table.add_row(
+            "secret key", "[yellow]default[/] set PIXELARCHIVE_SECRET_KEY before others log in"
+        )
     console.print(table)
     raise typer.Exit(0 if ok else 1)
 
@@ -199,6 +204,7 @@ def jobs_list(limit: int = 20) -> None:
 
 # Archive commands (ingest, compress, fixity, trash, ...) register themselves on `app`.
 from pixelarchive.cli import archive as _archive  # noqa: E402, F401
+from pixelarchive.cli import users as _users  # noqa: E402, F401
 
 if __name__ == "__main__":  # pragma: no cover
     app()

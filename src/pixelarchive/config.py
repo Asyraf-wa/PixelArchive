@@ -86,6 +86,9 @@ class Settings(BaseSettings):
         None, description="SQLAlchemy URL. Empty means SQLite at <library_path>/pixelarchive.db"
     )
     secret_key: SecretStr = SecretStr("dev-insecure-change-me")
+    secure_cookies: bool = Field(
+        False, description="Send the session cookie over HTTPS only (set when behind TLS)"
+    )
     log_level: str = "INFO"
     log_json: bool = False
     storage: StorageSettings = StorageSettings()

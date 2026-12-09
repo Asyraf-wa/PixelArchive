@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% from "_macros.html" import brand_logo %}
+{#- App shell from CTP layout-start.php / layout-end.php. Pages fill `content` and set `crumbs`. -#}
+{% block body %}
+<body class="{% block body_class %}{% endblock %}">
+<a class="skip-link" href="#content">{{ _("Skip to content") }}</a>
+
+<div class="app">
+    <aside class="sidebar" id="sidebar" aria-label="{{ _('Main navigation') }}">
+        <div class="sidebar-header">
+            <a class="brand" href="/photos">{{ brand_logo("", "sm") }}</a>
+        </div>
+
+        <nav class="sidebar-body">
+            {% for group, items in nav %}
+                <div class="nav-group">
+                    <div class="nav-label">{{ _(group) }}</div>
+                    <ul class="nav-list">
+                        {% for title, href, icon_name in items %}
+                            <li>
+                                <a class="nav-link" href="{{ href }}" title="{{ _(title) }}"{% if path == href or path.startswith(href ~ '/') %} aria-current="page"{% endif %}>
+                                    {{ icon(icon_name) }}
+                                    <span>{{ _(title) }}</span>
+                                </a>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endfor %}
+        </nav>
+
+        {% if meter %}
+        {#- DESIGN.md §4: the CTP storage slot shows space saved by compression. -#}
+        <div class="sidebar-footer">
+            <a class="usage" href="/storage">
+                <div class="usage-row"><span class="strong">{{ _("Saved") }}</span><span class="muted" data-tooltip="{{ human_bytes(meter.compressed_originals_bytes) }} → {{ human_bytes(meter.archival_bytes) }}">{{ human_bytes(meter.saved_bytes) }}</span></div>
+                <div class="progress" role="progressbar" aria-label="{{ _('Space saved by compression') }}" aria-valuenow="{{ meter.saved_percent|round|int }}" aria-valuemin="0" aria-valuemax="100"><span style="width: {{ meter.saved_percent|round(1) }}%"></span></div>
+                <div class="usage-row small muted mt-2"><span>{{ ngettext("%(num)s photo", "%(num)s photos", meter.assets) }}</span><span>{{ human_bytes(meter.stored_bytes) }}</span></div>
+            </a>
+        </div>
+        {% endif %}
+    </aside>
+    <div class="sidebar-overlay" data-sidebar-close></div>
+
+    <div class="app-main">
+        <header class="topbar">
+            <button class="btn btn-ghost btn-icon" type="button" data-sidebar-toggle aria-controls="sidebar" aria-label="{{ _('Toggle sidebar') }}">
+                {{ icon("panel-left") }}
+            </button>
+
+            <nav aria-label="{{ _('Breadcrumb') }}">
+                <ol class="breadcrumb">
+                    {% for title, href in crumbs %}
+                        <li>
+                            {% if loop.last or not href %}<span aria-current="page">{{ title }}</span>
+                            {% else %}<a href="{{ href }}">{{ title }}</a>{% endif %}
+                        </li>
+                    {% endfor %}
+                </ol>
+            </nav>
+
+            <div class="topbar-actions">
+                <button class="search" type="button" data-command-open aria-keyshortcuts="Control+K Meta+K">
+                    {{ icon("search") }}
+                    <span class="search-text">{{ _("Go to…") }}</span>
+                    <kbd>Ctrl K</kbd>
+                </button>
+
+                <button class="btn btn-subtle btn-icon fullscreen-btn" type="button" data-fullscreen aria-pressed="false" aria-label="{{ _('Full screen') }}" hidden>
+                    <span class="fs-enter">{{ icon("maximize") }}</span>
+                    <span class="fs-exit">{{ icon("minimize") }}</span>
+                </button>
+
+                <div class="dropdown">
+                    <button class="btn btn-subtle btn-icon" type="button" aria-label="{{ _('Theme') }}" aria-haspopup="menu" aria-expanded="false" data-dropdown>
+                        <span data-theme-icon="dark">{{ icon("moon") }}</span>
+                        <span data-theme-icon="light">{{ icon("sun") }}</span>
+                    </button>
+                    <div class="menu" role="menu" hidden style="min-width: 200px">
+                        <div class="menu-label">{{ _("Theme") }}</div>
+                        <button class="menu-item" role="menuitemradio" data-set-theme="light">{{ icon("sun") }} {{ _("Light") }}</button>
+                        <button class="menu-item" role="menuitemradio" data-set-theme="dark">{{ icon("moon") }} {{ _("Dark") }}</button>
+                        <button class="menu-item" role="menuitemradio" data-set-theme="system">{{ icon("monitor") }} {{ _("System") }}</button>
+                    </div>
+                </div>
+
+                {% if user %}
+                <div class="dropdown">
+                    <button class="user-chip" type="button" aria-label="{{ _('Open user menu') }}" aria-haspopup="menu" aria-expanded="false" data-dropdown>
+                        <span class="avatar">{{ user.display_name|initials }}</span>
+                        <span class="user-chip-name">{{ user.display_name }}</span>
+                        {{ icon("chevron-down", "icon muted") }}
+                    </button>
+                    <div class="menu" role="menu" hidden>
+                        <div class="menu-header">
+                            <span class="avatar avatar-lg avatar-square">{{ user.display_name|initials }}</span>
+                            <div style="min-width: 0">
+                                <div class="strong">{{ user.display_name }}</div>
+                                <div class="small muted">{{ user.email }}</div>
+                            </div>
+                        </div>
+                        <div class="menu-sep"></div>
+                        <div class="menu-label">{{ _("Language") }}</div>
+                        {% for code, name in LOCALES.items() %}
+                            <a class="menu-item" role="menuitemradio" aria-checked="{{ 'true' if code == locale else 'false' }}" href="?lang={{ code }}" lang="{{ code }}">{{ icon("globe") }} {{ name }}</a>
+                        {% endfor %}
+                        <div class="menu-sep"></div>
+                        <button class="menu-item menu-item-danger" role="menuitem" type="submit" form="logout-form">{{ icon("log-out") }} {{ _("Log out") }}</button>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </header>
+
+        <main class="content{% block content_class %}{% endblock %}" id="content" tabindex="-1">
+            {% block content %}{% endblock %}
+        </main>
+
+        <footer class="app-footer">
+            <div class="app-footer-inner">
+                <p>PixelArchive · {{ _("Open source, MIT licence") }}</p>
+                <nav class="footer-links" aria-label="{{ _('Footer') }}">
+                    <a href="/api/docs">{{ _("API") }}</a>
+                    <a href="https://github.com/Asyraf-wa/PixelArchive" rel="noopener">GitHub</a>
+                    <span class="badge badge-secondary" title="{{ _('Version') }}">v{{ version }}</span>
+                </nav>
+            </div>
+        </footer>
+    </div>
+</div>
+
+{#- Command palette (Ctrl K): pages and actions, as in CTP. Photo search joins it in Phase 3. -#}
+{% set commands = [] %}
+{% for group, items in nav %}{% for title, href, icon_name in items %}
+    {% set _x = commands.append({"label": _(title), "group": _("Pages"), "href": href, "icon": icon(icon_name)|string}) %}
+{% endfor %}{% endfor %}
+{% set _x = commands.append({"label": _("Switch to light theme"), "group": _("Actions"), "action": "theme:light", "icon": icon("sun")|string}) %}
+{% set _x = commands.append({"label": _("Switch to dark theme"), "group": _("Actions"), "action": "theme:dark", "icon": icon("moon")|string}) %}
+{% for code, name in LOCALES.items() if code != locale %}
+    {% set _x = commands.append({"label": _("Language") ~ ": " ~ name, "group": _("Actions"), "href": "?lang=" ~ code, "icon": icon("globe")|string}) %}
+{% endfor %}
+{% set _x = commands.append({"label": _("Log out"), "group": _("Actions"), "action": "logout", "icon": icon("log-out")|string}) %}
+<dialog class="dialog command" id="command" aria-label="{{ _('Search') }}">
+    <div class="command-search">
+        {{ icon("search") }}
+        <input class="command-input" type="text" placeholder="{{ _('Search pages and actions…') }}" autocomplete="off"
+            role="combobox" aria-expanded="true" aria-controls="command-list" aria-label="{{ _('Search pages and actions') }}">
+        <kbd>Esc</kbd>
+    </div>
+    <ul class="command-list" id="command-list" role="listbox"></ul>
+    <p class="command-empty" hidden>{{ _("No results") }}</p>
+    <script type="application/json" id="command-data">{{ commands|tojson }}</script>
+</dialog>
+
+<form id="logout-form" method="post" action="/logout" hidden><input type="hidden" name="csrf_token" value="{{ csrf }}"></form>
+<div class="toasts" aria-live="polite" role="status" data-flash='{{ flashes|tojson_attr }}'></div>
+</body>
+{% endblock %}

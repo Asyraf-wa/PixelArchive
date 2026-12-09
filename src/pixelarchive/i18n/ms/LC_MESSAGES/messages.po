@@ -1,0 +1,564 @@
+# Malay translations for PixelArchive.
+# Copyright (C) 2026 ORGANIZATION
+# This file is distributed under the same license as the PixelArchive
+# project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: PixelArchive VERSION\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-12-09 06:04+0000\n"
+"PO-Revision-Date: 2026-12-09 06:04+0000\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: ms\n"
+"Language-Team: ms <LL@li.org>\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#, python-format
+msgid "%(n)s jobs queued again."
+msgstr "%(n)s kerja dibaris gilir semula."
+
+#, python-format
+msgid "%(num)s file failed its checksum. Restore it from a backup."
+msgid_plural "%(num)s files failed their checksum. Restore them from a backup."
+msgstr[0] "%(num)s fail gagal semakan checksum. Pulihkan daripada sandaran."
+
+#, python-format
+msgid "%(num)s job gave up after several attempts. It will be queued again from the start."
+msgid_plural "%(num)s jobs gave up after several attempts. They will be queued again from the start."
+msgstr[0] "%(num)s kerja berhenti selepas beberapa cubaan. Kerja itu akan dibaris gilir semula dari awal."
+
+#, python-format
+msgid "%(num)s original, purged after 30 days"
+msgid_plural "%(num)s originals, purged after 30 days"
+msgstr[0] "%(num)s fail asal, dibuang kekal selepas 30 hari"
+
+#, python-format
+msgid "%(num)s photo"
+msgid_plural "%(num)s photos"
+msgstr[0] "%(num)s gambar"
+
+#, python-format
+msgid "%(num)s photo could not be processed."
+msgid_plural "%(num)s photos could not be processed."
+msgstr[0] "%(num)s gambar tidak dapat diproses."
+
+#, python-format
+msgid "%(num)s photo is queued for processing."
+msgid_plural "%(num)s photos are queued for processing."
+msgstr[0] "%(num)s gambar dalam baris gilir untuk diproses."
+
+#, python-format
+msgid "%(num)s photo is still processing."
+msgid_plural "%(num)s photos are still processing."
+msgstr[0] "%(num)s gambar masih diproses."
+
+#, python-format
+msgid "%(num)s photo, newest first"
+msgid_plural "%(num)s photos, newest first"
+msgstr[0] "%(num)s gambar, terbaharu dahulu"
+
+#, python-format
+msgid "%(pct)s smaller than the originals"
+msgstr "%(pct)s lebih kecil daripada fail asal"
+
+msgid "API"
+msgstr "API"
+
+msgid "Actions"
+msgstr "Tindakan"
+
+msgid "Added"
+msgstr "Ditambah"
+
+msgid "All"
+msgstr "Semua"
+
+msgid "Already archived"
+msgstr "Sudah diarkib"
+
+msgid "Archival copies (JPEG XL)"
+msgstr "Salinan arkib (JPEG XL)"
+
+msgid "Archival copies, kept originals, trash and previews"
+msgstr "Salinan arkib, fail asal yang disimpan, tong sampah dan pratonton"
+
+msgid "Archival copy"
+msgstr "Salinan arkib"
+
+msgid "Artist"
+msgstr "Jurugambar"
+
+msgid "At least 10 characters."
+msgstr "Sekurang-kurangnya 10 aksara."
+
+msgid "Attempts"
+msgstr "Cubaan"
+
+msgid "Background work: processing, compression, checksums. Updates every 5 seconds."
+msgstr "Kerja latar: pemprosesan, pemampatan, checksum. Dikemas kini setiap 5 saat."
+
+msgid "Breadcrumb"
+msgstr "Serbuk roti"
+
+msgid "By collection"
+msgstr "Mengikut koleksi"
+
+msgid "Camera"
+msgstr "Kamera"
+
+msgid "Cancel"
+msgstr "Batal"
+
+msgid "Checksum failed"
+msgstr "Checksum gagal"
+
+msgid "Choose files"
+msgstr "Pilih fail"
+
+msgid "Collection"
+msgstr "Koleksi"
+
+msgid "Collections appear here once they hold photos."
+msgstr "Koleksi dipaparkan di sini apabila ada gambar."
+
+msgid "Copyright"
+msgstr "Hak cipta"
+
+msgid "Create account"
+msgstr "Cipta akaun"
+
+msgid "Create the first account. It becomes the admin."
+msgstr "Cipta akaun pertama. Akaun ini menjadi pentadbir."
+
+msgid "Created"
+msgstr "Dicipta"
+
+msgid "Dark"
+msgstr "Gelap"
+
+msgid "Date source"
+msgstr "Sumber tarikh"
+
+msgid "Date unknown"
+msgstr "Tarikh tidak diketahui"
+
+msgid "Description"
+msgstr "Penerangan"
+
+msgid "Done"
+msgstr "Selesai"
+
+msgid "Download"
+msgstr "Muat turun"
+
+msgid "Email"
+msgstr "E-mel"
+
+msgid "Enter a valid email address."
+msgstr "Masukkan alamat e-mel yang sah."
+
+msgid "Every file the archive keeps, by kind."
+msgstr "Setiap fail yang disimpan arkib, mengikut jenis."
+
+msgid "Exposure"
+msgstr "Dedahan"
+
+msgid "Failed"
+msgstr "Gagal"
+
+msgid "File name"
+msgstr "Nama fail"
+
+msgid "Files"
+msgstr "Fail"
+
+msgid "Files by kind"
+msgstr "Fail mengikut jenis"
+
+msgid "Filter jobs"
+msgstr "Tapis kerja"
+
+msgid "Footer"
+msgstr "Kaki halaman"
+
+msgid "Forgot your password? An admin can reset it with"
+msgstr "Lupa kata laluan? Pentadbir boleh menetapkannya semula dengan"
+
+msgid "Full screen"
+msgstr "Skrin penuh"
+
+msgid "Go back"
+msgstr "Kembali"
+
+msgid "Go to photos"
+msgstr "Pergi ke gambar"
+
+msgid "Go to…"
+msgstr "Pergi ke…"
+
+msgid "History"
+msgstr "Sejarah"
+
+msgid "In trash"
+msgstr "Dalam tong sampah"
+
+msgid "JPEG, PNG, TIFF, HEIC, AVIF, WebP, JPEG XL and camera RAW. The same file is never stored twice."
+msgstr ""
+"JPEG, PNG, TIFF, HEIC, AVIF, WebP, JPEG XL dan RAW kamera. Fail yang sama tidak akan disimpan dua"
+" kali."
+
+msgid "Job"
+msgstr "Kerja"
+
+msgid "Jobs"
+msgstr "Kerja"
+
+msgid "Jobs appear when photos are uploaded or imported."
+msgstr "Kerja dipaparkan apabila gambar dimuat naik atau diimport."
+
+msgid "Keep every photo safe, small and easy to find."
+msgstr "Simpan setiap gambar dengan selamat, kecil dan mudah dicari."
+
+msgid "Kept"
+msgstr "Disimpan"
+
+msgid "Keywords"
+msgstr "Kata kunci"
+
+msgid "Kind"
+msgstr "Jenis"
+
+msgid "Language"
+msgstr "Bahasa"
+
+msgid "Lens"
+msgstr "Kanta"
+
+msgid "Library"
+msgstr "Pustaka"
+
+msgid "Light"
+msgstr "Cerah"
+
+msgid "Load more"
+msgstr "Muat lagi"
+
+msgid "Loading…"
+msgstr "Memuatkan…"
+
+msgid "Location"
+msgstr "Lokasi"
+
+msgid "Log in"
+msgstr "Log masuk"
+
+msgid "Log in to your archive."
+msgstr "Log masuk ke arkib anda."
+
+msgid "Log out"
+msgstr "Log keluar"
+
+msgid "Main navigation"
+msgstr "Navigasi utama"
+
+msgid "Mode"
+msgstr "Mod"
+
+msgid "Newer photo"
+msgstr "Gambar lebih baharu"
+
+msgid "No account with that email."
+msgstr "Tiada akaun dengan e-mel itu."
+
+msgid "No collection"
+msgstr "Tiada koleksi"
+
+msgid "No failed jobs to retry."
+msgstr "Tiada kerja gagal untuk dicuba semula."
+
+msgid "No failed jobs."
+msgstr "Tiada kerja yang gagal."
+
+msgid "No jobs yet"
+msgstr "Belum ada kerja"
+
+msgid "No photos yet"
+msgstr "Belum ada gambar"
+
+msgid "No preview yet. It appears when processing finishes."
+msgstr "Belum ada pratonton. Pratonton dipaparkan apabila pemprosesan selesai."
+
+msgid "No results"
+msgstr "Tiada hasil"
+
+msgid "None (keep originals, archival compression)"
+msgstr "Tiada (simpan fail asal, pemampatan arkib)"
+
+msgid "Not allowed"
+msgstr "Tidak dibenarkan"
+
+msgid "Nothing compressed yet"
+msgstr "Belum ada yang dimampatkan"
+
+msgid "Nothing to show"
+msgstr "Tiada apa untuk dipaparkan"
+
+msgid "Older photo"
+msgstr "Gambar lebih lama"
+
+msgid "Open source, MIT licence"
+msgstr "Sumber terbuka, lesen MIT"
+
+msgid "Open user menu"
+msgstr "Buka menu pengguna"
+
+msgid "Original"
+msgstr "Asal"
+
+msgid "Original can be rebuilt exactly"
+msgstr "Fail asal boleh dibina semula dengan tepat"
+
+msgid "Original in trash"
+msgstr "Fail asal dalam tong sampah"
+
+msgid "Original size against what each collection stores now."
+msgstr "Saiz asal berbanding apa yang disimpan setiap koleksi sekarang."
+
+msgid "Originals"
+msgstr "Fail asal"
+
+msgid "Originals in trash"
+msgstr "Fail asal dalam tong sampah"
+
+msgid "Originals ingested"
+msgstr "Fail asal diterima"
+
+msgid "Originals kept"
+msgstr "Fail asal disimpan"
+
+msgid "Page not found"
+msgstr "Halaman tidak dijumpai"
+
+msgid "Pages"
+msgstr "Halaman"
+
+msgid "Password"
+msgstr "Kata laluan"
+
+msgid "Photo"
+msgstr "Gambar"
+
+msgid "Photo information"
+msgstr "Maklumat gambar"
+
+msgid "Photos"
+msgstr "Gambar"
+
+msgid "Problems"
+msgstr "Masalah"
+
+msgid "Queued"
+msgstr "Dalam baris gilir"
+
+msgid "Rebuilds the original byte for byte"
+msgstr "Membina semula fail asal bait demi bait"
+
+msgid "Recent jobs, newest first"
+msgstr "Kerja terkini, terbaharu dahulu"
+
+msgid "Refresh"
+msgstr "Muat semula"
+
+msgid "Removed"
+msgstr "Dibuang"
+
+msgid "Removed, rebuilds exactly"
+msgstr "Dibuang, boleh dibina semula dengan tepat"
+
+msgid "Results"
+msgstr "Hasil"
+
+msgid "Retry"
+msgstr "Cuba semula"
+
+msgid "Retry failed"
+msgstr "Cuba semula yang gagal"
+
+msgid "Retry failed jobs?"
+msgstr "Cuba semula kerja yang gagal?"
+
+msgid "Retrying"
+msgstr "Mencuba semula"
+
+msgid "Running"
+msgstr "Sedang berjalan"
+
+msgid "Same pixels as the original"
+msgstr "Piksel sama dengan fail asal"
+
+msgid "Saved"
+msgstr "Dijimatkan"
+
+msgid "Saved by compression"
+msgstr "Dijimatkan oleh pemampatan"
+
+msgid "Search"
+msgstr "Cari"
+
+msgid "Search pages and actions"
+msgstr "Cari halaman dan tindakan"
+
+msgid "Search pages and actions…"
+msgstr "Cari halaman dan tindakan…"
+
+msgid "See jobs"
+msgstr "Lihat kerja"
+
+msgid "Select a column heading to sort."
+msgstr "Pilih tajuk lajur untuk mengisih."
+
+msgid "Self-hosted image archive"
+msgstr "Arkib imej hos sendiri"
+
+msgid "Set up"
+msgstr "Persediaan"
+
+msgid "Set up your archive"
+msgstr "Sediakan arkib anda"
+
+msgid "Size"
+msgstr "Saiz"
+
+msgid "Skip to content"
+msgstr "Langkau ke kandungan"
+
+msgid "Skipped"
+msgstr "Dilangkau"
+
+msgid "Something went wrong"
+msgstr "Ada yang tidak kena"
+
+msgid "Space saved by compression"
+msgstr "Ruang dijimatkan oleh pemampatan"
+
+msgid "Status"
+msgstr "Status"
+
+msgid "Storage"
+msgstr "Storan"
+
+msgid "Storage by collection"
+msgstr "Storan mengikut koleksi"
+
+msgid "Stored"
+msgstr "Disimpan"
+
+msgid "Stored now"
+msgstr "Disimpan sekarang"
+
+msgid "Switch to dark theme"
+msgstr "Tukar ke tema gelap"
+
+msgid "Switch to light theme"
+msgstr "Tukar ke tema cerah"
+
+msgid "System"
+msgstr "Sistem"
+
+msgid "That email is already registered."
+msgstr "E-mel itu sudah didaftarkan."
+
+msgid "The collection decides how photos are compressed and whether originals go to trash."
+msgstr "Koleksi menentukan cara gambar dimampatkan dan sama ada fail asal dihantar ke tong sampah."
+
+msgid "The page you are looking for does not exist or has been moved."
+msgstr "Halaman yang anda cari tidak wujud atau sudah dipindahkan."
+
+msgid "Theme"
+msgstr "Tema"
+
+msgid "Thumbnail (medium)"
+msgstr "Lakaran kecil (sederhana)"
+
+msgid "Thumbnail (small)"
+msgstr "Lakaran kecil (kecil)"
+
+msgid "Thumbnails appear here when the worker has finished. This page does not refresh by itself."
+msgstr "Lakaran kecil dipaparkan di sini apabila worker selesai. Halaman ini tidak dimuat semula sendiri."
+
+msgid "Thumbnails, medium"
+msgstr "Lakaran kecil, sederhana"
+
+msgid "Thumbnails, small"
+msgstr "Lakaran kecil, kecil"
+
+msgid "Toggle sidebar"
+msgstr "Buka atau tutup bar sisi"
+
+msgid "Up to 2 GB per file"
+msgstr "Sehingga 2 GB setiap fail"
+
+msgid "Upload"
+msgstr "Muat naik"
+
+msgid "Upload photos"
+msgstr "Muat naik gambar"
+
+msgid "Upload photos here, or import a folder with the pixelarchive ingest command."
+msgstr "Muat naik gambar di sini, atau import folder dengan arahan pixelarchive ingest."
+
+msgid "Upload progress"
+msgstr "Kemajuan muat naik"
+
+msgid "Uploaded files are listed here. Thumbnails and compression run in the background."
+msgstr "Fail yang dimuat naik disenaraikan di sini. Lakaran kecil dan pemampatan berjalan di latar."
+
+msgid "Use at least 10 characters."
+msgstr "Gunakan sekurang-kurangnya 10 aksara."
+
+msgid "Version"
+msgstr "Versi"
+
+msgid "Viewing copies (AVIF)"
+msgstr "Salinan tontonan (AVIF)"
+
+msgid "Viewing copy"
+msgstr "Salinan tontonan"
+
+msgid "Welcome back"
+msgstr "Selamat kembali"
+
+#, python-format
+msgid "Welcome back, %(name)s!"
+msgstr "Selamat kembali, %(name)s!"
+
+msgid "What the archive keeps on disk and what compression saved."
+msgstr "Apa yang disimpan arkib pada cakera dan berapa yang dijimatkan oleh pemampatan."
+
+msgid "Wrong email or password."
+msgstr "E-mel atau kata laluan salah."
+
+msgid "Your archive is ready. Upload your first photos."
+msgstr "Arkib anda sudah sedia. Muat naik gambar pertama anda."
+
+msgid "Your name"
+msgstr "Nama anda"
+
+msgid "Your photos are being processed"
+msgstr "Gambar anda sedang diproses"
+
+msgid "or drag them here"
+msgstr "atau seret ke sini"
+
+msgid "removes originals"
+msgstr "buang fail asal"
+
+msgid "time zone assumed"
+msgstr "zon waktu diandaikan"
+

@@ -1,0 +1,18 @@
+{% set added = results|selectattr("status", "equalto", "new")|list|length %}
+<ul class="list">
+    {% for r in results %}
+    <li class="list-item">
+        <div style="min-width: 0">
+            {% if r.asset_id %}<a class="cell-title cell-link pa-break" href="/photos/{{ r.asset_id }}">{{ r.path.name }}</a>
+            {% else %}<span class="cell-title pa-break">{{ r.path.name }}</span>{% endif %}
+            {% if r.status == "skipped" and r.reason %}<div class="cell-sub">{{ r.reason }}</div>{% endif %}
+        </div>
+        {% if r.status == "new" %}<span class="badge badge-success">{{ icon("check-circle") }} {{ _("Added") }}</span>
+        {% elif r.status == "duplicate" %}<span class="badge badge-info">{{ icon("layers") }} {{ _("Already archived") }}</span>
+        {% else %}<span class="badge badge-warning">{{ icon("alert-triangle") }} {{ _("Skipped") }}</span>{% endif %}
+    </li>
+    {% endfor %}
+</ul>
+{% if added %}
+<p class="card-body small muted">{{ icon("loader", "icon icon-inline") }} {{ ngettext("%(num)s photo is queued for processing.", "%(num)s photos are queued for processing.", added) }} <a href="/jobs">{{ _("See jobs") }}</a></p>
+{% endif %}

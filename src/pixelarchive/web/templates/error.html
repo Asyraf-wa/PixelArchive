@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% from "_macros.html" import brand_logo %}
+{% block title %}{{ code }} · {{ heading }}{% endblock %}
+{#- From CTP error-layout.php. Kept small: it must work when something else is broken. -#}
+{% block body %}
+<body>
+<main class="error-page" id="content">
+    <a class="brand" href="/photos">{{ brand_logo() }}</a>
+    <div class="error-box">
+        <p class="error-code">{{ code }}</p>
+        <h1 class="page-title">{{ heading }}</h1>
+        <p class="page-description">{{ message }}</p>
+        <div class="page-actions mt-4" style="justify-content: center">
+            <button class="btn btn-outline" type="button" onclick="history.length > 1 ? history.back() : location.assign('/photos')">{{ icon("arrow-left") }} {{ _("Go back") }}</button>
+            <a class="btn btn-primary" href="/photos">{{ icon("home") }} {{ _("Go to photos") }}</a>
+        </div>
+    </div>
+</main>
+</body>
+{% endblock %}

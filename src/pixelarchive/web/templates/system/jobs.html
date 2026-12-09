@@ -1,0 +1,34 @@
+{% extends "layout.html" %}
+{% from "_macros.html" import page_header %}
+{% block title %}{{ _("Jobs") }}{% endblock %}
+{% set crumbs = [(_("System"), None), (_("Jobs"), None)] %}
+{% block content %}
+{% call page_header(_("Jobs"), _("Background work: processing, compression, checksums. Updates every 5 seconds.")) %}
+    {% if can("curator") and counts.get("dead") %}
+    <button class="btn btn-outline" type="button" data-dialog-open="retry-dialog">{{ icon("rotate-ccw") }} {{ _("Retry failed") }}</button>
+    {% endif %}
+{% endcall %}
+
+<nav class="tabs" aria-label="{{ _('Filter jobs') }}">
+    <a class="tab" href="/jobs" {% if not problems %}aria-current="page"{% endif %}>{{ _("All") }}</a>
+    <a class="tab" href="/jobs?problems=1" {% if problems %}aria-current="page"{% endif %}>{{ _("Problems") }}</a>
+</nav>
+
+<section class="card" hx-get="/jobs{% if problems %}?problems=1{% endif %}" hx-trigger="every 5s" hx-swap="innerHTML">
+    {% include "system/_jobs.html" %}
+</section>
+
+{% if can("curator") and counts.get("dead") %}
+<dialog class="dialog" id="retry-dialog" aria-labelledby="retry-title">
+    <form class="dialog-body" method="post" action="/jobs/retry">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+        <h2 class="dialog-title" id="retry-title">{{ _("Retry failed jobs?") }}</h2>
+        <p class="dialog-text">{{ ngettext("%(num)s job gave up after several attempts. It will be queued again from the start.", "%(num)s jobs gave up after several attempts. They will be queued again from the start.", counts.get("dead")) }}</p>
+        <div class="dialog-actions">
+            <button class="btn btn-outline" type="button" data-dialog-close>{{ _("Cancel") }}</button>
+            <button class="btn btn-primary" type="submit">{{ _("Retry") }}</button>
+        </div>
+    </form>
+</dialog>
+{% endif %}
+{% endblock %}

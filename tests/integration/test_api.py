@@ -16,12 +16,12 @@ def test_health(app_state: AppState) -> None:
     assert body["jobs_queued"] == 0
 
 
-def test_home_page_and_static(app_state: AppState) -> None:
+def test_home_redirects_and_static(app_state: AppState) -> None:
     with TestClient(create_app(app_state)) as client:
-        page = client.get("/")
-        css = client.get("/static/css/tokens.css")
-    assert page.status_code == 200
-    assert "PixelArchive is running" in page.text
+        page = client.get("/", follow_redirects=False)
+        css = client.get("/static/ctp/css/tokens.css")
+    assert page.status_code == 303
+    assert page.headers["location"] == "/photos"
     assert css.status_code == 200
     assert "--primary" in css.text
 

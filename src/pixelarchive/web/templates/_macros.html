@@ -1,0 +1,61 @@
+{# Jinja ports of the CTP PHP helpers (docs/DESIGN.md §1): brand_logo, page_header, empty_state… #}
+
+{% macro brand_mark(cls="logo-mark") -%}
+<svg class="{{ cls }}" xmlns="http://www.w3.org/2000/svg" viewBox="-72 0 1850 1054" fill="none" stroke="currentColor" stroke-width="190" stroke-linejoin="miter" stroke-linecap="butt" aria-hidden="true" focusable="false"><polyline points="469.5,177 72.5,524 664,1041 1052,16 1633.5,524 1236.5,871"/></svg>
+{%- endmacro %}
+
+{% macro brand_logo(variant="", size="") -%}
+<span class="logo{% if variant %} logo-{{ variant }}{% endif %}{% if size %} logo-{{ size }}{% endif %}" role="img" aria-label="PixelArchive">
+    {{- brand_mark() -}}<span class="logo-text" aria-hidden="true">PIXELARCHIVE</span></span>
+{%- endmacro %}
+
+{% macro page_header(title, description="", wide=false) -%}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">{{ title }}</h1>
+        {% if description %}<p class="page-description">{{ description }}</p>{% endif %}
+    </div>
+    {% if caller is defined %}<div class="page-actions">{{ caller() }}</div>{% endif %}
+</div>
+{%- endmacro %}
+
+{% macro empty_state(icon_name, title, description="") -%}
+<div class="empty">
+    <div class="empty-icon">{{ icon(icon_name) }}</div>
+    <h3>{{ title }}</h3>
+    {% if description %}<p>{{ description }}</p>{% endif %}
+    {% if caller is defined %}<div class="page-actions">{{ caller() }}</div>{% endif %}
+</div>
+{%- endmacro %}
+
+{% macro stat(label, value, icon_name, delta="") -%}
+<div class="card card-body">
+    <div class="stat-label">{{ label }}<span class="stat-icon">{{ icon(icon_name) }}</span></div>
+    <div class="stat-value">{{ value }}</div>
+    {% if delta %}<div class="stat-delta">{{ delta }}</div>{% endif %}
+</div>
+{%- endmacro %}
+
+{% macro field_error(errors, key) -%}
+{% if errors and errors.get(key) %}<p class="field-error" id="{{ key }}-error">{{ icon("x-circle", "icon icon-inline") }} {{ errors[key] }}</p>{% endif %}
+{%- endmacro %}
+
+{# Status badge: colour plus icon plus label, never colour alone. #}
+{% set JOB_BADGES = {
+    "queued": ("badge-secondary", "clock"), "running": ("badge-info", "loader"),
+    "done": ("badge-success", "check-circle"), "failed": ("badge-warning", "alert-triangle"),
+    "dead": ("badge-danger", "x-circle"),
+} %}
+{% macro job_badge(status) -%}
+{% set b = JOB_BADGES.get(status, ("badge-secondary", "info")) %}
+<span class="badge {{ b[0] }}">{{ icon(b[1]) }} {{ job_status_label(status) }}</span>
+{%- endmacro %}
+
+{% macro job_status_label(status) -%}
+{%- if status == "queued" %}{{ _("Queued") }}
+{%- elif status == "running" %}{{ _("Running") }}
+{%- elif status == "done" %}{{ _("Done") }}
+{%- elif status == "failed" %}{{ _("Retrying") }}
+{%- elif status == "dead" %}{{ _("Failed") }}
+{%- else %}{{ status }}{% endif -%}
+{%- endmacro %}

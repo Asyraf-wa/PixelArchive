@@ -1,0 +1,50 @@
+{% extends "layout.html" %}
+{% from "_macros.html" import page_header %}
+{% block title %}{{ _("Upload") }}{% endblock %}
+{% set crumbs = [(_("Library"), "/photos"), (_("Upload"), None)] %}
+{% block content %}
+{{ page_header(_("Upload photos"), _("JPEG, PNG, TIFF, HEIC, AVIF, WebP, JPEG XL and camera RAW. The same file is never stored twice.")) }}
+
+<div class="grid grid-main">
+    <section class="card">
+        <form class="card-body stack" method="post" action="/upload" enctype="multipart/form-data"
+              hx-post="/upload" hx-encoding="multipart/form-data" hx-target="#upload-results" hx-swap="innerHTML"
+              hx-disabled-elt="find button[type=submit]" data-upload-form>
+            <input type="hidden" name="csrf_token" value="{{ csrf }}">
+            <div class="field">
+                <span class="label" id="files-label">{{ _("Photos") }}</span>
+                <label class="dropzone" data-dropzone>
+                    <input type="file" name="files" multiple required accept="image/*,.heic,.heif,.jxl,.dng,.cr2,.cr3,.nef,.arw,.raf,.orf,.rw2" aria-labelledby="files-label">
+                    {{ icon("upload", "icon dropzone-icon") }}
+                    <span><span class="strong text-primary">{{ _("Choose files") }}</span> {{ _("or drag them here") }}</span>
+                    <span class="hint">{{ _("Up to 2 GB per file") }}</span>
+                    <ul class="dropzone-files" data-dropzone-files></ul>
+                </label>
+            </div>
+            {% if collections %}
+            <div class="field">
+                <label class="label" for="collection">{{ _("Collection") }}</label>
+                <select class="input" id="collection" name="collection" aria-describedby="collection-hint">
+                    <option value="">{{ _("None (keep originals, archival compression)") }}</option>
+                    {% for c in collections %}
+                        <option value="{{ c.id }}">{{ c.name }} · {{ c.compression_mode }}{% if c.remove_originals %} · {{ _("removes originals") }}{% endif %}</option>
+                    {% endfor %}
+                </select>
+                <p class="hint" id="collection-hint">{{ _("The collection decides how photos are compressed and whether originals go to trash.") }}</p>
+            </div>
+            {% endif %}
+            <div class="progress" role="progressbar" aria-label="{{ _('Upload progress') }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden data-upload-progress><span style="width: 0%"></span></div>
+            <div class="row">
+                <button class="btn btn-primary" type="submit">{{ icon("upload") }} {{ _("Upload") }}</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="card" aria-labelledby="results-title">
+        <div class="card-header"><h2 class="card-title" id="results-title">{{ _("Results") }}</h2></div>
+        <div id="upload-results" aria-live="polite">
+            <p class="card-body muted small">{{ _("Uploaded files are listed here. Thumbnails and compression run in the background.") }}</p>
+        </div>
+    </section>
+</div>
+{% endblock %}

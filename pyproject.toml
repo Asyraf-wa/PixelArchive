@@ -16,12 +16,16 @@ classifiers = [
 ]
 dependencies = [
     "alembic>=1.14",
+    "argon2-cffi>=23.1",
+    "babel>=2.16",
     "fastapi>=0.115",
+    "itsdangerous>=2.2",
     "jinja2>=3.1",
     "numpy>=2.0",
     "psycopg[binary]>=3.2",
     "pydantic>=2.9",
     "pydantic-settings>=2.6",
+    "python-multipart>=0.0.18",
     "pyvips>=3.0",
     "rich>=13.9",
     "ssimulacra2>=0.3",
@@ -78,6 +82,9 @@ ignore = ["S101"]  # assert is fine in tests and type narrowing
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S105", "S106"]
 "src/pixelarchive/db/migrations/**" = ["E501"]
+# Data tables: SVG paths and translation strings read better unwrapped.
+"src/pixelarchive/web/icons.py" = ["E501"]
+"scripts/translations_ms.py" = ["E501"]
 
 [tool.mypy]
 python_version = "3.12"

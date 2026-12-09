@@ -1,0 +1,105 @@
+{% extends "layout.html" %}
+{% from "_macros.html" import job_badge %}
+{% macro file_role_label(role) -%}
+{%- if role == "original" %}{{ _("Original") }}
+{%- elif role == "archival" %}{{ _("Archival copy") }}
+{%- elif role == "access" %}{{ _("Viewing copy") }}
+{%- elif role == "thumb_m" %}{{ _("Thumbnail (medium)") }}
+{%- elif role == "thumb_s" %}{{ _("Thumbnail (small)") }}
+{%- else %}{{ role }}{% endif -%}
+{%- endmacro %}
+{% set title = meta.title if meta and meta.title else asset.original_filename %}
+{% block title %}{{ title }}{% endblock %}
+{% block content_class %} content-wide{% endblock %}
+{% set crumbs = [(_("Photos"), "/photos"), (title, None)] %}
+{% block content %}
+<div class="pa-viewer" data-viewer>
+    <section class="pa-stage" aria-label="{{ _('Photo') }}">
+        {% if has_access %}
+            <img src="/media/{{ asset.id }}/access" alt="{{ title }}" {% if asset.width %}width="{{ asset.width }}" height="{{ asset.height }}"{% endif %}>
+        {% else %}
+            <div class="pa-stage-missing">{{ icon("image") }}<p>{{ _("No preview yet. It appears when processing finishes.") }}</p></div>
+        {% endif %}
+        <div class="pa-stage-nav">
+            {% if newer %}<a class="btn btn-icon pa-stage-btn" href="/photos/{{ newer }}" data-viewer-prev aria-label="{{ _('Newer photo') }}" aria-keyshortcuts="ArrowLeft">{{ icon("chevron-left") }}</a>{% else %}<span></span>{% endif %}
+            {% if older %}<a class="btn btn-icon pa-stage-btn" href="/photos/{{ older }}" data-viewer-next aria-label="{{ _('Older photo') }}" aria-keyshortcuts="ArrowRight">{{ icon("chevron-right") }}</a>{% endif %}
+        </div>
+        {% if newer %}<link rel="prefetch" href="/media/{{ newer }}/access" as="image">{% endif %}
+        {% if older %}<link rel="prefetch" href="/media/{{ older }}/access" as="image">{% endif %}
+    </section>
+
+    <aside class="pa-info card" id="info" aria-label="{{ _('Photo information') }}">
+        <div class="card-header">
+            <div>
+                <h1 class="card-title pa-break">{{ title }}</h1>
+                <p class="card-description">{{ asset.taken_at|localtime if asset.taken_at else _("Date unknown") }}</p>
+            </div>
+        </div>
+        <dl class="details card-body">
+            {% if meta and meta.description %}<dt>{{ _("Description") }}</dt><dd>{{ meta.description }}</dd>{% endif %}
+            {% if collection %}<dt>{{ _("Collection") }}</dt><dd>{{ collection.name }}</dd>{% endif %}
+            <dt>{{ _("File name") }}</dt><dd class="pa-break">{{ asset.original_filename }}</dd>
+            <dt>{{ _("Size") }}</dt><dd>{% if asset.width %}{{ asset.width }} × {{ asset.height }} · {% endif %}{{ (asset.format or "")|upper }} · {{ human_bytes(asset.bytes_original) }}</dd>
+            {% if asset.taken_at %}<dt>{{ _("Date source") }}</dt><dd><code>{{ asset.taken_at_source }}</code>{% if meta and not meta.offset_known %} <span class="small muted">({{ _("time zone assumed") }})</span>{% endif %}</dd>{% endif %}
+            {% if meta and (meta.camera_make or meta.camera_model) %}<dt>{{ _("Camera") }}</dt><dd>{{ meta.camera_make or "" }} {{ meta.camera_model or "" }}</dd>{% endif %}
+            {% if meta and meta.lens %}<dt>{{ _("Lens") }}</dt><dd>{{ meta.lens }}</dd>{% endif %}
+            {% if meta and (meta.f_number or meta.exposure_time or meta.iso or meta.focal_length) %}
+                <dt>{{ _("Exposure") }}</dt>
+                <dd>
+                    {%- if meta.f_number %}ƒ/{{ '%g'|format(meta.f_number) }} {% endif -%}
+                    {%- if meta.exposure_time %}{% if meta.exposure_time < 1 %}1/{{ (1 / meta.exposure_time)|round|int }}{% else %}{{ '%g'|format(meta.exposure_time) }}{% endif %} s {% endif -%}
+                    {%- if meta.iso %}ISO {{ meta.iso }} {% endif -%}
+                    {%- if meta.focal_length %}{{ '%g'|format(meta.focal_length) }} mm{% endif -%}
+                </dd>
+            {% endif %}
+            {% if meta and meta.gps_lat is not none %}<dt>{{ _("Location") }}</dt><dd>{{ icon("map-pin", "icon icon-inline") }} {{ '%.5f'|format(meta.gps_lat) }}, {{ '%.5f'|format(meta.gps_lon) }}</dd>{% endif %}
+            {% if meta and meta.artist %}<dt>{{ _("Artist") }}</dt><dd>{{ meta.artist }}</dd>{% endif %}
+            {% if meta and meta.copyright %}<dt>{{ _("Copyright") }}</dt><dd>{{ meta.copyright }}</dd>{% endif %}
+            {% if meta and meta.keywords %}<dt>{{ _("Keywords") }}</dt><dd>{% for k in meta.keywords %}<span class="badge badge-secondary">{{ k }}</span> {% endfor %}</dd>{% endif %}
+            <dt>{{ _("Original") }}</dt>
+            <dd>
+                {%- if asset.original_state == "kept" %}<span class="badge badge-secondary">{{ icon("check") }} {{ _("Kept") }}</span>
+                {%- elif asset.original_state == "trash" %}<span class="badge badge-warning">{{ icon("trash") }} {{ _("In trash") }}</span>
+                {%- elif asset.original_state == "reconstructible" %}<span class="badge badge-success">{{ icon("shield-check") }} {{ _("Removed, rebuilds exactly") }}</span>
+                {%- else %}<span class="badge badge-info">{{ icon("info") }} {{ _("Removed") }}</span>{% endif -%}
+            </dd>
+        </dl>
+
+        <div class="card-body pa-info-section">
+            <h2 class="pa-info-title">{{ _("Files") }}</h2>
+            <ul class="pa-files">
+                {% for f in files %}
+                <li>
+                    <div>
+                        <span class="strong">{{ file_role_label(f.role) }}</span>
+                        <span class="small muted">{{ f.format|upper }}{% if f.width %} · {{ f.width }}×{{ f.height }}{% endif %} · {{ human_bytes(f.bytes) }}</span>
+                        {% if f.role == "archival" %}
+                            <span class="small">
+                            {%- if f.exactness == "bytes" %}{{ icon("shield-check", "icon icon-inline") }} {{ _("Rebuilds the original byte for byte") }}
+                            {%- elif f.exactness == "pixels" %}{{ icon("shield-check", "icon icon-inline") }} {{ _("Same pixels as the original") }}
+                            {%- elif f.quality_score is not none %}{{ icon("check", "icon icon-inline") }} SSIMULACRA2 {{ f.quality_score|round|int }}{% endif -%}
+                            </span>
+                        {% endif %}
+                        {% if f.fixity_failed_at %}<span class="small text-danger">{{ icon("alert-triangle", "icon icon-inline") }} {{ _("Checksum failed") }}</span>{% endif %}
+                    </div>
+                    {% if f.role in ("original", "archival", "access") %}
+                    <a class="btn btn-subtle btn-icon btn-sm" href="/media/{{ asset.id }}/{{ f.role }}?download=1" aria-label="{{ _('Download') }} {{ file_role_label(f.role) }}" data-tooltip="{{ _('Download') }}">{{ icon("download") }}</a>
+                    {% endif %}
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        {% if history %}
+        <details class="accordion card-body pa-info-section">
+            <summary>{{ _("History") }}</summary>
+            <ul class="pa-history">
+                {% for h in history %}
+                <li><code>{{ h.action }}</code> <span class="small muted">{{ h.at|localtime }} · {{ h.actor }}</span></li>
+                {% endfor %}
+            </ul>
+        </details>
+        {% endif %}
+    </aside>
+</div>
+{% endblock %}

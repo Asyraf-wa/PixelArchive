@@ -1,0 +1,36 @@
+{#- One page of the photo grid, grouped by month. Also returned alone for infinite scroll. -#}
+{% for month, assets in groups %}
+    {% if not (loop.first and month == request.query_params.get("after")) %}
+        <h2 class="pa-month" id="m-{{ month }}">{{ month|month_label }}</h2>
+    {% endif %}
+    <div class="pa-rows">
+        {% for a in assets %}
+            {% set ts = a.file("thumb_s") %}
+            {% set tm = a.file("thumb_m") %}
+            {% set ratio = (ts.width / ts.height) if ts and ts.height else ((a.width / a.height) if a.height else 1) %}
+            <a class="pa-tile" href="/photos/{{ a.id }}" style="--r: {{ '%.4f'|format(ratio) }}" data-tile>
+                <i aria-hidden="true"></i>
+                {% if ts %}
+                <img src="/media/{{ a.id }}/thumb_s" {% if tm %}srcset="/media/{{ a.id }}/thumb_s {{ ts.width }}w, /media/{{ a.id }}/thumb_m {{ tm.width }}w" sizes="{{ (ratio * 240)|int }}px"{% endif %}
+                     width="{{ ts.width }}" height="{{ ts.height }}" loading="lazy" decoding="async" alt="{{ (a.meta.title if a.meta and a.meta.title else a.original_filename) }}">
+                {% else %}
+                <span class="pa-tile-missing">{{ icon("image") }}<span class="sr-only">{{ a.original_filename }}</span></span>
+                {% endif %}
+                <span class="pa-tile-info" aria-hidden="true">
+                    <span class="pa-tile-name">{{ a.original_filename }}</span>
+                    <span class="pa-tile-icons">
+                        {% if a.original_state == "trash" %}<span title="{{ _('Original in trash') }}">{{ icon("trash") }}</span>{% endif %}
+                        {% if a.original_state == "reconstructible" %}<span title="{{ _('Original can be rebuilt exactly') }}">{{ icon("shield-check") }}</span>{% endif %}
+                    </span>
+                </span>
+            </a>
+        {% endfor %}
+    </div>
+{% endfor %}
+{% if page.next_cursor %}
+    {% set last_month = groups[-1][0] %}
+    <div class="pa-more" hx-get="/photos?cursor={{ page.next_cursor }}&after={{ last_month }}" hx-trigger="revealed" hx-swap="outerHTML" hx-indicator="this">
+        <a class="btn btn-outline" href="/photos?cursor={{ page.next_cursor }}&after={{ last_month }}">{{ _("Load more") }}</a>
+        <span class="pa-more-loading small muted">{{ icon("loader", "icon pa-spin") }} {{ _("Loading…") }}</span>
+    </div>
+{% endif %}

@@ -33,6 +33,7 @@ docker compose run --rm app ruff check . && docker compose run --rm app mypy
 docker compose exec app pixelarchive doctor
 docker compose exec app pixelarchive ingest /data/import --process   # files must be inside the container
 docker compose exec app pixelarchive status
+docker compose exec app pixelarchive users create you@example.org --role admin   # or use /setup in the browser
 docker compose run --rm -u "$(id -u)" -v "$PWD":/app app \
   alembic revision --autogenerate -m "..."  # new migration, written to your checkout
 ```
@@ -51,6 +52,9 @@ uv run mypy src
 uv run alembic revision --autogenerate -m "..."   # after model changes; check sa.Text() imports
 uv run alembic upgrade head
 uv run python scripts/check_licences.py           # dependency licence gate
+uv run pybabel extract -F babel.cfg -k N_ --no-location --sort-output -o src/pixelarchive/i18n/messages.pot src/pixelarchive
+uv run pybabel update -i src/pixelarchive/i18n/messages.pot -d src/pixelarchive/i18n
+uv run python scripts/translations_ms.py          # fill Malay strings, lists any missing
 ```
 
 ## Hard rules
@@ -79,7 +83,9 @@ uv run python scripts/check_licences.py           # dependency licence gate
 
 - Jinja2 + HTMX + plain CSS + vanilla JS. **No build step, no npm, no framework.**
 - Use only `var(--token)` colours from `static/css/tokens.css`. No hex values in components.
-- All user-facing text through `_()`; add both `en` and `ms` strings (`uv run pybabel extract/update`).
+- All user-facing text through `_()`; add the Malay string to `scripts/translations_ms.py` and rerun it (commands above). Error messages raised in services use `N_()` so they are extracted.
+- `static/ctp/` holds CTP-Theme files copied unchanged: never edit them; put PixelArchive styles in `static/css/archive.css` and scripts in `static/js/archive.js`.
+- Every form POST carries `csrf_token` (htmx sends `X-CSRF-Token`); routes check it with `Depends(verify_csrf)`.
 - Every list page needs an empty state; loading uses skeletons; destructive actions need a confirm dialog.
 - Keyboard and screen reader support is required; axe-core must report 0 violations.
 - Colour never carries meaning alone: add an icon or label.

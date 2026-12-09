@@ -1,0 +1,28 @@
+{% extends "auth/layout.html" %}
+{% block title %}{{ _("Set up") }}{% endblock %}
+{% block form %}
+<div>
+    <h1>{{ _("Set up your archive") }}</h1>
+    <p class="page-description">{{ _("Create the first account. It becomes the admin.") }}</p>
+</div>
+{% if error %}
+<div class="alert alert-danger" role="alert">{{ icon("x-circle") }}<div>{{ error }}</div></div>
+{% endif %}
+<form class="stack" method="post" action="/setup" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <div class="field">
+        <label class="label" for="name">{{ _("Your name") }}</label>
+        <div class="input-group">{{ icon("user") }}<input class="input" id="name" name="name" autocomplete="name" value="{{ name or '' }}" required autofocus></div>
+    </div>
+    <div class="field">
+        <label class="label" for="email">{{ _("Email") }}</label>
+        <div class="input-group">{{ icon("mail") }}<input class="input" id="email" name="email" type="email" autocomplete="username" value="{{ email or '' }}" required></div>
+    </div>
+    <div class="field">
+        <label class="label" for="password">{{ _("Password") }}</label>
+        <div class="input-group">{{ icon("lock") }}<input class="input" id="password" name="password" type="password" autocomplete="new-password" minlength="10" required aria-describedby="password-hint"></div>
+        <p class="hint" id="password-hint">{{ _("At least 10 characters.") }}</p>
+    </div>
+    <button class="btn btn-primary btn-lg btn-block" type="submit">{{ _("Create account") }}</button>
+</form>
+{% endblock %}

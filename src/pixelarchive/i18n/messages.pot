@@ -1,0 +1,585 @@
+# Translations template for PixelArchive.
+# Copyright (C) 2026 ORGANIZATION
+# This file is distributed under the same license as the PixelArchive
+# project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PixelArchive VERSION\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-12-09 06:04+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#, python-format
+msgid "%(n)s jobs queued again."
+msgstr ""
+
+#, python-format
+msgid "%(num)s file failed its checksum. Restore it from a backup."
+msgid_plural "%(num)s files failed their checksum. Restore them from a backup."
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid ""
+"%(num)s job gave up after several attempts. It will be queued again from "
+"the start."
+msgid_plural ""
+"%(num)s jobs gave up after several attempts. They will be queued again "
+"from the start."
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(num)s original, purged after 30 days"
+msgid_plural "%(num)s originals, purged after 30 days"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(num)s photo"
+msgid_plural "%(num)s photos"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(num)s photo could not be processed."
+msgid_plural "%(num)s photos could not be processed."
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(num)s photo is queued for processing."
+msgid_plural "%(num)s photos are queued for processing."
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(num)s photo is still processing."
+msgid_plural "%(num)s photos are still processing."
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(num)s photo, newest first"
+msgid_plural "%(num)s photos, newest first"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(pct)s smaller than the originals"
+msgstr ""
+
+msgid "API"
+msgstr ""
+
+msgid "Actions"
+msgstr ""
+
+msgid "Added"
+msgstr ""
+
+msgid "All"
+msgstr ""
+
+msgid "Already archived"
+msgstr ""
+
+msgid "Archival copies (JPEG XL)"
+msgstr ""
+
+msgid "Archival copies, kept originals, trash and previews"
+msgstr ""
+
+msgid "Archival copy"
+msgstr ""
+
+msgid "Artist"
+msgstr ""
+
+msgid "At least 10 characters."
+msgstr ""
+
+msgid "Attempts"
+msgstr ""
+
+msgid ""
+"Background work: processing, compression, checksums. Updates every 5 "
+"seconds."
+msgstr ""
+
+msgid "Breadcrumb"
+msgstr ""
+
+msgid "By collection"
+msgstr ""
+
+msgid "Camera"
+msgstr ""
+
+msgid "Cancel"
+msgstr ""
+
+msgid "Checksum failed"
+msgstr ""
+
+msgid "Choose files"
+msgstr ""
+
+msgid "Collection"
+msgstr ""
+
+msgid "Collections appear here once they hold photos."
+msgstr ""
+
+msgid "Copyright"
+msgstr ""
+
+msgid "Create account"
+msgstr ""
+
+msgid "Create the first account. It becomes the admin."
+msgstr ""
+
+msgid "Created"
+msgstr ""
+
+msgid "Dark"
+msgstr ""
+
+msgid "Date source"
+msgstr ""
+
+msgid "Date unknown"
+msgstr ""
+
+msgid "Description"
+msgstr ""
+
+msgid "Done"
+msgstr ""
+
+msgid "Download"
+msgstr ""
+
+msgid "Email"
+msgstr ""
+
+msgid "Enter a valid email address."
+msgstr ""
+
+msgid "Every file the archive keeps, by kind."
+msgstr ""
+
+msgid "Exposure"
+msgstr ""
+
+msgid "Failed"
+msgstr ""
+
+msgid "File name"
+msgstr ""
+
+msgid "Files"
+msgstr ""
+
+msgid "Files by kind"
+msgstr ""
+
+msgid "Filter jobs"
+msgstr ""
+
+msgid "Footer"
+msgstr ""
+
+msgid "Forgot your password? An admin can reset it with"
+msgstr ""
+
+msgid "Full screen"
+msgstr ""
+
+msgid "Go back"
+msgstr ""
+
+msgid "Go to photos"
+msgstr ""
+
+msgid "Go to…"
+msgstr ""
+
+msgid "History"
+msgstr ""
+
+msgid "In trash"
+msgstr ""
+
+msgid ""
+"JPEG, PNG, TIFF, HEIC, AVIF, WebP, JPEG XL and camera RAW. The same file "
+"is never stored twice."
+msgstr ""
+
+msgid "Job"
+msgstr ""
+
+msgid "Jobs"
+msgstr ""
+
+msgid "Jobs appear when photos are uploaded or imported."
+msgstr ""
+
+msgid "Keep every photo safe, small and easy to find."
+msgstr ""
+
+msgid "Kept"
+msgstr ""
+
+msgid "Keywords"
+msgstr ""
+
+msgid "Kind"
+msgstr ""
+
+msgid "Language"
+msgstr ""
+
+msgid "Lens"
+msgstr ""
+
+msgid "Library"
+msgstr ""
+
+msgid "Light"
+msgstr ""
+
+msgid "Load more"
+msgstr ""
+
+msgid "Loading…"
+msgstr ""
+
+msgid "Location"
+msgstr ""
+
+msgid "Log in"
+msgstr ""
+
+msgid "Log in to your archive."
+msgstr ""
+
+msgid "Log out"
+msgstr ""
+
+msgid "Main navigation"
+msgstr ""
+
+msgid "Mode"
+msgstr ""
+
+msgid "Newer photo"
+msgstr ""
+
+msgid "No account with that email."
+msgstr ""
+
+msgid "No collection"
+msgstr ""
+
+msgid "No failed jobs to retry."
+msgstr ""
+
+msgid "No failed jobs."
+msgstr ""
+
+msgid "No jobs yet"
+msgstr ""
+
+msgid "No photos yet"
+msgstr ""
+
+msgid "No preview yet. It appears when processing finishes."
+msgstr ""
+
+msgid "No results"
+msgstr ""
+
+msgid "None (keep originals, archival compression)"
+msgstr ""
+
+msgid "Not allowed"
+msgstr ""
+
+msgid "Nothing compressed yet"
+msgstr ""
+
+msgid "Nothing to show"
+msgstr ""
+
+msgid "Older photo"
+msgstr ""
+
+msgid "Open source, MIT licence"
+msgstr ""
+
+msgid "Open user menu"
+msgstr ""
+
+msgid "Original"
+msgstr ""
+
+msgid "Original can be rebuilt exactly"
+msgstr ""
+
+msgid "Original in trash"
+msgstr ""
+
+msgid "Original size against what each collection stores now."
+msgstr ""
+
+msgid "Originals"
+msgstr ""
+
+msgid "Originals in trash"
+msgstr ""
+
+msgid "Originals ingested"
+msgstr ""
+
+msgid "Originals kept"
+msgstr ""
+
+msgid "Page not found"
+msgstr ""
+
+msgid "Pages"
+msgstr ""
+
+msgid "Password"
+msgstr ""
+
+msgid "Photo"
+msgstr ""
+
+msgid "Photo information"
+msgstr ""
+
+msgid "Photos"
+msgstr ""
+
+msgid "Problems"
+msgstr ""
+
+msgid "Queued"
+msgstr ""
+
+msgid "Rebuilds the original byte for byte"
+msgstr ""
+
+msgid "Recent jobs, newest first"
+msgstr ""
+
+msgid "Refresh"
+msgstr ""
+
+msgid "Removed"
+msgstr ""
+
+msgid "Removed, rebuilds exactly"
+msgstr ""
+
+msgid "Results"
+msgstr ""
+
+msgid "Retry"
+msgstr ""
+
+msgid "Retry failed"
+msgstr ""
+
+msgid "Retry failed jobs?"
+msgstr ""
+
+msgid "Retrying"
+msgstr ""
+
+msgid "Running"
+msgstr ""
+
+msgid "Same pixels as the original"
+msgstr ""
+
+msgid "Saved"
+msgstr ""
+
+msgid "Saved by compression"
+msgstr ""
+
+msgid "Search"
+msgstr ""
+
+msgid "Search pages and actions"
+msgstr ""
+
+msgid "Search pages and actions…"
+msgstr ""
+
+msgid "See jobs"
+msgstr ""
+
+msgid "Select a column heading to sort."
+msgstr ""
+
+msgid "Self-hosted image archive"
+msgstr ""
+
+msgid "Set up"
+msgstr ""
+
+msgid "Set up your archive"
+msgstr ""
+
+msgid "Size"
+msgstr ""
+
+msgid "Skip to content"
+msgstr ""
+
+msgid "Skipped"
+msgstr ""
+
+msgid "Something went wrong"
+msgstr ""
+
+msgid "Space saved by compression"
+msgstr ""
+
+msgid "Status"
+msgstr ""
+
+msgid "Storage"
+msgstr ""
+
+msgid "Storage by collection"
+msgstr ""
+
+msgid "Stored"
+msgstr ""
+
+msgid "Stored now"
+msgstr ""
+
+msgid "Switch to dark theme"
+msgstr ""
+
+msgid "Switch to light theme"
+msgstr ""
+
+msgid "System"
+msgstr ""
+
+msgid "That email is already registered."
+msgstr ""
+
+msgid ""
+"The collection decides how photos are compressed and whether originals go"
+" to trash."
+msgstr ""
+
+msgid "The page you are looking for does not exist or has been moved."
+msgstr ""
+
+msgid "Theme"
+msgstr ""
+
+msgid "Thumbnail (medium)"
+msgstr ""
+
+msgid "Thumbnail (small)"
+msgstr ""
+
+msgid ""
+"Thumbnails appear here when the worker has finished. This page does not "
+"refresh by itself."
+msgstr ""
+
+msgid "Thumbnails, medium"
+msgstr ""
+
+msgid "Thumbnails, small"
+msgstr ""
+
+msgid "Toggle sidebar"
+msgstr ""
+
+msgid "Up to 2 GB per file"
+msgstr ""
+
+msgid "Upload"
+msgstr ""
+
+msgid "Upload photos"
+msgstr ""
+
+msgid ""
+"Upload photos here, or import a folder with the pixelarchive ingest "
+"command."
+msgstr ""
+
+msgid "Upload progress"
+msgstr ""
+
+msgid ""
+"Uploaded files are listed here. Thumbnails and compression run in the "
+"background."
+msgstr ""
+
+msgid "Use at least 10 characters."
+msgstr ""
+
+msgid "Version"
+msgstr ""
+
+msgid "Viewing copies (AVIF)"
+msgstr ""
+
+msgid "Viewing copy"
+msgstr ""
+
+msgid "Welcome back"
+msgstr ""
+
+#, python-format
+msgid "Welcome back, %(name)s!"
+msgstr ""
+
+msgid "What the archive keeps on disk and what compression saved."
+msgstr ""
+
+msgid "Wrong email or password."
+msgstr ""
+
+msgid "Your archive is ready. Upload your first photos."
+msgstr ""
+
+msgid "Your name"
+msgstr ""
+
+msgid "Your photos are being processed"
+msgstr ""
+
+msgid "or drag them here"
+msgstr ""
+
+msgid "removes originals"
+msgstr ""
+
+msgid "time zone assumed"
+msgstr ""
+

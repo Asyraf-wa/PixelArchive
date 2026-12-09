@@ -1,0 +1,37 @@
+{% extends "layout.html" %}
+{% from "_macros.html" import page_header, empty_state %}
+{% block title %}{{ _("Photos") }}{% endblock %}
+{% block content_class %} content-wide{% endblock %}
+{% set crumbs = [(_("Library"), "/photos"), (_("Photos"), None)] %}
+{% block content %}
+{% call page_header(_("Photos"), ngettext("%(num)s photo, newest first", "%(num)s photos, newest first", total)) %}
+    {% if can("contributor") %}<a class="btn btn-primary" href="/upload">{{ icon("upload") }} {{ _("Upload") }}</a>{% endif %}
+{% endcall %}
+
+{% if pending or failed %}
+<div class="alert alert-info" role="status">
+    {{ icon("loader") }}
+    <div>
+        {% if pending %}{{ ngettext("%(num)s photo is still processing.", "%(num)s photos are still processing.", pending) }}{% endif %}
+        {% if failed %}{{ ngettext("%(num)s photo could not be processed.", "%(num)s photos could not be processed.", failed) }}{% endif %}
+        <a href="/jobs">{{ _("See jobs") }}</a>
+    </div>
+</div>
+{% endif %}
+
+{% if not page.assets %}
+    {% if pending %}
+        {% call empty_state("loader", _("Your photos are being processed"), _("Thumbnails appear here when the worker has finished. This page does not refresh by itself.")) %}
+            <a class="btn btn-outline" href="/photos">{{ icon("refresh") }} {{ _("Refresh") }}</a>
+        {% endcall %}
+    {% else %}
+        {% call empty_state("images", _("No photos yet"), _("Upload photos here, or import a folder with the pixelarchive ingest command.")) %}
+            {% if can("contributor") %}<a class="btn btn-primary" href="/upload">{{ icon("upload") }} {{ _("Upload photos") }}</a>{% endif %}
+        {% endcall %}
+    {% endif %}
+{% else %}
+    <div class="pa-grid" data-photo-grid>
+        {% include "photos/_page.html" %}
+    </div>
+{% endif %}
+{% endblock %}
