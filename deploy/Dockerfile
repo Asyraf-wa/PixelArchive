@@ -1,0 +1,53 @@
+# syntax=docker/dockerfile:1
+# PixelArchive image. Targets: `dev` (with dev tools, used by docker-compose) and `runtime` (production).
+
+ARG PYTHON_VERSION=3.12
+
+FROM python:${PYTHON_VERSION}-slim AS base
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    UV_COMPILE_BYTECODE=1 \
+    UV_LINK_MODE=copy \
+    UV_PYTHON_DOWNLOADS=never \
+    UV_PROJECT_ENVIRONMENT=/opt/venv \
+    PATH="/opt/venv/bin:$PATH"
+COPY --from=ghcr.io/astral-sh/uv:0.13 /uv /uvx /usr/local/bin/
+# Phase 1 adds libvips (with JXL/AVIF/HEIF) and exiftool here.
+RUN groupadd --system --gid 1000 pixelarchive \
+ && useradd --system --uid 1000 --gid pixelarchive --home-dir /app --shell /usr/sbin/nologin pixelarchive \
+ && mkdir -p /app /data \
+ && chown pixelarchive:pixelarchive /app /data
+WORKDIR /app
+
+# ---- dependencies (cached layer) -------------------------------------------------------------
+FROM base AS deps-runtime
+RUN --mount=type=cache,target=/root/.cache/uv \
+    --mount=type=bind,source=uv.lock,target=uv.lock \
+    --mount=type=bind,source=pyproject.toml,target=pyproject.toml \
+    uv sync --frozen --no-install-project --no-dev --all-extras
+
+FROM deps-runtime AS deps-dev
+RUN --mount=type=cache,target=/root/.cache/uv \
+    --mount=type=bind,source=uv.lock,target=uv.lock \
+    --mount=type=bind,source=pyproject.toml,target=pyproject.toml \
+    uv sync --frozen --no-install-project --all-extras
+
+# ---- dev: source is bind-mounted by compose; installed editable -------------------------------
+FROM deps-dev AS dev
+COPY . /app
+RUN --mount=type=cache,target=/root/.cache/uv uv sync --frozen --all-extras
+USER pixelarchive
+EXPOSE 8070
+CMD ["pixelarchive", "serve", "--host", "0.0.0.0"]
+
+# ---- runtime ---------------------------------------------------------------------------------
+FROM deps-runtime AS runtime
+COPY . /app
+RUN --mount=type=cache,target=/root/.cache/uv uv sync --frozen --no-dev --all-extras --no-editable
+USER pixelarchive
+ENV PIXELARCHIVE_LIBRARY_PATH=/data
+VOLUME ["/data"]
+EXPOSE 8070
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s \
+  CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8070/api/v1/health', timeout=4)" || exit 1
+CMD ["pixelarchive", "serve", "--host", "0.0.0.0"]

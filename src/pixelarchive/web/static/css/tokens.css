@@ -1,0 +1,219 @@
+/*
+  Design tokens. The only file you need to change to re-theme a project.
+
+  Two switches on <html>:
+    data-theme="dark | light"                          (dark is the default)
+    data-accent="green | teal | blue | violet | amber | rose"   (green is the default)
+
+  Every text pair meets WCAG 2.2 AA (text >= 4.5:1, UI borders >= 3:1).
+  See docs/DESIGN.md for the contrast table.
+*/
+
+/* ================= Neutrals ================= */
+:root,
+:root[data-theme='dark'] {
+    color-scheme: dark;
+
+    /* Surfaces */
+    --background: #151219;      /* page canvas */
+    --card: #1e1b20;            /* cards, sidebar, popovers, top bar */
+    --surface-2: #19161c;       /* table header, inset areas */
+    --hover: #262229;           /* hover on items inside a card */
+    --muted: #29252d;           /* chips, skeletons, code */
+
+    /* Text */
+    --foreground: #efebf3;
+    --muted-foreground: #aba3b4;
+
+    /* Lines */
+    --border: #2d2832;          /* decorative dividers */
+    --line-strong: #3d3744;     /* outline buttons, hovered borders */
+    --input: #6f6779;           /* form field borders (>= 3:1) */
+
+    /* Status: always paired with a label or icon */
+    --success: #4ade80;
+    --warning: #facc15;
+    --danger: #f87171;
+    --info: #60a5fa;
+    --danger-foreground: #151219;
+
+    /* Chart series (categorical): fixed order, never cycled. Validated with the dataviz
+       palette checks on --card: CVD-safe adjacent pairs, all >= 3:1 in dark.
+       One-series charts use --primary instead, so they follow the accent. */
+    --chart-1: #3987e5;
+    --chart-2: #d95926;
+    --chart-3: #199e70;
+    --chart-4: #c98500;
+    --chart-5: #d55181;
+
+    /* Elevation */
+    --shadow-xs: 0 1px 2px rgb(0 0 0 / 0.35);
+    --shadow-md: 0 1px 3px rgb(0 0 0 / 0.45), 0 8px 24px -12px rgb(0 0 0 / 0.7);
+    --shadow-lg: 0 24px 48px -24px rgb(0 0 0 / 0.85);
+
+    /* Geometry */
+    --radius: 14px;             /* cards */
+    --radius-md: 10px;          /* buttons, inputs */
+    --radius-sm: 8px;           /* menu items, badges */
+    --sidebar-width: 256px;
+    --sidebar-collapsed: 64px;
+    --topbar-height: 64px;
+
+    /* Type */
+    --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-brand: 'Titillium Web', 'Inter', ui-sans-serif, system-ui, sans-serif; /* logo wordmark only */
+    --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+}
+
+:root[data-theme='light'] {
+    color-scheme: light;
+
+    --background: #f4f2f6;
+    --card: #ffffff;
+    --surface-2: #faf9fb;
+    --hover: #f4f2f6;
+    --muted: #efecf2;
+
+    --foreground: #1e1b20;
+    --muted-foreground: #5d5668;
+
+    --border: #e6e2ea;
+    --line-strong: #d3cdd9;
+    --input: #847c8e;
+
+    --success: #166534;
+    --warning: #854d0e;
+    --danger: #b91c1c;
+    --info: #1d4ed8;
+    --danger-foreground: #ffffff;
+
+    /* Light: slots 3-5 are under 3:1 on white, so charts always have a legend and a table view. */
+    --chart-1: #2a78d6;
+    --chart-2: #eb6834;
+    --chart-3: #1baf7a;
+    --chart-4: #eda100;
+    --chart-5: #e87ba4;
+
+    --shadow-xs: 0 1px 2px rgb(30 27 32 / 0.05);
+    --shadow-md: 0 1px 3px rgb(30 27 32 / 0.07), 0 8px 24px -12px rgb(30 27 32 / 0.14);
+    --shadow-lg: 0 24px 48px -24px rgb(30 27 32 / 0.3);
+}
+
+/* ================= Accents =================
+   Each accent sets the same 9 variables, for dark and for light.
+   primary            buttons, links, focus ring, active bar, logo mark, one-series charts
+   primary-foreground text on primary
+   brand-soft (+fg)   active nav item, default badge, avatar, selection
+   brand-from/to      gradient of the app icon and sign-in panel
+*/
+
+/* Green (default) */
+:root,
+:root[data-accent='green'] {
+    --primary: #34d399;
+    --primary-hover: #6ee7b7;
+    --primary-foreground: #022c22;
+    --brand-soft: #182a25;
+    --brand-soft-foreground: #6ee7b7;
+    --brand-from: #34d399;
+    --brand-to: #047857;
+    --ring: var(--primary);
+}
+:root[data-theme='light'],
+:root[data-theme='light'][data-accent='green'] {
+    --primary: #047857;
+    --primary-hover: #065f46;
+    --primary-foreground: #ffffff;
+    --brand-soft: #e7f8f0;
+    --brand-soft-foreground: #065f46;
+}
+
+/* Teal (the original codethepixel accent) */
+:root[data-accent='teal'] {
+    --primary: #2dd4bf;
+    --primary-hover: #5eead4;
+    --primary-foreground: #042f2e;
+    --brand-soft: #162b2b;
+    --brand-soft-foreground: #5eead4;
+    --brand-from: #14b8a6;
+    --brand-to: #115e59;
+}
+:root[data-theme='light'][data-accent='teal'] {
+    --primary: #0f766e;
+    --primary-hover: #115e59;
+    --primary-foreground: #ffffff;
+    --brand-soft: #e6f8f6;
+    --brand-soft-foreground: #115e59;
+}
+
+/* Blue */
+:root[data-accent='blue'] {
+    --primary: #60a5fa;
+    --primary-hover: #93c5fd;
+    --primary-foreground: #0b1a33;
+    --brand-soft: #1b2333;
+    --brand-soft-foreground: #93c5fd;
+    --brand-from: #60a5fa;
+    --brand-to: #1d4ed8;
+}
+:root[data-theme='light'][data-accent='blue'] {
+    --primary: #1d4ed8;
+    --primary-hover: #1e40af;
+    --primary-foreground: #ffffff;
+    --brand-soft: #eaf1fe;
+    --brand-soft-foreground: #1e40af;
+}
+
+/* Violet */
+:root[data-accent='violet'] {
+    --primary: #a78bfa;
+    --primary-hover: #c4b5fd;
+    --primary-foreground: #1c1030;
+    --brand-soft: #2a2237;
+    --brand-soft-foreground: #cfc2fe;
+    --brand-from: #a78bfa;
+    --brand-to: #6d28d9;
+}
+:root[data-theme='light'][data-accent='violet'] {
+    --primary: #6d28d9;
+    --primary-hover: #5b21b6;
+    --primary-foreground: #ffffff;
+    --brand-soft: #f3eefe;
+    --brand-soft-foreground: #5b21b6;
+}
+
+/* Amber */
+:root[data-accent='amber'] {
+    --primary: #fbbf24;
+    --primary-hover: #fcd34d;
+    --primary-foreground: #2a1a02;
+    --brand-soft: #2b2418;
+    --brand-soft-foreground: #fcd34d;
+    --brand-from: #fbbf24;
+    --brand-to: #b45309;
+}
+:root[data-theme='light'][data-accent='amber'] {
+    --primary: #a14a07;
+    --primary-hover: #853d06;
+    --primary-foreground: #ffffff;
+    --brand-soft: #fdf4e3;
+    --brand-soft-foreground: #92400e;
+}
+
+/* Rose */
+:root[data-accent='rose'] {
+    --primary: #fb7185;
+    --primary-hover: #fda4af;
+    --primary-foreground: #2a0a12;
+    --brand-soft: #2e1c22;
+    --brand-soft-foreground: #fda4af;
+    --brand-from: #fb7185;
+    --brand-to: #be123c;
+}
+:root[data-theme='light'][data-accent='rose'] {
+    --primary: #be123c;
+    --primary-hover: #9f1239;
+    --primary-foreground: #ffffff;
+    --brand-soft: #fdecee;
+    --brand-soft-foreground: #9f1239;
+}

@@ -1,0 +1,138 @@
+# TODO
+
+Roadmap for **PixelArchive**. Phases match [docs/PRD.md](docs/PRD.md) §6. Tick items as they land; keep each item small enough for one PR.
+
+Legend: **P0** must have for the phase · **P1** should · **P2** nice to have
+
+---
+
+## Phase 0: Foundations
+
+- [x] Pick the final project name: **PixelArchive** (PyPI `pixelarchive` free; domain not checked)
+- [x] `git init`, MIT `LICENSE`, `README.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`
+- [x] `pyproject.toml` with `uv`; `s3` extra + `dev` group (module extras `media`/`ai`/`ocr`/`faces` added with their phase)
+- [x] Ruff, mypy strict, pytest, pre-commit
+- [x] CI (GitHub Actions): lint, types, tests on SQLite **and** Postgres, licence check
+- [x] `scripts/check_licences.py`: fail on AGPL/GPL/non-commercial dependencies
+- [x] `config.py` (pydantic-settings: env + `pixelarchive.toml`)
+- [x] DB layer: SQLAlchemy models, Alembic, Postgres + SQLite engines
+- [x] Storage protocol: local disk, S3-compatible; content-addressed keys
+- [x] Job queue: `jobs` table, worker loop, retry/backoff, `SKIP LOCKED` on Postgres
+- [x] `services.audit.record()` + `audit_log` table
+- [ ] Test fixtures (moved to start of Phase 1, needed by the media pipeline): CC0 images incl. JPEG with GPS, HEIC, PNG, TIFF, rotated, near-duplicate pair, receipt, poster (`SOURCES.md`)
+- [x] ADRs 0001–0006 from ARCHITECTURE §15
+- [x] `docker-compose.yml` (db, migrate, app, worker; `ai` profile for GPU) + `deploy/Dockerfile` (dev/runtime)
+
+## Phase 1: Core archive (no AI), MVP
+
+**Ingest & storage**
+- [ ] P0 Embedded worker in `pixelarchive serve` for lite mode (single process on SQLite)
+- [ ] P0 `pixelarchive init` (create library, SQLite by default)
+- [ ] P0 `pixelarchive ingest <path>`: SHA-256, exact-duplicate skip, store original
+- [ ] P0 Format support: JPEG, PNG, HEIC/HEIF, TIFF, WebP, AVIF, JXL; RAW stored as is
+- [ ] P0 Decompression-bomb guard (pixel and size limits)
+- [ ] P1 Watch folders
+- [ ] P0 Albums / collections
+
+**Metadata**
+- [ ] P0 exiftool read → typed columns + raw JSON
+- [ ] P0 Offline reverse geocoding (country/state/city)
+- [ ] P1 Write XMP sidecars
+
+**Media**
+- [ ] P0 Thumbnails (`thumb_s`, `thumb_m`) + access copy (AVIF, WebP fallback) with pyvips
+- [ ] P0 Perceptual hash (pHash + dHash) and near-duplicate candidates
+
+**Safe compression**
+- [ ] P0 Archival mode: JPEG → JXL lossless (`--lossless_jpeg=1`); rebuild test by hash
+- [ ] P0 Balanced and Aggressive modes (JXL / AVIF)
+- [ ] P0 Quality gate (SSIMULACRA 2) with per-collection thresholds
+- [ ] P0 Metadata diff check (EXIF, GPS, XMP, IPTC, ICC)
+- [ ] P0 Remove-originals policy: verify → trash (30 days) → purge, all audited
+- [ ] P0 `pixelarchive compress --dry-run` with projected savings
+- [ ] P0 Fixity check job (scheduled, rolling) + alerts
+
+**Web UI (CTP design)**
+- [ ] P0 Port CTP tokens, fonts, app shell, sidebar, top bar, toasts, command palette to Jinja
+- [ ] P0 i18n setup (gettext, `en` + `ms`)
+- [ ] P0 Login + single-user mode
+- [ ] P0 Upload page (drop zone) + phone upload page
+- [ ] P0 Photo grid (justified, lazy, keyboard, selection) + date headers
+- [ ] P0 Viewer with info panel (EXIF, files, sizes, history)
+- [ ] P0 Metadata filters (date, camera, orientation, resolution, type, album)
+- [ ] P0 Timeline view with scrubber
+- [ ] P0 Map view (Leaflet, clusters, area filter)
+- [ ] P0 Duplicates page: exact + pHash groups, compare, keep best
+- [ ] P0 Storage dashboard + sidebar meter
+- [ ] P0 Jobs page (progress, failures, retry)
+
+**Release**
+- [ ] P0 `v0.1.0` on PyPI + Docker image; README with screenshots and 5-minute quick start
+
+## Phase 2: AI search
+
+- [ ] P0 `Analyzer` protocol, registry (entry points), fake providers for tests
+- [ ] P0 GPU worker: batching, model kept loaded, device selection
+- [ ] P0 Embedding module (SigLIP 2 multilingual) + pgvector / sqlite-vec index
+- [ ] P0 Caption module (local VLM provider), short + detailed, EN + BM
+- [ ] P1 Caption provider: Claude API / OpenAI-compatible endpoint (opt-in, shown as "sends data out")
+- [ ] P0 Object detection (RT-DETR / D-FINE) with boxes + confidence
+- [ ] P1 Open-vocabulary detection (OWLv2 / Grounding DINO)
+- [ ] P1 Quality module (blur, exposure, aesthetic) → feeds keep-best score
+- [ ] P0 `search_doc` builder (captions, tags, OCR, filename, place, people)
+- [ ] P0 Hybrid search: vector + full-text + RRF + filters + confidence floor
+- [ ] P0 Match reasons in results ("why this result")
+- [ ] P0 Search by image / "more like this"
+- [ ] P0 Embedding-based near-duplicate confirmation + similar images
+- [ ] P0 Viewer overlays (objects), provenance chips, inline caption/tag edit (source = human, locked)
+- [ ] P1 Saved searches + smart albums
+- [ ] P0 Benchmark Malay captions and Malay queries; decide on query translation (PRD open question 3)
+- [ ] P0 `v0.2.0`
+
+## Phase 3: Organisation features
+
+- [ ] P0 OCR module (PaddleOCR + Tesseract `msa+eng`), text boxes, overlay, "has text" filter
+- [ ] P0 Roles (Admin, Curator, Contributor, Viewer) + album permissions
+- [ ] P0 Bulk bar: tag, album, re-run AI, compression mode, delete, export
+- [ ] P0 Export: files + XMP sidecars + CSV manifest; Dublin Core; BagIt
+- [ ] P0 REST API `/api/v1` complete + API keys with scopes + OpenAPI docs
+- [ ] P0 Webhooks (HMAC signed, retries, delivery log)
+- [ ] P0 Re-index control: by module / model version / album / search, dry run with estimate
+- [ ] P1 Compare old vs new AI results before switching models
+- [ ] P0 Audit log page (filter by user, action, date; export CSV)
+- [ ] P0 **Chat with the archive** (LLM tool calling → search; local or Claude provider)
+- [ ] P0 **MCP server** (`search_assets`, `get_asset`, `similar_assets`, `list_albums`, `add_tags`, `create_album`, `start_export`)
+- [ ] P0 **Custom concepts** (few-shot trainer UI, logistic regression on embeddings, preview, apply)
+- [ ] P1 Event detection + AI summaries; Events page
+- [ ] P1 Share links (expiry, password, watermark)
+- [ ] P1 OIDC SSO
+- [ ] P0 `v0.3.0`
+
+## Phase 4: Faces & privacy
+
+- [ ] P0 Face module (opt-in): YuNet + SFace, HDBSCAN clustering
+- [ ] P0 People page: name, merge, split, hide, "Who is this?"
+- [ ] P0 Face filter in search; face overlays in viewer
+- [ ] P0 Turning the module off offers full face-data deletion
+- [ ] P1 InsightFace as optional provider with non-commercial licence warning
+- [ ] P1 Sensitive data detection: Malaysian IC regex on OCR, number plates, minors (opt-in)
+- [ ] P1 Redaction on export / share (auto-blur)
+- [ ] P1 Storage tiering: originals to cold S3 bucket
+- [ ] P0 `v0.4.0`
+
+## Phase 5: Extras
+
+- [ ] P2 Restoration derivatives: upscale (Real-ESRGAN), denoise, colourise, deskew
+- [ ] P2 Split flatbed scans into separate photos
+- [ ] P2 C2PA Content Credentials read + "likely AI-generated" flag
+- [ ] P2 Auto PDF report for a period / event / album
+- [ ] P2 Video support (keyframes, captions, transcripts)
+- [ ] P2 Active learning from human corrections
+
+## Open-source launch checklist
+
+- [ ] Docs site (MkDocs Material): install, user guide, admin guide, API, writing an analyzer
+- [ ] `docs/models.md`: every model, licence, size, VRAM, speed
+- [ ] Demo dataset (CC0) + hosted demo (decide)
+- [ ] Issue / PR templates, labels (`good first issue`, `module:ocr`, …)
+- [ ] Announcement: README GIF, comparison table vs Immich/PhotoPrism (honest), blog post in EN + BM

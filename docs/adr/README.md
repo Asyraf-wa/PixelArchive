@@ -1,0 +1,12 @@
+# Architecture Decision Records
+
+Short notes on decisions that are expensive to reverse. Copy `0000-template.md`, take the next number, keep it under a page. Status: Proposed → Accepted → (Superseded by NNNN).
+
+| # | Title | Status |
+|---|---|---|
+| [0001](0001-database-job-queue.md) | Database-backed job queue | Accepted |
+| [0002](0002-postgres-pgvector-sqlite-lite.md) | PostgreSQL + pgvector, SQLite for lite mode | Accepted |
+| [0003](0003-server-rendered-htmx-ui.md) | Server-rendered HTMX UI without a build step | Accepted |
+| [0004](0004-jpeg-xl-archival-format.md) | JPEG XL lossless as the default archival format | Accepted |
+| [0005](0005-permissive-model-licences.md) | Permissively licensed models by default | Accepted |
+| [0006](0006-append-only-ai-results.md) | Versioned, append-only AI results | Accepted |

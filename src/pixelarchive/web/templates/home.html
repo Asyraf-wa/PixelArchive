@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-accent="green">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PixelArchive</title>
+  <link rel="stylesheet" href="{{ url_for('static', path='css/tokens.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', path='css/app.css') }}">
+</head>
+<body>
+  <main class="placeholder">
+    <div class="card">
+      <p class="brand"><span class="mark">&lt;/&gt;</span> PIXELARCHIVE</p>
+      <h1>PixelArchive is running</h1>
+      <p class="muted">Version {{ version }} · Phase 0 scaffold. The library UI arrives in Phase 1.</p>
+      <p><a class="btn" href="/api/docs">API docs</a> <a class="btn btn-outline" href="/api/v1/health">Health</a></p>
+    </div>
+  </main>
+</body>
+</html>

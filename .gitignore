@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+dist/
+build/
+*.egg-info/
+
+# Local config and data: never commit real settings, user images or model weights
+.env
+pixelarchive.toml
+data/
+library/
+*.db
+*.db-journal
+models/
+*.safetensors
+*.onnx
+*.pt
+
+# Editors / OS
+.idea/
+.vscode/
+.DS_Store

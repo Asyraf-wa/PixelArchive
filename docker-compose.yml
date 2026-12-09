@@ -1,0 +1,80 @@
+# Local development stack.
+#   docker compose up --build          core: db + migrate + app + worker
+#   docker compose --profile ai up     also the GPU worker (Phase 2+, needs NVIDIA Container Toolkit)
+#   docker compose run --rm app pytest
+name: pixelarchive
+
+x-app: &app
+  build:
+    context: .
+    dockerfile: deploy/Dockerfile
+    target: dev
+  image: pixelarchive:dev
+  env_file:
+    - path: .env
+      required: false
+  environment:
+    PIXELARCHIVE_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-pixelarchive}:${POSTGRES_PASSWORD:-pixelarchive}@db:5432/${POSTGRES_DB:-pixelarchive}
+    PIXELARCHIVE_LIBRARY_PATH: /data
+    PIXELARCHIVE_TEST_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-pixelarchive}:${POSTGRES_PASSWORD:-pixelarchive}@db:5432/${POSTGRES_DB:-pixelarchive}_test
+  volumes:
+    - ./src:/app/src
+    - ./tests:/app/tests
+    - ./scripts:/app/scripts
+    - ./alembic.ini:/app/alembic.ini
+    - library:/data
+
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-pixelarchive}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-pixelarchive}
+      POSTGRES_DB: ${POSTGRES_DB:-pixelarchive}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./deploy/initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    <<: *app
+    command: ["pixelarchive", "db", "upgrade"]
+    depends_on:
+      db: { condition: service_healthy }
+    restart: "no"
+
+  app:
+    <<: *app
+    command: ["pixelarchive", "serve", "--host", "0.0.0.0", "--port", "8070", "--reload"]
+    ports:
+      - "${PIXELARCHIVE_PORT:-8070}:8070"
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  worker:
+    <<: *app
+    command: ["pixelarchive", "worker", "--queue", "cpu,io"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  gpu-worker:
+    <<: *app
+    profiles: [ai]
+    command: ["pixelarchive", "worker", "--queue", "gpu"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+volumes:
+  db-data:
+  library:

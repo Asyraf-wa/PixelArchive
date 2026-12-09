@@ -1,0 +1,74 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - run: uv sync --frozen --all-extras
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy
+
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_USER: pixelarchive
+          POSTGRES_PASSWORD: pixelarchive
+          POSTGRES_DB: pixelarchive_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U pixelarchive" --health-interval 3s --health-timeout 3s --health-retries 20
+    env:
+      # Runs every DB test twice: on SQLite and on PostgreSQL.
+      PIXELARCHIVE_TEST_DATABASE_URL: postgresql+psycopg://pixelarchive:pixelarchive@localhost:5432/pixelarchive_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - run: uv sync --frozen --all-extras
+      - run: uv run pytest -m "not gpu" --cov --cov-report=term-missing
+
+  licences:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - run: uv sync --frozen --no-dev --all-extras
+      - run: uv run --no-sync python scripts/check_licences.py
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: deploy/Dockerfile
+          target: runtime
+          push: false
+          tags: pixelarchive:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
