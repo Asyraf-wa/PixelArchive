@@ -1,15 +1,14 @@
-# Translations template for PixelArchive.
+# Translations template for PROJECT.
 # Copyright (C) 2026 ORGANIZATION
-# This file is distributed under the same license as the PixelArchive
-# project.
+# This file is distributed under the same license as the PROJECT project.
 # FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
 #
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: PixelArchive VERSION\n"
+"Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-09 07:16+0000\n"
+"POT-Creation-Date: 2026-12-09 07:43+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -57,6 +56,12 @@ msgstr[0] ""
 msgstr[1] ""
 
 #, python-format
+msgid "%(num)s photo added to %(album)s."
+msgid_plural "%(num)s photos added to %(album)s."
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
 msgid "%(num)s photo by month"
 msgid_plural "%(num)s photos by month"
 msgstr[0] ""
@@ -93,6 +98,12 @@ msgstr[0] ""
 msgstr[1] ""
 
 #, python-format
+msgid "%(num)s photo removed from the album."
+msgid_plural "%(num)s photos removed from the album."
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
 msgid ""
 "%(num)s photo removed from the library. Nothing is deleted: open one to "
 "restore it."
@@ -115,6 +126,10 @@ msgstr[0] ""
 msgstr[1] ""
 
 #, python-format
+msgid "%(num)s selected"
+msgstr ""
+
+#, python-format
 msgid "%(num)s similar photo"
 msgid_plural "%(num)s similar photos"
 msgstr[0] ""
@@ -124,16 +139,70 @@ msgstr[1] ""
 msgid "%(pct)s smaller than the originals"
 msgstr ""
 
+msgid "1 selected"
+msgstr ""
+
 msgid "API"
+msgstr ""
+
+msgid "Account"
+msgstr ""
+
+#, python-format
+msgid ""
+"Account created for %(email)s. Give them the password in person or by "
+"phone."
+msgstr ""
+
+msgid "Account deactivated."
+msgstr ""
+
+msgid "Account reactivated."
+msgstr ""
+
+msgid "Accounts"
 msgstr ""
 
 msgid "Actions"
 msgstr ""
 
+msgid "Active"
+msgstr ""
+
 msgid "Active filters"
 msgstr ""
 
+msgid "Add"
+msgstr ""
+
+msgid "Add a user"
+msgstr ""
+
+msgid "Add to album"
+msgstr ""
+
+msgid "Add user"
+msgstr ""
+
 msgid "Added"
+msgstr ""
+
+msgid "Admin"
+msgstr ""
+
+msgid "Album"
+msgstr ""
+
+msgid "Album created. Select photos in the grid to add them."
+msgstr ""
+
+msgid "Album deleted. Its photos are still in the library."
+msgstr ""
+
+msgid "Album saved."
+msgstr ""
+
+msgid "Albums"
 msgstr ""
 
 msgid "All"
@@ -192,10 +261,25 @@ msgstr ""
 msgid "Change or clear the filters."
 msgstr ""
 
+msgid "Change password"
+msgstr ""
+
 msgid "Checksum failed"
 msgstr ""
 
+msgid "Choose an album or type a name for a new one."
+msgstr ""
+
+msgid "Choose an album…"
+msgstr ""
+
+msgid "Choose at least one photo."
+msgstr ""
+
 msgid "Choose files"
+msgstr ""
+
+msgid "City"
 msgstr ""
 
 msgid "Clear"
@@ -207,16 +291,31 @@ msgstr ""
 msgid "Clear filters"
 msgstr ""
 
+msgid "Clear selection"
+msgstr ""
+
 msgid "Collection"
 msgstr ""
 
 msgid "Collections appear here once they hold photos."
 msgstr ""
 
+msgid "Contributor"
+msgstr ""
+
 msgid "Copyright"
 msgstr ""
 
+msgid "Country"
+msgstr ""
+
 msgid "Create account"
+msgstr ""
+
+msgid "Create album"
+msgstr ""
+
+msgid "Create an album, then select photos in the grid and choose Add to album."
 msgstr ""
 
 msgid "Create the first account. It becomes the admin."
@@ -228,6 +327,12 @@ msgstr ""
 msgid "Curate"
 msgstr ""
 
+msgid "Curator"
+msgstr ""
+
+msgid "Current password"
+msgstr ""
+
 msgid "Dark"
 msgstr ""
 
@@ -235,6 +340,25 @@ msgid "Date source"
 msgstr ""
 
 msgid "Date unknown"
+msgstr ""
+
+msgid "Deactivate"
+msgstr ""
+
+#, python-format
+msgid ""
+"Deactivate %(name)s? They can no longer sign in. Their photos and history"
+" stay."
+msgstr ""
+
+msgid "Deactivated"
+msgstr ""
+
+msgid "Delete album"
+msgstr ""
+
+#, python-format
+msgid "Delete the album %(name)s? Its photos stay in the library."
 msgstr ""
 
 msgid "Description"
@@ -250,6 +374,9 @@ msgid "Duplicates"
 msgstr ""
 
 msgid "Earliest date"
+msgstr ""
+
+msgid "Edit album"
 msgstr ""
 
 msgid "Email"
@@ -290,6 +417,12 @@ msgstr ""
 msgid "Filters"
 msgstr ""
 
+msgid "First password"
+msgstr ""
+
+msgid "Fit to screen"
+msgstr ""
+
 msgid "Footer"
 msgstr ""
 
@@ -302,6 +435,9 @@ msgstr ""
 msgid "Full screen"
 msgstr ""
 
+msgid "Give the album a name."
+msgstr ""
+
 msgid "Go back"
 msgstr ""
 
@@ -312,6 +448,11 @@ msgid "Go to…"
 msgstr ""
 
 msgid "Grid"
+msgstr ""
+
+msgid ""
+"Hand-picked sets of photos. A photo can be in many albums; deleting an "
+"album keeps its photos."
 msgstr ""
 
 msgid "Has camera details"
@@ -437,13 +578,36 @@ msgid ""
 "from the trash."
 msgstr ""
 
+msgid ""
+"Move the selected photos to the trash? You can restore them from the "
+"trash."
+msgstr ""
+
 msgid "Move to trash"
+msgstr ""
+
+msgid "Name"
+msgstr ""
+
+msgid "New album"
+msgstr ""
+
+msgid "New album name"
+msgstr ""
+
+msgid "New album…"
+msgstr ""
+
+msgid "New password"
 msgstr ""
 
 msgid "Newer photo"
 msgstr ""
 
 msgid "No account with that email."
+msgstr ""
+
+msgid "No albums yet"
 msgstr ""
 
 msgid "No collection"
@@ -483,6 +647,9 @@ msgid "None (keep originals, archival compression)"
 msgstr ""
 
 msgid "Not allowed"
+msgstr ""
+
+msgid "Not in any album."
 msgstr ""
 
 msgid "Nothing compressed yet"
@@ -539,6 +706,9 @@ msgstr ""
 msgid "Password"
 msgstr ""
 
+msgid "Password changed."
+msgstr ""
+
 msgid "Photo"
 msgstr ""
 
@@ -546,6 +716,10 @@ msgid "Photo information"
 msgstr ""
 
 msgid "Photo restored to the library."
+msgstr ""
+
+#, python-format
+msgid "Photo taken: %(name)s"
 msgstr ""
 
 msgid "Photos"
@@ -568,6 +742,9 @@ msgstr ""
 msgid "Queued"
 msgstr ""
 
+msgid "Reactivate"
+msgstr ""
+
 msgid "Rebuilds the original byte for byte"
 msgstr ""
 
@@ -580,10 +757,16 @@ msgstr ""
 msgid "Remove filter"
 msgstr ""
 
+msgid "Remove from album"
+msgstr ""
+
 msgid "Removed"
 msgstr ""
 
 msgid "Removed, rebuilds exactly"
+msgstr ""
+
+msgid "Repeat new password"
 msgstr ""
 
 msgid "Restore"
@@ -604,10 +787,23 @@ msgstr ""
 msgid "Retrying"
 msgstr ""
 
+msgid "Role"
+msgstr ""
+
+msgid "Role changed."
+msgstr ""
+
+#, python-format
+msgid "Role for %(name)s"
+msgstr ""
+
 msgid "Running"
 msgstr ""
 
 msgid "Same pixels as the original"
+msgstr ""
+
+msgid "Save"
 msgstr ""
 
 msgid "Saved"
@@ -628,10 +824,19 @@ msgstr ""
 msgid "See jobs"
 msgstr ""
 
+#, python-format
+msgid "Select %(name)s"
+msgstr ""
+
 msgid "Select a column heading to sort."
 msgstr ""
 
 msgid "Self-hosted image archive"
+msgstr ""
+
+msgid ""
+"Set a first password and give it to them in person. They can change it "
+"under Account."
 msgstr ""
 
 msgid "Set up"
@@ -688,12 +893,21 @@ msgstr ""
 msgid "System"
 msgstr ""
 
+msgid "Take a photo"
+msgstr ""
+
 msgid "That email is already registered."
+msgstr ""
+
+msgid "The archive needs at least one active admin."
 msgstr ""
 
 msgid ""
 "The collection decides how photos are compressed and whether originals go"
 " to trash."
+msgstr ""
+
+msgid "The new passwords do not match."
 msgstr ""
 
 msgid "The page you are looking for does not exist or has been moved."
@@ -765,10 +979,21 @@ msgstr ""
 msgid "Use at least 10 characters."
 msgstr ""
 
+msgid "Users"
+msgstr ""
+
 msgid "Version"
 msgstr ""
 
 msgid "View"
+msgstr ""
+
+msgid "Viewer"
+msgstr ""
+
+msgid ""
+"Viewers browse. Contributors also upload and make albums. Curators also "
+"review duplicates and move photos to the trash. Admins also manage users."
 msgstr ""
 
 msgid "Viewing copies (AVIF)"
@@ -790,16 +1015,40 @@ msgstr ""
 msgid "Wrong email or password."
 msgstr ""
 
+msgid "XMP sidecar"
+msgstr ""
+
 msgid "Year"
 msgstr ""
 
+msgid "You"
+msgstr ""
+
+msgid "You cannot deactivate your own account."
+msgstr ""
+
 msgid "Your archive is ready. Upload your first photos."
+msgstr ""
+
+msgid "Your current password is not correct."
 msgstr ""
 
 msgid "Your name"
 msgstr ""
 
 msgid "Your photos are being processed"
+msgstr ""
+
+msgid "Zoom"
+msgstr ""
+
+msgid "Zoom in"
+msgstr ""
+
+msgid "Zoom out"
+msgstr ""
+
+msgid "optional"
 msgstr ""
 
 msgid "or drag them here"

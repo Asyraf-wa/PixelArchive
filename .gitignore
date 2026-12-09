@@ -14,7 +14,7 @@ build/
 # Local config and data: never commit real settings, user images or model weights
 .env
 pixelarchive.toml
-data/
+/data/
 library/
 *.db
 *.db-journal

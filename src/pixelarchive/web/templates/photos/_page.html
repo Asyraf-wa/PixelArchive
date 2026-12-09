@@ -8,7 +8,8 @@
             {% set ts = a.file("thumb_s") %}
             {% set tm = a.file("thumb_m") %}
             {% set ratio = (ts.width / ts.height) if ts and ts.height else ((a.width / a.height) if a.height else 1) %}
-            <a class="pa-tile" href="/photos/{{ a.id }}{{ f.qs() }}" style="--r: {{ '%.4f'|format(ratio) }}" data-tile>
+            <div class="pa-cell" style="--r: {{ '%.4f'|format(ratio) }}">
+            <a class="pa-tile" href="/photos/{{ a.id }}{{ f.qs() }}" data-tile>
                 <i aria-hidden="true"></i>
                 {% if ts %}
                 <img src="/media/{{ a.id }}/thumb_s" {% if tm %}srcset="/media/{{ a.id }}/thumb_s {{ ts.width }}w, /media/{{ a.id }}/thumb_m {{ tm.width }}w" sizes="{{ (ratio * 240)|int }}px"{% endif %}
@@ -24,6 +25,13 @@
                     </span>
                 </span>
             </a>
+            {% if selectable %}
+            <label class="pa-check">
+                <input type="checkbox" form="bulk" name="ids" value="{{ a.id }}" data-select>
+                <span class="sr-only">{{ _("Select %(name)s", name=a.original_filename) }}</span>
+            </label>
+            {% endif %}
+            </div>
         {% endfor %}
     </div>
 {% endfor %}

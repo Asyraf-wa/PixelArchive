@@ -87,7 +87,8 @@ def test_ingest_process_compress(
     assert a.meta.camera_model == "EOS R6"
     assert a.meta.gps_lat == pytest.approx(3.139)
     roles = {f.role for f in a.files}
-    assert roles == {"original", "archival", "thumb_s", "thumb_m", "access"}
+    assert roles == {"original", "archival", "thumb_s", "thumb_m", "access", "xmp"}
+    assert a.meta.city == "Kuala Lumpur"
     archival = a.file(FileRole.ARCHIVAL)
     assert archival is not None
     assert archival.exactness == "bytes"
@@ -237,7 +238,7 @@ def test_fixity_detects_corruption(
     worker.run_until_idle()
     with session_scope(session_factory) as s:
         report = check_due(s, storage, settings)
-    assert report.checked == 5
+    assert report.checked == 6  # original, archival, three renditions, XMP sidecar
     assert report.failed == []
     with session_scope(session_factory) as s:
         assert check_due(s, storage, settings).checked == 0  # all recently verified

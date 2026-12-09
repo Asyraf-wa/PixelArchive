@@ -15,6 +15,7 @@ from pixelarchive.api import health
 from pixelarchive.app_state import AppState
 from pixelarchive.i18n import LOCALES, current_locale, pick_locale
 from pixelarchive.i18n import gettext as _
+from pixelarchive.jobs.embedded import start_embedded_worker
 from pixelarchive.logs import configure_logging
 from pixelarchive.web import media as web_media
 from pixelarchive.web import routes as web_routes
@@ -39,8 +40,13 @@ def create_app(state: AppState | None = None) -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-        yield
-        state.engine.dispose()
+        embedded = start_embedded_worker(state) if settings.embedded_worker else None
+        try:
+            yield
+        finally:
+            if embedded is not None:
+                embedded.stop()
+            state.engine.dispose()
 
     app = FastAPI(
         title="PixelArchive",

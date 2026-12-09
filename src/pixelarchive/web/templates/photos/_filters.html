@@ -3,7 +3,7 @@
 {%- if o == "landscape" %}{{ _("Landscape") }}{% elif o == "portrait" %}{{ _("Portrait") }}{% else %}{{ _("Square") }}{% endif -%}
 {%- endmacro %}
 
-{% macro chips(f, base, collection_names={}) -%}
+{% macro chips(f, base, collection_names={}, album_name=none) -%}
 {#- (icon or "", text, field). Text is escaped: camera and collection names come from users and EXIF. -#}
 {% set items = [] %}
 {% if f.trash %}{% set _x = items.append(("trash", _("Trash"), "trash")) %}{% endif %}
@@ -16,8 +16,11 @@
 {% if f.min_mp %}{% set _x = items.append(("", "≥ " ~ ('%g'|format(f.min_mp)) ~ " MP", "min_mp")) %}{% endif %}
 {% if f.format %}{% set _x = items.append(("file", f.format|upper, "format")) %}{% endif %}
 {% if f.collection %}{% set _x = items.append(("folder", collection_names.get(f.collection|string, _("Collection")), "collection")) %}{% endif %}
+{% if f.album %}{% set _x = items.append(("images", album_name or _("Album"), "album")) %}{% endif %}
 {% if f.gps is true %}{% set _x = items.append(("map-pin", _("Has location"), "gps")) %}{% endif %}
 {% if f.gps is false %}{% set _x = items.append(("", _("No location"), "gps")) %}{% endif %}
+{% if f.country %}{% set _x = items.append(("globe", f.country, "country")) %}{% endif %}
+{% if f.city %}{% set _x = items.append(("map-pin", f.city, "city")) %}{% endif %}
 {% if f.bbox %}{% set _x = items.append(("map-pin", _("Map area"), "bbox")) %}{% endif %}
 {% if items %}
 <ul class="pa-chips" aria-label="{{ _('Active filters') }}">
@@ -94,6 +97,22 @@
             <select class="input" id="flt-collection" name="collection">
                 <option value="">{{ _("Any") }}</option>
                 {% for cid, name, n in facets.collections %}<option value="{{ cid }}" {% if f.collection == cid %}selected{% endif %}>{{ name }} ({{ n }})</option>{% endfor %}
+            </select>
+        </div>
+        {% endif %}
+        {% if facets.countries %}
+        <div class="field">
+            <label class="label" for="flt-country">{{ _("Country") }}</label>
+            <select class="input" id="flt-country" name="country">
+                <option value="">{{ _("Any") }}</option>
+                {% for c, n in facets.countries %}<option value="{{ c }}" {% if f.country == c %}selected{% endif %}>{{ c }} ({{ n }})</option>{% endfor %}
+            </select>
+        </div>
+        <div class="field">
+            <label class="label" for="flt-city">{{ _("City") }}</label>
+            <select class="input" id="flt-city" name="city">
+                <option value="">{{ _("Any") }}</option>
+                {% for c, n in facets.cities %}<option value="{{ c }}" {% if f.city == c %}selected{% endif %}>{{ c }} ({{ n }})</option>{% endfor %}
             </select>
         </div>
         {% endif %}

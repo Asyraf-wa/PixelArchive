@@ -1,0 +1,46 @@
+{% extends "layout.html" %}
+{% from "_macros.html" import page_header, empty_state %}
+{% block title %}{{ _("Albums") }}{% endblock %}
+{% block content_class %} content-wide{% endblock %}
+{% set crumbs = [(_("Library"), "/photos"), (_("Albums"), None)] %}
+{% block content %}
+{% call page_header(_("Albums"), _("Hand-picked sets of photos. A photo can be in many albums; deleting an album keeps its photos.")) %}
+    {% if can("contributor") and albums %}<a class="btn btn-primary" href="#new-album">{{ icon("plus") }} {{ _("New album") }}</a>{% endif %}
+{% endcall %}
+
+{% if not albums %}
+    {% call empty_state("images", _("No albums yet"), _("Create an album, then select photos in the grid and choose Add to album.")) %}{% endcall %}
+{% else %}
+<ul class="pa-albums" role="list">
+    {% for a in albums %}
+    <li>
+        <a class="pa-album" href="/photos?album={{ a.album.id }}">
+            <span class="pa-album-cover">
+                {% if a.cover %}<img src="/media/{{ a.cover }}/thumb_m" alt="" loading="lazy">{% else %}{{ icon("images") }}{% endif %}
+            </span>
+            <span class="pa-album-name">{{ a.album.name }}</span>
+            <span class="small muted">{{ ngettext("%(num)s photo", "%(num)s photos", a.count) }}</span>
+        </a>
+    </li>
+    {% endfor %}
+</ul>
+{% endif %}
+
+{% if can("contributor") %}
+<section class="card pa-narrow" id="new-album" aria-labelledby="new-album-title">
+    <div class="card-header"><h2 class="card-title" id="new-album-title">{{ _("New album") }}</h2></div>
+    <form class="card-body stack" method="post" action="/albums">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+        <div class="field">
+            <label class="label" for="album-name">{{ _("Name") }}</label>
+            <input class="input" id="album-name" name="name" required maxlength="200" autocomplete="off">
+        </div>
+        <div class="field">
+            <label class="label" for="album-description">{{ _("Description") }} <span class="muted">({{ _("optional") }})</span></label>
+            <textarea class="textarea" id="album-description" name="description" rows="2"></textarea>
+        </div>
+        <div><button class="btn btn-primary" type="submit">{{ icon("plus") }} {{ _("Create album") }}</button></div>
+    </form>
+</section>
+{% endif %}
+{% endblock %}

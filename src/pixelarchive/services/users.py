@@ -82,3 +82,74 @@ def set_password(s: Session, email: str, password: str, *, actor: str) -> User:
 
 def list_users(s: Session) -> list[User]:
     return list(s.scalars(select(User).order_by(User.created_at)))
+
+
+def _verify(user: User, password: str) -> bool:
+    if not user.password_hash:
+        return False
+    try:
+        return bool(_hasher.verify(user.password_hash, password))
+    except (VerificationError, InvalidHashError):
+        return False
+
+
+def change_password(s: Session, user: User, current: str, new: str) -> None:
+    """A signed-in user changing their own password; the current one is required."""
+    if not _verify(user, current):
+        raise ValueError(N_("Your current password is not correct."))
+    if len(new) < MIN_PASSWORD:
+        raise ValueError(N_("Use at least 10 characters."))
+    user.password_hash = _hasher.hash(new)
+    audit.record(
+        s, actor=f"user:{user.id}", action="user.password", entity="user", entity_id=user.id
+    )
+
+
+def _active_admins(s: Session) -> int:
+    q = select(func.count()).where(User.role == Role.ADMIN, User.is_active.is_(True))
+    return int(s.scalar(q) or 0)
+
+
+def _keeps_an_admin(s: Session, target: User) -> None:
+    if target.role == Role.ADMIN and target.is_active and _active_admins(s) <= 1:
+        raise ValueError(N_("The archive needs at least one active admin."))
+
+
+def set_role(s: Session, target: User, role: Role, *, actor: str) -> None:
+    if target.role == role:
+        return
+    if role != Role.ADMIN:
+        _keeps_an_admin(s, target)
+    before = target.role
+    target.role = role
+    audit.record(
+        s,
+        actor=actor,
+        action="user.role",
+        entity="user",
+        entity_id=target.id,
+        before={"role": before},
+        after={"role": role},
+    )
+
+
+def set_active(s: Session, target: User, active: bool, *, actor: str, by: User) -> None:
+    if target.is_active == active:
+        return
+    if not active:
+        if target.id == by.id:
+            raise ValueError(N_("You cannot deactivate your own account."))
+        _keeps_an_admin(s, target)
+    target.is_active = active
+    audit.record(
+        s,
+        actor=actor,
+        action="user.activate" if active else "user.deactivate",
+        entity="user",
+        entity_id=target.id,
+    )
+
+
+def find_user(s: Session, user_id: uuid.UUID) -> User | None:
+    """Any account, active or not (for the admin page)."""
+    return s.get(User, user_id)

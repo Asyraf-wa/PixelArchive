@@ -213,3 +213,238 @@
     };
     start();
 })();
+
+/* ---- Grid selection: tick boxes, Space on a focused tile, Shift+click for a range.
+   While anything is selected, a plain click on a tile toggles it instead of opening it. ---- */
+(function () {
+    var form = document.querySelector('[data-bulk]');
+    if (!form) return;
+    var grid = document.querySelector('[data-photo-grid]');
+    var countEl = form.querySelector('[data-bulk-count]');
+    var albumSel = form.querySelector('[data-bulk-album]');
+    var newName = form.querySelector('[data-bulk-new]');
+    var anchor = null;
+
+    var boxes = function () {
+        return Array.prototype.slice.call(document.querySelectorAll('[data-select]'));
+    };
+    var checked = function () { return boxes().filter(function (b) { return b.checked; }); };
+    var update = function () {
+        var n = checked().length;
+        form.hidden = n === 0;
+        grid.classList.toggle('is-selecting', n > 0);
+        countEl.textContent = n === 1 ? countEl.dataset.one : countEl.dataset.many.replace('{n}', n);
+    };
+    var boxOf = function (tile) {
+        var cell = tile.closest('.pa-cell');
+        return cell && cell.querySelector('[data-select]');
+    };
+    var range = function (to, value) {
+        var all = boxes();
+        var a = all.indexOf(anchor), b = all.indexOf(to);
+        if (a < 0) { to.checked = value; return; }
+        all.slice(Math.min(a, b), Math.max(a, b) + 1).forEach(function (x) { x.checked = value; });
+    };
+
+    document.addEventListener('change', function (ev) {
+        if (!ev.target.matches('[data-select]')) return;
+        anchor = ev.target;
+        update();
+    });
+    document.addEventListener('click', function (ev) {
+        var box = ev.target.closest('[data-select]');
+        if (box && ev.shiftKey && anchor && anchor !== box) {
+            range(box, box.checked);  // the click already flipped this box
+            update();
+            return;
+        }
+        var tile = ev.target.closest('[data-tile]');
+        if (!tile || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+        var tbox = boxOf(tile);
+        if (!tbox || (!ev.shiftKey && checked().length === 0)) return;
+        ev.preventDefault();
+        if (ev.shiftKey && anchor) { range(tbox, true); } else { tbox.checked = !tbox.checked; }
+        anchor = tbox;
+        update();
+    });
+    document.addEventListener('keydown', function (ev) {
+        if (ev.key !== ' ' || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+        var tile = document.activeElement && document.activeElement.closest('[data-tile]');
+        var tbox = tile && boxOf(tile);
+        if (!tbox) return;
+        ev.preventDefault();
+        if (ev.shiftKey && anchor) { range(tbox, true); } else { tbox.checked = !tbox.checked; }
+        anchor = tbox;
+        update();
+    });
+    form.querySelector('[data-bulk-clear]').addEventListener('click', function () {
+        boxes().forEach(function (b) { b.checked = false; });
+        anchor = null;
+        update();
+    });
+    albumSel.addEventListener('change', function () {
+        var isNew = albumSel.value === 'new';
+        newName.hidden = !isNew;
+        newName.required = isNew;
+        if (isNew) newName.focus(); else newName.value = '';
+    });
+    form.addEventListener('submit', function (ev) {
+        // "Add to album" needs a target; the other buttons (remove, trash) do not.
+        var adding = !ev.submitter || !ev.submitter.hasAttribute('formaction');
+        if (adding && !albumSel.value) { ev.preventDefault(); albumSel.focus(); }
+        if (albumSel.value === 'new') albumSel.value = '';
+        if (!adding) newName.required = false;
+    });
+    document.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape' && checked().length && !document.querySelector('dialog[open]')) {
+            form.querySelector('[data-bulk-clear]').click();
+        }
+    });
+    update();  // the browser may restore ticked boxes on back navigation
+})();
+
+/* ---- Viewer zoom: wheel (at the cursor), pinch, drag to pan, double-click, +/−/0 keys;
+   F or the button for full screen. Zoom is a CSS transform on the viewing copy. ---- */
+(function () {
+    var img = document.querySelector('[data-zoom-img]');
+    if (!img) return;
+    var stage = img.closest('.pa-stage');
+    var bar = stage.querySelector('[data-zoom]');
+    var levelEl = bar.querySelector('[data-zoom-level]');
+    var fsBtn = bar.querySelector('[data-fullscreen]');
+    var MIN = 1, MAX = 8;
+    var z = 1, x = 0, y = 0;
+    var pointers = new Map();
+    var pinch = null, drag = null;
+
+    var clamp = function () {
+        z = Math.min(MAX, Math.max(MIN, z));
+        // Keep the photo covering the stage: no panning past its edges.
+        var maxX = (img.offsetWidth * (z - 1)) / 2;
+        var maxY = (img.offsetHeight * (z - 1)) / 2;
+        x = Math.min(maxX, Math.max(-maxX, x));
+        y = Math.min(maxY, Math.max(-maxY, y));
+    };
+    var apply = function () {
+        clamp();
+        img.style.transform = z === 1 ? '' : 'translate(' + x + 'px,' + y + 'px) scale(' + z + ')';
+        stage.classList.toggle('is-zoomed', z > 1);
+        levelEl.textContent = Math.round(z * 100) + '%';
+    };
+    // Zoom by `factor` keeping the point (cx, cy), relative to the image centre, still.
+    var zoomAt = function (factor, cx, cy) {
+        var nz = Math.min(MAX, Math.max(MIN, z * factor));
+        var k = nz / z;
+        x = cx - (cx - x) * k;
+        y = cy - (cy - y) * k;
+        z = nz;
+        apply();
+    };
+    var centreOffset = function (clientX, clientY) {
+        var r = stage.getBoundingClientRect();
+        return [clientX - (r.left + r.width / 2), clientY - (r.top + r.height / 2)];
+    };
+    var reset = function () { z = 1; x = 0; y = 0; apply(); };
+
+    stage.addEventListener('wheel', function (ev) {
+        ev.preventDefault();
+        var c = centreOffset(ev.clientX, ev.clientY);
+        zoomAt(Math.exp(-ev.deltaY * 0.002), c[0], c[1]);
+    }, { passive: false });
+    img.addEventListener('dblclick', function (ev) {
+        if (z > 1) { reset(); return; }
+        var c = centreOffset(ev.clientX, ev.clientY);
+        zoomAt(2.5, c[0], c[1]);
+    });
+    img.addEventListener('pointerdown', function (ev) {
+        pointers.set(ev.pointerId, [ev.clientX, ev.clientY]);
+        img.setPointerCapture(ev.pointerId);
+        if (pointers.size === 2) {
+            var p = Array.from(pointers.values());
+            pinch = { d: Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]), z: z };
+            drag = null;
+        } else if (z > 1) {
+            drag = { sx: ev.clientX, sy: ev.clientY, x: x, y: y };
+        }
+    });
+    img.addEventListener('pointermove', function (ev) {
+        if (!pointers.has(ev.pointerId)) return;
+        pointers.set(ev.pointerId, [ev.clientX, ev.clientY]);
+        if (pinch && pointers.size === 2) {
+            var p = Array.from(pointers.values());
+            var d = Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]);
+            var c = centreOffset((p[0][0] + p[1][0]) / 2, (p[0][1] + p[1][1]) / 2);
+            zoomAt((pinch.z * d) / pinch.d / z, c[0], c[1]);
+        } else if (drag) {
+            x = drag.x + ev.clientX - drag.sx;
+            y = drag.y + ev.clientY - drag.sy;
+            apply();
+        }
+    });
+    var up = function (ev) {
+        pointers.delete(ev.pointerId);
+        if (pointers.size < 2) pinch = null;
+        if (pointers.size === 0) drag = null;
+    };
+    img.addEventListener('pointerup', up);
+    img.addEventListener('pointercancel', up);
+
+    bar.querySelector('[data-zoom-in]').addEventListener('click', function () { zoomAt(1.5, 0, 0); });
+    bar.querySelector('[data-zoom-out]').addEventListener('click', function () { zoomAt(1 / 1.5, 0, 0); });
+    bar.querySelector('[data-zoom-reset]').addEventListener('click', reset);
+
+    var toggleFullscreen = function () {
+        if (document.fullscreenElement) { document.exitFullscreen(); return; }
+        if (stage.requestFullscreen) stage.requestFullscreen();
+    };
+    if (!stage.requestFullscreen) fsBtn.hidden = true;
+    fsBtn.addEventListener('click', toggleFullscreen);
+    document.addEventListener('fullscreenchange', function () {
+        fsBtn.setAttribute('aria-pressed', String(document.fullscreenElement === stage));
+        reset();
+    });
+
+    document.addEventListener('keydown', function (ev) {
+        if (ev.altKey || ev.ctrlKey || ev.metaKey || document.querySelector('dialog[open]')) return;
+        if (ev.target.closest('input, textarea, select, [contenteditable]')) return;
+        if (ev.key === '+' || ev.key === '=') { ev.preventDefault(); zoomAt(1.5, 0, 0); }
+        else if (ev.key === '-' || ev.key === '_') { ev.preventDefault(); zoomAt(1 / 1.5, 0, 0); }
+        else if (ev.key === '0') { ev.preventDefault(); reset(); }
+        else if (ev.key === 'f' || ev.key === 'F') { ev.preventDefault(); toggleFullscreen(); }
+    });
+    // Esc leaves full screen (browser) or resets zoom before it goes back to the grid.
+    document.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape' && z > 1 && !document.fullscreenElement) {
+            ev.stopImmediatePropagation();
+            reset();
+        }
+    }, true);
+    window.addEventListener('resize', apply);
+})();
+
+/* ---- Upload from a phone: the camera button fills a second file input ---- */
+(function () {
+    var form = document.querySelector('[data-upload-form]');
+    if (!form) return;
+    var cam = form.querySelector('[data-camera-input]');
+    var text = form.querySelector('[data-camera-text]');
+    var empty = form.querySelector('[data-upload-empty]');
+    var original = text ? text.textContent : '';
+    if (cam) cam.addEventListener('change', function () {
+        text.textContent = cam.files.length
+            ? text.dataset.taken.replace('{name}', cam.files[0].name) : original;
+        empty.hidden = true;
+    });
+    var hasFiles = function () {
+        return Array.prototype.some.call(form.querySelectorAll('input[type=file]'), function (i) {
+            return i.files && i.files.length > 0;
+        });
+    };
+    // htmx:confirm runs before htmx sends the form; stop it when nothing was chosen.
+    form.addEventListener('htmx:confirm', function (ev) {
+        if (hasFiles()) { empty.hidden = true; return; }
+        ev.preventDefault();
+        empty.hidden = false;
+    });
+    form.addEventListener('htmx:afterRequest', function () { if (text) text.textContent = original; });
+})();

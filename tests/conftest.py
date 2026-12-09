@@ -41,7 +41,7 @@ def settings(tmp_path: Path, db_url: str) -> Settings:
     return Settings(
         library_path=tmp_path / "library",
         database_url=db_url,
-        worker={"poll_interval": 0.01, "backoff_base": 1.0},  # type: ignore[arg-type]
+        worker={"poll_interval": 0.01, "backoff_base": 1.0, "embedded": "off"},  # type: ignore[arg-type]
     )
 
 

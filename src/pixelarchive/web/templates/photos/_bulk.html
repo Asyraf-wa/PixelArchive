@@ -1,0 +1,27 @@
+{#- Bar for the selected photos. Tile checkboxes join this form with form="bulk", so pages
+    loaded later by infinite scroll take part too. -#}
+<form class="pa-bulk" id="bulk" method="post" action="/albums/add" data-bulk hidden aria-labelledby="bulk-count">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <input type="hidden" name="next" value="{{ request.url.path }}{{ f.qs() }}">
+    <span class="strong" id="bulk-count" aria-live="polite" data-bulk-count
+          data-one="{{ _('1 selected') }}" data-many="{{ _('%(num)s selected', num='{n}') }}"></span>
+    <div class="row pa-bulk-actions">
+        <label class="sr-only" for="bulk-album">{{ _("Album") }}</label>
+        <select class="input" id="bulk-album" name="album" data-bulk-album>
+            <option value="">{{ _("Choose an album…") }}</option>
+            {% for a in albums %}{% if not album or a.album.id != album.id %}<option value="{{ a.album.id }}">{{ a.album.name }}</option>{% endif %}{% endfor %}
+            <option value="new">{{ _("New album…") }}</option>
+        </select>
+        <label class="sr-only" for="bulk-new">{{ _("New album name") }}</label>
+        <input class="input" id="bulk-new" name="new_album" maxlength="200" placeholder="{{ _('New album name') }}" hidden data-bulk-new>
+        <button class="btn btn-primary" type="submit">{{ icon("plus") }} {{ _("Add to album") }}</button>
+        {% if album %}
+        <button class="btn btn-outline" type="submit" formaction="/albums/{{ album.id }}/remove">{{ icon("x") }} {{ _("Remove from album") }}</button>
+        {% endif %}
+        {% if can("curator") %}
+        <button class="btn btn-destructive" type="submit" formaction="/photos/trash"
+                data-confirm="{{ _('Move the selected photos to the trash? You can restore them from the trash.') }}">{{ icon("trash") }} {{ _("Move to trash") }}</button>
+        {% endif %}
+        <button class="btn btn-ghost" type="button" data-bulk-clear>{{ _("Clear selection") }}</button>
+    </div>
+</form>

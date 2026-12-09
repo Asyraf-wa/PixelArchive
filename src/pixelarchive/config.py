@@ -36,6 +36,10 @@ class WorkerSettings(BaseModel):
     poll_interval: float = Field(1.0, gt=0, description="Seconds to sleep when the queue is empty")
     backoff_base: float = Field(10.0, gt=0, description="Seconds; doubles each attempt")
     backoff_max: float = Field(3600.0, gt=0)
+    embedded: Literal["auto", "on", "off"] = Field(
+        "auto",
+        description="Run a worker inside `serve`. auto: on for SQLite (lite mode), off otherwise",
+    )
     maintenance_interval: float = Field(
         300.0, gt=0, description="Seconds between scheduler ticks (fixity sweep, trash purge)"
     )
@@ -137,6 +141,11 @@ class Settings(BaseSettings):
     def work_dir(self) -> Path:
         """Scratch space for encoders; on the same disk as the library so moves are cheap."""
         return (self.library_path / "tmp").resolve()
+
+    @property
+    def embedded_worker(self) -> bool:
+        mode = self.worker.embedded
+        return mode == "on" or (mode == "auto" and self.is_sqlite)
 
     @property
     def is_sqlite(self) -> bool:

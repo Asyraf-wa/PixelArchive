@@ -62,6 +62,7 @@ class FileRole(StrEnum):
     THUMB_S = "thumb_s"
     THUMB_M = "thumb_m"
     DERIVATIVE = "derivative"
+    XMP = "xmp"  # sidecar with the asset's metadata, for other tools (Lightroom, digiKam…)
 
 
 class JobStatus(StrEnum):
@@ -125,6 +126,7 @@ class Asset(TimestampMixin, Base):
     phash: Mapped[int | None] = mapped_column(BigInteger, index=True)
     dhash: Mapped[int | None] = mapped_column(BigInteger)
     error: Mapped[str | None] = mapped_column(Text)
+    trashed_at: Mapped[datetime | None] = mapped_column(UTCDateTime, index=True)  # whole asset
     processed_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
     updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow, onupdate=utcnow)
 
@@ -163,6 +165,11 @@ class AssetMetadata(Base):
     description: Mapped[str | None] = mapped_column(Text)
     keywords: Mapped[list[str]] = mapped_column(JSONType, default=list)
     icc_profile: Mapped[str | None] = mapped_column(String(300))
+    # Offline reverse geocoding of gps_lat/gps_lon (media/geocode.py): nearest listed place.
+    country: Mapped[str | None] = mapped_column(String(100), index=True)
+    country_code: Mapped[str | None] = mapped_column(String(2))
+    state: Mapped[str | None] = mapped_column(String(200))
+    city: Mapped[str | None] = mapped_column(String(200), index=True)
     raw: Mapped[dict[str, Any]] = mapped_column(JSONType, default=dict)
     extracted_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
 

@@ -303,3 +303,19 @@ def to_metadata(tags: dict[str, Any], *, default_tz: str = "UTC") -> ImageMetada
         )
     md.icc_profile = _str(_first(tags, "ICC_Profile:ProfileDescription"))
     return md
+
+
+def write_xmp_sidecar(
+    tool: "ExifTool", src: Path, out: Path, extra: dict[str, str | None] | None = None
+) -> Path:
+    """XMP sidecar with `src`'s metadata (EXIF, IPTC, XMP mapped to XMP) plus `extra` tags,
+    e.g. {"XMP-photoshop:City": "Shah Alam"}. Empty values are left out."""
+    out.unlink(missing_ok=True)
+    args = ["-o", str(out), "-tagsFromFile", str(src), "-xmp:all<all"]
+    for tag, value in (extra or {}).items():
+        if value:
+            args.append(f"-{tag}={value}")
+    tool.execute(*args, str(src))
+    if not out.exists():
+        raise MediaError("exiftool wrote no XMP sidecar")
+    return out

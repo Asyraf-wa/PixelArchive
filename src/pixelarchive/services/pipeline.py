@@ -27,11 +27,12 @@ from pixelarchive.db.models import (
 from pixelarchive.jobs import JobContext, PermanentError, enqueue, handler
 from pixelarchive.media import phash as ph
 from pixelarchive.media.compress import Exactness, Outcome
-from pixelarchive.media.metadata import extract_preview, to_metadata
+from pixelarchive.media.metadata import extract_preview, to_metadata, write_xmp_sidecar
 from pixelarchive.media.probe import probe
 from pixelarchive.media.renditions import make_renditions
 from pixelarchive.media.tools import MediaError
 from pixelarchive.services import audit, resources
+from pixelarchive.services.places import place_fields
 from pixelarchive.storage import cas_key, materialize, sha256_file
 from pixelarchive.timeutil import utcnow
 
@@ -115,13 +116,43 @@ def process_asset(ctx: JobContext, payload: dict[str, Any]) -> dict[str, Any]:
                 rkey = cas_key(sha, f".{r.role}.avif")
                 store.put_file(rkey, r.path)
                 stored.append((r, rkey, sha256_file(r.path)))
+            places = place_fields(md.gps_lat, md.gps_lon)
+            xmp = write_xmp_sidecar(
+                resources.exiftool(ctx),
+                src,
+                work / "sidecar.xmp",
+                {
+                    "XMP-photoshop:City": places["city"],
+                    "XMP-photoshop:State": places["state"],
+                    "XMP-photoshop:Country": places["country"],
+                    "XMP-iptcCore:CountryCode": places["country_code"],
+                },
+            )
+            xmp_sha = sha256_file(xmp)
+            xmp_key = cas_key(xmp_sha, ".xmp")  # keyed by content: it changes with metadata
+            store.put_file(xmp_key, xmp)
+            xmp_bytes = xmp.stat().st_size
     except MediaError as e:
         _fail(ctx, asset_id, str(e))
         raise PermanentError(str(e)) from e
 
     with session_scope(ctx.session_factory) as s:
         asset = _load(s, asset_id)
-        s.execute(delete(File).where(File.asset_id == asset.id, File.role.in_(RENDITION_ROLES)))
+        s.execute(
+            delete(File).where(
+                File.asset_id == asset.id, File.role.in_([*RENDITION_ROLES, FileRole.XMP])
+            )
+        )
+        s.add(
+            File(
+                asset_id=asset.id,
+                role=FileRole.XMP,
+                storage_key=xmp_key,
+                format="xmp",
+                bytes=xmp_bytes,
+                sha256=xmp_sha,
+            )
+        )
         for r, rkey, rsha in stored:
             s.add(
                 File(
@@ -140,6 +171,7 @@ def process_asset(ctx: JobContext, payload: dict[str, Any]) -> dict[str, Any]:
             for k, v in asdict(md).items()
             if k not in ("taken_at", "taken_at_source", "orientation")
         }
+        fields.update(places)
         meta = s.get(AssetMetadata, asset.id)
         if meta is None:
             s.add(AssetMetadata(asset_id=asset.id, **fields))
@@ -183,6 +215,7 @@ def compress_asset(ctx: JobContext, payload: dict[str, Any]) -> dict[str, Any]:
         mode = _mode(s, asset)
         collection = s.get(Collection, asset.collection_id) if asset.collection_id else None
         remove = bool(collection and collection.remove_originals)
+        threshold = collection.quality_threshold if collection else None
         original = asset.file(FileRole.ORIGINAL)
         current = asset.file(FileRole.ARCHIVAL)
         if current is not None and (current.details or {}).get("mode") == mode:
@@ -197,7 +230,7 @@ def compress_asset(ctx: JobContext, payload: dict[str, Any]) -> dict[str, Any]:
             info = probe(src, max_pixels=media.max_pixels, max_file_bytes=media.max_file_bytes)
         except MediaError as e:
             raise PermanentError(str(e)) from e
-        result = resources.compressor(ctx).compress(src, info, mode, work)
+        result = resources.compressor(ctx).compress(src, info, mode, work, threshold=threshold)
         out_key = out_sha = None
         if result.outcome is Outcome.COMPRESSED and result.output is not None:
             out_sha = sha256_file(result.output)

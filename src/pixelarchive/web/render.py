@@ -34,6 +34,7 @@ NAV: list[tuple[str, list[tuple[str, str, str, Role]]]] = [
             ("Photos", "/photos", "images", Role.VIEWER),
             ("Timeline", "/timeline", "calendar", Role.VIEWER),
             ("Map", "/map", "map-pin", Role.VIEWER),
+            ("Albums", "/albums", "folder", Role.VIEWER),
             ("Upload", "/upload", "upload", Role.CONTRIBUTOR),
         ],
     ),
@@ -43,6 +44,7 @@ NAV: list[tuple[str, list[tuple[str, str, str, Role]]]] = [
         [
             ("Storage", "/storage", "hard-drive", Role.VIEWER),
             ("Jobs", "/jobs", "activity", Role.VIEWER),
+            ("Users", "/users", "users", Role.ADMIN),
         ],
     ),
 ]
@@ -131,7 +133,8 @@ def render(
         "csrf": auth.csrf_token(request),
         "locale": current_locale.get(),
         "nav": nav_for(user),
-        "path": request.url.path,
+        # An album is shown in the photo grid; mark Albums, not Photos, in the menu.
+        "path": "/albums" if request.query_params.get("album") else request.url.path,
         "flashes": auth.pull_flashes(request),
         "can": (lambda role: user is not None and auth.has_role(user, Role(role))),
     }

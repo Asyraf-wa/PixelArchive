@@ -1,0 +1,86 @@
+{% extends "layout.html" %}
+{% from "_macros.html" import page_header %}
+{% macro role_label(r) -%}
+{%- if r == "admin" %}{{ _("Admin") }}{% elif r == "curator" %}{{ _("Curator") }}{% elif r == "contributor" %}{{ _("Contributor") }}{% else %}{{ _("Viewer") }}{% endif -%}
+{%- endmacro %}
+{% block title %}{{ _("Users") }}{% endblock %}
+{% set crumbs = [(_("System"), None), (_("Users"), None)] %}
+{% block content %}
+{{ page_header(_("Users"), _("Viewers browse. Contributors also upload and make albums. Curators also review duplicates and move photos to the trash. Admins also manage users.")) }}
+
+<div class="card">
+    <div class="table-wrap">
+    <table class="table">
+        <caption class="sr-only">{{ _("Accounts") }}</caption>
+        <thead><tr><th scope="col">{{ _("Name") }}</th><th scope="col">{{ _("Role") }}</th><th scope="col">{{ _("Status") }}</th><th scope="col"><span class="sr-only">{{ _("Actions") }}</span></th></tr></thead>
+        <tbody>
+        {% for u in users %}
+        <tr>
+            <td><div class="strong">{{ u.display_name }}</div><div class="small muted">{{ u.email }}</div></td>
+            <td>
+                <form class="row pa-inline-form" method="post" action="/users/{{ u.id }}/role">
+                    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+                    <label class="sr-only" for="role-{{ u.id }}">{{ _("Role for %(name)s", name=u.display_name) }}</label>
+                    <select class="input" id="role-{{ u.id }}" name="role">
+                        {% for r in roles %}<option value="{{ r }}" {% if u.role == r %}selected{% endif %}>{{ role_label(r) }}</option>{% endfor %}
+                    </select>
+                    <button class="btn btn-outline btn-sm" type="submit">{{ _("Save") }}</button>
+                </form>
+            </td>
+            <td>
+                {% if u.is_active %}<span class="badge badge-success">{{ icon("check") }} {{ _("Active") }}</span>
+                {% else %}<span class="badge badge-secondary">{{ icon("lock") }} {{ _("Deactivated") }}</span>{% endif %}
+            </td>
+            <td class="pa-end">
+                {% if u.id != user.id %}
+                <form method="post" action="/users/{{ u.id }}/active">
+                    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+                    {% if u.is_active %}
+                    <button class="btn btn-ghost btn-sm" type="submit" data-confirm="{{ _('Deactivate %(name)s? They can no longer sign in. Their photos and history stay.', name=u.display_name) }}">{{ _("Deactivate") }}</button>
+                    {% else %}
+                    <input type="hidden" name="active" value="true">
+                    <button class="btn btn-outline btn-sm" type="submit">{{ _("Reactivate") }}</button>
+                    {% endif %}
+                </form>
+                {% else %}<span class="small muted">{{ _("You") }}</span>{% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    </div>
+</div>
+
+<section class="card pa-narrow" id="new-user" aria-labelledby="new-user-title" style="margin-top: 24px">
+    <div class="card-header">
+        <div>
+            <h2 class="card-title" id="new-user-title">{{ _("Add a user") }}</h2>
+            <p class="card-description">{{ _("Set a first password and give it to them in person. They can change it under Account.") }}</p>
+        </div>
+    </div>
+    <form class="card-body stack" method="post" action="/users">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+        {% if error %}<div class="alert alert-danger" role="alert">{{ icon("x-circle") }}<div>{{ error }}</div></div>{% endif %}
+        <div class="field">
+            <label class="label" for="nu-name">{{ _("Name") }}</label>
+            <input class="input" id="nu-name" name="name" value="{{ form.name if form else '' }}" autocomplete="off">
+        </div>
+        <div class="field">
+            <label class="label" for="nu-email">{{ _("Email") }}</label>
+            <input class="input" id="nu-email" name="email" type="email" value="{{ form.email if form else '' }}" autocomplete="off" required>
+        </div>
+        <div class="field">
+            <label class="label" for="nu-password">{{ _("First password") }}</label>
+            <input class="input" id="nu-password" name="password" type="password" autocomplete="new-password" minlength="10" required aria-describedby="nu-hint">
+            <p class="hint" id="nu-hint">{{ _("At least 10 characters.") }}</p>
+        </div>
+        <div class="field">
+            <label class="label" for="nu-role">{{ _("Role") }}</label>
+            <select class="input" id="nu-role" name="role">
+                {% for r in roles %}<option value="{{ r }}" {% if (form.role if form else "viewer") == r %}selected{% endif %}>{{ role_label(r) }}</option>{% endfor %}
+            </select>
+        </div>
+        <div><button class="btn btn-primary" type="submit">{{ icon("plus") }} {{ _("Add user") }}</button></div>
+    </form>
+</section>
+{% endblock %}

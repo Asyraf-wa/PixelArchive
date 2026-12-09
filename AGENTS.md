@@ -33,6 +33,8 @@ docker compose run --rm app ruff check . && docker compose run --rm app mypy
 docker compose exec app pixelarchive doctor
 docker compose exec app pixelarchive ingest /data/import --process   # files must be inside the container
 docker compose exec app pixelarchive status
+docker compose exec app pixelarchive geocode          # place names for photos with GPS
+docker compose exec app pixelarchive albums list
 docker compose exec app pixelarchive users create you@example.org --role admin   # or use /setup in the browser
 docker compose run --rm -u "$(id -u)" -v "$PWD":/app app \
   alembic revision --autogenerate -m "..."  # new migration, written to your checkout
@@ -52,6 +54,7 @@ uv run mypy src
 uv run alembic revision --autogenerate -m "..."   # after model changes; check sa.Text() imports
 uv run alembic upgrade head
 uv run python scripts/check_licences.py           # dependency licence gate
+uv run python scripts/build_geodata.py            # rebuild media/data/places.tsv.gz from GeoNames
 uv run pybabel extract -F babel.cfg -k N_ --no-location --sort-output -o src/pixelarchive/i18n/messages.pot src/pixelarchive
 uv run pybabel update -i src/pixelarchive/i18n/messages.pot -d src/pixelarchive/i18n
 uv run python scripts/translations_ms.py          # fill Malay strings, lists any missing

@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from pixelarchive.db.engine import session_scope
 from pixelarchive.jobs import JobContext, enqueue, handler
+from pixelarchive.services import assets as assets_service
 from pixelarchive.services import fixity, resources, trash
 from pixelarchive.timeutil import utcnow
 
@@ -35,4 +36,12 @@ def fixity_sweep(ctx: JobContext, payload: dict[str, Any]) -> dict[str, Any]:
 def purge_trash(ctx: JobContext, payload: dict[str, Any]) -> dict[str, Any]:
     with session_scope(ctx.session_factory) as s:
         report = trash.purge_due(s, resources.storage(ctx), ctx.settings)
-    return {"purged": report.purged, "bytes_freed": report.bytes_freed, "blocked": report.blocked}
+    with session_scope(ctx.session_factory) as s:
+        assets = assets_service.purge_due(s, ctx.settings)
+    assets_service.delete_files(resources.storage(ctx), assets.storage_keys)  # after the commit
+    return {
+        "purged": report.purged,
+        "bytes_freed": report.bytes_freed + assets.bytes_freed,
+        "blocked": report.blocked,
+        "assets_purged": assets.purged,
+    }

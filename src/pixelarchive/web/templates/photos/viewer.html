@@ -6,6 +6,7 @@
 {%- elif role == "access" %}{{ _("Viewing copy") }}
 {%- elif role == "thumb_m" %}{{ _("Thumbnail (medium)") }}
 {%- elif role == "thumb_s" %}{{ _("Thumbnail (small)") }}
+{%- elif role == "xmp" %}{{ _("XMP sidecar") }}
 {%- else %}{{ role }}{% endif -%}
 {%- endmacro %}
 {% set title = meta.title if meta and meta.title else asset.original_filename %}
@@ -30,7 +31,13 @@
 <div class="pa-viewer" data-viewer data-viewer-back="/photos{{ f.qs() }}">
     <section class="pa-stage" aria-label="{{ _('Photo') }}">
         {% if has_access %}
-            <img src="/media/{{ asset.id }}/access" alt="{{ title }}" {% if asset.width %}width="{{ asset.width }}" height="{{ asset.height }}"{% endif %}>
+            <img src="/media/{{ asset.id }}/access" alt="{{ title }}" {% if asset.width %}width="{{ asset.width }}" height="{{ asset.height }}"{% endif %} data-zoom-img draggable="false">
+            <div class="pa-zoom" role="toolbar" aria-label="{{ _('Zoom') }}" data-zoom>
+                <button class="btn btn-icon pa-stage-btn" type="button" data-zoom-out aria-label="{{ _('Zoom out') }}" aria-keyshortcuts="-">{{ icon("minus") }}</button>
+                <button class="btn pa-stage-btn pa-zoom-level" type="button" data-zoom-reset aria-label="{{ _('Fit to screen') }}" aria-keyshortcuts="0"><span data-zoom-level>100%</span></button>
+                <button class="btn btn-icon pa-stage-btn" type="button" data-zoom-in aria-label="{{ _('Zoom in') }}" aria-keyshortcuts="+">{{ icon("plus") }}</button>
+                <button class="btn btn-icon pa-stage-btn" type="button" data-fullscreen aria-label="{{ _('Full screen') }}" aria-keyshortcuts="F" aria-pressed="false">{{ icon("maximize") }}</button>
+            </div>
         {% else %}
             <div class="pa-stage-missing">{{ icon("image") }}<p>{{ _("No preview yet. It appears when processing finishes.") }}</p></div>
         {% endif %}
@@ -66,7 +73,9 @@
                     {%- if meta.focal_length %}{{ '%g'|format(meta.focal_length) }} mm{% endif -%}
                 </dd>
             {% endif %}
-            {% if meta and meta.gps_lat is not none %}<dt>{{ _("Location") }}</dt><dd>{{ icon("map-pin", "icon icon-inline") }} {{ '%.5f'|format(meta.gps_lat) }}, {{ '%.5f'|format(meta.gps_lon) }}</dd>{% endif %}
+            {% if meta and meta.gps_lat is not none %}<dt>{{ _("Location") }}</dt><dd>
+                {%- if meta.city %}<a href="/photos?city={{ meta.city|urlencode }}">{{ meta.city }}</a>{% if meta.state %}, {{ meta.state }}{% endif %}, <a href="/photos?country={{ meta.country|urlencode }}">{{ meta.country }}</a><br>{% endif -%}
+                <a class="small muted" href="/map">{{ icon("map-pin", "icon icon-inline") }} {{ '%.5f'|format(meta.gps_lat) }}, {{ '%.5f'|format(meta.gps_lon) }}</a></dd>{% endif %}
             {% if meta and meta.artist %}<dt>{{ _("Artist") }}</dt><dd>{{ meta.artist }}</dd>{% endif %}
             {% if meta and meta.copyright %}<dt>{{ _("Copyright") }}</dt><dd>{{ meta.copyright }}</dd>{% endif %}
             {% if meta and meta.keywords %}<dt>{{ _("Keywords") }}</dt><dd>{% for k in meta.keywords %}<span class="badge badge-secondary">{{ k }}</span> {% endfor %}</dd>{% endif %}
@@ -78,6 +87,32 @@
                 {%- else %}<span class="badge badge-info">{{ icon("info") }} {{ _("Removed") }}</span>{% endif -%}
             </dd>
         </dl>
+
+        {% if in_albums or (albums and asset.status == "ready") %}
+        <div class="card-body pa-info-section">
+            <h2 class="pa-info-title">{{ _("Albums") }}</h2>
+            {% if in_albums %}
+            <ul class="pa-tags">
+                {% for al in in_albums %}<li><a class="badge badge-secondary" href="/photos?album={{ al.id }}">{{ icon("images") }} {{ al.name }}</a></li>{% endfor %}
+            </ul>
+            {% else %}<p class="small muted">{{ _("Not in any album.") }}</p>{% endif %}
+            {% set mine = in_albums|map(attribute="id")|list %}
+            {% set choices = albums|rejectattr("album.id", "in", mine)|list %}
+            {% if choices and asset.status == "ready" %}
+            <form class="row pa-album-add" method="post" action="/albums/add">
+                <input type="hidden" name="csrf_token" value="{{ csrf }}">
+                <input type="hidden" name="ids" value="{{ asset.id }}">
+                <input type="hidden" name="next" value="/photos/{{ asset.id }}{{ f.qs() }}">
+                <label class="sr-only" for="viewer-album">{{ _("Album") }}</label>
+                <select class="input" id="viewer-album" name="album" required>
+                    <option value="">{{ _("Choose an album…") }}</option>
+                    {% for a in choices %}<option value="{{ a.album.id }}">{{ a.album.name }}</option>{% endfor %}
+                </select>
+                <button class="btn btn-outline btn-sm" type="submit">{{ icon("plus") }} {{ _("Add") }}</button>
+            </form>
+            {% endif %}
+        </div>
+        {% endif %}
 
         <div class="card-body pa-info-section">
             <h2 class="pa-info-title">{{ _("Files") }}</h2>
@@ -96,7 +131,7 @@
                         {% endif %}
                         {% if f.fixity_failed_at %}<span class="small text-danger">{{ icon("alert-triangle", "icon icon-inline") }} {{ _("Checksum failed") }}</span>{% endif %}
                     </div>
-                    {% if f.role in ("original", "archival", "access") %}
+                    {% if f.role in ("original", "archival", "access", "xmp") %}
                     <a class="btn btn-subtle btn-icon btn-sm" href="/media/{{ asset.id }}/{{ f.role }}?download=1" aria-label="{{ _('Download') }} {{ file_role_label(f.role) }}" data-tooltip="{{ _('Download') }}">{{ icon("download") }}</a>
                     {% endif %}
                 </li>

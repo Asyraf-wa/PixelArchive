@@ -100,6 +100,8 @@
                             </div>
                         </div>
                         <div class="menu-sep"></div>
+                        <a class="menu-item" role="menuitem" href="/account">{{ icon("user") }} {{ _("Account") }}</a>
+                        <div class="menu-sep"></div>
                         <div class="menu-label">{{ _("Language") }}</div>
                         {% for code, name in LOCALES.items() %}
                             <a class="menu-item" role="menuitemradio" aria-checked="{{ 'true' if code == locale else 'false' }}" href="?lang={{ code }}" lang="{{ code }}">{{ icon("globe") }} {{ name }}</a>

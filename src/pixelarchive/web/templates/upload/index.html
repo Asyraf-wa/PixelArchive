@@ -14,12 +14,17 @@
             <div class="field">
                 <span class="label" id="files-label">{{ _("Photos") }}</span>
                 <label class="dropzone" data-dropzone>
-                    <input type="file" name="files" multiple required accept="image/*,.heic,.heif,.jxl,.dng,.cr2,.cr3,.nef,.arw,.raf,.orf,.rw2" aria-labelledby="files-label">
+                    <input type="file" name="files" multiple accept="image/*,.heic,.heif,.jxl,.dng,.cr2,.cr3,.nef,.arw,.raf,.orf,.rw2" aria-labelledby="files-label">
                     {{ icon("upload", "icon dropzone-icon") }}
                     <span><span class="strong text-primary">{{ _("Choose files") }}</span> {{ _("or drag them here") }}</span>
                     <span class="hint">{{ _("Up to 2 GB per file") }}</span>
                     <ul class="dropzone-files" data-dropzone-files></ul>
                 </label>
+                <label class="btn btn-outline btn-lg pa-camera" data-camera>
+                    <input type="file" name="files" accept="image/*" capture="environment" class="sr-only" data-camera-input>
+                    {{ icon("camera") }} <span data-camera-text data-taken="{{ _('Photo taken: %(name)s', name='{name}') }}">{{ _("Take a photo") }}</span>
+                </label>
+                <p class="field-error" role="alert" hidden data-upload-empty>{{ _("Choose at least one photo.") }}</p>
             </div>
             {% if collections %}
             <div class="field">

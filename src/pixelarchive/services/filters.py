@@ -13,7 +13,7 @@ from urllib.parse import urlencode
 from sqlalchemy import ColumnElement, Select, and_, func, or_, select
 from sqlalchemy.orm import Session
 
-from pixelarchive.db.models import Asset, AssetMetadata, AssetStatus, Collection
+from pixelarchive.db.models import AlbumAsset, Asset, AssetMetadata, AssetStatus, Collection
 from pixelarchive.db.sql import year_month
 
 # Sort by capture time, newest first; assets without a date fall back to ingest time.
@@ -36,7 +36,10 @@ class Filters:
     min_mp: float | None = None  # megapixels
     format: str | None = None
     collection: uuid.UUID | None = None
+    album: uuid.UUID | None = None
     gps: bool | None = None
+    country: str | None = None
+    city: str | None = None
     bbox: tuple[float, float, float, float] | None = None  # south, west, north, east
     trash: bool = False
 
@@ -54,7 +57,10 @@ class Filters:
             min_mp=_float(q.get("mp"), 0, 1000),
             format=(q.get("format") or "").strip().lower()[:20] or None,
             collection=_uuid(q.get("collection")),
+            album=_uuid(q.get("album")),
             gps={"1": True, "0": False}.get(q.get("gps") or ""),
+            country=(q.get("country") or "").strip()[:100] or None,
+            city=(q.get("city") or "").strip()[:200] or None,
             bbox=_bbox(q.get("bbox")),
             trash=q.get("trash") == "1",
         )
@@ -79,8 +85,14 @@ class Filters:
             out["format"] = self.format
         if self.collection:
             out["collection"] = str(self.collection)
+        if self.album:
+            out["album"] = str(self.album)
         if self.gps is not None:
             out["gps"] = "1" if self.gps else "0"
+        if self.country:
+            out["country"] = self.country
+        if self.city:
+            out["city"] = self.city
         if self.bbox:
             out["bbox"] = ",".join(f"{v:.5f}" for v in self.bbox)
         if self.trash:
@@ -123,6 +135,9 @@ class Filters:
             q = q.where(Asset.format == self.format)
         if self.collection:
             q = q.where(Asset.collection_id == self.collection)
+        if self.album:
+            in_album = select(AlbumAsset.asset_id).where(AlbumAsset.album_id == self.album)
+            q = q.where(Asset.id.in_(in_album))
         # Metadata conditions as `id IN (subquery)`: callers may join asset_metadata themselves.
         meta = select(AssetMetadata.asset_id)
         if self.camera:
@@ -130,6 +145,10 @@ class Filters:
         if self.gps is not None:
             has_gps = Asset.id.in_(meta.where(AssetMetadata.gps_lat.is_not(None)))
             q = q.where(has_gps if self.gps else ~has_gps)
+        if self.country:
+            q = q.where(Asset.id.in_(meta.where(AssetMetadata.country == self.country)))
+        if self.city:
+            q = q.where(Asset.id.in_(meta.where(AssetMetadata.city == self.city)))
         if self.bbox:
             s, w, n, e = self.bbox
             inside = meta.where(
@@ -218,6 +237,8 @@ class Facets:
     collections: list[tuple[uuid.UUID, str, int]]
     with_gps: int
     trashed: int
+    countries: list[tuple[str, int]]
+    cities: list[tuple[str, int]]
 
 
 def facets(s: Session) -> Facets:
@@ -257,6 +278,18 @@ def facets(s: Session) -> Facets:
     trashed = s.scalar(
         select(func.count()).select_from(Asset).where(Asset.status == AssetStatus.TRASHED)
     )
+
+    def places(col: Any) -> list[tuple[str, int]]:
+        rows = s.execute(
+            select(col, func.count())
+            .join(Asset, Asset.id == AssetMetadata.asset_id)
+            .where(ready, col.is_not(None))
+            .group_by(col)
+            .order_by(func.count().desc())
+            .limit(100)
+        ).all()
+        return [(str(v), n) for v, n in rows]
+
     return Facets(
         years=sorted(years.items(), reverse=True),
         cameras=[(str(c), n) for c, n in cameras],
@@ -264,4 +297,6 @@ def facets(s: Session) -> Facets:
         collections=[(cid, name, n) for cid, name, n in cols],
         with_gps=int(gps or 0),
         trashed=int(trashed or 0),
+        countries=places(AssetMetadata.country),
+        cities=places(AssetMetadata.city),
     )

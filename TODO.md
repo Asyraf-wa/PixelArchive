@@ -28,18 +28,18 @@ Legend: **P0** must have for the phase · **P1** should · **P2** nice to have
 Split in two: **1a** media pipeline + CLI (merged), **1b** web UI. 1b landed in two parts: shell, auth, grid, viewer, upload, storage, jobs (merged), then filters, timeline, map and duplicates (`feat/phase1b-browse`).
 
 **Ingest & storage**
-- [ ] P0 Embedded worker in `pixelarchive serve` for lite mode (single process on SQLite)
+- [x] P0 Embedded worker in `pixelarchive serve` for lite mode (`worker.embedded`: auto = on for SQLite; cpu + io queues in a thread)
 - [x] P0 `pixelarchive init` (create library, SQLite by default)
 - [x] P0 `pixelarchive ingest <path>`: SHA-256, exact-duplicate skip, store original (`--process` runs jobs inline)
 - [x] P0 Format support: JPEG, PNG, HEIC/HEIF, TIFF, WebP, AVIF, JXL, GIF, BMP; RAW stored as is (thumbnails from the embedded preview). HEIC decode not covered by tests yet (no HEVC encoder in the image to make a fixture)
 - [x] P0 Decompression-bomb guard (pixel and size limits)
 - [ ] P1 Watch folders
-- [x] P0 Collections with compression policy (CLI). Albums: table exists, no commands yet (1b)
+- [x] P0 Collections with compression policy (CLI). Albums: `pixelarchive albums list/create`, `ingest --album`, web page
 
 **Metadata**
 - [x] P0 exiftool read (stay_open) → typed columns + raw JSON; EXIF dates with offsets, `media.default_timezone` otherwise
-- [ ] P0 Offline reverse geocoding (country/state/city)
-- [ ] P1 Write XMP sidecars
+- [x] P0 Offline reverse geocoding (country/state/city) from bundled GeoNames cities15000 (CC BY 4.0), population-weighted; `pixelarchive geocode` backfills
+- [x] P1 Write XMP sidecars (stored as file role `xmp`, with place names; downloadable in the viewer). Photos processed before this need `process` again to get one
 
 **Media**
 - [x] P0 Thumbnails (`thumb_s` 384, `thumb_m` 1024) + access copy (2560) as AVIF with pyvips, metadata stripped
@@ -50,7 +50,7 @@ Split in two: **1a** media pipeline + CLI (merged), **1b** web UI. 1b landed in 
 - [x] P0 Archival mode: JPEG → JXL lossless (`--lossless_jpeg=1`); rebuild test by hash. PNG/TIFF/BMP → lossless JXL with pixel check
 - [x] P0 Balanced and Aggressive modes (lossy JXL; aggressive also caps the long edge)
 - [x] P0 Quality gate (SSIMULACRA 2, Python implementation: scaled view + full-res centre crop)
-- [ ] P1 Use `collections.quality_threshold` per collection (column exists; global thresholds in settings for now)
+- [x] P1 Use `collections.quality_threshold` per collection (`collections create --quality-threshold`)
 - [x] P0 Metadata diff check (EXIF, GPS, XMP, IPTC, ICC family); metadata copied with exiftool after lossy encodes
 - [x] P0 Remove-originals policy: verify → trash (30 days) → purge, all audited; purge re-verifies the archival file; `trash restore` rebuilds purged JPEGs byte-exact
 - [x] P0 `pixelarchive compress --dry-run` and `pixelarchive status` (savings so far)
@@ -61,22 +61,26 @@ Split in two: **1a** media pipeline + CLI (merged), **1b** web UI. 1b landed in 
 - [x] P0 Port CTP tokens, fonts, app shell, sidebar, top bar, toasts, command palette to Jinja (CTP files copied unchanged into `static/ctp/`)
 - [x] P0 i18n setup (gettext, `en` + `ms`; `.po` read at start-up, `scripts/translations_ms.py`)
 - [x] P0 Login (Argon2id, signed session cookie, CSRF) + first-run setup page + `pixelarchive users` CLI. Roles enforced on upload and job retry
-- [ ] P1 User management page (invite, change role, deactivate); password change in the UI
+- [x] P1 User management page (add with first password, change role, deactivate; last admin protected); password change under Account
+- [ ] P2 Sign out other sessions when a password changes (sessions carry no version yet)
+- [ ] P2 Email invites (needs mail settings)
 - [x] P0 Upload page (drop zone, htmx progress, collection picker)
-- [ ] P1 Phone upload page (camera capture, large touch targets)
+- [x] P1 Phone upload (camera button with `capture`, 48 px touch targets on coarse pointers) on the upload page
 - [x] P0 Photo grid (justified rows, lazy, srcset, arrow keys, infinite scroll with Load more fallback) + sticky month headers
-- [ ] P0 Grid selection (Space, Shift+click range) + bulk bar; windowing past 2,000 tiles
+- [x] P0 Grid selection (tick, Space, Shift+click range, Esc clears) + bulk bar (add to album, remove from album, move to trash). Long grids use `content-visibility`
+- [ ] P2 True DOM windowing for very long grids (now: off-screen months skip layout, nodes stay)
 - [x] P0 Viewer with info panel (EXIF, files, sizes, downloads, history; ←/→, I, Esc)
-- [ ] P1 Viewer zoom (wheel, pinch, +/−) and full-screen mode on `--viewer-bg`
+- [x] P1 Viewer zoom (wheel at cursor, pinch, drag, double-click, +/−/0) and full screen (F) on `--viewer-bg`
 - [x] P0 Metadata filters (year, month, date range, camera, orientation, resolution, type, collection, location, map area) with chips; shared by grid, viewer, timeline and map
-- [ ] P1 Album filter (after albums get commands and a page)
+- [x] P1 Album filter; albums page; album shown as a filtered grid with rename and delete; viewer lists albums and adds to one
+- [x] P1 Place filters (country, city) with facets; viewer links place names
 - [x] P0 Timeline view (months with sample strips, year jump list)
 - [ ] P2 Group months in the display time zone (now UTC, same as the grid headers)
 - [x] P0 Map view (Leaflet + markercluster vendored, tile URL in `map.tile_url`, "Show photos in this area" filter)
 - [ ] P2 Draw a rectangle to filter (now: the visible map area)
 - [x] P0 Duplicates page: pHash groups, best pick with reasons, keep ticked / keep all (decisions in `duplicate_reviews`), removed photos go to the asset trash and can be restored
 - [ ] P1 Side-by-side compare with synced zoom and 1–4 keys
-- [ ] P1 Purge for trashed assets (after N days, through the same verify → purge flow as originals)
+- [x] P1 Purge for trashed assets after `compression.trash_days` (daily maintenance job and `trash purge`); audit keeps file keys and hashes
 - [x] P0 Storage dashboard + sidebar meter
 - [ ] P2 Compression chart per collection (Chart.js from `static/vendor/`)
 - [x] P0 Jobs page (status counts, failures, retry dead jobs, 5 s htmx polling)

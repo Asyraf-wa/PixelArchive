@@ -185,3 +185,23 @@ def test_aggressive_downscales(tmp_path: Path, et: ExifTool) -> None:
     assert r.output is not None
     out = probe(r.output, max_pixels=BIG, max_file_bytes=BIG)
     assert (out.width, out.height) == (1000, 750)
+
+
+def test_collection_threshold_overrides_the_mode(tmp_path: Path, et: ExifTool) -> None:
+    src = save(picture(), tmp_path / "a.png")
+    info = probe(src, max_pixels=BIG, max_file_bytes=BIG)
+    c = _compressor(et, balanced_distance=4.0)
+    strict = c.compress(src, info, "balanced", tmp_path, threshold=99.5)
+    assert strict.outcome is Outcome.REJECTED
+    assert "99.5" in strict.reason
+
+
+def test_xmp_sidecar_carries_metadata_and_place(tmp_path: Path, et: ExifTool) -> None:
+    from pixelarchive.media.metadata import write_xmp_sidecar
+
+    src = jpeg(tmp_path / "a.jpg", tags=CAMERA_TAGS)
+    out = write_xmp_sidecar(et, src, tmp_path / "a.xmp", {"XMP-photoshop:City": "Kuala Lumpur"})
+    [tags] = et.read([out])
+    assert tags["XMP-tiff:Model"] == "EOS R6"
+    assert tags["XMP-photoshop:City"] == "Kuala Lumpur"
+    assert "XMP-exif:GPSLatitude" in tags

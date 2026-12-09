@@ -1,0 +1,32 @@
+{% extends "layout.html" %}
+{% from "_macros.html" import page_header %}
+{% block title %}{{ _("Account") }}{% endblock %}
+{% set crumbs = [(_("Account"), None)] %}
+{% block content %}
+{{ page_header(_("Account"), user.email) }}
+<section class="card pa-narrow" aria-labelledby="pw-title">
+    <div class="card-header">
+        <h2 class="card-title" id="pw-title">{{ _("Change password") }}</h2>
+    </div>
+    <form class="card-body stack" method="post" action="/account/password">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+        {% if error %}<div class="alert alert-danger" role="alert">{{ icon("x-circle") }}<div>{{ error }}</div></div>{% endif %}
+        {# Hidden username so password managers save the right account. #}
+        <input type="email" name="username" value="{{ user.email }}" autocomplete="username" hidden>
+        <div class="field">
+            <label class="label" for="pw-current">{{ _("Current password") }}</label>
+            <input class="input" id="pw-current" name="current" type="password" autocomplete="current-password" required>
+        </div>
+        <div class="field">
+            <label class="label" for="pw-new">{{ _("New password") }}</label>
+            <input class="input" id="pw-new" name="new" type="password" autocomplete="new-password" minlength="10" required aria-describedby="pw-hint">
+            <p class="hint" id="pw-hint">{{ _("At least 10 characters.") }}</p>
+        </div>
+        <div class="field">
+            <label class="label" for="pw-confirm">{{ _("Repeat new password") }}</label>
+            <input class="input" id="pw-confirm" name="confirm" type="password" autocomplete="new-password" minlength="10" required>
+        </div>
+        <div><button class="btn btn-primary" type="submit">{{ _("Change password") }}</button></div>
+    </form>
+</section>
+{% endblock %}

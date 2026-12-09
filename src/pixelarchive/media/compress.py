@@ -81,7 +81,10 @@ class Compressor:
         self.cjxl = cjxl
         self.djxl = djxl
 
-    def compress(self, src: Path, info: ImageInfo, mode: str, work: Path) -> CompressResult:
+    def compress(
+        self, src: Path, info: ImageInfo, mode: str, work: Path, *, threshold: float | None = None
+    ) -> CompressResult:
+        """`threshold` overrides the mode's minimum SSIMULACRA2 (per-collection setting)."""
         size = src.stat().st_size
         res = CompressResult(Outcome.KEPT, "", mode, bytes_in=size)
         if info.is_raw:
@@ -102,7 +105,9 @@ class Compressor:
             if mode == "archival":
                 self._archival(src, info, out, work, res)
             elif mode in ("balanced", "aggressive"):
-                self._lossy(src, info, out, work, res, aggressive=mode == "aggressive")
+                self._lossy(
+                    src, info, out, work, res, aggressive=mode == "aggressive", threshold=threshold
+                )
             else:
                 raise MediaError(f"unknown compression mode {mode!r}")
         except MediaError as e:
@@ -175,9 +180,11 @@ class Compressor:
         res: CompressResult,
         *,
         aggressive: bool,
+        threshold: float | None = None,
     ) -> None:
         distance = self.cfg.aggressive_distance if aggressive else self.cfg.balanced_distance
-        threshold = self.cfg.aggressive_threshold if aggressive else self.cfg.balanced_threshold
+        if threshold is None:
+            threshold = self.cfg.aggressive_threshold if aggressive else self.cfg.balanced_threshold
         source = src
         if aggressive and max(info.width or 0, info.height or 0) > self.cfg.aggressive_max_edge:
             source = self._downscale(src, work, self.cfg.aggressive_max_edge)

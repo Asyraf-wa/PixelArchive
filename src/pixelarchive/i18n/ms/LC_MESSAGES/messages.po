@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PixelArchive VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-09 07:16+0000\n"
+"POT-Creation-Date: 2026-12-09 07:43+0000\n"
 "PO-Revision-Date: 2026-12-09 06:04+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ms\n"
@@ -49,6 +49,11 @@ msgid_plural "%(num)s photos"
 msgstr[0] "%(num)s gambar"
 
 #, python-format
+msgid "%(num)s photo added to %(album)s."
+msgid_plural "%(num)s photos added to %(album)s."
+msgstr[0] "%(num)s gambar ditambah ke %(album)s."
+
+#, python-format
 msgid "%(num)s photo by month"
 msgid_plural "%(num)s photos by month"
 msgstr[0] "%(num)s gambar mengikut bulan"
@@ -79,6 +84,11 @@ msgid_plural "%(num)s photos moved to the trash."
 msgstr[0] "%(num)s gambar dipindahkan ke tong sampah."
 
 #, python-format
+msgid "%(num)s photo removed from the album."
+msgid_plural "%(num)s photos removed from the album."
+msgstr[0] "%(num)s gambar dikeluarkan daripada album."
+
+#, python-format
 msgid "%(num)s photo removed from the library. Nothing is deleted: open one to restore it."
 msgid_plural "%(num)s photos removed from the library. Nothing is deleted: open one to restore them."
 msgstr[0] "%(num)s gambar dikeluarkan dari pustaka. Tiada yang dipadam: buka gambar untuk memulihkannya."
@@ -94,6 +104,10 @@ msgid_plural "%(num)s photos, newest first"
 msgstr[0] "%(num)s gambar, terbaharu dahulu"
 
 #, python-format
+msgid "%(num)s selected"
+msgstr "%(num)s dipilih"
+
+#, python-format
 msgid "%(num)s similar photo"
 msgid_plural "%(num)s similar photos"
 msgstr[0] "%(num)s gambar yang serupa"
@@ -102,17 +116,69 @@ msgstr[0] "%(num)s gambar yang serupa"
 msgid "%(pct)s smaller than the originals"
 msgstr "%(pct)s lebih kecil daripada fail asal"
 
+msgid "1 selected"
+msgstr "1 dipilih"
+
 msgid "API"
 msgstr "API"
+
+msgid "Account"
+msgstr "Akaun"
+
+#, python-format
+msgid "Account created for %(email)s. Give them the password in person or by phone."
+msgstr "Akaun dicipta untuk %(email)s. Berikan kata laluan secara bersemuka atau melalui telefon."
+
+msgid "Account deactivated."
+msgstr "Akaun dinyahaktifkan."
+
+msgid "Account reactivated."
+msgstr "Akaun diaktifkan semula."
+
+msgid "Accounts"
+msgstr "Akaun"
 
 msgid "Actions"
 msgstr "Tindakan"
 
+msgid "Active"
+msgstr "Aktif"
+
 msgid "Active filters"
 msgstr "Penapis aktif"
 
+msgid "Add"
+msgstr "Tambah"
+
+msgid "Add a user"
+msgstr "Tambah pengguna"
+
+msgid "Add to album"
+msgstr "Tambah ke album"
+
+msgid "Add user"
+msgstr "Tambah pengguna"
+
 msgid "Added"
 msgstr "Ditambah"
+
+msgid "Admin"
+msgstr "Pentadbir"
+
+msgid "Album"
+msgstr "Album"
+
+msgid "Album created. Select photos in the grid to add them."
+msgstr "Album dicipta. Pilih gambar dalam grid untuk menambahnya."
+
+msgid "Album deleted. Its photos are still in the library."
+msgstr "Album dipadam. Gambarnya masih ada dalam pustaka."
+
+msgid "Album saved."
+msgstr "Album disimpan."
+
+msgid "Albums"
+msgstr "Album"
 
 msgid "All"
 msgstr "Semua"
@@ -168,11 +234,26 @@ msgstr "Batal"
 msgid "Change or clear the filters."
 msgstr "Ubah atau kosongkan penapis."
 
+msgid "Change password"
+msgstr "Tukar kata laluan"
+
 msgid "Checksum failed"
 msgstr "Checksum gagal"
 
+msgid "Choose an album or type a name for a new one."
+msgstr "Pilih album atau taip nama untuk album baharu."
+
+msgid "Choose an album…"
+msgstr "Pilih album…"
+
+msgid "Choose at least one photo."
+msgstr "Pilih sekurang-kurangnya satu gambar."
+
 msgid "Choose files"
 msgstr "Pilih fail"
+
+msgid "City"
+msgstr "Bandar"
 
 msgid "Clear"
 msgstr "Kosongkan"
@@ -183,17 +264,32 @@ msgstr "Kosongkan semua"
 msgid "Clear filters"
 msgstr "Kosongkan penapis"
 
+msgid "Clear selection"
+msgstr "Kosongkan pilihan"
+
 msgid "Collection"
 msgstr "Koleksi"
 
 msgid "Collections appear here once they hold photos."
 msgstr "Koleksi dipaparkan di sini apabila ada gambar."
 
+msgid "Contributor"
+msgstr "Penyumbang"
+
 msgid "Copyright"
 msgstr "Hak cipta"
 
+msgid "Country"
+msgstr "Negara"
+
 msgid "Create account"
 msgstr "Cipta akaun"
+
+msgid "Create album"
+msgstr "Cipta album"
+
+msgid "Create an album, then select photos in the grid and choose Add to album."
+msgstr "Cipta album, kemudian pilih gambar dalam grid dan tekan Tambah ke album."
 
 msgid "Create the first account. It becomes the admin."
 msgstr "Cipta akaun pertama. Akaun ini menjadi pentadbir."
@@ -204,6 +300,12 @@ msgstr "Dicipta"
 msgid "Curate"
 msgstr "Kurasi"
 
+msgid "Curator"
+msgstr "Kurator"
+
+msgid "Current password"
+msgstr "Kata laluan semasa"
+
 msgid "Dark"
 msgstr "Gelap"
 
@@ -212,6 +314,23 @@ msgstr "Sumber tarikh"
 
 msgid "Date unknown"
 msgstr "Tarikh tidak diketahui"
+
+msgid "Deactivate"
+msgstr "Nyahaktifkan"
+
+#, python-format
+msgid "Deactivate %(name)s? They can no longer sign in. Their photos and history stay."
+msgstr "Nyahaktifkan %(name)s? Mereka tidak lagi boleh log masuk. Gambar dan sejarah mereka kekal."
+
+msgid "Deactivated"
+msgstr "Dinyahaktifkan"
+
+msgid "Delete album"
+msgstr "Padam album"
+
+#, python-format
+msgid "Delete the album %(name)s? Its photos stay in the library."
+msgstr "Padam album %(name)s? Gambarnya kekal dalam pustaka."
 
 msgid "Description"
 msgstr "Penerangan"
@@ -227,6 +346,9 @@ msgstr "Pendua"
 
 msgid "Earliest date"
 msgstr "Tarikh terawal"
+
+msgid "Edit album"
+msgstr "Sunting album"
 
 msgid "Email"
 msgstr "E-mel"
@@ -266,6 +388,12 @@ msgstr "Tapis kerja"
 msgid "Filters"
 msgstr "Penapis"
 
+msgid "First password"
+msgstr "Kata laluan pertama"
+
+msgid "Fit to screen"
+msgstr "Muat skrin"
+
 msgid "Footer"
 msgstr "Kaki halaman"
 
@@ -278,6 +406,9 @@ msgstr "Dari"
 msgid "Full screen"
 msgstr "Skrin penuh"
 
+msgid "Give the album a name."
+msgstr "Berikan nama kepada album."
+
 msgid "Go back"
 msgstr "Kembali"
 
@@ -289,6 +420,11 @@ msgstr "Pergi ke…"
 
 msgid "Grid"
 msgstr "Grid"
+
+msgid "Hand-picked sets of photos. A photo can be in many albums; deleting an album keeps its photos."
+msgstr ""
+"Set gambar pilihan. Satu gambar boleh berada dalam banyak album; memadam album tidak memadam "
+"gambarnya."
 
 msgid "Has camera details"
 msgstr "Ada butiran kamera"
@@ -413,14 +549,35 @@ msgstr "Mod"
 msgid "Move the photos that are not ticked to the trash? You can restore them from the trash."
 msgstr "Pindahkan gambar yang tidak ditanda ke tong sampah? Anda boleh memulihkannya dari tong sampah."
 
+msgid "Move the selected photos to the trash? You can restore them from the trash."
+msgstr "Pindahkan gambar yang dipilih ke tong sampah? Anda boleh memulihkannya dari tong sampah."
+
 msgid "Move to trash"
 msgstr "Pindah ke tong sampah"
+
+msgid "Name"
+msgstr "Nama"
+
+msgid "New album"
+msgstr "Album baharu"
+
+msgid "New album name"
+msgstr "Nama album baharu"
+
+msgid "New album…"
+msgstr "Album baharu…"
+
+msgid "New password"
+msgstr "Kata laluan baharu"
 
 msgid "Newer photo"
 msgstr "Gambar lebih baharu"
 
 msgid "No account with that email."
 msgstr "Tiada akaun dengan e-mel itu."
+
+msgid "No albums yet"
+msgstr "Belum ada album"
 
 msgid "No collection"
 msgstr "Tiada koleksi"
@@ -460,6 +617,9 @@ msgstr "Tiada (simpan fail asal, pemampatan arkib)"
 
 msgid "Not allowed"
 msgstr "Tidak dibenarkan"
+
+msgid "Not in any album."
+msgstr "Tiada dalam mana-mana album."
 
 msgid "Nothing compressed yet"
 msgstr "Belum ada yang dimampatkan"
@@ -515,6 +675,9 @@ msgstr "Halaman"
 msgid "Password"
 msgstr "Kata laluan"
 
+msgid "Password changed."
+msgstr "Kata laluan ditukar."
+
 msgid "Photo"
 msgstr "Gambar"
 
@@ -523,6 +686,10 @@ msgstr "Maklumat gambar"
 
 msgid "Photo restored to the library."
 msgstr "Gambar dipulihkan ke pustaka."
+
+#, python-format
+msgid "Photo taken: %(name)s"
+msgstr "Gambar diambil: %(name)s"
 
 msgid "Photos"
 msgstr "Gambar"
@@ -544,6 +711,9 @@ msgstr "Masalah"
 msgid "Queued"
 msgstr "Dalam baris gilir"
 
+msgid "Reactivate"
+msgstr "Aktifkan semula"
+
 msgid "Rebuilds the original byte for byte"
 msgstr "Membina semula fail asal bait demi bait"
 
@@ -556,11 +726,17 @@ msgstr "Muat semula"
 msgid "Remove filter"
 msgstr "Buang penapis"
 
+msgid "Remove from album"
+msgstr "Keluarkan dari album"
+
 msgid "Removed"
 msgstr "Dibuang"
 
 msgid "Removed, rebuilds exactly"
 msgstr "Dibuang, boleh dibina semula dengan tepat"
+
+msgid "Repeat new password"
+msgstr "Ulang kata laluan baharu"
 
 msgid "Restore"
 msgstr "Pulihkan"
@@ -580,11 +756,24 @@ msgstr "Cuba semula kerja yang gagal?"
 msgid "Retrying"
 msgstr "Mencuba semula"
 
+msgid "Role"
+msgstr "Peranan"
+
+msgid "Role changed."
+msgstr "Peranan ditukar."
+
+#, python-format
+msgid "Role for %(name)s"
+msgstr "Peranan untuk %(name)s"
+
 msgid "Running"
 msgstr "Sedang berjalan"
 
 msgid "Same pixels as the original"
 msgstr "Piksel sama dengan fail asal"
+
+msgid "Save"
+msgstr "Simpan"
 
 msgid "Saved"
 msgstr "Dijimatkan"
@@ -604,11 +793,18 @@ msgstr "Cari halaman dan tindakan…"
 msgid "See jobs"
 msgstr "Lihat kerja"
 
+#, python-format
+msgid "Select %(name)s"
+msgstr "Pilih %(name)s"
+
 msgid "Select a column heading to sort."
 msgstr "Pilih tajuk lajur untuk mengisih."
 
 msgid "Self-hosted image archive"
 msgstr "Arkib imej hos sendiri"
+
+msgid "Set a first password and give it to them in person. They can change it under Account."
+msgstr "Tetapkan kata laluan pertama dan berikan secara bersemuka. Mereka boleh menukarnya di bawah Akaun."
 
 msgid "Set up"
 msgstr "Persediaan"
@@ -664,11 +860,20 @@ msgstr "Tukar ke tema cerah"
 msgid "System"
 msgstr "Sistem"
 
+msgid "Take a photo"
+msgstr "Ambil gambar"
+
 msgid "That email is already registered."
 msgstr "E-mel itu sudah didaftarkan."
 
+msgid "The archive needs at least one active admin."
+msgstr "Arkib memerlukan sekurang-kurangnya seorang pentadbir aktif."
+
 msgid "The collection decides how photos are compressed and whether originals go to trash."
 msgstr "Koleksi menentukan cara gambar dimampatkan dan sama ada fail asal dihantar ke tong sampah."
+
+msgid "The new passwords do not match."
+msgstr "Kata laluan baharu tidak sepadan."
 
 msgid "The page you are looking for does not exist or has been moved."
 msgstr "Halaman yang anda cari tidak wujud atau sudah dipindahkan."
@@ -733,11 +938,24 @@ msgstr "Fail yang dimuat naik disenaraikan di sini. Lakaran kecil dan pemampatan
 msgid "Use at least 10 characters."
 msgstr "Gunakan sekurang-kurangnya 10 aksara."
 
+msgid "Users"
+msgstr "Pengguna"
+
 msgid "Version"
 msgstr "Versi"
 
 msgid "View"
 msgstr "Paparan"
+
+msgid "Viewer"
+msgstr "Penonton"
+
+msgid ""
+"Viewers browse. Contributors also upload and make albums. Curators also review duplicates and "
+"move photos to the trash. Admins also manage users."
+msgstr ""
+"Penonton melayari. Penyumbang juga memuat naik dan membuat album. Kurator juga menyemak pendua "
+"dan memindahkan gambar ke tong sampah. Pentadbir juga mengurus pengguna."
 
 msgid "Viewing copies (AVIF)"
 msgstr "Salinan tontonan (AVIF)"
@@ -758,17 +976,41 @@ msgstr "Apa yang disimpan arkib pada cakera dan berapa yang dijimatkan oleh pema
 msgid "Wrong email or password."
 msgstr "E-mel atau kata laluan salah."
 
+msgid "XMP sidecar"
+msgstr "Fail sisi XMP"
+
 msgid "Year"
 msgstr "Tahun"
 
+msgid "You"
+msgstr "Anda"
+
+msgid "You cannot deactivate your own account."
+msgstr "Anda tidak boleh menyahaktifkan akaun sendiri."
+
 msgid "Your archive is ready. Upload your first photos."
 msgstr "Arkib anda sudah sedia. Muat naik gambar pertama anda."
+
+msgid "Your current password is not correct."
+msgstr "Kata laluan semasa anda tidak betul."
 
 msgid "Your name"
 msgstr "Nama anda"
 
 msgid "Your photos are being processed"
 msgstr "Gambar anda sedang diproses"
+
+msgid "Zoom"
+msgstr "Zum"
+
+msgid "Zoom in"
+msgstr "Zum masuk"
+
+msgid "Zoom out"
+msgstr "Zum keluar"
+
+msgid "optional"
+msgstr "pilihan"
 
 msgid "or drag them here"
 msgstr "atau seret ke sini"

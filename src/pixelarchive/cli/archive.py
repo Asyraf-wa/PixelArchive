@@ -26,9 +26,11 @@ from pixelarchive.services.stats import human_bytes as _human
 collections_app = typer.Typer(
     help="Collections and their compression policy.", no_args_is_help=True
 )
+albums_app = typer.Typer(help="Albums: hand-picked sets of photos.", no_args_is_help=True)
 trash_app = typer.Typer(help="Originals waiting in trash.", no_args_is_help=True)
 app.add_typer(collections_app, name="collections")
 app.add_typer(trash_app, name="trash")
+app.add_typer(albums_app, name="albums")
 
 CLI_ACTOR = "cli"
 
@@ -51,6 +53,9 @@ def ingest(
         str | None, typer.Option("--collection", "-c", help="Collection slug")
     ] = None,
     recursive: Annotated[bool, typer.Option(help="Walk sub-folders")] = True,
+    album: Annotated[
+        str | None, typer.Option("--album", "-a", help="Add to this album (created if missing)")
+    ] = None,
     process: Annotated[
         bool, typer.Option("--process", "-p", help="Process now in this command (no worker needed)")
     ] = False,
@@ -68,6 +73,15 @@ def ingest(
             except LookupError as e:
                 console.print(f"[red]{e}[/]")
                 raise typer.Exit(1) from e
+    album_id = None
+    if album:
+        from pixelarchive.services import albums as albums_service
+
+        with session_scope(state.session_factory) as s:
+            found = albums_service.find_album(s, album) or albums_service.create_album(
+                s, album, actor=CLI_ACTOR
+            )
+            album_id = found.id
     files = list(iter_image_files(paths, recursive=recursive))
     if not files:
         console.print("[yellow]no image files found[/]")
@@ -84,7 +98,9 @@ def ingest(
     ) as bar:
         task = bar.add_task("ingest", total=len(files))
         for f in files:
-            r = ingestor.ingest_file(f, collection_id=collection_id, actor=CLI_ACTOR)
+            r = ingestor.ingest_file(
+                f, collection_id=collection_id, album_id=album_id, actor=CLI_ACTOR
+            )
             counts[r.status] += 1
             if r.status == "skipped":
                 skipped.append(f"{f}: {r.reason}")
@@ -139,6 +155,20 @@ def status() -> None:
     console.print(t)
 
 
+@app.command()
+def geocode(
+    all_: Annotated[
+        bool, typer.Option("--all", help="Redo photos that already have a place")
+    ] = False,
+) -> None:
+    """Fill city, state and country for photos with GPS (offline, GeoNames data)."""
+    from pixelarchive.services.places import backfill
+
+    with session_scope(_state().session_factory) as s:
+        n = backfill(s, everything=all_)
+    console.print(f"[green]✓[/] {n} photos geocoded")
+
+
 @collections_app.command("create")
 def collections_create(
     name: str,
@@ -149,6 +179,10 @@ def collections_create(
     remove_originals: Annotated[
         bool, typer.Option(help="Move originals to trash once a verified archival file exists")
     ] = False,
+    quality_threshold: Annotated[
+        float | None,
+        typer.Option(min=0, max=100, help="Minimum SSIMULACRA2 for lossy modes (default per mode)"),
+    ] = None,
 ) -> None:
     """Create a collection."""
     from pixelarchive.services.collections import create_collection
@@ -157,7 +191,13 @@ def collections_create(
     try:
         with session_scope(state.session_factory) as s:
             c = create_collection(
-                s, name, actor=CLI_ACTOR, slug=slug, mode=mode, remove_originals=remove_originals
+                s,
+                name,
+                actor=CLI_ACTOR,
+                slug=slug,
+                mode=mode,
+                remove_originals=remove_originals,
+                quality_threshold=quality_threshold,
             )
             console.print(
                 f"[green]✓[/] collection [bold]{c.slug}[/] ({c.compression_mode}, "
@@ -322,17 +362,23 @@ def trash_purge(
     now: Annotated[bool, typer.Option("--now", help="Ignore the retention period")] = False,
     yes: Annotated[bool, typer.Option("--yes", help="Do not ask for confirmation")] = False,
 ) -> None:
-    """Permanently delete originals whose retention period has passed."""
+    """Permanently delete trashed originals and trashed photos past the retention period."""
+    from pixelarchive.services import assets as assets_service
     from pixelarchive.services.trash import purge_due
 
     state = _state()
     if now and not yes:
         typer.confirm(
-            "Delete ALL originals in trash now, ignoring the retention period?", abort=True
+            "Delete ALL originals and photos in trash now, ignoring the retention period?",
+            abort=True,
         )
     with session_scope(state.session_factory) as s:
         r = purge_due(s, state.storage, state.settings, actor=CLI_ACTOR, ignore_retention=now)
+    with session_scope(state.session_factory) as s:
+        a = assets_service.purge_due(s, state.settings, actor=CLI_ACTOR, ignore_retention=now)
+    assets_service.delete_files(state.storage, a.storage_keys)
     console.print(f"[green]✓[/] purged {r.purged} originals, freed {_human(r.bytes_freed)}")
+    console.print(f"[green]✓[/] purged {a.purged} trashed photos, freed {_human(a.bytes_freed)}")
     for b in r.blocked:
         console.print(f"  [red]blocked[/] {b}")
 
@@ -396,3 +442,33 @@ def show(asset_id: uuid.UUID) -> None:
         )
         if comp:
             console.print(f"compression: {comp['outcome']} ({comp['reason']})")
+
+
+@albums_app.command("list")
+def albums_list() -> None:
+    """List albums with their photo counts."""
+    from pixelarchive.services.albums import list_albums
+
+    with _state().session_factory() as s:
+        rows = list_albums(s)
+        t = Table("name", "photos", "id")
+        for a in rows:
+            t.add_row(a.album.name, str(a.count), str(a.album.id))
+    console.print(t)
+
+
+@albums_app.command("create")
+def albums_create(
+    name: str,
+    description: Annotated[str, typer.Option(help="Shown on the album page")] = "",
+) -> None:
+    """Create an album."""
+    from pixelarchive.services.albums import create_album
+
+    with session_scope(_state().session_factory) as s:
+        try:
+            album = create_album(s, name, description=description, actor=CLI_ACTOR)
+        except ValueError as e:
+            console.print(f"[red]✗[/] {e}")
+            raise typer.Exit(1) from e
+        console.print(f"[green]✓[/] {album.name} ({album.id})")

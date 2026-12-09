@@ -1,0 +1,4 @@
+places.tsv.gz is derived from GeoNames (https://www.geonames.org/), files cities15000.zip,
+admin1CodesASCII.txt and countryInfo.txt, licensed under Creative Commons Attribution 4.0
+(https://creativecommons.org/licenses/by/4.0/). Changes: columns reduced to coordinates, place,
+state and country names; rebuilt with scripts/build_geodata.py.

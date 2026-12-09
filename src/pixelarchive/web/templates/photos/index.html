@@ -1,11 +1,44 @@
 {% extends "layout.html" %}
 {% from "_macros.html" import page_header, empty_state %}
 {% from "photos/_filters.html" import chips, panel, views %}
-{% block title %}{{ _("Trash") if f.trash else _("Photos") }}{% endblock %}
+{% block title %}{{ album.name if album else (_("Trash") if f.trash else _("Photos")) }}{% endblock %}
 {% block content_class %} content-wide{% endblock %}
+{% if album %}
+{% set crumbs = [(_("Library"), "/photos"), (_("Albums"), "/albums"), (album.name, None)] %}
+{% else %}
 {% set crumbs = [(_("Library"), "/photos"), (_("Trash") if f.trash else _("Photos"), None)] %}
+{% endif %}
 {% block content %}
-{% if f.trash %}
+{% if album %}
+    {% call page_header(album.name, album.description or ngettext("%(num)s photo", "%(num)s photos", total)) %}
+        <button class="btn btn-outline" type="button" data-filter-toggle aria-controls="filters" aria-expanded="true">{{ icon("search") }} {{ _("Filters") }}</button>
+        {% if can("contributor") %}
+        <details class="pa-menu">
+            <summary class="btn btn-outline">{{ icon("pencil") }} {{ _("Edit album") }}</summary>
+            <div class="card pa-menu-body">
+                <form class="card-body stack" method="post" action="/albums/{{ album.id }}/edit">
+                    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+                    <div class="field">
+                        <label class="label" for="album-name">{{ _("Name") }}</label>
+                        <input class="input" id="album-name" name="name" value="{{ album.name }}" required maxlength="200">
+                    </div>
+                    <div class="field">
+                        <label class="label" for="album-description">{{ _("Description") }}</label>
+                        <textarea class="textarea" id="album-description" name="description" rows="2">{{ album.description or "" }}</textarea>
+                    </div>
+                    <div class="row">
+                        <button class="btn btn-primary" type="submit">{{ _("Save") }}</button>
+                        {% if can("curator") %}
+                        <button class="btn btn-destructive" type="submit" formaction="/albums/{{ album.id }}/delete" formnovalidate
+                                data-confirm="{{ _('Delete the album %(name)s? Its photos stay in the library.', name=album.name) }}">{{ icon("trash") }} {{ _("Delete album") }}</button>
+                        {% endif %}
+                    </div>
+                </form>
+            </div>
+        </details>
+        {% endif %}
+    {% endcall %}
+{% elif f.trash %}
     {% call page_header(_("Trash"), ngettext("%(num)s photo removed from the library. Nothing is deleted: open one to restore it.", "%(num)s photos removed from the library. Nothing is deleted: open one to restore them.", total)) %}
         <a class="btn btn-outline" href="/photos">{{ icon("arrow-left") }} {{ _("Back to photos") }}</a>
     {% endcall %}
@@ -29,7 +62,7 @@
 
 <div class="row between pa-toolbar">
     {{ views(f, "grid") }}
-    {{ chips(f, "/photos", collection_names) }}
+    {{ chips(f, "/photos", collection_names, album.name if album else none) }}
 </div>
 
 <div class="pa-browse">
@@ -54,6 +87,7 @@
             {% include "photos/_page.html" %}
         </div>
     {% endif %}
+    {% if selectable and page.assets %}{% include "photos/_bulk.html" %}{% endif %}
     </div>
 </div>
 {% endblock %}

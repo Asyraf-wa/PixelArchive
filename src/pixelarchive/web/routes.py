@@ -17,8 +17,9 @@ from sqlalchemy import select
 from pixelarchive.api.deps import SessionDep, StateDep
 from pixelarchive.db.engine import session_scope
 from pixelarchive.db.models import Asset, AssetStatus, Collection, FileRole, Role, User
+from pixelarchive.i18n import N_, ngettext
 from pixelarchive.i18n import gettext as _
-from pixelarchive.i18n import ngettext
+from pixelarchive.services import albums as albums_service
 from pixelarchive.services import assets as assets_service
 from pixelarchive.services import duplicates, job_admin, library, users
 from pixelarchive.services import filters as filters_service
@@ -35,6 +36,7 @@ router = APIRouter(include_in_schema=False)
 Csrf = Depends(verify_csrf)
 Contributor = Annotated[User, Depends(auth.require(Role.CONTRIBUTOR))]
 Curator = Annotated[User, Depends(auth.require(Role.CURATOR))]
+Admin = Annotated[User, Depends(auth.require(Role.ADMIN))]
 
 
 def _redirect(url: str, request: Request | None = None) -> Response:
@@ -45,7 +47,8 @@ def _redirect(url: str, request: Request | None = None) -> Response:
 
 def _safe_next(target: str | None) -> str:
     # Only local paths: never redirect to another site after login.
-    if target and target.startswith("/") and not target.startswith("//"):
+    # Browsers read "/\\host" like "//host", so a backslash is refused too.
+    if target and target.startswith("/") and not target.startswith("//") and "\\" not in target:
         return target
     return "/photos"
 
@@ -128,12 +131,23 @@ def _filters(request: Request) -> Filters:
 def photos(request: Request, s: SessionDep, user: UserDep, cursor: str | None = None) -> Response:
     f = _filters(request)
     page = library.page(s, cursor, f)
-    ctx: dict[str, Any] = {"page": page, "groups": _by_month(page.assets), "f": f}
+    ctx: dict[str, Any] = {
+        "page": page,
+        "groups": _by_month(page.assets),
+        "f": f,
+        # Selection only helps users who can act on it (add to album, trash).
+        "selectable": auth.has_role(user, Role.CONTRIBUTOR) and not f.trash,
+    }
     if request.headers.get("hx-request") and cursor:
         return render(request, "photos/_page.html", ctx, user=user)
     st = archive_stats(s)
     facets = filters_service.facets(s)
+    album = albums_service.get_album(s, f.album) if f.album else None
+    if f.album and album is None:
+        raise HTTPException(404, "Album not found")
     ctx.update(
+        album=album,
+        albums=albums_service.list_albums(s) if auth.has_role(user, Role.CONTRIBUTOR) else [],
         total=library.count(s, f),
         pending=st.assets_by_status.get("ingesting", 0),
         failed=st.assets_by_status.get("failed", 0),
@@ -173,6 +187,8 @@ def viewer(request: Request, s: SessionDep, user: UserDep, asset_id: uuid.UUID) 
         "history": library.history(s, asset.id),
         "collection": s.get(Collection, asset.collection_id) if asset.collection_id else None,
         "has_access": asset.file(FileRole.ACCESS) is not None,
+        "in_albums": albums_service.albums_of(s, asset.id),
+        "albums": albums_service.list_albums(s) if auth.has_role(user, Role.CONTRIBUTOR) else [],
     }
     return render(request, "photos/viewer.html", ctx, s=s, user=user)
 
@@ -209,6 +225,148 @@ def map_page(request: Request, s: SessionDep, state: StateDep, user: UserDep) ->
 def map_points(request: Request, s: SessionDep, user: UserDep) -> JSONResponse:
     points = library.map_points(s, _filters(request).without("bbox"))
     return JSONResponse({"points": points, "limit": library.MAP_POINTS_MAX})
+
+
+async def _ids(request: Request) -> tuple[list[uuid.UUID], Any]:
+    form = await request.form()
+    try:
+        ids = [uuid.UUID(str(v)) for v in form.getlist("ids")]
+    except ValueError as e:
+        raise HTTPException(422, "Bad photo id") from e
+    return ids, form
+
+
+def _back(form: Any, fallback: str = "/photos") -> str:
+    target = str(form.get("next") or "")
+    return _safe_next(target) if target else fallback
+
+
+@router.post("/photos/trash", dependencies=[Csrf])
+async def photos_trash(request: Request, s: SessionDep, user: Curator) -> Response:
+    ids, form = await _ids(request)
+    n = assets_service.trash_assets(s, ids, actor=auth.actor(user), reason="removed in the web UI")
+    s.commit()
+    auth.flash(
+        request,
+        ngettext("%(num)s photo moved to the trash.", "%(num)s photos moved to the trash.", n),
+    )
+    return _redirect(_back(form), request)
+
+
+# ---------- Albums ----------
+
+
+@router.get("/albums", response_class=HTMLResponse)
+def albums_page(request: Request, s: SessionDep, user: UserDep) -> Response:
+    ctx = {"albums": albums_service.list_albums(s)}
+    return render(request, "albums/index.html", ctx, s=s, user=user)
+
+
+@router.post("/albums", dependencies=[Csrf])
+def albums_create(
+    request: Request,
+    s: SessionDep,
+    user: Contributor,
+    name: Annotated[str, Form()] = "",
+    description: Annotated[str, Form()] = "",
+) -> Response:
+    try:
+        album = albums_service.create_album(
+            s, name, description=description, actor=auth.actor(user), user_id=user.id
+        )
+    except ValueError as e:
+        auth.flash(request, _(str(e)), "warning")
+        return _redirect("/albums", request)
+    s.commit()
+    auth.flash(request, _("Album created. Select photos in the grid to add them."))
+    return _redirect(f"/photos?album={album.id}", request)
+
+
+@router.get("/albums/{album_id}")
+def album_page(album_id: uuid.UUID) -> Response:
+    return _redirect(f"/photos?album={album_id}")
+
+
+def _album(s: SessionDep, album_id: uuid.UUID) -> Any:
+    album = albums_service.get_album(s, album_id)
+    if album is None:
+        raise HTTPException(404, "Album not found")
+    return album
+
+
+@router.post("/albums/{album_id}/edit", dependencies=[Csrf])
+def albums_edit(
+    request: Request,
+    s: SessionDep,
+    user: Contributor,
+    album_id: uuid.UUID,
+    name: Annotated[str, Form()] = "",
+    description: Annotated[str, Form()] = "",
+) -> Response:
+    album = _album(s, album_id)
+    try:
+        albums_service.update_album(
+            s, album, name=name, description=description, actor=auth.actor(user)
+        )
+    except ValueError as e:
+        s.rollback()
+        auth.flash(request, _(str(e)), "warning")
+        return _redirect(f"/photos?album={album_id}", request)
+    s.commit()
+    auth.flash(request, _("Album saved."))
+    return _redirect(f"/photos?album={album_id}", request)
+
+
+@router.post("/albums/{album_id}/delete", dependencies=[Csrf])
+def albums_delete(request: Request, s: SessionDep, user: Curator, album_id: uuid.UUID) -> Response:
+    albums_service.delete_album(s, _album(s, album_id), actor=auth.actor(user))
+    s.commit()
+    auth.flash(request, _("Album deleted. Its photos are still in the library."))
+    return _redirect("/albums", request)
+
+
+@router.post("/albums/add", dependencies=[Csrf])
+async def albums_add(request: Request, s: SessionDep, user: Contributor) -> Response:
+    ids, form = await _ids(request)
+    new_name = str(form.get("new_album") or "").strip()
+    try:
+        if new_name:
+            album = albums_service.create_album(
+                s, new_name, actor=auth.actor(user), user_id=user.id
+            )
+        else:
+            album = _album(s, uuid.UUID(str(form.get("album") or "")))
+    except ValueError:
+        auth.flash(request, _("Choose an album or type a name for a new one."), "warning")
+        return _redirect(_back(form), request)
+    n = albums_service.add_assets(s, album, ids, actor=auth.actor(user))
+    s.commit()
+    auth.flash(
+        request,
+        ngettext(
+            "%(num)s photo added to %(album)s.",
+            "%(num)s photos added to %(album)s.",
+            n,
+            album=album.name,
+        ),
+    )
+    return _redirect(_back(form), request)
+
+
+@router.post("/albums/{album_id}/remove", dependencies=[Csrf])
+async def albums_remove(
+    request: Request, s: SessionDep, user: Contributor, album_id: uuid.UUID
+) -> Response:
+    ids, form = await _ids(request)
+    n = albums_service.remove_assets(s, _album(s, album_id), ids, actor=auth.actor(user))
+    s.commit()
+    auth.flash(
+        request,
+        ngettext(
+            "%(num)s photo removed from the album.", "%(num)s photos removed from the album.", n
+        ),
+    )
+    return _redirect(_back(form, f"/photos?album={album_id}"), request)
 
 
 # ---------- Curate ----------
@@ -268,6 +426,8 @@ def upload(
     ingestor = Ingestor(state.session_factory, state.storage, state.settings)
     results: list[IngestResult] = []
     for up in files:
+        if not up.filename:  # a file input left empty (e.g. the camera button) sends a blank part
+            continue
         results.append(_ingest_upload(ingestor, state.settings.work_dir, up, collection_id, user))
     return render(request, "upload/_results.html", {"results": results}, user=user)
 
@@ -332,3 +492,126 @@ def jobs_retry(request: Request, s: SessionDep, user: Curator) -> Response:
         "success" if n else "info",
     )
     return _redirect("/jobs?problems=1", request)
+
+
+# ---------- Account and users ----------
+
+
+@router.get("/account", response_class=HTMLResponse)
+def account(request: Request, s: SessionDep, user: UserDep) -> Response:
+    return render(request, "system/account.html", {}, s=s, user=user)
+
+
+@router.post("/account/password", dependencies=[Csrf])
+def account_password(
+    request: Request,
+    s: SessionDep,
+    user: UserDep,
+    current: Annotated[str, Form()] = "",
+    new: Annotated[str, Form()] = "",
+    confirm: Annotated[str, Form()] = "",
+) -> Response:
+    try:
+        if new != confirm:
+            raise ValueError(N_("The new passwords do not match."))
+        users.change_password(s, user, current, new)
+    except ValueError as e:
+        s.rollback()
+        ctx = {"error": _(str(e))}
+        return render(request, "system/account.html", ctx, s=s, user=user, status_code=422)
+    s.commit()
+    auth.flash(request, _("Password changed."))
+    return _redirect("/account", request)
+
+
+@router.get("/users", response_class=HTMLResponse)
+def users_page(request: Request, s: SessionDep, user: Admin) -> Response:
+    ctx = {"users": users.list_users(s), "roles": list(Role)}
+    return render(request, "system/users.html", ctx, s=s, user=user)
+
+
+@router.post("/users", dependencies=[Csrf])
+def users_create(
+    request: Request,
+    s: SessionDep,
+    user: Admin,
+    name: Annotated[str, Form()] = "",
+    email: Annotated[str, Form()] = "",
+    password: Annotated[str, Form()] = "",
+    role: Annotated[str, Form()] = Role.VIEWER,
+) -> Response:
+    try:
+        new = users.create_user(
+            s, email, password, name=name, role=_role(role), actor=auth.actor(user)
+        )
+    except ValueError as e:
+        s.rollback()
+        ctx = {
+            "users": users.list_users(s),
+            "roles": list(Role),
+            "error": _(str(e)),
+            "form": {"name": name, "email": email, "role": role},
+        }
+        return render(request, "system/users.html", ctx, s=s, user=user, status_code=422)
+    s.commit()
+    auth.flash(
+        request,
+        _(
+            "Account created for %(email)s. Give them the password in person or by phone.",
+            email=new.email,
+        ),
+    )
+    return _redirect("/users", request)
+
+
+def _role(raw: str) -> Role:
+    try:
+        return Role(raw)
+    except ValueError as e:
+        raise HTTPException(422, "Unknown role") from e
+
+
+def _target(s: SessionDep, user_id: uuid.UUID) -> User:
+    target = users.find_user(s, user_id)
+    if target is None:
+        raise HTTPException(404, "User not found")
+    return target
+
+
+@router.post("/users/{user_id}/role", dependencies=[Csrf])
+def users_role(
+    request: Request,
+    s: SessionDep,
+    user: Admin,
+    user_id: uuid.UUID,
+    role: Annotated[str, Form()] = "",
+) -> Response:
+    new_role = _role(role)
+    try:
+        users.set_role(s, _target(s, user_id), new_role, actor=auth.actor(user))
+    except ValueError as e:
+        s.rollback()
+        auth.flash(request, _(str(e)), "warning")
+        return _redirect("/users", request)
+    s.commit()
+    auth.flash(request, _("Role changed."))
+    return _redirect("/users", request)
+
+
+@router.post("/users/{user_id}/active", dependencies=[Csrf])
+def users_active(
+    request: Request,
+    s: SessionDep,
+    user: Admin,
+    user_id: uuid.UUID,
+    active: Annotated[bool, Form()] = False,
+) -> Response:
+    try:
+        users.set_active(s, _target(s, user_id), active, actor=auth.actor(user), by=user)
+    except ValueError as e:
+        s.rollback()
+        auth.flash(request, _(str(e)), "warning")
+        return _redirect("/users", request)
+    s.commit()
+    auth.flash(request, _("Account reactivated.") if active else _("Account deactivated."))
+    return _redirect("/users", request)
