@@ -12,6 +12,7 @@ import structlog
 import torch
 from transformers import AutoModel, AutoProcessor
 
+from pixelarchive.analysis import hf
 from pixelarchive.analysis.base import AnalysisResult, ImageInput, Vector, normalize
 
 log = structlog.get_logger()
@@ -44,27 +45,11 @@ class SigLIP2Embedder:
     def load(self, device: str) -> None:
         if self._model is not None:
             return
-        if device == "auto":
-            device = "cuda" if torch.cuda.is_available() else "cpu"
-        self._device = device
-        cache = str(self.cache_dir) if self.cache_dir else None
-        log.info("analyzer.load", provider=self.provider, model=self.model, device=device)
-        # Cached weights load without touching the network (works offline, tells no one which
-        # model runs here); only a first run downloads.
-        try:
-            processor, model = self._fetch(cache, local_only=True)
-        except OSError:
-            log.info("analyzer.download", model=self.model, cache=cache)
-            processor, model = self._fetch(cache, local_only=False)
-        self._processor = processor
-        self._model = model.to(device).eval()
-
-    def _fetch(self, cache: str | None, *, local_only: bool) -> tuple[Any, Any]:
-        processor = AutoProcessor.from_pretrained(  # type: ignore[no-untyped-call]
-            self.model, cache_dir=cache, local_files_only=local_only
+        self._device = hf.pick_device(device)
+        log.info("analyzer.load", provider=self.provider, model=self.model, device=self._device)
+        self._processor, self._model = hf.load(
+            AutoProcessor, AutoModel, self.model, self.cache_dir, self._device
         )
-        model = AutoModel.from_pretrained(self.model, cache_dir=cache, local_files_only=local_only)
-        return processor, model
 
     @torch.inference_mode()
     def analyze(self, batch: list[ImageInput]) -> list[AnalysisResult]:

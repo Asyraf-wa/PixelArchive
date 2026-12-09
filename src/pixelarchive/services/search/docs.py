@@ -54,6 +54,9 @@ def build_fields(s: Session, asset: Asset) -> dict[str, str]:
     ).all()
     if albums:
         fields["albums"] = " · ".join(albums)
+    from pixelarchive.services import annotations  # annotations queues refreshes from here
+
+    fields.update(annotations.search_fields(s, asset))
     if asset.taken_at:
         months = {format_date(asset.taken_at, "LLLL", locale=loc) for loc in LOCALES}
         fields["date"] = " ".join([*sorted(months), str(asset.taken_at.year)])

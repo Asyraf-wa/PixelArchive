@@ -18,4 +18,4 @@ def test_migrations_match_models(engine: Engine) -> None:
 def test_core_tables_exist(engine: Engine) -> None:
     tables = set(inspect(engine).get_table_names())
     assert {"assets", "files", "collections", "albums", "jobs", "audit_log", "users"} <= tables
-    assert {"analyses", "embeddings", "search_docs"} <= tables
+    assert {"analyses", "embeddings", "search_docs", "tags", "captions", "detections"} <= tables

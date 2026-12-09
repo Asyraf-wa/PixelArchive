@@ -21,11 +21,35 @@ class ImageInput:
     pixels: Pixels
 
 
+@dataclass(frozen=True)
+class CaptionOut:
+    lang: str  # "en", "ms", …
+    kind: str  # "short" | "detailed"
+    text: str
+
+
+@dataclass(frozen=True)
+class DetectionOut:
+    label: str  # the model's English label
+    bbox: tuple[float, float, float, float]  # x, y, width, height as fractions of the image
+    confidence: float
+
+
+@dataclass(frozen=True)
+class TagOut:
+    name: str  # lower case; English for model labels (translated for display and search)
+    confidence: float
+    lang: str = "en"
+
+
 @dataclass
 class AnalysisResult:
-    """What one analyzer found in one image. Later modules add captions, tags, detections."""
+    """What one analyzer found in one image; each module fills its own parts."""
 
     embedding: Vector | None = None
+    captions: list[CaptionOut] = field(default_factory=list)
+    detections: list[DetectionOut] = field(default_factory=list)
+    tags: list[TagOut] = field(default_factory=list)
     extra: dict[str, object] = field(default_factory=dict)
 
 
@@ -35,7 +59,7 @@ class AnalyzerUnavailable(RuntimeError):
 
 @runtime_checkable
 class Analyzer(Protocol):
-    module: str  # "embed", "caption", ...
+    module: str  # "embed", "detect", "caption", ...
     provider: str  # "siglip2", "fake", ...
     model: str  # model id, e.g. "google/siglip2-base-patch16-224"
     model_version: str  # bump when outputs change for the same model id
@@ -61,3 +85,14 @@ def normalize(v: npt.ArrayLike) -> Vector:
     arr = np.asarray(v, dtype=np.float32)
     norm = float(np.linalg.norm(arr))
     return arr / norm if norm > 0 else arr
+
+
+def tags_from_detections(found: list[DetectionOut]) -> list[TagOut]:
+    """One tag per label, with the best confidence it was seen at."""
+    from pixelarchive.analysis.labels import canonical
+
+    best: dict[str, float] = {}
+    for d in found:
+        name = canonical(d.label)
+        best[name] = max(best.get(name, 0.0), d.confidence)
+    return [TagOut(name, round(c, 4)) for name, c in sorted(best.items())]

@@ -35,7 +35,7 @@ docker compose exec app pixelarchive ingest /data/import --process   # files mus
 docker compose exec app pixelarchive status
 docker compose exec app pixelarchive geocode          # place names for photos with GPS
 docker compose exec app pixelarchive albums list
-docker compose exec app pixelarchive analyze --now   # embeddings for photos missing them
+docker compose exec app pixelarchive analyze --now   # embed, detect, caption for photos missing them
 docker compose exec app pixelarchive search "pantai waktu senja"
 docker compose exec app pixelarchive search-index    # rebuild full-text docs
 docker compose exec app pixelarchive users create you@example.org --role admin   # or use /setup in the browser

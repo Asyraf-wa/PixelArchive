@@ -13,6 +13,10 @@ from pixelarchive.analysis.base import Analyzer, AnalyzerUnavailable
 BUILTIN = {
     "embed.fake": "pixelarchive.analysis.embed.fake:FakeEmbedder",
     "embed.siglip2": "pixelarchive.analysis.embed.siglip2:SigLIP2Embedder",
+    "detect.fake": "pixelarchive.analysis.detect.fake:FakeDetector",
+    "detect.rtdetr": "pixelarchive.analysis.detect.rtdetr:RTDetrDetector",
+    "caption.fake": "pixelarchive.analysis.caption.fake:FakeCaptioner",
+    "caption.florence2": "pixelarchive.analysis.caption.florence2:Florence2Captioner",
 }
 GROUP = "pixelarchive.analyzers"
 

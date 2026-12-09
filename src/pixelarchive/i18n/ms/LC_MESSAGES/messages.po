@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PixelArchive VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-09 10:32+0000\n"
+"POT-Creation-Date: 2026-12-09 11:22+0000\n"
 "PO-Revision-Date: 2026-12-09 06:04+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ms\n"
@@ -124,6 +124,9 @@ msgstr "%(pct)s lebih kecil daripada fail asal"
 msgid "1 selected"
 msgstr "1 dipilih"
 
+msgid "AI"
+msgstr "AI"
+
 msgid "API"
 msgstr "API"
 
@@ -155,6 +158,9 @@ msgstr "Penapis aktif"
 msgid "Add"
 msgstr "Tambah"
 
+msgid "Add a tag…"
+msgstr "Tambah tag…"
+
 msgid "Add a user"
 msgstr "Tambah pengguna"
 
@@ -166,6 +172,9 @@ msgstr "Tambah pengguna"
 
 msgid "Added"
 msgstr "Ditambah"
+
+msgid "Added by a person"
+msgstr "Ditambah oleh manusia"
 
 msgid "Admin"
 msgstr "Pentadbir"
@@ -235,6 +244,15 @@ msgstr "Kamera"
 
 msgid "Cancel"
 msgstr "Batal"
+
+msgid "Caption"
+msgstr "Kapsyen"
+
+msgid "Caption saved."
+msgstr "Kapsyen disimpan."
+
+msgid "Captions can be at most 2000 characters."
+msgstr "Kapsyen tidak boleh melebihi 2000 aksara."
 
 msgid "Change or clear the filters."
 msgstr "Ubah atau kosongkan penapis."
@@ -364,6 +382,12 @@ msgstr "Tarikh terawal"
 msgid "Edit album"
 msgstr "Sunting album"
 
+msgid "Edit caption"
+msgstr "Sunting kapsyen"
+
+msgid "Edit description"
+msgstr "Sunting huraian"
+
 msgid "Email"
 msgstr "E-mel"
 
@@ -419,6 +443,9 @@ msgstr "Kaki halaman"
 
 msgid "Forgot your password? An admin can reset it with"
 msgstr "Lupa kata laluan? Pentadbir boleh menetapkannya semula dengan"
+
+msgid "Found by AI"
+msgstr "Dikesan oleh AI"
 
 msgid "From"
 msgstr "Dari"
@@ -610,6 +637,9 @@ msgstr "Album baharu…"
 msgid "New password"
 msgstr "Kata laluan baharu"
 
+msgid "New tag"
+msgstr "Tag baharu"
+
 msgid "Newer photo"
 msgstr "Gambar lebih baharu"
 
@@ -618,6 +648,9 @@ msgstr "Tiada akaun dengan e-mel itu."
 
 msgid "No albums yet"
 msgstr "Belum ada album"
+
+msgid "No caption yet."
+msgstr "Belum ada kapsyen."
 
 msgid "No collection"
 msgstr "Tiada koleksi"
@@ -654,6 +687,9 @@ msgstr "Belum ada pratonton. Pratonton dipaparkan apabila pemprosesan selesai."
 
 msgid "No results"
 msgstr "Tiada hasil"
+
+msgid "No tags yet."
+msgstr "Belum ada tag."
 
 msgid "None (keep originals, archival compression)"
 msgstr "Tiada (simpan fail asal, pemampatan arkib)"
@@ -721,6 +757,9 @@ msgstr "Kata laluan"
 msgid "Password changed."
 msgstr "Kata laluan ditukar."
 
+msgid "Person"
+msgstr "Manusia"
+
 msgid "Photo"
 msgstr "Gambar"
 
@@ -772,11 +811,18 @@ msgstr "Kerja terkini, terbaharu dahulu"
 msgid "Refresh"
 msgstr "Muat semula"
 
+msgid "Remove"
+msgstr "Buang"
+
 msgid "Remove filter"
 msgstr "Buang penapis"
 
 msgid "Remove from album"
 msgstr "Keluarkan dari album"
+
+#, python-format
+msgid "Remove tag %(tag)s"
+msgstr "Buang tag %(tag)s"
 
 msgid "Removed"
 msgstr "Dibuang"
@@ -870,6 +916,11 @@ msgstr "Persediaan"
 msgid "Set up your archive"
 msgstr "Sediakan arkib anda"
 
+#, python-format
+msgid "Show %(num)s object"
+msgid_plural "Show %(num)s objects"
+msgstr[0] "Tunjuk %(num)s objek"
+
 msgid "Show all photos"
 msgstr "Papar semua gambar"
 
@@ -921,6 +972,12 @@ msgstr "Tukar ke tema cerah"
 msgid "System"
 msgstr "Sistem"
 
+msgid "Tags"
+msgstr "Tag"
+
+msgid "Tags can be at most 100 characters."
+msgstr "Tag tidak boleh melebihi 100 aksara."
+
 msgid "Take a photo"
 msgstr "Ambil gambar"
 
@@ -944,6 +1001,9 @@ msgstr "Kata laluan baharu tidak sepadan."
 
 msgid "The page you are looking for does not exist or has been moved."
 msgstr "Halaman yang anda cari tidak wujud atau sudah dipindahkan."
+
+msgid "The photo already has that tag."
+msgstr "Gambar ini sudah ada tag itu."
 
 msgid "The picture is only used for this search and is not saved."
 msgstr "Gambar hanya digunakan untuk carian ini dan tidak disimpan."
@@ -992,6 +1052,12 @@ msgstr "Tong sampah kosong"
 
 msgid "Try other words, fewer filters, or a description of what is in the photo."
 msgstr "Cuba perkataan lain, kurangkan penapis, atau huraikan isi gambar."
+
+msgid "Type a tag."
+msgstr "Taip satu tag."
+
+msgid "Unknown caption kind."
+msgstr "Jenis kapsyen tidak dikenali."
 
 msgid "Until"
 msgstr "Hingga"
@@ -1049,6 +1115,9 @@ msgstr "Selamat kembali"
 msgid "Welcome back, %(name)s!"
 msgstr "Selamat kembali, %(name)s!"
 
+msgid "What is in this photo"
+msgstr "Apa yang ada dalam gambar ini"
+
 msgid "What the archive keeps on disk and what compression saved."
 msgstr "Apa yang disimpan arkib pada cakera dan berapa yang dijimatkan oleh pemampatan."
 
@@ -1088,6 +1157,9 @@ msgstr "Nama anda"
 
 msgid "Your photos are being processed"
 msgstr "Gambar anda sedang diproses"
+
+msgid "Your words replace the AI caption. Leave empty to show the AI caption again."
+msgstr "Kata-kata anda menggantikan kapsyen AI. Biarkan kosong untuk memaparkan kapsyen AI semula."
 
 msgid "Zoom"
 msgstr "Zum"

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-09 10:32+0000\n"
+"POT-Creation-Date: 2026-12-09 11:22+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -148,6 +148,9 @@ msgstr ""
 msgid "1 selected"
 msgstr ""
 
+msgid "AI"
+msgstr ""
+
 msgid "API"
 msgstr ""
 
@@ -181,6 +184,9 @@ msgstr ""
 msgid "Add"
 msgstr ""
 
+msgid "Add a tag…"
+msgstr ""
+
 msgid "Add a user"
 msgstr ""
 
@@ -191,6 +197,9 @@ msgid "Add user"
 msgstr ""
 
 msgid "Added"
+msgstr ""
+
+msgid "Added by a person"
 msgstr ""
 
 msgid "Admin"
@@ -262,6 +271,15 @@ msgid "Camera"
 msgstr ""
 
 msgid "Cancel"
+msgstr ""
+
+msgid "Caption"
+msgstr ""
+
+msgid "Caption saved."
+msgstr ""
+
+msgid "Captions can be at most 2000 characters."
 msgstr ""
 
 msgid "Change or clear the filters."
@@ -396,6 +414,12 @@ msgstr ""
 msgid "Edit album"
 msgstr ""
 
+msgid "Edit caption"
+msgstr ""
+
+msgid "Edit description"
+msgstr ""
+
 msgid "Email"
 msgstr ""
 
@@ -450,6 +474,9 @@ msgid "Footer"
 msgstr ""
 
 msgid "Forgot your password? An admin can reset it with"
+msgstr ""
+
+msgid "Found by AI"
 msgstr ""
 
 msgid "From"
@@ -646,6 +673,9 @@ msgstr ""
 msgid "New password"
 msgstr ""
 
+msgid "New tag"
+msgstr ""
+
 msgid "Newer photo"
 msgstr ""
 
@@ -653,6 +683,9 @@ msgid "No account with that email."
 msgstr ""
 
 msgid "No albums yet"
+msgstr ""
+
+msgid "No caption yet."
 msgstr ""
 
 msgid "No collection"
@@ -689,6 +722,9 @@ msgid "No preview yet. It appears when processing finishes."
 msgstr ""
 
 msgid "No results"
+msgstr ""
+
+msgid "No tags yet."
 msgstr ""
 
 msgid "None (keep originals, archival compression)"
@@ -757,6 +793,9 @@ msgstr ""
 msgid "Password changed."
 msgstr ""
 
+msgid "Person"
+msgstr ""
+
 msgid "Photo"
 msgstr ""
 
@@ -808,10 +847,17 @@ msgstr ""
 msgid "Refresh"
 msgstr ""
 
+msgid "Remove"
+msgstr ""
+
 msgid "Remove filter"
 msgstr ""
 
 msgid "Remove from album"
+msgstr ""
+
+#, python-format
+msgid "Remove tag %(tag)s"
 msgstr ""
 
 msgid "Removed"
@@ -908,6 +954,12 @@ msgstr ""
 msgid "Set up your archive"
 msgstr ""
 
+#, python-format
+msgid "Show %(num)s object"
+msgid_plural "Show %(num)s objects"
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "Show all photos"
 msgstr ""
 
@@ -959,6 +1011,12 @@ msgstr ""
 msgid "System"
 msgstr ""
 
+msgid "Tags"
+msgstr ""
+
+msgid "Tags can be at most 100 characters."
+msgstr ""
+
 msgid "Take a photo"
 msgstr ""
 
@@ -983,6 +1041,9 @@ msgid "The new passwords do not match."
 msgstr ""
 
 msgid "The page you are looking for does not exist or has been moved."
+msgstr ""
+
+msgid "The photo already has that tag."
 msgstr ""
 
 msgid "The picture is only used for this search and is not saved."
@@ -1033,6 +1094,12 @@ msgid "Trash is empty"
 msgstr ""
 
 msgid "Try other words, fewer filters, or a description of what is in the photo."
+msgstr ""
+
+msgid "Type a tag."
+msgstr ""
+
+msgid "Unknown caption kind."
 msgstr ""
 
 msgid "Until"
@@ -1093,6 +1160,9 @@ msgstr ""
 msgid "Welcome back, %(name)s!"
 msgstr ""
 
+msgid "What is in this photo"
+msgstr ""
+
 msgid "What the archive keeps on disk and what compression saved."
 msgstr ""
 
@@ -1129,6 +1199,11 @@ msgid "Your name"
 msgstr ""
 
 msgid "Your photos are being processed"
+msgstr ""
+
+msgid ""
+"Your words replace the AI caption. Leave empty to show the AI caption "
+"again."
 msgstr ""
 
 msgid "Zoom"

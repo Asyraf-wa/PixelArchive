@@ -10,7 +10,7 @@ import pytest
 
 from pixelarchive.analysis.base import ImageInput
 from pixelarchive.media.pixels import thumbnail_pixels
-from tests.fixtures.images import save, solid
+from tests.fixtures.images import picture, save, solid
 
 pytestmark = [
     pytest.mark.slow,
@@ -41,3 +41,35 @@ def test_siglip2_embeds_images_and_malay_text(tmp_path: Path) -> None:
     assert float(r.embedding @ t[0]) > float(r.embedding @ t[1])
     assert float(g.embedding @ t[1]) > float(g.embedding @ t[0])
     assert float(r.embedding @ t[2]) > float(r.embedding @ t[3])
+
+
+def _model_dir(tmp_path: Path) -> Path:
+    return Path(os.environ.get("PIXELARCHIVE_TEST_MODEL_DIR", tmp_path / "models"))
+
+
+def test_rtdetr_finds_nothing_in_a_flat_picture(tmp_path: Path) -> None:
+    pytest.importorskip("transformers")
+    from pixelarchive.analysis.detect.rtdetr import RTDetrDetector
+
+    d = RTDetrDetector(cache_dir=_model_dir(tmp_path))
+    d.load("cpu")
+    flat = thumbnail_pixels(save(solid((120, 120, 120)), tmp_path / "g.png").read_bytes())
+    [r] = d.analyze([ImageInput(uuid.uuid4(), flat)])
+    assert r.detections == []
+
+
+def test_florence2_writes_both_captions(tmp_path: Path) -> None:
+    pytest.importorskip("transformers")
+    from pixelarchive.analysis.caption.florence2 import Florence2Captioner
+
+    c = Florence2Captioner(cache_dir=_model_dir(tmp_path))
+    c.load("cpu")
+    red = thumbnail_pixels(save(solid((220, 20, 20)), tmp_path / "r.png").read_bytes())
+    busy = thumbnail_pixels(save(picture(640, 480), tmp_path / "p.png").read_bytes())
+    # A batch of two: the shorter caption gets padded, and no padding may leak out.
+    r, other = c.analyze([ImageInput(uuid.uuid4(), red), ImageInput(uuid.uuid4(), busy)])
+    for result in (r, other):
+        kinds = {x.kind: x.text for x in result.captions}
+        assert set(kinds) == {"short", "detailed"}
+        assert all(t and "<" not in t for t in kinds.values())  # no special tokens left
+    assert "red" in " ".join(x.text for x in r.captions).lower()

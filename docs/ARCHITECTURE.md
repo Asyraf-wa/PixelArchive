@@ -114,7 +114,7 @@ jobs   webhooks ──< webhook_deliveries   api_keys   settings
 | `files` | `asset_id`, `role` (original/archival/access/thumb_s/thumb_m/derivative), `storage_key`, `format`, `bytes`, `sha256`, `quality_score` |
 | `metadata` | typed columns (camera_make, camera_model, lens, iso, gps_lat, gps_lon, place_country/state/city, author, copyright) + `raw` JSON |
 | `analyses` | `id`, `asset_id`, `module`, `provider`, `model`, `model_version`, `params` (JSON), `status`, `created_at`, `is_current` |
-| `tags` | `asset_id`, `analysis_id` (null for human), `name`, `lang`, `confidence`, `source` (ai/human/concept/import), `locked` |
+| `tags` | `asset_id`, `analysis_id` (null for human), `name`, `lang`, `confidence`, `source` (ai/human/concept/import), `locked`, `rejected` (a human row that hides the AI tag of the same name) |
 | `captions` | `asset_id`, `analysis_id`, `lang`, `kind` (short/detailed), `text`, `source`, `locked` |
 | `ocr_blocks` | `asset_id`, `analysis_id`, `text`, `bbox`, `lang`, `confidence` |
 | `detections` | `asset_id`, `analysis_id`, `label`, `bbox`, `confidence` |

@@ -330,6 +330,76 @@ class Embedding(Base):
     vector: Mapped[list[float]] = mapped_column(VectorType)
 
 
+class Source(StrEnum):
+    AI = "ai"
+    HUMAN = "human"
+    IMPORT = "import"
+
+
+class Tag(Base):
+    """A word that describes an asset. AI tags belong to an analysis run and are read only while
+    that run is current; human tags have no run. A human row with `rejected` hides the AI tag of
+    the same name without changing AI output (AGENTS.md rules 3 and 4)."""
+
+    __tablename__ = "tags"
+    __table_args__ = (
+        Index("ix_tags_asset", "asset_id"),
+        Index("ix_tags_name", "name"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid7)
+    asset_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("assets.id", ondelete="CASCADE"))
+    analysis_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("analyses.id", ondelete="CASCADE"), index=True
+    )
+    name: Mapped[str] = mapped_column(String(100))  # lower case
+    lang: Mapped[str] = mapped_column(String(8), default="")  # "" = not tied to a language
+    confidence: Mapped[float | None] = mapped_column(Float)
+    source: Mapped[str] = mapped_column(String(16), default=Source.AI)
+    locked: Mapped[bool] = mapped_column(Boolean, default=False)
+    rejected: Mapped[bool] = mapped_column(Boolean, default=False)
+    created_by: Mapped[str | None] = mapped_column(String(200))
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+
+
+class Caption(Base):
+    """A sentence about an asset. AI captions are append-only per run; a human caption (locked)
+    takes precedence over AI ones of the same language and kind."""
+
+    __tablename__ = "captions"
+    __table_args__ = (Index("ix_captions_asset", "asset_id"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid7)
+    asset_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("assets.id", ondelete="CASCADE"))
+    analysis_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("analyses.id", ondelete="CASCADE"), index=True
+    )
+    lang: Mapped[str] = mapped_column(String(8))
+    kind: Mapped[str] = mapped_column(String(16))  # short | detailed
+    text: Mapped[str] = mapped_column(Text)
+    source: Mapped[str] = mapped_column(String(16), default=Source.AI)
+    locked: Mapped[bool] = mapped_column(Boolean, default=False)
+    created_by: Mapped[str | None] = mapped_column(String(200))
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+
+
+class Detection(Base):
+    """An object found in an asset. `bbox` is [x, y, width, height] as fractions of the image,
+    so it fits any rendition."""
+
+    __tablename__ = "detections"
+    __table_args__ = (Index("ix_detections_asset", "asset_id"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid7)
+    asset_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("assets.id", ondelete="CASCADE"))
+    analysis_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("analyses.id", ondelete="CASCADE"), index=True
+    )
+    label: Mapped[str] = mapped_column(String(100))  # English model label
+    bbox: Mapped[list[float]] = mapped_column(JSONType)
+    confidence: Mapped[float] = mapped_column(Float)
+
+
 class SearchDoc(Base):
     """Words that describe an asset (file name, title, keywords, camera, place, albums, …),
     rebuilt by a job after anything they come from changes. Full-text indexed:
@@ -365,8 +435,10 @@ __all__ = [
     "AssetMetadata",
     "AssetStatus",
     "AuditLog",
+    "Caption",
     "Collection",
     "CompressionMode",
+    "Detection",
     "Embedding",
     "File",
     "FileRole",
@@ -376,5 +448,7 @@ __all__ = [
     "Role",
     "SearchDoc",
     "Setting",
+    "Source",
+    "Tag",
     "User",
 ]

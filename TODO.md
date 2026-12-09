@@ -94,9 +94,10 @@ Split in two: **1a** media pipeline + CLI (merged), **1b** web UI. 1b landed in 
 - [x] P0 `Analyzer` protocol, registry (entry points), fake providers for tests
 - [x] P0 Model worker: batching (`analysis.batch_size`), model kept loaded, device auto/cpu/cuda; `gpu` queue served by any worker, in-process in lite mode
 - [x] P0 Embedding module (SigLIP 2 multilingual) + pgvector HNSW per model / numpy on SQLite (ADR 0007); `pixelarchive analyze`
-- [ ] P0 Caption module (local VLM provider), short + detailed, EN + BM
+- [x] P0 Caption module (Florence-2 base, local), short + detailed, English
+- [ ] P0 Malay captions (translate English captions locally; pick a permissive model)
 - [ ] P1 Caption provider: Claude API / OpenAI-compatible endpoint (opt-in, shown as "sends data out")
-- [ ] P0 Object detection (RT-DETR / D-FINE) with boxes + confidence
+- [x] P0 Object detection (RT-DETR v2) with boxes + confidence; objects become tags (Malay names for COCO labels)
 - [ ] P1 Open-vocabulary detection (OWLv2 / Grounding DINO)
 - [ ] P1 Quality module (blur, exposure, aesthetic) → feeds keep-best score
 - [x] P0 `search_doc` builder: file name, title, description, keywords, camera, place, collection, albums, month names (en + ms). Captions, tags, OCR, people join when those modules land
@@ -106,7 +107,7 @@ Split in two: **1a** media pipeline + CLI (merged), **1b** web UI. 1b landed in 
 - [x] P0 Embedding-based near-duplicate confirmation (cosine ≥ 0.95) + similar images
 - [ ] P1 Calibrate `text_score_floor` for SigLIP 2 on a real collection (now 0.06)
 - [ ] P2 Prune old analyses (retention setting)
-- [ ] P0 Viewer overlays (objects), provenance chips, inline caption/tag edit (source = human, locked)
+- [x] P0 Viewer overlays (objects), provenance chips, inline caption/tag edit (source = human, locked)
 - [ ] P1 Saved searches + smart albums
 - [ ] P0 Benchmark Malay captions and Malay queries; decide on query translation (PRD open question 3)
 - [ ] P0 `v0.2.0`

@@ -422,6 +422,40 @@
     window.addEventListener('resize', apply);
 })();
 
+/* ---- Viewer objects: boxes over the photo, placed in fractions of the image so they fit
+   whatever size it is shown at. Hidden while zoomed (CSS); O or the button toggles them. ---- */
+(function () {
+    var layer = document.querySelector('[data-boxes]');
+    var btn = document.querySelector('[data-boxes-toggle]');
+    var img = document.querySelector('[data-zoom-img]');
+    if (!layer || !btn || !img) return;
+    var place = function () {
+        // offset* ignore the zoom transform, so this is the photo at fit size.
+        layer.style.left = img.offsetLeft + 'px';
+        layer.style.top = img.offsetTop + 'px';
+        layer.style.width = img.offsetWidth + 'px';
+        layer.style.height = img.offsetHeight + 'px';
+    };
+    var toggle = function () {
+        var show = layer.hidden;
+        if (show) {
+            var reset = document.querySelector('[data-zoom-reset]');
+            if (reset) reset.click();
+            place();
+        }
+        layer.hidden = !show;
+        btn.setAttribute('aria-pressed', String(show));
+    };
+    btn.addEventListener('click', toggle);
+    img.addEventListener('load', place);
+    window.addEventListener('resize', function () { if (!layer.hidden) place(); });
+    document.addEventListener('keydown', function (ev) {
+        if (ev.altKey || ev.ctrlKey || ev.metaKey || document.querySelector('dialog[open]')) return;
+        if (ev.target.closest('input, textarea, select, [contenteditable]')) return;
+        if (ev.key === 'o' || ev.key === 'O') { ev.preventDefault(); toggle(); }
+    });
+})();
+
 /* ---- Upload from a phone: the camera button fills a second file input ---- */
 (function () {
     var form = document.querySelector('[data-upload-form]');

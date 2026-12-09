@@ -9,6 +9,10 @@
 {%- elif role == "xmp" %}{{ _("XMP sidecar") }}
 {%- else %}{{ role }}{% endif -%}
 {%- endmacro %}
+{% macro provenance(source, model=None, by=None, confidence=None) -%}
+{%- if source == "ai" %}<span class="badge badge-info pa-prov" title="{{ model or '' }}">{{ icon("sparkles", "icon icon-inline") }} {{ _("AI") }}{% if confidence is not none %} {{ (confidence * 100)|round|int }}%{% endif %}</span>
+{%- else %}<span class="badge badge-secondary pa-prov"{% if by %} title="{{ by }}"{% endif %}>{{ icon("user", "icon icon-inline") }} {{ _("Person") }}</span>{% endif -%}
+{%- endmacro %}
 {% set title = meta.title if meta and meta.title else asset.original_filename %}
 {% block title %}{{ title }}{% endblock %}
 {% block content_class %} content-wide{% endblock %}
@@ -32,6 +36,11 @@
     <section class="pa-stage" aria-label="{{ _('Photo') }}">
         {% if has_access %}
             <img src="/media/{{ asset.id }}/access" alt="{{ title }}" {% if asset.width %}width="{{ asset.width }}" height="{{ asset.height }}"{% endif %} data-zoom-img draggable="false">
+            {% if notes.boxes %}
+            <div class="pa-boxes" data-boxes hidden>
+                {% for b in notes.boxes %}<span class="pa-box" style="left: {{ b.x }}%; top: {{ b.y }}%; width: {{ b.w }}%; height: {{ b.h }}%"><span class="pa-box-label">{{ b.label }} {{ (b.confidence * 100)|round|int }}%</span></span>{% endfor %}
+            </div>
+            {% endif %}
             <div class="pa-zoom" role="toolbar" aria-label="{{ _('Zoom') }}" data-zoom>
                 <button class="btn btn-icon pa-stage-btn" type="button" data-zoom-out aria-label="{{ _('Zoom out') }}" aria-keyshortcuts="-">{{ icon("minus") }}</button>
                 <button class="btn pa-stage-btn pa-zoom-level" type="button" data-zoom-reset aria-label="{{ _('Fit to screen') }}" aria-keyshortcuts="0"><span data-zoom-level>100%</span></button>
@@ -91,6 +100,73 @@
         {% if asset.status == "ready" %}
         <div class="card-body pa-info-section">
             <a class="btn btn-outline btn-sm" href="/search?like={{ asset.id }}">{{ icon("layers") }} {{ _("More like this") }}</a>
+        </div>
+        {% endif %}
+
+        {% set can_edit = can("contributor") and asset.status == "ready" %}
+        {% set back = "/photos/" ~ asset.id ~ f.qs() %}
+        {% if notes.captions or notes.tags or notes.boxes or can_edit %}
+        <div class="card-body pa-info-section" id="about">
+            <h2 class="pa-info-title">{{ _("What is in this photo") }}</h2>
+            {% for kind in ("short", "detailed") %}
+            {% set c = notes.captions.get(kind) %}
+            {% if c or (can_edit and kind == "short") %}
+            <div class="pa-caption{% if kind == 'detailed' %} small{% endif %}">
+                {% if c %}<p>{{ c.text }} {{ provenance(c.source, c.model, c.by) }}</p>
+                {% else %}<p class="small muted">{{ _("No caption yet.") }}</p>{% endif %}
+                {% if can_edit %}
+                <details class="pa-edit">
+                    <summary class="btn btn-subtle btn-sm">{{ icon("pencil") }} {{ _("Edit caption") if kind == "short" else _("Edit description") }}</summary>
+                    <form method="post" action="/photos/{{ asset.id }}/caption">
+                        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+                        <input type="hidden" name="kind" value="{{ kind }}">
+                        <input type="hidden" name="next" value="{{ back }}">
+                        <label class="sr-only" for="caption-{{ kind }}">{{ _("Caption") if kind == "short" else _("Description") }}</label>
+                        <textarea class="textarea" id="caption-{{ kind }}" name="text" rows="{{ 2 if kind == 'short' else 4 }}" maxlength="2000" aria-describedby="caption-{{ kind }}-hint">{{ c.text if c and c.source == "human" else "" }}</textarea>
+                        <p class="small muted" id="caption-{{ kind }}-hint">{{ _("Your words replace the AI caption. Leave empty to show the AI caption again.") }}</p>
+                        <button class="btn btn-sm" type="submit">{{ icon("check") }} {{ _("Save") }}</button>
+                    </form>
+                </details>
+                {% endif %}
+            </div>
+            {% endif %}
+            {% endfor %}
+
+            {% if notes.tags %}
+            <ul class="pa-tags pa-tag-list" aria-label="{{ _('Tags') }}">
+                {% for t in notes.tags %}
+                <li class="pa-tag">
+                    <a class="badge {{ 'badge-secondary' if t.source == 'human' else 'badge-outline' }}" href="/search?q={{ t.label|urlencode }}"{% if t.model %} title="{{ t.model }}"{% endif %}>
+                        {{ icon("user" if t.source == "human" else "sparkles", "icon icon-inline") }}
+                        <span class="sr-only">{{ _("Added by a person") if t.source == "human" else _("Found by AI") }}:</span>
+                        {{ t.label }}{% if t.confidence is not none %} <span class="muted">{{ (t.confidence * 100)|round|int }}%</span>{% endif %}
+                    </a>
+                    {% if can_edit %}
+                    <form method="post" action="/photos/{{ asset.id }}/tags/remove">
+                        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+                        <input type="hidden" name="name" value="{{ t.name }}">
+                        <input type="hidden" name="next" value="{{ back }}">
+                        <button class="btn btn-subtle btn-icon btn-sm pa-tag-remove" type="submit" aria-label="{{ _('Remove tag %(tag)s', tag=t.label) }}" data-tooltip="{{ _('Remove') }}">{{ icon("x") }}</button>
+                    </form>
+                    {% endif %}
+                </li>
+                {% endfor %}
+            </ul>
+            {% elif not can_edit %}<p class="small muted">{{ _("No tags yet.") }}</p>{% endif %}
+
+            {% if can_edit %}
+            <form class="row pa-album-add" method="post" action="/photos/{{ asset.id }}/tags">
+                <input type="hidden" name="csrf_token" value="{{ csrf }}">
+                <input type="hidden" name="next" value="{{ back }}">
+                <label class="sr-only" for="viewer-tag">{{ _("New tag") }}</label>
+                <input class="input" id="viewer-tag" name="name" maxlength="100" required placeholder="{{ _('Add a tag…') }}">
+                <button class="btn btn-outline btn-sm" type="submit">{{ icon("tag") }} {{ _("Add") }}</button>
+            </form>
+            {% endif %}
+
+            {% if notes.boxes and has_access %}
+            <button class="btn btn-outline btn-sm pa-boxes-toggle" type="button" data-boxes-toggle aria-pressed="false" aria-keyshortcuts="O">{{ icon("scan") }} {{ ngettext("Show %(num)s object", "Show %(num)s objects", notes.boxes|length) }}</button>
+            {% endif %}
         </div>
         {% endif %}
 

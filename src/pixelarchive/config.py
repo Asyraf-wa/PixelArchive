@@ -88,9 +88,21 @@ class AnalysisSettings(BaseModel):
     enabled: bool = Field(
         True, description="Analyse new photos after processing (needs the `ai` extra)"
     )
+    modules: list[Literal["embed", "detect", "caption"]] = Field(
+        ["embed", "detect", "caption"], description="Analysis modules run on new photos"
+    )
     embed_provider: str = Field("siglip2", description="Embedding analyzer: siglip2 or fake")
     embed_model: str = Field(
         "google/siglip2-base-patch16-224", description="Hugging Face model id for siglip2"
+    )
+    detect_provider: str = Field("rtdetr", description="Object detector: rtdetr or fake")
+    detect_model: str = Field("PekingU/rtdetr_v2_r18vd", description="Hugging Face model id")
+    detect_min_confidence: float = Field(
+        0.5, ge=0, le=1, description="Objects found with less confidence are not kept"
+    )
+    caption_provider: str = Field("florence2", description="Captioner: florence2 or fake")
+    caption_model: str = Field(
+        "florence-community/Florence-2-base", description="Hugging Face model id for florence2"
     )
     device: Literal["auto", "cpu", "cuda"] = "auto"
     batch_size: int = Field(16, ge=1, le=256)

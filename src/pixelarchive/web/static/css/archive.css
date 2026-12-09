@@ -431,3 +431,37 @@
 .pa-reasons .icon { width: 12px; height: 12px; flex: none; position: relative; top: 1px; }
 .pa-reason-detail { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--foreground); }
 @media (max-width: 640px) { .pa-search { flex-wrap: wrap; } }
+
+/* ---- Captions, tags, objects ---- */
+.pa-caption p { margin: 0 0 6px; }
+.pa-caption + .pa-caption { margin-top: 10px; }
+.pa-prov { vertical-align: middle; }
+.pa-edit { margin-bottom: 8px; }
+.pa-edit > summary { list-style: none; width: fit-content; }
+.pa-edit > summary::-webkit-details-marker { display: none; }
+.pa-edit form { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; align-items: flex-start; }
+.pa-edit textarea { width: 100%; }
+.pa-tag-list { margin-top: 10px; }
+.pa-tag { display: inline-flex; align-items: center; gap: 2px; }
+.pa-tag a { text-decoration: none; }
+.pa-tag-remove { width: 24px; height: 24px; padding: 0; }
+.pa-boxes-toggle { margin-top: 10px; }
+.pa-boxes { position: absolute; pointer-events: none; }
+.pa-box {
+    position: absolute;
+    border: 2px solid var(--primary);
+    border-radius: 4px;
+    box-shadow: 0 0 0 1px var(--overlay-scrim);
+}
+.pa-box-label {
+    position: absolute;
+    left: -2px;
+    bottom: 100%;
+    padding: 1px 6px;
+    font-size: 12px;
+    white-space: nowrap;
+    color: var(--on-scrim);
+    background: var(--overlay-scrim);
+    border-radius: 4px 4px 0 0;
+}
+.pa-stage.is-zoomed .pa-boxes { display: none; }

@@ -12,13 +12,16 @@ from pixelarchive.db.engine import session_scope
 
 @app.command()
 def analyze(
-    module: Annotated[str, typer.Option(help="Analysis module")] = "embed",
+    module: Annotated[
+        list[str] | None,
+        typer.Option(help="Analysis module (embed, detect, caption); repeat it. Default: all set"),
+    ] = None,
     all_: Annotated[
         bool, typer.Option("--all", help="Re-run on every photo, not only those missing it")
     ] = False,
     now: Annotated[bool, typer.Option("--now", help="Run the jobs in this command")] = False,
 ) -> None:
-    """Queue AI analysis for photos (embeddings for search, more like this, duplicates)."""
+    """Queue AI analysis for photos: embeddings, objects and captions."""
     from sqlalchemy import select
 
     from pixelarchive.analysis.base import AnalyzerUnavailable
@@ -26,23 +29,30 @@ def analyze(
     from pixelarchive.services import analysis
 
     state = _state()
+    modules = module or list(state.settings.analysis.modules)
+    total = 0
     with session_scope(state.session_factory) as s:
-        try:
-            if all_:
-                ids = list(s.scalars(select(Asset.id).where(Asset.status == AssetStatus.READY)))
-            else:
-                ids = analysis.missing(s, state.settings, module)
-        except AnalyzerUnavailable as e:
-            console.print(f"[red]✗[/] {e}\n  install the extra: pip install 'pixelarchive[ai]'")
-            raise typer.Exit(1) from e
-        jobs = analysis.enqueue_analysis(s, state.settings, ids, module=module, force=all_)
-    console.print(
-        f"[green]✓[/] {len(ids)} photos in {jobs} jobs on queue {state.settings.analysis.queue!r}"
-    )
-    if now and jobs:
+        for m in modules:
+            if m not in analysis.MODULES:
+                console.print(
+                    f"[red]✗[/] unknown module {m!r}; known: {', '.join(analysis.MODULES)}"
+                )
+                raise typer.Exit(2)
+            try:
+                if all_:
+                    ids = list(s.scalars(select(Asset.id).where(Asset.status == AssetStatus.READY)))
+                else:
+                    ids = analysis.missing(s, state.settings, m)
+            except AnalyzerUnavailable as e:
+                console.print(f"[red]✗[/] {e}\n  install the extra: pip install 'pixelarchive[ai]'")
+                raise typer.Exit(1) from e
+            jobs = analysis.enqueue_analysis(s, state.settings, ids, module=m, force=all_)
+            total += jobs
+            console.print(f"[green]✓[/] {m}: {len(ids)} photos in {jobs} jobs")
+    if now and total:
         n = _run_jobs(state)
         console.print(f"[green]✓[/] processed {n} jobs")
-    elif jobs:
+    elif total:
         q = state.settings.analysis.queue
         console.print(f"run a worker on that queue: [bold]pixelarchive worker --queue {q}[/]")
 

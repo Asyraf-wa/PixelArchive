@@ -75,7 +75,8 @@ def test_embeddings_are_append_only(
 ) -> None:
     n = len(lib)
     assert session.scalar(select(func.count()).select_from(Embedding)) == n
-    assert session.scalar(select(func.count()).where(Analysis.is_current)) == n
+    current = select(func.count()).where(Analysis.is_current, Analysis.module == "embed")
+    assert session.scalar(current) == n
     assert analysis.missing(session, app_state.settings) == []
 
     ctx = _ctx(app_state)
@@ -85,7 +86,9 @@ def test_embeddings_are_append_only(
     forced = analysis.run_batch(ctx, [lib["red"]], "embed", force=True)
     assert forced.done == 1
     session.expire_all()
-    runs = session.scalars(select(Analysis).where(Analysis.asset_id == lib["red"])).all()
+    runs = session.scalars(
+        select(Analysis).where(Analysis.asset_id == lib["red"], Analysis.module == "embed")
+    ).all()
     assert len(runs) == 2  # the old run is kept
     assert [r.is_current for r in sorted(runs, key=lambda r: r.created_at)] == [False, True]
     assert session.scalar(select(func.count()).where(AuditLog.action == "analysis.embed")) == n + 1

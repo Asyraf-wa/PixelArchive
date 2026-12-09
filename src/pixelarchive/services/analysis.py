@@ -15,7 +15,12 @@ from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from pixelarchive.analysis import registry
-from pixelarchive.analysis.base import Analyzer, AnalyzerUnavailable, ImageInput
+from pixelarchive.analysis.base import (
+    AnalysisResult,
+    Analyzer,
+    AnalyzerUnavailable,
+    ImageInput,
+)
 from pixelarchive.config import Settings
 from pixelarchive.db.engine import session_scope
 from pixelarchive.db.models import (
@@ -23,34 +28,45 @@ from pixelarchive.db.models import (
     AnalysisStatus,
     Asset,
     AssetStatus,
+    Caption,
+    Detection,
     Embedding,
     FileRole,
+    Source,
+    Tag,
 )
 from pixelarchive.jobs import JobContext, PermanentError, enqueue, handler
 from pixelarchive.media.pixels import rgb_pixels
 from pixelarchive.services import audit, resources
+from pixelarchive.services.search import docs as search_docs
 from pixelarchive.services.search import vectors
 from pixelarchive.timeutil import utcnow
 
 log = structlog.get_logger()
-MODULES = ("embed",)
+MODULES = ("embed", "detect", "caption")
+# Modules whose results feed the search text, so a finished run refreshes it.
+SEARCHABLE = ("detect", "caption")
 # Renditions to analyse, best first: 1024 px is plenty for 224-512 px models.
 SOURCE_ROLES = (FileRole.THUMB_M, FileRole.ACCESS)
 
 
 def provider_name(settings: Settings, module: str) -> str:
-    if module == "embed":
-        return f"embed.{settings.analysis.embed_provider}"
-    raise KeyError(f"unknown analysis module {module!r}")
+    if module not in MODULES:
+        raise KeyError(f"unknown analysis module {module!r}")
+    provider: str = getattr(settings.analysis, f"{module}_provider")
+    return f"{module}.{provider}"
 
 
 def make_analyzer(settings: Settings, module: str) -> Analyzer:
     """A new analyzer for `module` from settings (not loaded). Raises AnalyzerUnavailable."""
-    return registry.create(
-        provider_name(settings, module),
-        model=settings.analysis.embed_model,
-        cache_dir=settings.resolved_model_dir,
-    )
+    cfg = settings.analysis
+    options: dict[str, object] = {
+        "model": getattr(cfg, f"{module}_model"),
+        "cache_dir": settings.resolved_model_dir,
+    }
+    if module == "detect":
+        options["min_confidence"] = cfg.detect_min_confidence
+    return registry.create(provider_name(settings, module), **options)
 
 
 def embed_model(settings: Settings) -> str | None:
@@ -154,6 +170,7 @@ def run_batch(
     with session_scope(ctx.session_factory) as s:
         for item, result in zip(inputs, results, strict=True):
             run_id = runs[item.asset_id]
+            _store(s, item.asset_id, run_id, result)
             if result.embedding is not None:
                 s.add(
                     Embedding(
@@ -188,7 +205,45 @@ def run_batch(
                 after={"analysis": str(run_id), "provider": a.provider, "model": a.model},
             )
             report.done += 1
+        if a.module in SEARCHABLE and report.done:
+            search_docs.enqueue_refresh(s, [i.asset_id for i in inputs])
     return report
+
+
+def _store(s: Session, asset_id: uuid.UUID, run_id: uuid.UUID, result: AnalysisResult) -> None:
+    """The run's children: new rows only (AGENTS.md rule 3). Human rows are never touched."""
+    for c in result.captions:
+        s.add(
+            Caption(
+                asset_id=asset_id,
+                analysis_id=run_id,
+                lang=c.lang,
+                kind=c.kind,
+                text=c.text.strip(),
+                source=Source.AI,
+            )
+        )
+    for d in result.detections:
+        s.add(
+            Detection(
+                asset_id=asset_id,
+                analysis_id=run_id,
+                label=d.label,
+                bbox=[round(float(x), 5) for x in d.bbox],
+                confidence=float(d.confidence),
+            )
+        )
+    for tag in result.tags:
+        s.add(
+            Tag(
+                asset_id=asset_id,
+                analysis_id=run_id,
+                name=tag.name.strip().lower()[:100],
+                lang=tag.lang,
+                confidence=float(tag.confidence),
+                source=Source.AI,
+            )
+        )
 
 
 @handler("analysis.run", queue="gpu")

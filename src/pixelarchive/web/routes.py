@@ -18,11 +18,11 @@ from sqlalchemy import select
 from pixelarchive.api.deps import SessionDep, StateDep
 from pixelarchive.db.engine import session_scope
 from pixelarchive.db.models import Asset, AssetStatus, Collection, FileRole, Role, User
-from pixelarchive.i18n import N_, ngettext
+from pixelarchive.i18n import N_, current_locale, ngettext
 from pixelarchive.i18n import gettext as _
 from pixelarchive.media.pixels import thumbnail_pixels
 from pixelarchive.services import albums as albums_service
-from pixelarchive.services import analysis, duplicates, job_admin, library, users
+from pixelarchive.services import analysis, annotations, duplicates, job_admin, library, users
 from pixelarchive.services import assets as assets_service
 from pixelarchive.services import filters as filters_service
 from pixelarchive.services.filters import Filters
@@ -192,8 +192,72 @@ def viewer(request: Request, s: SessionDep, user: UserDep, asset_id: uuid.UUID) 
         "has_access": asset.file(FileRole.ACCESS) is not None,
         "in_albums": albums_service.albums_of(s, asset.id),
         "albums": albums_service.list_albums(s) if auth.has_role(user, Role.CONTRIBUTOR) else [],
+        "notes": annotations.for_asset(s, asset.id, current_locale.get()),
     }
     return render(request, "photos/viewer.html", ctx, s=s, user=user)
+
+
+def _ready_asset(s: SessionDep, asset_id: uuid.UUID) -> Asset:
+    asset = s.get(Asset, asset_id)
+    if asset is None or asset.status != AssetStatus.READY:
+        raise HTTPException(404, "Photo not found")
+    return asset
+
+
+@router.post("/photos/{asset_id}/caption", dependencies=[Csrf])
+async def photo_caption(
+    request: Request, s: SessionDep, user: Contributor, asset_id: uuid.UUID
+) -> Response:
+    asset = _ready_asset(s, asset_id)
+    form = await request.form()
+    try:
+        annotations.set_caption(
+            s,
+            asset.id,
+            kind=str(form.get("kind") or "short"),
+            lang=current_locale.get(),
+            text=str(form.get("text") or ""),
+            actor=auth.actor(user),
+        )
+    except ValueError as e:
+        auth.flash(request, _(str(e)), "warning")
+        return _redirect(_back(form, f"/photos/{asset.id}"), request)
+    s.commit()
+    auth.flash(request, _("Caption saved."))
+    return _redirect(_back(form, f"/photos/{asset.id}"), request)
+
+
+@router.post("/photos/{asset_id}/tags", dependencies=[Csrf])
+async def photo_tag_add(
+    request: Request, s: SessionDep, user: Contributor, asset_id: uuid.UUID
+) -> Response:
+    asset = _ready_asset(s, asset_id)
+    form = await request.form()
+    try:
+        added = annotations.add_tag(
+            s, asset.id, str(form.get("name") or ""), actor=auth.actor(user)
+        )
+    except ValueError as e:
+        auth.flash(request, _(str(e)), "warning")
+        return _redirect(_back(form, f"/photos/{asset.id}"), request)
+    s.commit()
+    if not added:
+        auth.flash(request, _("The photo already has that tag."), "info")
+    return _redirect(_back(form, f"/photos/{asset.id}"), request)
+
+
+@router.post("/photos/{asset_id}/tags/remove", dependencies=[Csrf])
+async def photo_tag_remove(
+    request: Request, s: SessionDep, user: Contributor, asset_id: uuid.UUID
+) -> Response:
+    asset = _ready_asset(s, asset_id)
+    form = await request.form()
+    try:
+        annotations.remove_tag(s, asset.id, str(form.get("name") or ""), actor=auth.actor(user))
+    except ValueError as e:
+        auth.flash(request, _(str(e)), "warning")
+    s.commit()
+    return _redirect(_back(form, f"/photos/{asset.id}"), request)
 
 
 @router.post("/photos/{asset_id}/restore", dependencies=[Csrf])
