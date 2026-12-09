@@ -18,10 +18,13 @@ dependencies = [
     "alembic>=1.14",
     "fastapi>=0.115",
     "jinja2>=3.1",
+    "numpy>=2.0",
     "psycopg[binary]>=3.2",
     "pydantic>=2.9",
     "pydantic-settings>=2.6",
+    "pyvips>=3.0",
     "rich>=13.9",
+    "ssimulacra2>=0.3",
     "sqlalchemy>=2.0.36",
     "structlog>=24.4",
     "typer>=0.15",
@@ -32,7 +35,9 @@ dependencies = [
 # Storage on S3-compatible services (MinIO, Backblaze B2, AWS S3).
 s3 = ["boto3>=1.35"]
 # Module extras are filled in as each phase lands (see TODO.md).
-# media: pyvips + exiftool (Phase 1) · ai: embeddings, captions, detection (Phase 2)
+# System packages needed by the core: libvips (with JXL/AVIF/HEIF), libjxl tools (cjxl, djxl),
+# exiftool. See deploy/Dockerfile.
+# ai: embeddings, captions, detection (Phase 2)
 # ocr: PaddleOCR / Tesseract (Phase 3) · faces: YuNet + SFace (Phase 4)
 
 [project.urls]
@@ -82,7 +87,7 @@ packages = ["pixelarchive"]
 plugins = ["pydantic.mypy"]
 
 [[tool.mypy.overrides]]
-module = ["boto3.*", "botocore.*"]
+module = ["boto3.*", "botocore.*", "pyvips.*", "ssimulacra2.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

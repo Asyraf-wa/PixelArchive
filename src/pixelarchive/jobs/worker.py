@@ -3,9 +3,11 @@
 import os
 import socket
 import threading
+import time
 import traceback
 import uuid
-from dataclasses import dataclass
+from collections.abc import Callable
+from dataclasses import dataclass, field
 from datetime import timedelta
 from typing import Any
 
@@ -33,6 +35,13 @@ class JobContext:
     worker_id: str
     settings: Settings
     session_factory: sessionmaker[Session]
+    # Long-lived objects shared by jobs in this worker (exiftool process, storage client, ...).
+    resources: dict[str, Any] = field(default_factory=dict)
+
+    def resource(self, name: str, factory: Callable[[], Any]) -> Any:
+        if name not in self.resources:
+            self.resources[name] = factory()
+        return self.resources[name]
 
 
 def default_worker_id() -> str:
@@ -47,12 +56,18 @@ class Worker:
         *,
         queues: list[str],
         worker_id: str | None = None,
+        maintenance: Callable[[], None] | None = None,
     ) -> None:
+        from pixelarchive.jobs.handlers import load_handlers
+
+        load_handlers()
         self.session_factory = session_factory
         self.settings = settings
         self.queues = queues
         self.worker_id = worker_id or default_worker_id()
         self.stop_event = threading.Event()
+        self.resources: dict[str, Any] = {}
+        self.maintenance = maintenance
 
     # -- claim ---------------------------------------------------------------------------------
 
@@ -107,6 +122,7 @@ class Worker:
             worker_id=self.worker_id,
             settings=self.settings,
             session_factory=self.session_factory,
+            resources=self.resources,
         )
         try:
             result = fn(ctx, dict(job.payload))
@@ -146,17 +162,41 @@ class Worker:
         with session_scope(self.session_factory) as s:
             s.execute(update(Job).where(Job.id == job.id).values(**values))
 
+    def run_until_idle(self, max_jobs: int | None = None) -> int:
+        """Process due jobs until none are left (used by the CLI's --process). Returns count."""
+        done = 0
+        while (max_jobs is None or done < max_jobs) and self.run_once():
+            done += 1
+        return done
+
     def run_forever(self) -> None:
         log.info("worker.start", worker=self.worker_id, queues=self.queues)
-        while not self.stop_event.is_set():
-            try:
-                busy = self.run_once()
-            except Exception:  # database down, etc.: keep the worker alive
-                log.exception("worker.loop_error")
-                busy = False
-            if not busy:
-                self.stop_event.wait(self.settings.worker.poll_interval)
+        next_maintenance = time.monotonic()
+        try:
+            while not self.stop_event.is_set():
+                if self.maintenance and time.monotonic() >= next_maintenance:
+                    next_maintenance = time.monotonic() + self.settings.worker.maintenance_interval
+                    try:
+                        self.maintenance()
+                    except Exception:
+                        log.exception("worker.maintenance_error")
+                try:
+                    busy = self.run_once()
+                except Exception:  # database down, etc.: keep the worker alive
+                    log.exception("worker.loop_error")
+                    busy = False
+                if not busy:
+                    self.stop_event.wait(self.settings.worker.poll_interval)
+        finally:
+            self.close()
         log.info("worker.stop", worker=self.worker_id)
+
+    def close(self) -> None:
+        for res in self.resources.values():
+            close = getattr(res, "close", None)
+            if callable(close):
+                close()
+        self.resources.clear()
 
     def stop(self) -> None:
         self.stop_event.set()

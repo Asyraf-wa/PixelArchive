@@ -44,6 +44,7 @@ class CompressionMode(StrEnum):
 class AssetStatus(StrEnum):
     INGESTING = "ingesting"
     READY = "ready"
+    FAILED = "failed"  # could not be processed; original is kept, see `error`
     TRASHED = "trashed"
 
 
@@ -117,9 +118,57 @@ class Asset(TimestampMixin, Base):
     width: Mapped[int | None] = mapped_column(Integer)
     height: Mapped[int | None] = mapped_column(Integer)
     orientation: Mapped[int | None] = mapped_column(Integer)
+    format: Mapped[str | None] = mapped_column(String(20))
+    taken_at_source: Mapped[str | None] = mapped_column(String(60))  # EXIF tag or "file_mtime"
+    file_modified_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    # Perceptual hashes (signed 64-bit) for near-duplicate search.
+    phash: Mapped[int | None] = mapped_column(BigInteger, index=True)
+    dhash: Mapped[int | None] = mapped_column(BigInteger)
+    error: Mapped[str | None] = mapped_column(Text)
+    processed_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
     updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow, onupdate=utcnow)
 
     files: Mapped[list["File"]] = relationship(back_populates="asset", cascade="all, delete-orphan")
+    meta: Mapped["AssetMetadata | None"] = relationship(
+        back_populates="asset", cascade="all, delete-orphan", uselist=False
+    )
+
+    def file(self, role: str) -> "File | None":
+        return next((f for f in self.files if f.role == role and f.trashed_at is None), None)
+
+
+class AssetMetadata(Base):
+    """Typed EXIF/XMP/IPTC fields for filtering, plus everything exiftool returned in `raw`."""
+
+    __tablename__ = "asset_metadata"
+
+    asset_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("assets.id", ondelete="CASCADE"), primary_key=True
+    )
+    camera_make: Mapped[str | None] = mapped_column(String(200), index=True)
+    camera_model: Mapped[str | None] = mapped_column(String(200), index=True)
+    lens: Mapped[str | None] = mapped_column(String(300))
+    software: Mapped[str | None] = mapped_column(String(300))
+    iso: Mapped[int | None] = mapped_column(Integer)
+    exposure_time: Mapped[float | None] = mapped_column(Float)
+    f_number: Mapped[float | None] = mapped_column(Float)
+    focal_length: Mapped[float | None] = mapped_column(Float)
+    gps_lat: Mapped[float | None] = mapped_column(Float)
+    gps_lon: Mapped[float | None] = mapped_column(Float)
+    gps_alt: Mapped[float | None] = mapped_column(Float)
+    offset_known: Mapped[bool] = mapped_column(Boolean, default=False)
+    artist: Mapped[str | None] = mapped_column(String(500))
+    copyright: Mapped[str | None] = mapped_column(String(1000))
+    title: Mapped[str | None] = mapped_column(String(1000))
+    description: Mapped[str | None] = mapped_column(Text)
+    keywords: Mapped[list[str]] = mapped_column(JSONType, default=list)
+    icc_profile: Mapped[str | None] = mapped_column(String(300))
+    raw: Mapped[dict[str, Any]] = mapped_column(JSONType, default=dict)
+    extracted_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+
+    asset: Mapped[Asset] = relationship(back_populates="meta")
+
+    __table_args__ = (Index("ix_asset_metadata_gps", "gps_lat", "gps_lon"),)
 
 
 class File(TimestampMixin, Base):
@@ -137,7 +186,12 @@ class File(TimestampMixin, Base):
     width: Mapped[int | None] = mapped_column(Integer)
     height: Mapped[int | None] = mapped_column(Integer)
     quality_score: Mapped[float | None] = mapped_column(Float)
-    last_fixity_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    exactness: Mapped[str | None] = mapped_column(String(10))  # bytes / pixels / visual
+    details: Mapped[dict[str, Any] | None] = mapped_column(JSONType)
+    last_fixity_at: Mapped[datetime | None] = mapped_column(UTCDateTime, index=True)
+    fixity_failed_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    # Set when an original moves to trash; the bytes are deleted by the purge job later.
+    trashed_at: Mapped[datetime | None] = mapped_column(UTCDateTime, index=True)
 
     asset: Mapped[Asset] = relationship(back_populates="files")
 
@@ -223,6 +277,7 @@ __all__ = [
     "Album",
     "AlbumAsset",
     "Asset",
+    "AssetMetadata",
     "AssetStatus",
     "AuditLog",
     "Collection",

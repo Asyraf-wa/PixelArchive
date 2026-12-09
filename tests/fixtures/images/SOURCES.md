@@ -1,7 +1,11 @@
 # Test image sources
 
-Every image here must be CC0, public domain, or made by a contributor who releases it as CC0. Keep each file under 200 KB.
+No binary images are stored in git. Tests generate their pictures at run time with libvips
+(`tests/fixtures/images.py`: gradients plus blurred noise) and set metadata with exiftool, so
+there is nothing to license.
+
+If a real photo is ever needed (e.g. a camera RAW sample), it must be CC0 or public domain,
+under 200 KB, and listed here:
 
 | File | Source | Licence | What it tests |
 |---|---|---|---|
-| _(none yet: added in Phase 0/1, see TODO.md)_ | | | |

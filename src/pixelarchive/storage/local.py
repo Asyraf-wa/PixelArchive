@@ -50,6 +50,10 @@ class LocalStorage:
         except FileNotFoundError as e:
             raise StorageError(f"missing key: {key}") from e
 
+    def local_path(self, key: str) -> Path:
+        """Direct path to a stored file (read-only use). Local backend only."""
+        return self._path(key)
+
     def exists(self, key: str) -> bool:
         return self._path(key).is_file()
 

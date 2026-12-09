@@ -2,6 +2,7 @@
 
 import hashlib
 import re
+import shutil
 from collections.abc import Iterator
 from pathlib import Path
 from typing import BinaryIO, Protocol, runtime_checkable
@@ -55,3 +56,18 @@ class Storage(Protocol):
         ...
 
     def iter_keys(self, prefix: str = "") -> Iterator[str]: ...
+
+
+def materialize(storage: Storage, key: str, dest_dir: Path, name: str) -> Path:
+    """A local path holding the file for `key`: the stored file itself on local storage
+    (do not modify it), otherwise a downloaded copy in `dest_dir`."""
+    local_path = getattr(storage, "local_path", None)
+    if callable(local_path):
+        path: Path = local_path(key)
+        if not path.is_file():
+            raise StorageError(f"missing key: {key}")
+        return path
+    dest = dest_dir / name
+    with storage.open(key) as src, dest.open("wb") as out:
+        shutil.copyfileobj(src, out, _CHUNK)
+    return dest

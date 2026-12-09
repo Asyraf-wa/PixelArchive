@@ -1,0 +1,14 @@
+"""Import every module that registers job handlers. Workers call load_handlers() at start."""
+
+import importlib
+
+HANDLER_MODULES = (
+    "pixelarchive.jobs.queue",
+    "pixelarchive.services.pipeline",
+    "pixelarchive.services.maintenance",
+)
+
+
+def load_handlers() -> None:
+    for name in HANDLER_MODULES:
+        importlib.import_module(name)

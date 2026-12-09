@@ -12,7 +12,13 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     UV_PROJECT_ENVIRONMENT=/opt/venv \
     PATH="/opt/venv/bin:$PATH"
 COPY --from=ghcr.io/astral-sh/uv:0.13 /uv /uvx /usr/local/bin/
-# Phase 1 adds libvips (with JXL/AVIF/HEIF) and exiftool here.
+# Image stack: libvips (JXL, AVIF, HEIF decode), cjxl/djxl, exiftool. No x265 (GPL): HEIC is
+# decoded with libde265; AVIF is encoded with aom.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends \
+      libvips42t64 libjxl-tools libimage-exiftool-perl libio-compress-brotli-perl \
+      libheif-plugin-libde265 libheif-plugin-aomenc libheif-plugin-dav1d \
+ && rm -rf /var/lib/apt/lists/*
 RUN groupadd --system --gid 1000 pixelarchive \
  && useradd --system --uid 1000 --gid pixelarchive --home-dir /app --shell /usr/sbin/nologin pixelarchive \
  && mkdir -p /app /data \

@@ -19,6 +19,7 @@ deploy/ docker-compose.yml  Dockerfile  Dockerfile.gpu
 
 - **Business logic lives in `services/`.** `api/`, `web/`, `cli/` and `mcp/` only parse input, call a service and format output. Never put logic in a router, template or CLI command.
 - **Jobs**: register with `@handler("kind", queue=...)` in `jobs/` or the owning service; enqueue with `enqueue(session, kind, payload, dedupe_key=...)` inside the same transaction as the change.
+- **Media tools**: `media/` wraps libvips (pyvips), `cjxl`/`djxl` and exiftool. Never pass `-q` to the stay_open `ExifTool.execute()` (exiftool then skips its `{ready}` marker and the call hangs). Encoders write metadata boxes uncompressed (`--compress_boxes=0`).
 - **Analyzers** live in `analysis/<module>/<provider>.py` and implement the `Analyzer` protocol in `analysis/base.py`.
 
 ## Commands
@@ -30,6 +31,8 @@ docker compose up --build                  # db + migrate + app (:8070, auto-rel
 docker compose run --rm app pytest         # tests on SQLite and PostgreSQL
 docker compose run --rm app ruff check . && docker compose run --rm app mypy
 docker compose exec app pixelarchive doctor
+docker compose exec app pixelarchive ingest /data/import --process   # files must be inside the container
+docker compose exec app pixelarchive status
 docker compose run --rm -u "$(id -u)" -v "$PWD":/app app \
   alembic revision --autogenerate -m "..."  # new migration, written to your checkout
 ```

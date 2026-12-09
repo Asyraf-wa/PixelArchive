@@ -36,6 +36,40 @@ class WorkerSettings(BaseModel):
     poll_interval: float = Field(1.0, gt=0, description="Seconds to sleep when the queue is empty")
     backoff_base: float = Field(10.0, gt=0, description="Seconds; doubles each attempt")
     backoff_max: float = Field(3600.0, gt=0)
+    maintenance_interval: float = Field(
+        300.0, gt=0, description="Seconds between scheduler ticks (fixity sweep, trash purge)"
+    )
+
+
+class MediaSettings(BaseModel):
+    max_pixels: int = Field(250_000_000, gt=0, description="Decompression-bomb guard")
+    max_file_bytes: int = Field(2_000_000_000, gt=0)
+    thumb_s: int = Field(384, gt=0, description="Long edge in px")
+    thumb_m: int = Field(1024, gt=0)
+    access: int = Field(2560, gt=0)
+    thumb_quality: int = Field(50, ge=1, le=100, description="AVIF Q for thumbnails")
+    access_quality: int = Field(60, ge=1, le=100, description="AVIF Q for access copies")
+    default_timezone: str = Field(
+        "UTC", description="Used for EXIF dates without an offset, e.g. Asia/Kuala_Lumpur"
+    )
+    exiftool: str = "exiftool"
+    cjxl: str = "cjxl"
+    djxl: str = "djxl"
+
+
+class CompressionSettings(BaseModel):
+    balanced_threshold: float = Field(85.0, description="Min SSIMULACRA2 for balanced mode")
+    aggressive_threshold: float = Field(70.0, description="Min SSIMULACRA2 for aggressive mode")
+    balanced_distance: float = Field(1.0, gt=0, description="cjxl -d for balanced")
+    aggressive_distance: float = Field(2.0, gt=0, description="cjxl -d for aggressive")
+    aggressive_max_edge: int = Field(3840, gt=0)
+    effort: int = Field(7, ge=1, le=10, description="cjxl -e")
+    trash_days: int = Field(30, ge=0, description="Days an original stays in trash before purge")
+
+
+class FixitySettings(BaseModel):
+    interval_days: int = Field(7, ge=1, description="Re-check each file at least this often")
+    batch_size: int = Field(500, ge=1)
 
 
 class Settings(BaseSettings):
@@ -56,6 +90,9 @@ class Settings(BaseSettings):
     log_json: bool = False
     storage: StorageSettings = StorageSettings()
     worker: WorkerSettings = WorkerSettings()
+    media: MediaSettings = MediaSettings()
+    compression: CompressionSettings = CompressionSettings()
+    fixity: FixitySettings = FixitySettings()
 
     @classmethod
     def settings_customise_sources(
@@ -83,6 +120,11 @@ class Settings(BaseSettings):
     @property
     def resolved_storage_path(self) -> Path:
         return (self.storage.path or self.library_path / "files").resolve()
+
+    @property
+    def work_dir(self) -> Path:
+        """Scratch space for encoders; on the same disk as the library so moves are cheap."""
+        return (self.library_path / "tmp").resolve()
 
     @property
     def is_sqlite(self) -> bool:

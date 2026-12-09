@@ -5,7 +5,7 @@
 **Self-hosted digital image archive for organisations and individuals.**
 Make collections small (verified compression), findable (AI captions, objects, OCR, faces, semantic search) and trustworthy (audit log, fixity checks, versioned AI results, standard metadata export).
 
-> Status: **pre-alpha (Phase 0 scaffold)**. Nothing to archive yet. See the [roadmap](TODO.md).
+> Status: **pre-alpha**. The archive pipeline works from the CLI (ingest, metadata, thumbnails, safe compression, duplicates, fixity, trash). The web UI is next. See the [roadmap](TODO.md).
 
 ## Why
 
@@ -37,9 +37,21 @@ docker compose run --rm app ruff check .
 docker compose run --rm app mypy
 ```
 
+### Archive some photos
+
+```bash
+docker compose cp ~/Pictures/sample app:/tmp/import      # copy a folder into the container
+docker compose exec app pixelarchive collections create "Events 2024"
+docker compose exec app pixelarchive ingest /tmp/import -c events-2024
+docker compose exec app pixelarchive status               # the worker processes in the background
+docker compose exec app pixelarchive duplicates
+```
+
+Every JPEG is transcoded to JPEG XL losslessly (about 20% smaller, rebuildable byte for byte). Originals are kept unless the collection was created with `--remove-originals`, and even then they sit in trash for 30 days first (`pixelarchive trash list|restore|purge`).
+
 ## Quick start (local, lite mode)
 
-Needs Python 3.12+ and [uv](https://docs.astral.sh/uv/).
+Needs Python 3.12+, [uv](https://docs.astral.sh/uv/), and the system packages libvips (with JPEG XL, AVIF and HEIF support), libjxl tools (`cjxl`, `djxl`) and exiftool. On Debian/Ubuntu: `sudo apt install libvips42t64 libjxl-tools libimage-exiftool-perl`.
 
 ```bash
 uv sync --all-extras

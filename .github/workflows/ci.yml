@@ -26,27 +26,29 @@ jobs:
       - run: uv run mypy
 
   test:
+    # Runs inside the dev image: the media pipeline needs libvips (JXL/AVIF/HEIF), cjxl/djxl and
+    # exiftool, which the Docker image pins. Every DB test runs on SQLite and on PostgreSQL.
     runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: pgvector/pgvector:pg17
-        env:
-          POSTGRES_USER: pixelarchive
-          POSTGRES_PASSWORD: pixelarchive
-          POSTGRES_DB: pixelarchive_test
-        ports: ["5432:5432"]
-        options: >-
-          --health-cmd "pg_isready -U pixelarchive" --health-interval 3s --health-timeout 3s --health-retries 20
-    env:
-      # Runs every DB test twice: on SQLite and on PostgreSQL.
-      PIXELARCHIVE_TEST_DATABASE_URL: postgresql+psycopg://pixelarchive:pixelarchive@localhost:5432/pixelarchive_test
     steps:
       - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
+      - uses: docker/setup-buildx-action@v3
+      - name: Build dev image
+        uses: docker/build-push-action@v6
         with:
-          python-version: "3.12"
-      - run: uv sync --frozen --all-extras
-      - run: uv run pytest -m "not gpu" --cov --cov-report=term-missing
+          context: .
+          file: deploy/Dockerfile
+          target: dev
+          load: true
+          tags: pixelarchive:dev
+          cache-from: type=gha,scope=dev
+          cache-to: type=gha,scope=dev,mode=max
+      - name: Tests
+        run: |
+          docker compose up -d --wait db
+          docker compose run --rm --no-deps -T app pytest -m "not gpu" --cov --cov-report=term-missing
+      - name: Logs on failure
+        if: failure()
+        run: docker compose logs db
 
   licences:
     runs-on: ubuntu-latest

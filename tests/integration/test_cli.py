@@ -34,4 +34,23 @@ def test_init_then_doctor(tmp_path: Path) -> None:
     get_settings.cache_clear()
     r = runner.invoke(app, ["doctor"])
     assert r.exit_code == 0, r.stdout
-    assert "revision 0001" in r.stdout
+    assert "ok (revision" in r.stdout
+
+
+def test_ingest_process_status(tmp_path: Path) -> None:
+    from tests.fixtures.images import jpeg
+
+    assert runner.invoke(app, ["init", "lib"]).exit_code == 0
+    get_settings.cache_clear()
+    (tmp_path / "in").mkdir()
+    jpeg(tmp_path / "in" / "a.jpg", width=400, height=300)
+    r = runner.invoke(app, ["collections", "create", "Events 2024"])
+    assert r.exit_code == 0, r.stdout
+    r = runner.invoke(app, ["ingest", "in", "-c", "events-2024", "--process"])
+    assert r.exit_code == 0, r.stdout
+    assert "1 new" in r.stdout
+    r = runner.invoke(app, ["status"])
+    assert r.exit_code == 0, r.stdout
+    assert "ready 1" in r.stdout
+    assert runner.invoke(app, ["fixity"]).exit_code == 0
+    assert runner.invoke(app, ["duplicates"]).exit_code == 0

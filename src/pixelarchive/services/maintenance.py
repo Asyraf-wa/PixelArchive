@@ -1,0 +1,38 @@
+"""Scheduled housekeeping: fixity sweep and trash purge, enqueued once per day by any worker
+that serves the `io` queue (dedupe keys make extra ticks harmless)."""
+
+from typing import Any
+
+from sqlalchemy.orm import Session, sessionmaker
+
+from pixelarchive.db.engine import session_scope
+from pixelarchive.jobs import JobContext, enqueue, handler
+from pixelarchive.services import fixity, resources, trash
+from pixelarchive.timeutil import utcnow
+
+
+def schedule(session_factory: sessionmaker[Session]) -> None:
+    day = utcnow().strftime("%Y-%m-%d")
+    with session_scope(session_factory) as s:
+        enqueue(s, "maintenance.fixity", {}, dedupe_key=f"maintenance:fixity:{day}")
+        enqueue(s, "maintenance.purge_trash", {}, dedupe_key=f"maintenance:purge:{day}")
+
+
+@handler("maintenance.fixity", queue="io")
+def fixity_sweep(ctx: JobContext, payload: dict[str, Any]) -> dict[str, Any]:
+    checked, failed = 0, 0
+    store = resources.storage(ctx)
+    while True:  # batches, each committed, until nothing is due
+        with session_scope(ctx.session_factory) as s:
+            report = fixity.check_due(s, store, ctx.settings)
+        checked += report.checked
+        failed += len(report.failed)
+        if report.checked < ctx.settings.fixity.batch_size:
+            return {"checked": checked, "failed": failed}
+
+
+@handler("maintenance.purge_trash", queue="io")
+def purge_trash(ctx: JobContext, payload: dict[str, Any]) -> dict[str, Any]:
+    with session_scope(ctx.session_factory) as s:
+        report = trash.purge_due(s, resources.storage(ctx), ctx.settings)
+    return {"purged": report.purged, "bytes_freed": report.bytes_freed, "blocked": report.blocked}

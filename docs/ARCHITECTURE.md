@@ -216,7 +216,7 @@ query text ──┬─▶ text embedding ─▶ vector kNN (top 500)      ─�
 ## 10. Duplicates, similarity, events, concepts
 
 - **Exact:** same SHA-256 at ingest.
-- **Near-duplicate:** pHash Hamming distance ≤ 6 (BK-tree or SQL bit count), confirmed by embedding cosine ≥ 0.95.
+- **Near-duplicate:** pHash Hamming distance ≤ 10 (numpy brute force in Phase 1; BK-tree later), confirmed by embedding cosine ≥ 0.95 from Phase 2.
 - **Similar:** embedding cosine ≥ 0.85, shown as "more like this", not grouped by default.
 - **Keep best score:** `0.35·resolution + 0.25·sharpness + 0.15·exposure + 0.15·metadata completeness + 0.10·file size` (weights configurable).
 - **Events:** split the timeline where gaps exceed 3 h or places differ by > 5 km, then merge neighbours with similar embeddings; an LLM writes title and summary from captions.

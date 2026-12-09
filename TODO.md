@@ -25,32 +25,37 @@ Legend: **P0** must have for the phase · **P1** should · **P2** nice to have
 
 ## Phase 1: Core archive (no AI), MVP
 
+Split in two: **1a** media pipeline + CLI (done on `feat/phase1a-media-pipeline`), **1b** web UI.
+
 **Ingest & storage**
 - [ ] P0 Embedded worker in `pixelarchive serve` for lite mode (single process on SQLite)
-- [ ] P0 `pixelarchive init` (create library, SQLite by default)
-- [ ] P0 `pixelarchive ingest <path>`: SHA-256, exact-duplicate skip, store original
-- [ ] P0 Format support: JPEG, PNG, HEIC/HEIF, TIFF, WebP, AVIF, JXL; RAW stored as is
-- [ ] P0 Decompression-bomb guard (pixel and size limits)
+- [x] P0 `pixelarchive init` (create library, SQLite by default)
+- [x] P0 `pixelarchive ingest <path>`: SHA-256, exact-duplicate skip, store original (`--process` runs jobs inline)
+- [x] P0 Format support: JPEG, PNG, HEIC/HEIF, TIFF, WebP, AVIF, JXL, GIF, BMP; RAW stored as is (thumbnails from the embedded preview). HEIC decode not covered by tests yet (no HEVC encoder in the image to make a fixture)
+- [x] P0 Decompression-bomb guard (pixel and size limits)
 - [ ] P1 Watch folders
-- [ ] P0 Albums / collections
+- [x] P0 Collections with compression policy (CLI). Albums: table exists, no commands yet (1b)
 
 **Metadata**
-- [ ] P0 exiftool read → typed columns + raw JSON
+- [x] P0 exiftool read (stay_open) → typed columns + raw JSON; EXIF dates with offsets, `media.default_timezone` otherwise
 - [ ] P0 Offline reverse geocoding (country/state/city)
 - [ ] P1 Write XMP sidecars
 
 **Media**
-- [ ] P0 Thumbnails (`thumb_s`, `thumb_m`) + access copy (AVIF, WebP fallback) with pyvips
-- [ ] P0 Perceptual hash (pHash + dHash) and near-duplicate candidates
+- [x] P0 Thumbnails (`thumb_s` 384, `thumb_m` 1024) + access copy (2560) as AVIF with pyvips, metadata stripped
+- [ ] P2 WebP fallback for access copies (only if a supported browser lacks AVIF)
+- [x] P0 Perceptual hash (pHash + dHash) and near-duplicate groups (`pixelarchive duplicates`, ≤ 10 bits)
 
 **Safe compression**
-- [ ] P0 Archival mode: JPEG → JXL lossless (`--lossless_jpeg=1`); rebuild test by hash
-- [ ] P0 Balanced and Aggressive modes (JXL / AVIF)
-- [ ] P0 Quality gate (SSIMULACRA 2) with per-collection thresholds
-- [ ] P0 Metadata diff check (EXIF, GPS, XMP, IPTC, ICC)
-- [ ] P0 Remove-originals policy: verify → trash (30 days) → purge, all audited
-- [ ] P0 `pixelarchive compress --dry-run` with projected savings
-- [ ] P0 Fixity check job (scheduled, rolling) + alerts
+- [x] P0 Archival mode: JPEG → JXL lossless (`--lossless_jpeg=1`); rebuild test by hash. PNG/TIFF/BMP → lossless JXL with pixel check
+- [x] P0 Balanced and Aggressive modes (lossy JXL; aggressive also caps the long edge)
+- [x] P0 Quality gate (SSIMULACRA 2, Python implementation: scaled view + full-res centre crop)
+- [ ] P1 Use `collections.quality_threshold` per collection (column exists; global thresholds in settings for now)
+- [x] P0 Metadata diff check (EXIF, GPS, XMP, IPTC, ICC family); metadata copied with exiftool after lossy encodes
+- [x] P0 Remove-originals policy: verify → trash (30 days) → purge, all audited; purge re-verifies the archival file; `trash restore` rebuilds purged JPEGs byte-exact
+- [x] P0 `pixelarchive compress --dry-run` and `pixelarchive status` (savings so far)
+- [x] P0 Fixity check job (daily via `io` workers, rolling by `fixity.interval_days`) + `pixelarchive fixity`; failures audited and logged
+- [ ] P1 Fixity alerts by email/webhook (webhooks land in Phase 3)
 
 **Web UI (CTP design)**
 - [ ] P0 Port CTP tokens, fonts, app shell, sidebar, top bar, toasts, command palette to Jinja

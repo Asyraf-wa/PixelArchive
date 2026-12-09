@@ -96,12 +96,16 @@ def worker(
 ) -> None:
     """Run a background worker."""
     from pixelarchive.jobs import Worker
+    from pixelarchive.services.maintenance import schedule
 
     state = _state()
+    queues = [q.strip() for q in queue.split(",") if q.strip()]
     w = Worker(
         state.session_factory,
         state.settings,
-        queues=[q.strip() for q in queue.split(",") if q.strip()],
+        queues=queues,
+        # Workers on the io queue also enqueue the daily fixity sweep and trash purge.
+        maintenance=(lambda: schedule(state.session_factory)) if "io" in queues else None,
     )
     signal.signal(signal.SIGTERM, lambda *_: w.stop())
     signal.signal(signal.SIGINT, lambda *_: w.stop())
@@ -192,6 +196,9 @@ def jobs_list(limit: int = 20) -> None:
             )
     console.print(table)
 
+
+# Archive commands (ingest, compress, fixity, trash, ...) register themselves on `app`.
+from pixelarchive.cli import archive as _archive  # noqa: E402, F401
 
 if __name__ == "__main__":  # pragma: no cover
     app()
