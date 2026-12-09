@@ -1,6 +1,7 @@
 {% extends "layout.html" %}
 {% from "_macros.html" import page_header, empty_state %}
 {% from "photos/_filters.html" import chips %}
+{% from "albums/_smart.html" import smart_banner, save_smart with context %}
 {% macro reason(r) -%}
 {%- if r.kind == "visual" %}{{ icon("sparkles") }} {{ _("Looks like “%(q)s”", q=r.detail) }}
 {%- elif r.kind == "similar" %}{{ icon("layers") }} {{ _("Looks %(pct)s%% similar", pct=(r.score * 100)|round|int) }}
@@ -16,6 +17,7 @@
 {% block content_class %} content-wide{% endblock %}
 {% set crumbs = [(_("Library"), "/photos"), (_("Search"), None)] %}
 {% block content %}
+{% if smart %}{{ smart_banner(smart) }}{% endif %}
 {{ page_header(_("Search"), _("Describe what is in the photo, in English or Malay, or type a file name, place or album.")) }}
 
 <form class="pa-search" method="get" action="/search" role="search">
@@ -41,6 +43,7 @@
 </details>
 
 {% if f.active %}<div class="pa-toolbar">{{ chips(f, "/search", extra={"q": q, "like": (like.id|string) if like else ""}) }}</div>{% endif %}
+{% if q and not like and not smart %}<div class="pa-toolbar">{{ save_smart(q, f, request.url.path ~ "?" ~ request.url.query) }}</div>{% endif %}
 
 {% if error %}
     <div class="alert alert-warning" role="alert">{{ icon("alert-triangle") }}<div>{{ error }}</div></div>

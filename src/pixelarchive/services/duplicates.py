@@ -2,7 +2,7 @@
 
 import hashlib
 import uuid
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 
 import numpy as np
@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session, selectinload
 
 from pixelarchive.db.models import Asset, AssetStatus, DuplicateReview
 from pixelarchive.i18n import N_
-from pixelarchive.services import audit
+from pixelarchive.services import audit, quality
 from pixelarchive.services.assets import trash_assets
 from pixelarchive.services.search import vectors
 
@@ -81,6 +81,8 @@ REASON_RESOLUTION = N_("Highest resolution")
 REASON_SIZE = N_("Largest file")
 REASON_EARLIEST = N_("Earliest date")
 REASON_METADATA = N_("Has camera details")
+REASON_QUALITY = N_("Sharpest and best exposed")
+QUALITY_MARGIN = 0.05  # smaller differences are noise, not a reason to prefer a photo
 
 
 @dataclass
@@ -107,18 +109,29 @@ def _has_camera(a: Asset) -> bool:
     return bool(a.meta and (a.meta.camera_model or a.meta.camera_make))
 
 
-def rank(assets: list[Asset]) -> tuple[list[Asset], list[str]]:
-    """Best first: resolution, then camera details, then file size, then earliest date."""
+def rank(
+    assets: list[Asset], quality: Mapping[uuid.UUID, float] | None = None
+) -> tuple[list[Asset], list[str]]:
+    """Best first: resolution, then quality score (when known), then camera details, then file
+    size, then earliest date."""
+    scores = quality or {}
 
-    def score(a: Asset) -> tuple[int, int, int, float]:
+    def q(a: Asset) -> float:
+        return scores.get(a.id, 0.0)
+
+    def score(a: Asset) -> tuple[int, int, int, int, float]:
         taken = a.taken_at or a.created_at
-        return (_pixels(a), int(_has_camera(a)), a.bytes_original, -taken.timestamp())
+        bucket = int(q(a) / QUALITY_MARGIN)  # equal within the margin
+        return (_pixels(a), bucket, int(_has_camera(a)), a.bytes_original, -taken.timestamp())
 
     ordered = sorted(assets, key=score, reverse=True)
     best, rest = ordered[0], ordered[1:]
     reasons = []
     if all(_pixels(best) > _pixels(o) for o in rest):
         reasons.append(REASON_RESOLUTION)
+    known = all(a.id in scores for a in assets)
+    if known and all(q(best) >= q(o) + QUALITY_MARGIN for o in rest):
+        reasons.append(REASON_QUALITY)
     if _has_camera(best) and not any(_has_camera(o) for o in rest):
         reasons.append(REASON_METADATA)
     if all(best.bytes_original > o.bytes_original for o in rest):
@@ -146,7 +159,9 @@ def review_groups(
                 .options(selectinload(Asset.files), selectinload(Asset.meta))
             )
         )
-        ordered, reasons = rank(assets)
+        ordered, reasons = rank(
+            assets, {k: v.score for k, v in quality.current(session, ids).items()}
+        )
         out.append(Group(key, ordered, reasons, confirmed=bool(model) and set(ids) <= embedded))
     return out
 

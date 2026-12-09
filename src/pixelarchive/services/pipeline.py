@@ -198,7 +198,7 @@ def process_asset(ctx: JobContext, payload: dict[str, Any]) -> dict[str, Any]:
         )
         search_docs.enqueue_refresh(s, [asset.id])
         if ctx.settings.analysis.enabled:
-            for module in ctx.settings.analysis.modules:
+            for module in analysis.roots(ctx.settings):  # the rest follow when these finish
                 analysis.enqueue_analysis(s, ctx.settings, [asset.id], module=module)
     return {"renditions": len(stored), "taken_at": str(md.taken_at), "phash": hashes[0]}
 

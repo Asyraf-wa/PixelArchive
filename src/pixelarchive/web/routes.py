@@ -8,7 +8,7 @@ import uuid
 from dataclasses import replace
 from pathlib import Path
 from typing import Annotated, Any
-from urllib.parse import urlencode
+from urllib.parse import parse_qsl, urlencode
 
 import structlog
 from fastapi import APIRouter, Depends, Form, HTTPException, Query, Request, UploadFile
@@ -25,6 +25,7 @@ from pixelarchive.services import albums as albums_service
 from pixelarchive.services import analysis, annotations, duplicates, job_admin, library, users
 from pixelarchive.services import assets as assets_service
 from pixelarchive.services import filters as filters_service
+from pixelarchive.services import quality as quality_service
 from pixelarchive.services.filters import Filters
 from pixelarchive.services.ingest import Ingestor, IngestResult
 from pixelarchive.services.search import hybrid
@@ -148,9 +149,12 @@ def photos(request: Request, s: SessionDep, user: UserDep, cursor: str | None = 
     album = albums_service.get_album(s, f.album) if f.album else None
     if f.album and album is None:
         raise HTTPException(404, "Album not found")
+    if album is not None and album.smart:
+        return _redirect(albums_service.smart_url(album))
     ctx.update(
         album=album,
-        albums=albums_service.list_albums(s) if auth.has_role(user, Role.CONTRIBUTOR) else [],
+        smart=_smart_album(s, request),
+        albums=_manual_albums(s, user),
         total=library.count(s, f),
         pending=st.assets_by_status.get("ingesting", 0),
         failed=st.assets_by_status.get("failed", 0),
@@ -191,8 +195,10 @@ def viewer(request: Request, s: SessionDep, user: UserDep, asset_id: uuid.UUID) 
         "collection": s.get(Collection, asset.collection_id) if asset.collection_id else None,
         "has_access": asset.file(FileRole.ACCESS) is not None,
         "in_albums": albums_service.albums_of(s, asset.id),
-        "albums": albums_service.list_albums(s) if auth.has_role(user, Role.CONTRIBUTOR) else [],
+        "albums": _manual_albums(s, user),
         "notes": annotations.for_asset(s, asset.id, current_locale.get()),
+        "quality": (q := quality_service.current(s, [asset.id]).get(asset.id)),
+        "quality_level": quality_service.label(q.score) if q else None,
     }
     return render(request, "photos/viewer.html", ctx, s=s, user=user)
 
@@ -350,8 +356,50 @@ def albums_create(
 
 
 @router.get("/albums/{album_id}")
-def album_page(album_id: uuid.UUID) -> Response:
+def album_page(s: SessionDep, album_id: uuid.UUID) -> Response:
+    album = _album(s, album_id)
+    if album.smart:
+        return _redirect(albums_service.smart_url(album))
     return _redirect(f"/photos?album={album_id}")
+
+
+@router.post("/albums/smart", dependencies=[Csrf])
+async def albums_create_smart(request: Request, s: SessionDep, user: Contributor) -> Response:
+    form = await request.form()
+    # The search's filters come as one query string, parsed like any page's filters.
+    rules = Filters.from_query(dict(parse_qsl(str(form.get("rules") or "").lstrip("?"))))
+    try:
+        album = albums_service.create_smart_album(
+            s,
+            str(form.get("name") or ""),
+            query=str(form.get("q") or ""),
+            filters=rules,
+            actor=auth.actor(user),
+            user_id=user.id,
+        )
+    except ValueError as e:
+        auth.flash(request, _(str(e)), "warning")
+        return _redirect(_back(form, "/albums"), request)
+    s.commit()
+    auth.flash(request, _("Smart album saved. It updates itself as photos are added."))
+    return _redirect(albums_service.smart_url(album), request)
+
+
+def _manual_albums(s: SessionDep, user: User) -> list[albums_service.AlbumSummary]:
+    """Albums a person can add photos to (only shown to contributors)."""
+    if not auth.has_role(user, Role.CONTRIBUTOR):
+        return []
+    return albums_service.list_albums(s, manual_only=True)
+
+
+def _smart_album(s: SessionDep, request: Request) -> Any:
+    """The smart album this page was opened from (`?smart=<id>`), if any."""
+    raw = request.query_params.get("smart")
+    try:
+        album = albums_service.get_album(s, uuid.UUID(raw)) if raw else None
+    except ValueError:
+        return None
+    return album if album is not None and album.smart else None
 
 
 def _album(s: SessionDep, album_id: uuid.UUID) -> Any:
@@ -406,7 +454,12 @@ async def albums_add(request: Request, s: SessionDep, user: Contributor) -> Resp
     except ValueError:
         auth.flash(request, _("Choose an album or type a name for a new one."), "warning")
         return _redirect(_back(form), request)
-    n = albums_service.add_assets(s, album, ids, actor=auth.actor(user))
+    try:
+        n = albums_service.add_assets(s, album, ids, actor=auth.actor(user))
+    except ValueError as e:
+        s.rollback()
+        auth.flash(request, _(str(e)), "warning")
+        return _redirect(_back(form), request)
     s.commit()
     auth.flash(
         request,
@@ -481,7 +534,15 @@ def search_page(
         not_ready = res is None
     elif q:
         res = hybrid.search(s, state.settings, q, f, offset=offset, limit=SEARCH_PAGE)
-    ctx = _search_ctx(request, f, res, offset, like=like_asset, not_ready=not_ready)
+    ctx = _search_ctx(
+        request,
+        f,
+        res,
+        offset,
+        like=like_asset,
+        not_ready=not_ready,
+        smart=_smart_album(s, request),
+    )
     return render(request, "search/index.html", ctx, s=s, user=user)
 
 

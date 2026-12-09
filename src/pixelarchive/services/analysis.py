@@ -20,6 +20,8 @@ from pixelarchive.analysis.base import (
     Analyzer,
     AnalyzerUnavailable,
     ImageInput,
+    TextEmbedder,
+    Vector,
 )
 from pixelarchive.config import Settings
 from pixelarchive.db.engine import session_scope
@@ -32,18 +34,19 @@ from pixelarchive.db.models import (
     Detection,
     Embedding,
     FileRole,
+    QualityScore,
     Source,
     Tag,
 )
 from pixelarchive.jobs import JobContext, PermanentError, enqueue, handler
 from pixelarchive.media.pixels import rgb_pixels
-from pixelarchive.services import audit, resources
+from pixelarchive.services import audit, quality, resources
 from pixelarchive.services.search import docs as search_docs
 from pixelarchive.services.search import vectors
 from pixelarchive.timeutil import utcnow
 
 log = structlog.get_logger()
-MODULES = ("embed", "detect", "caption")
+MODULES = ("embed", "detect", "caption", "quality")
 # Modules whose results feed the search text, so a finished run refreshes it.
 SEARCHABLE = ("detect", "caption")
 # Renditions to analyse, best first: 1024 px is plenty for 224-512 px models.
@@ -66,6 +69,8 @@ def make_analyzer(settings: Settings, module: str) -> Analyzer:
     }
     if module == "detect":
         options["min_confidence"] = cfg.detect_min_confidence
+    if module == "quality":
+        options.pop("model")
     return registry.create(provider_name(settings, module), **options)
 
 
@@ -168,9 +173,12 @@ def run_batch(
 
     # 3. Store results and move `is_current`, one transaction for the batch.
     with session_scope(ctx.session_factory) as s:
+        toward = _aesthetic_direction(ctx) if a.module == "quality" else None
         for item, result in zip(inputs, results, strict=True):
             run_id = runs[item.asset_id]
             _store(s, item.asset_id, run_id, result)
+            if result.quality is not None:
+                _store_quality(ctx, s, item.asset_id, run_id, result, toward)
             if result.embedding is not None:
                 s.add(
                     Embedding(
@@ -205,9 +213,80 @@ def run_batch(
                 after={"analysis": str(run_id), "provider": a.provider, "model": a.model},
             )
             report.done += 1
+        done = [i.asset_id for i in inputs]
         if a.module in SEARCHABLE and report.done:
-            search_docs.enqueue_refresh(s, [i.asset_id for i in inputs])
+            search_docs.enqueue_refresh(s, done)
+        for module in dependents(ctx.settings, a.module):
+            # Inputs changed, so re-run what was built on them even if its version did not.
+            enqueue_analysis(s, ctx.settings, done, module=module, force=True)
     return report
+
+
+def requires(settings: Settings, module: str) -> tuple[str, ...]:
+    try:
+        return tuple(make_analyzer(settings, module).requires)
+    except AnalyzerUnavailable:
+        return ()
+
+
+def installed(settings: Settings, module: str) -> bool:
+    try:
+        make_analyzer(settings, module)
+    except AnalyzerUnavailable:
+        return False
+    return True
+
+
+def roots(settings: Settings) -> list[str]:
+    """Configured modules to start on a new photo: those not waiting for another module that
+    will run. Without the `ai` extra there is no embedding, so quality starts at once."""
+    on = [m for m in settings.analysis.modules if installed(settings, m)]
+    return [m for m in on if not any(r in on for r in requires(settings, m))]
+
+
+def dependents(settings: Settings, module: str) -> list[str]:
+    """Configured modules to run once `module` has finished on a photo."""
+    return [m for m in settings.analysis.modules if module in requires(settings, m)]
+
+
+def _aesthetic_direction(ctx: JobContext) -> Vector | None:
+    """The embedder's "good photo" direction, or None when there is no text embedder."""
+    try:
+        embedder = analyzer(ctx, "embed")
+    except AnalyzerUnavailable:
+        return None
+    if not isinstance(embedder, TextEmbedder):
+        return None
+    return quality.direction(embedder)
+
+
+def _store_quality(
+    ctx: JobContext,
+    s: Session,
+    asset_id: uuid.UUID,
+    run_id: uuid.UUID,
+    result: AnalysisResult,
+    toward: Vector | None,
+) -> None:
+    q = result.quality
+    assert q is not None
+    aesthetic = None
+    if toward is not None:
+        model = make_analyzer(ctx.settings, "embed").model
+        vec = vectors.current_vector(s, asset_id, model)
+        if vec is not None:
+            aesthetic = quality.aesthetic(vec, toward)
+    s.add(
+        QualityScore(
+            asset_id=asset_id,
+            analysis_id=run_id,
+            sharpness=q.sharpness,
+            exposure=q.exposure,
+            aesthetic=aesthetic,
+            score=quality.combine(q.sharpness, q.exposure, aesthetic),
+            details=q.details,
+        )
+    )
 
 
 def _store(s: Session, asset_id: uuid.UUID, run_id: uuid.UUID, result: AnalysisResult) -> None:

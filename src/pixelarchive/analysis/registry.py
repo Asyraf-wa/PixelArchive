@@ -17,6 +17,7 @@ BUILTIN = {
     "detect.rtdetr": "pixelarchive.analysis.detect.rtdetr:RTDetrDetector",
     "caption.fake": "pixelarchive.analysis.caption.fake:FakeCaptioner",
     "caption.florence2": "pixelarchive.analysis.caption.florence2:Florence2Captioner",
+    "quality.basic": "pixelarchive.analysis.quality.basic:BasicQuality",
 }
 GROUP = "pixelarchive.analyzers"
 

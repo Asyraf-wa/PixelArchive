@@ -88,8 +88,8 @@ class AnalysisSettings(BaseModel):
     enabled: bool = Field(
         True, description="Analyse new photos after processing (needs the `ai` extra)"
     )
-    modules: list[Literal["embed", "detect", "caption"]] = Field(
-        ["embed", "detect", "caption"], description="Analysis modules run on new photos"
+    modules: list[Literal["embed", "detect", "caption", "quality"]] = Field(
+        ["embed", "detect", "caption", "quality"], description="Analysis modules run on new photos"
     )
     embed_provider: str = Field("siglip2", description="Embedding analyzer: siglip2 or fake")
     embed_model: str = Field(
@@ -100,6 +100,8 @@ class AnalysisSettings(BaseModel):
     detect_min_confidence: float = Field(
         0.5, ge=0, le=1, description="Objects found with less confidence are not kept"
     )
+    quality_provider: str = Field("basic", description="Quality scorer (no model needed)")
+    quality_model: str = Field("laplacian-histogram", description="Unused by the basic scorer")
     caption_provider: str = Field("florence2", description="Captioner: florence2 or fake")
     caption_model: str = Field(
         "florence-community/Florence-2-base", description="Hugging Face model id for florence2"

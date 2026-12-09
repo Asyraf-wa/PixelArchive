@@ -55,7 +55,7 @@ def test_pipeline_runs_every_module(session: Session, lib: dict[str, uuid.UUID])
     modules = session.execute(
         select(Analysis.module, func.count()).where(Analysis.is_current).group_by(Analysis.module)
     ).all()
-    assert dict(modules) == {"embed": 3, "detect": 3, "caption": 3}
+    assert dict(modules) == {"embed": 3, "detect": 3, "caption": 3, "quality": 3}
     red = annotations.for_asset(session, lib["red"], "ms")
     assert red.captions["short"].text == "a mostly red picture"
     assert red.captions["short"].source == "ai"

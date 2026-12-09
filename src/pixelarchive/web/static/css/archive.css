@@ -465,3 +465,8 @@
     border-radius: 4px 4px 0 0;
 }
 .pa-stage.is-zoomed .pa-boxes { display: none; }
+
+/* ---- Smart albums ---- */
+.pa-save-smart > summary { list-style: none; width: fit-content; }
+.pa-save-smart > summary::-webkit-details-marker { display: none; }
+.pa-save-smart form { margin-top: 6px; max-width: 420px; }

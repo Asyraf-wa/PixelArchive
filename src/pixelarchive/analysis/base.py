@@ -42,6 +42,15 @@ class TagOut:
     lang: str = "en"
 
 
+@dataclass(frozen=True)
+class QualityOut:
+    """Technical quality, each 0-1 (higher is better); `details` keeps the raw measurements."""
+
+    sharpness: float
+    exposure: float
+    details: dict[str, float] = field(default_factory=dict)
+
+
 @dataclass
 class AnalysisResult:
     """What one analyzer found in one image; each module fills its own parts."""
@@ -50,6 +59,7 @@ class AnalysisResult:
     captions: list[CaptionOut] = field(default_factory=list)
     detections: list[DetectionOut] = field(default_factory=list)
     tags: list[TagOut] = field(default_factory=list)
+    quality: QualityOut | None = None
     extra: dict[str, object] = field(default_factory=dict)
 
 

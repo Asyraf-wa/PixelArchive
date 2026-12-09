@@ -1,6 +1,7 @@
 {% extends "layout.html" %}
 {% from "_macros.html" import page_header, empty_state %}
 {% from "photos/_filters.html" import chips, panel, views %}
+{% from "albums/_smart.html" import smart_banner, save_smart with context %}
 {% block title %}{{ album.name if album else (_("Trash") if f.trash else _("Photos")) }}{% endblock %}
 {% block content_class %} content-wide{% endblock %}
 {% if album %}
@@ -60,10 +61,12 @@
 </div>
 {% endif %}
 
+{% if smart %}{{ smart_banner(smart) }}{% endif %}
 <div class="row between pa-toolbar">
     {{ views(f, "grid") }}
     {{ chips(f, "/photos", collection_names, album.name if album else none) }}
 </div>
+{% if f.active and not album and not smart %}<div class="pa-toolbar">{{ save_smart("", f, "/photos" ~ f.qs()) }}</div>{% endif %}
 
 <div class="pa-browse">
     {% if not f.trash %}{{ panel(f, facets, "/photos") }}{% endif %}

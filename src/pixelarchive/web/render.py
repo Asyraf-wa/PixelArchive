@@ -135,7 +135,9 @@ def render(
         "locale": current_locale.get(),
         "nav": nav_for(user),
         # An album is shown in the photo grid; mark Albums, not Photos, in the menu.
-        "path": "/albums" if request.query_params.get("album") else request.url.path,
+        "path": "/albums"
+        if request.query_params.get("album") or request.query_params.get("smart")
+        else request.url.path,
         "flashes": auth.pull_flashes(request),
         "can": (lambda role: user is not None and auth.has_role(user, Role(role))),
     }

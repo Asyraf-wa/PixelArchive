@@ -4,7 +4,7 @@
 {% block content_class %} content-wide{% endblock %}
 {% set crumbs = [(_("Library"), "/photos"), (_("Albums"), None)] %}
 {% block content %}
-{% call page_header(_("Albums"), _("Hand-picked sets of photos. A photo can be in many albums; deleting an album keeps its photos.")) %}
+{% call page_header(_("Albums"), _("Hand-picked sets of photos, and smart albums that fill themselves from a saved search. Deleting an album keeps its photos.")) %}
     {% if can("contributor") and albums %}<a class="btn btn-primary" href="#new-album">{{ icon("plus") }} {{ _("New album") }}</a>{% endif %}
 {% endcall %}
 
@@ -14,12 +14,15 @@
 <ul class="pa-albums" role="list">
     {% for a in albums %}
     <li>
-        <a class="pa-album" href="/photos?album={{ a.album.id }}">
+        <a class="pa-album" href="{{ a.url }}">
             <span class="pa-album-cover">
-                {% if a.cover %}<img src="/media/{{ a.cover }}/thumb_m" alt="" loading="lazy">{% else %}{{ icon("images") }}{% endif %}
+                {% if a.cover %}<img src="/media/{{ a.cover }}/thumb_m" alt="" loading="lazy">{% else %}{{ icon("sparkles" if a.album.smart else "images") }}{% endif %}
             </span>
             <span class="pa-album-name">{{ a.album.name }}</span>
-            <span class="small muted">{{ ngettext("%(num)s photo", "%(num)s photos", a.count) }}</span>
+            <span class="small muted">
+                {%- if a.album.smart %}{{ icon("sparkles", "icon icon-inline") }} {{ _("Smart") }}{% if a.album.query %} · “{{ a.album.query }}”{% endif %}{% if a.count is not none %} · {% endif %}{% endif -%}
+                {%- if a.count is not none %}{{ ngettext("%(num)s photo", "%(num)s photos", a.count) }}{% endif -%}
+            </span>
         </a>
     </li>
     {% endfor %}

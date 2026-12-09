@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PixelArchive VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-09 11:22+0000\n"
+"POT-Creation-Date: 2026-12-09 11:56+0000\n"
 "PO-Revision-Date: 2026-12-09 06:04+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ms\n"
@@ -188,6 +188,9 @@ msgstr "Album dicipta. Pilih gambar dalam grid untuk menambahnya."
 msgid "Album deleted. Its photos are still in the library."
 msgstr "Album dipadam. Gambarnya masih ada dalam pustaka."
 
+msgid "Album name"
+msgstr "Nama album"
+
 msgid "Album saved."
 msgstr "Album disimpan."
 
@@ -202,6 +205,9 @@ msgstr "Sudah diarkib"
 
 msgid "Any"
 msgstr "Semua"
+
+msgid "Appeal"
+msgstr "Daya tarikan"
 
 msgid "Apply"
 msgstr "Guna"
@@ -232,6 +238,9 @@ msgstr "Kerja latar: pemprosesan, pemampatan, checksum. Dikemas kini setiap 5 sa
 
 msgid "Best"
 msgstr "Terbaik"
+
+msgid "Blurry or poorly exposed"
+msgstr "Kabur atau pencahayaan lemah"
 
 msgid "Breadcrumb"
 msgstr "Serbuk roti"
@@ -357,9 +366,16 @@ msgstr "Dinyahaktifkan"
 msgid "Delete album"
 msgstr "Padam album"
 
+msgid "Delete smart album"
+msgstr "Padam album pintar"
+
 #, python-format
 msgid "Delete the album %(name)s? Its photos stay in the library."
 msgstr "Padam album %(name)s? Gambarnya kekal dalam pustaka."
+
+#, python-format
+msgid "Delete the smart album %(name)s? No photos are removed."
+msgstr "Padam album pintar %(name)s? Tiada gambar akan dibuang."
 
 msgid "Describe what is in the photo, in English or Malay, or type a file name, place or album."
 msgstr "Huraikan isi gambar dalam bahasa Melayu atau Inggeris, atau taip nama fail, tempat atau album."
@@ -407,6 +423,9 @@ msgstr "Dedahan"
 
 msgid "Failed"
 msgstr "Gagal"
+
+msgid "Fair"
+msgstr "Sederhana"
 
 msgid "File name"
 msgstr "Nama fail"
@@ -465,13 +484,21 @@ msgstr "Pergi ke gambar"
 msgid "Go to…"
 msgstr "Pergi ke…"
 
+msgid "Good"
+msgstr "Baik"
+
+msgid "Good quality"
+msgstr "Kualiti baik"
+
 msgid "Grid"
 msgstr "Grid"
 
-msgid "Hand-picked sets of photos. A photo can be in many albums; deleting an album keeps its photos."
+msgid ""
+"Hand-picked sets of photos, and smart albums that fill themselves from a saved search. Deleting "
+"an album keeps its photos."
 msgstr ""
-"Set gambar pilihan. Satu gambar boleh berada dalam banyak album; memadam album tidak memadam "
-"gambarnya."
+"Set gambar pilihan sendiri, dan album pintar yang terisi sendiri daripada carian tersimpan. "
+"Memadam album tidak membuang gambarnya."
 
 msgid "Has camera details"
 msgstr "Ada butiran kamera"
@@ -575,6 +602,9 @@ msgstr "%(pct)s%% serupa"
 #, python-format
 msgid "Looks like “%(q)s”"
 msgstr "Kelihatan seperti “%(q)s”"
+
+msgid "Low"
+msgstr "Rendah"
 
 msgid "Main navigation"
 msgstr "Navigasi utama"
@@ -796,6 +826,9 @@ msgstr "Potret"
 msgid "Problems"
 msgstr "Masalah"
 
+msgid "Quality"
+msgstr "Kualiti"
+
 msgid "Queued"
 msgstr "Dalam baris gilir"
 
@@ -870,6 +903,9 @@ msgstr "Piksel sama dengan fail asal"
 msgid "Save"
 msgstr "Simpan"
 
+msgid "Save as smart album"
+msgstr "Simpan sebagai album pintar"
+
 msgid "Saved"
 msgstr "Dijimatkan"
 
@@ -878,6 +914,9 @@ msgstr "Dijimatkan oleh pemampatan"
 
 msgid "Search"
 msgstr "Cari"
+
+msgid "Search for something or pick filters first."
+msgstr "Cari sesuatu atau pilih penapis dahulu."
 
 msgid "Search pages and actions"
 msgstr "Cari halaman dan tindakan"
@@ -916,6 +955,12 @@ msgstr "Persediaan"
 msgid "Set up your archive"
 msgstr "Sediakan arkib anda"
 
+msgid "Sharpest and best exposed"
+msgstr "Paling tajam dan pencahayaan terbaik"
+
+msgid "Sharpness"
+msgstr "Ketajaman"
+
 #, python-format
 msgid "Show %(num)s object"
 msgid_plural "Show %(num)s objects"
@@ -938,6 +983,18 @@ msgstr "Langkau ke kandungan"
 
 msgid "Skipped"
 msgstr "Dilangkau"
+
+msgid "Smart"
+msgstr "Pintar"
+
+msgid "Smart album saved. It updates itself as photos are added."
+msgstr "Album pintar disimpan. Ia dikemas kini sendiri apabila gambar ditambah."
+
+msgid "Smart album: shows every photo this search finds, now and later."
+msgstr "Album pintar: memaparkan setiap gambar yang dijumpai oleh carian ini, sekarang dan akan datang."
+
+msgid "Smart albums fill themselves; photos cannot be added by hand."
+msgstr "Album pintar terisi sendiri; gambar tidak boleh ditambah secara manual."
 
 msgid "Something went wrong"
 msgstr "Ada yang tidak kena"

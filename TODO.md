@@ -95,11 +95,12 @@ Split in two: **1a** media pipeline + CLI (merged), **1b** web UI. 1b landed in 
 - [x] P0 Model worker: batching (`analysis.batch_size`), model kept loaded, device auto/cpu/cuda; `gpu` queue served by any worker, in-process in lite mode
 - [x] P0 Embedding module (SigLIP 2 multilingual) + pgvector HNSW per model / numpy on SQLite (ADR 0007); `pixelarchive analyze`
 - [x] P0 Caption module (Florence-2 base, local), short + detailed, English
-- [ ] P0 Malay captions (translate English captions locally; pick a permissive model)
+- [ ] P0 Malay captions: translate English captions locally with Helsinki-NLP/opus-mt-en-mul (Apache-2.0, chosen 2026-12-09)
 - [ ] P1 Caption provider: Claude API / OpenAI-compatible endpoint (opt-in, shown as "sends data out")
 - [x] P0 Object detection (RT-DETR v2) with boxes + confidence; objects become tags (Malay names for COCO labels)
 - [ ] P1 Open-vocabulary detection (OWLv2 / Grounding DINO)
-- [ ] P1 Quality module (blur, exposure, aesthetic) → feeds keep-best score
+- [x] P1 Quality module (Laplacian sharpness, exposure, aesthetic from SigLIP prompts) → keep-best score, quality filter, viewer
+- [ ] P2 Calibrate the aesthetic score on a real collection (prompt pair, spread 40)
 - [x] P0 `search_doc` builder: file name, title, description, keywords, camera, place, collection, albums, month names (en + ms). Captions, tags, OCR, people join when those modules land
 - [x] P0 Hybrid search: vector + full-text + RRF + filters + confidence floor (`/search`, `pixelarchive search`)
 - [x] P0 Match reasons in results ("why this result")
@@ -108,7 +109,7 @@ Split in two: **1a** media pipeline + CLI (merged), **1b** web UI. 1b landed in 
 - [ ] P1 Calibrate `text_score_floor` for SigLIP 2 on a real collection (now 0.06)
 - [ ] P2 Prune old analyses (retention setting)
 - [x] P0 Viewer overlays (objects), provenance chips, inline caption/tag edit (source = human, locked)
-- [ ] P1 Saved searches + smart albums
+- [x] P1 Saved searches + smart albums (search words and/or filters; open live)
 - [ ] P0 Benchmark Malay captions and Malay queries; decide on query translation (PRD open question 3)
 - [ ] P0 `v0.2.0`
 

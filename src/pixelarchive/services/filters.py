@@ -13,13 +13,23 @@ from urllib.parse import urlencode
 from sqlalchemy import ColumnElement, Select, and_, func, or_, select
 from sqlalchemy.orm import Session
 
-from pixelarchive.db.models import AlbumAsset, Asset, AssetMetadata, AssetStatus, Collection
+from pixelarchive.db.models import (
+    AlbumAsset,
+    Analysis,
+    Asset,
+    AssetMetadata,
+    AssetStatus,
+    Collection,
+    QualityScore,
+)
 from pixelarchive.db.sql import year_month
 
 # Sort by capture time, newest first; assets without a date fall back to ingest time.
 SORT_AT: ColumnElement[datetime] = func.coalesce(Asset.taken_at, Asset.created_at)
 
 Orientation = Literal["landscape", "portrait", "square"]
+QualityLevel = Literal["good", "low"]
+QUALITY_LEVELS: tuple[QualityLevel, ...] = ("good", "low")
 ORIENTATIONS: tuple[Orientation, ...] = ("landscape", "portrait", "square")
 # EXIF orientations 5 to 8 rotate by 90°, so width and height swap on screen.
 _SWAPPED = func.coalesce(Asset.orientation, 1).in_([5, 6, 7, 8])
@@ -41,6 +51,7 @@ class Filters:
     country: str | None = None
     city: str | None = None
     bbox: tuple[float, float, float, float] | None = None  # south, west, north, east
+    quality: QualityLevel | None = None
     trash: bool = False
 
     # ---------- query string ----------
@@ -62,6 +73,7 @@ class Filters:
             country=(q.get("country") or "").strip()[:100] or None,
             city=(q.get("city") or "").strip()[:200] or None,
             bbox=_bbox(q.get("bbox")),
+            quality=_choice(q.get("quality"), QUALITY_LEVELS),
             trash=q.get("trash") == "1",
         )
 
@@ -95,6 +107,8 @@ class Filters:
             out["city"] = self.city
         if self.bbox:
             out["bbox"] = ",".join(f"{v:.5f}" for v in self.bbox)
+        if self.quality:
+            out["quality"] = self.quality
         if self.trash:
             out["trash"] = "1"
         return out
@@ -159,7 +173,20 @@ class Filters:
                 AssetMetadata.gps_lat.between(s, n), AssetMetadata.gps_lon.between(w, e)
             )
             q = q.where(Asset.id.in_(inside))
+        if self.quality:
+            q = q.where(Asset.id.in_(_quality_ids(self.quality)))
         return q
+
+
+def _quality_ids(level: QualityLevel) -> Select[uuid.UUID]:
+    from pixelarchive.services.quality import GOOD, LOW  # keeps this module free of numpy
+
+    current = select(QualityScore.asset_id).join(
+        Analysis, (Analysis.id == QualityScore.analysis_id) & Analysis.is_current
+    )
+    if level == "good":
+        return current.where(QualityScore.score >= GOOD)
+    return current.where(QualityScore.score < LOW)
 
 
 def _orientation(kind: Orientation) -> Any:
@@ -213,7 +240,7 @@ def _uuid(v: str | None) -> uuid.UUID | None:
         return None
 
 
-def _choice(v: str | None, options: tuple[Orientation, ...]) -> Orientation | None:
+def _choice[T: str](v: str | None, options: tuple[T, ...]) -> T | None:
     for o in options:
         if v == o:
             return o

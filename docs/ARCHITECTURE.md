@@ -194,7 +194,7 @@ Providers register through entry points (`pixelarchive.analyzers`), so third par
 | Caption | Local VLM, e.g. Qwen2.5-VL 3B/7B or Florence-2 (MIT/Apache; check per model) | Claude API, any OpenAI-compatible endpoint (Ollama, vLLM) |
 | Detection | RT-DETR / D-FINE (Apache-2.0) | OWLv2 / Grounding DINO for open vocabulary (Apache-2.0). **Not Ultralytics YOLO (AGPL).** |
 | OCR | PaddleOCR (Apache-2.0) + Tesseract `msa+eng` (Apache-2.0) | VLM OCR |
-| Quality | Laplacian blur, histogram exposure, LAION aesthetic head on embeddings (MIT) | |
+| Quality | Laplacian blur, histogram exposure, aesthetic from SigLIP 2 prompt directions (the LAION head expects CLIP ViT-L/14, not SigLIP) | LAION aesthetic head with a CLIP embedder |
 | Faces | YuNet detector + SFace embedding, OpenCV Zoo (Apache-2.0/MIT); HDBSCAN clustering | InsightFace (**non-commercial weights**, opt-in with warning) |
 | Concepts | Logistic regression on stored embeddings (scikit-learn, BSD) | |
 

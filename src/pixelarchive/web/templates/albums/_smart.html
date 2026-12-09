@@ -1,0 +1,33 @@
+{#- Smart albums: the banner shown on the page a smart album opens, and the form that saves
+    the current search and filters as one. -#}
+{% macro smart_banner(album) -%}
+<div class="alert alert-info pa-smart-banner" role="status">
+    {{ icon("sparkles") }}
+    <div class="row between" style="flex: 1; flex-wrap: wrap">
+        <span><strong>{{ album.name }}</strong> · {{ _("Smart album: shows every photo this search finds, now and later.") }}</span>
+        {% if can("curator") %}
+        <form method="post" action="/albums/{{ album.id }}/delete">
+            <input type="hidden" name="csrf_token" value="{{ csrf }}">
+            <button class="btn btn-outline btn-sm" type="submit" data-confirm="{{ _('Delete the smart album %(name)s? No photos are removed.', name=album.name) }}">{{ icon("trash") }} {{ _("Delete smart album") }}</button>
+        </form>
+        {% endif %}
+    </div>
+</div>
+{%- endmacro %}
+
+{% macro save_smart(q, f, back) -%}
+{% if can("contributor") and (q or f.active) and not f.trash %}
+<details class="pa-save-smart">
+    <summary class="btn btn-outline btn-sm">{{ icon("sparkles") }} {{ _("Save as smart album") }}</summary>
+    <form class="row pa-album-add" method="post" action="/albums/smart">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+        <input type="hidden" name="q" value="{{ q }}">
+        <input type="hidden" name="rules" value="{{ f.qs() }}">
+        <input type="hidden" name="next" value="{{ back }}">
+        <label class="sr-only" for="smart-name">{{ _("Album name") }}</label>
+        <input class="input" id="smart-name" name="name" required maxlength="200" placeholder="{{ _('Album name') }}">
+        <button class="btn btn-sm" type="submit">{{ icon("check") }} {{ _("Save") }}</button>
+    </form>
+</details>
+{% endif %}
+{%- endmacro %}

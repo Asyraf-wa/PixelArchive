@@ -88,6 +88,13 @@
             {% if meta and meta.artist %}<dt>{{ _("Artist") }}</dt><dd>{{ meta.artist }}</dd>{% endif %}
             {% if meta and meta.copyright %}<dt>{{ _("Copyright") }}</dt><dd>{{ meta.copyright }}</dd>{% endif %}
             {% if meta and meta.keywords %}<dt>{{ _("Keywords") }}</dt><dd>{% for k in meta.keywords %}<span class="badge badge-secondary">{{ k }}</span> {% endfor %}</dd>{% endif %}
+            {% if quality %}<dt>{{ _("Quality") }}</dt><dd>
+                {%- set level = quality_level -%}
+                {%- if level == "good" %}<span class="badge badge-success">{{ icon("check") }} {{ _("Good") }}</span>
+                {%- elif level == "low" %}<span class="badge badge-warning">{{ icon("alert-triangle") }} {{ _("Low") }}</span>
+                {%- else %}<span class="badge badge-secondary">{{ _("Fair") }}</span>{% endif %}
+                <span class="small muted">{{ _("Sharpness") }} {{ (quality.sharpness * 100)|round|int }} · {{ _("Exposure") }} {{ (quality.exposure * 100)|round|int }}{% if quality.aesthetic is not none %} · {{ _("Appeal") }} {{ (quality.aesthetic * 100)|round|int }}{% endif %}</span>
+            </dd>{% endif %}
             <dt>{{ _("Original") }}</dt>
             <dd>
                 {%- if asset.original_state == "kept" %}<span class="badge badge-secondary">{{ icon("check") }} {{ _("Kept") }}</span>

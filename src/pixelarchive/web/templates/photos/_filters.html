@@ -3,6 +3,10 @@
 {%- if o == "landscape" %}{{ _("Landscape") }}{% elif o == "portrait" %}{{ _("Portrait") }}{% else %}{{ _("Square") }}{% endif -%}
 {%- endmacro %}
 
+{% macro quality_label(q) -%}
+{%- if q == "good" %}{{ _("Good quality") }}{% else %}{{ _("Blurry or poorly exposed") }}{% endif -%}
+{%- endmacro %}
+
 {% macro chips(f, base, collection_names={}, album_name=none, extra={}) -%}
 {#- (icon or "", text, field). Text is escaped: camera and collection names come from users and EXIF. -#}
 {% set items = [] %}
@@ -13,6 +17,7 @@
 {% if f.date_to %}{% set _x = items.append(("", _("Until") ~ " " ~ f.date_to.isoformat(), "date_to")) %}{% endif %}
 {% if f.camera %}{% set _x = items.append(("camera", f.camera, "camera")) %}{% endif %}
 {% if f.orientation %}{% set _x = items.append(("", orientation_label(f.orientation), "orientation")) %}{% endif %}
+{% if f.quality %}{% set _x = items.append(("sparkles", quality_label(f.quality), "quality")) %}{% endif %}
 {% if f.min_mp %}{% set _x = items.append(("", "≥ " ~ ('%g'|format(f.min_mp)) ~ " MP", "min_mp")) %}{% endif %}
 {% if f.format %}{% set _x = items.append(("file", f.format|upper, "format")) %}{% endif %}
 {% if f.collection %}{% set _x = items.append(("folder", collection_names.get(f.collection|string, _("Collection")), "collection")) %}{% endif %}
@@ -73,6 +78,13 @@
             <select class="input" id="flt-orientation" name="orientation">
                 <option value="">{{ _("Any") }}</option>
                 {% for o in ("landscape", "portrait", "square") %}<option value="{{ o }}" {% if f.orientation == o %}selected{% endif %}>{{ orientation_label(o) }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="field">
+            <label class="label" for="flt-quality">{{ _("Quality") }}</label>
+            <select class="input" id="flt-quality" name="quality">
+                <option value="">{{ _("Any") }}</option>
+                {% for q in ("good", "low") %}<option value="{{ q }}" {% if f.quality == q %}selected{% endif %}>{{ quality_label(q) }}</option>{% endfor %}
             </select>
         </div>
         <div class="field">

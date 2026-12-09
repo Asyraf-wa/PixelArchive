@@ -1,24 +1,77 @@
-"""Albums: hand-picked sets of photos. A photo can be in many albums; removing a photo from an
-album or deleting an album never touches the photo."""
+"""Albums: hand-picked sets of photos, and smart albums that hold a saved search instead.
+
+A photo can be in many albums; removing a photo from an album or deleting an album never
+touches the photo. Smart albums have no members: they show whatever their search finds now.
+"""
 
 import uuid
 from collections.abc import Iterable
 from dataclasses import dataclass
+from urllib.parse import urlencode
 
 from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from pixelarchive.db.models import Album, AlbumAsset, Asset, AssetStatus, FileRole
 from pixelarchive.i18n import N_
-from pixelarchive.services import audit
+from pixelarchive.services import audit, library
+from pixelarchive.services.filters import Filters
 from pixelarchive.services.search.docs import enqueue_refresh
+
+MAX_QUERY = 500
 
 
 @dataclass
 class AlbumSummary:
     album: Album
-    count: int
+    count: int | None  # None for smart albums with search words (counted when opened)
     cover: uuid.UUID | None  # most recently added photo that has a thumbnail
+
+    @property
+    def url(self) -> str:
+        return smart_url(self.album) if self.album.smart else f"/photos?album={self.album.id}"
+
+
+def smart_filters(album: Album) -> Filters:
+    return Filters.from_query(album.rules or {})
+
+
+def smart_url(album: Album) -> str:
+    """Where a smart album's photos are shown: the search page, or the grid for filters only."""
+    params = smart_filters(album).to_query()
+    params["smart"] = str(album.id)
+    if album.query:
+        return "/search?" + urlencode({"q": album.query, **params})
+    return "/photos?" + urlencode(params)
+
+
+def create_smart_album(
+    s: Session,
+    name: str,
+    *,
+    query: str,
+    filters: Filters,
+    actor: str,
+    user_id: uuid.UUID | None = None,
+) -> Album:
+    """Save a search and its filters as an album that fills itself."""
+    words = " ".join(query.split())[:MAX_QUERY]
+    rules = filters.to_query()
+    rules.pop("trash", None)  # a smart album shows library photos, never the trash
+    if not words and not rules:
+        raise ValueError(N_("Search for something or pick filters first."))
+    album = Album(name=_clean_name(name), created_by=user_id, rules=rules, query=words or None)
+    s.add(album)
+    s.flush()
+    audit.record(
+        s,
+        actor=actor,
+        action="album.create",
+        entity="album",
+        entity_id=album.id,
+        after={"name": album.name, "smart": True, "query": album.query, "rules": rules},
+    )
+    return album
 
 
 def _members(s: Session, album: Album) -> list[uuid.UUID]:
@@ -83,6 +136,8 @@ def delete_album(s: Session, album: Album, *, actor: str) -> None:
 
 
 def add_assets(s: Session, album: Album, ids: Iterable[uuid.UUID], *, actor: str) -> int:
+    if album.smart:
+        raise ValueError(N_("Smart albums fill themselves; photos cannot be added by hand."))
     wanted = set(ids)
     present = set(s.scalars(select(AlbumAsset.asset_id).where(AlbumAsset.album_id == album.id)))
     valid = set(s.scalars(select(Asset.id).where(Asset.id.in_(wanted - present))))
@@ -139,7 +194,8 @@ def find_album(s: Session, name: str) -> Album | None:
     return s.scalar(select(Album).where(Album.name == " ".join(name.split())))
 
 
-def list_albums(s: Session) -> list[AlbumSummary]:
+def list_albums(s: Session, *, manual_only: bool = False) -> list[AlbumSummary]:
+    """All albums by name. `manual_only` leaves out smart albums (for "Add to album")."""
     visible = (AlbumAsset.asset_id == Asset.id) & (Asset.status == AssetStatus.READY)
     counts = dict(
         s.execute(
@@ -156,8 +212,20 @@ def list_albums(s: Session) -> list[AlbumSummary]:
         .order_by(AlbumAsset.album_id, AlbumAsset.added_at.desc())
     ).all():
         covers.setdefault(album_id, asset_id)
-    albums = s.scalars(select(Album).order_by(Album.name)).all()
-    return [AlbumSummary(a, int(counts.get(a.id, 0)), covers.get(a.id)) for a in albums]
+    query = select(Album).order_by(Album.name)
+    if manual_only:
+        query = query.where(Album.rules.is_(None))
+    out = []
+    for a in s.scalars(query):
+        if not a.smart:
+            out.append(AlbumSummary(a, int(counts.get(a.id, 0)), covers.get(a.id)))
+        elif a.query:
+            out.append(AlbumSummary(a, None, None))
+        else:
+            f = smart_filters(a)
+            first = library.page(s, None, f, size=1).assets
+            out.append(AlbumSummary(a, library.count(s, f), first[0].id if first else None))
+    return out
 
 
 def albums_of(s: Session, asset_id: uuid.UUID) -> list[Album]:

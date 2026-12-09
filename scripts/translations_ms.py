@@ -380,6 +380,26 @@ MS: dict[str, str] = {
     "Unknown caption kind.": "Jenis kapsyen tidak dikenali.",
     "What is in this photo": "Apa yang ada dalam gambar ini",
     "Your words replace the AI caption. Leave empty to show the AI caption again.": "Kata-kata anda menggantikan kapsyen AI. Biarkan kosong untuk memaparkan kapsyen AI semula.",
+    # Phase 2: quality and smart albums
+    "Album name": "Nama album",
+    "Appeal": "Daya tarikan",
+    "Blurry or poorly exposed": "Kabur atau pencahayaan lemah",
+    "Delete smart album": "Padam album pintar",
+    "Delete the smart album %(name)s? No photos are removed.": "Padam album pintar %(name)s? Tiada gambar akan dibuang.",
+    "Fair": "Sederhana",
+    "Good": "Baik",
+    "Good quality": "Kualiti baik",
+    "Hand-picked sets of photos, and smart albums that fill themselves from a saved search. Deleting an album keeps its photos.": "Set gambar pilihan sendiri, dan album pintar yang terisi sendiri daripada carian tersimpan. Memadam album tidak membuang gambarnya.",
+    "Low": "Rendah",
+    "Quality": "Kualiti",
+    "Save as smart album": "Simpan sebagai album pintar",
+    "Search for something or pick filters first.": "Cari sesuatu atau pilih penapis dahulu.",
+    "Sharpest and best exposed": "Paling tajam dan pencahayaan terbaik",
+    "Sharpness": "Ketajaman",
+    "Smart": "Pintar",
+    "Smart album saved. It updates itself as photos are added.": "Album pintar disimpan. Ia dikemas kini sendiri apabila gambar ditambah.",
+    "Smart album: shows every photo this search finds, now and later.": "Album pintar: memaparkan setiap gambar yang dijumpai oleh carian ini, sekarang dan akan datang.",
+    "Smart albums fill themselves; photos cannot be added by hand.": "Album pintar terisi sendiri; gambar tidak boleh ditambah secara manual.",
 }
 
 

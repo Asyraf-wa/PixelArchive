@@ -214,6 +214,14 @@ class Album(TimestampMixin, Base):
     created_by: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("users.id", ondelete="SET NULL")
     )
+    # Smart albums hold a saved search instead of members: `rules` are library filters as a
+    # query-string dict, `query` the search words (None: filters only).
+    rules: Mapped[dict[str, str] | None] = mapped_column(JSONType)
+    query: Mapped[str | None] = mapped_column(String(500))
+
+    @property
+    def smart(self) -> bool:
+        return self.rules is not None
 
 
 class AlbumAsset(Base):
@@ -400,6 +408,25 @@ class Detection(Base):
     confidence: Mapped[float] = mapped_column(Float)
 
 
+class QualityScore(Base):
+    """How technically good a photo is, all values 0-1 (higher is better). `aesthetic` comes
+    from the image embedding and is None when there is none yet."""
+
+    __tablename__ = "quality_scores"
+    __table_args__ = (Index("ix_quality_scores_asset", "asset_id"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid7)
+    asset_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("assets.id", ondelete="CASCADE"))
+    analysis_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("analyses.id", ondelete="CASCADE"), index=True
+    )
+    sharpness: Mapped[float] = mapped_column(Float)
+    exposure: Mapped[float] = mapped_column(Float)
+    aesthetic: Mapped[float | None] = mapped_column(Float)
+    score: Mapped[float] = mapped_column(Float)
+    details: Mapped[dict[str, float]] = mapped_column(JSONType, default=dict)
+
+
 class SearchDoc(Base):
     """Words that describe an asset (file name, title, keywords, camera, place, albums, …),
     rebuilt by a job after anything they come from changes. Full-text indexed:
@@ -445,6 +472,7 @@ __all__ = [
     "Job",
     "JobStatus",
     "OriginalState",
+    "QualityScore",
     "Role",
     "SearchDoc",
     "Setting",

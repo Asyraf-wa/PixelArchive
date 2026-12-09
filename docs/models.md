@@ -11,6 +11,7 @@ licence warning when enabled.
 | detect | `rtdetr` | [PekingU/rtdetr_v2_r18vd](https://huggingface.co/PekingU/rtdetr_v2_r18vd) | Apache-2.0 | yes | COCO's 80 objects, Malay names in `analysis/labels.py`. About 80 MB. Objects under `analysis.detect_min_confidence` (0.5) are not kept. Not Ultralytics YOLO (AGPL). |
 | detect | `fake` | none | n/a | tests | One "object" for pictures dominated by one colour. |
 | caption | `florence2` | [florence-community/Florence-2-base](https://huggingface.co/florence-community/Florence-2-base) | MIT | yes | Short and detailed English captions; native in transformers (no remote code). About 0.5 GB. Malay captions are a later translation step. |
+| quality | `basic` | none | n/a | yes | Laplacian sharpness and exposure from pixels (numpy). The aesthetic part reads the SigLIP 2 embedding against a "beautiful photo" / "bad snapshot" prompt pair, so no extra model. |
 | caption | `fake` | none | n/a | tests | Names the main colour. |
 
 Larger SigLIP 2 variants (`-so400m-patch14-384`, …) are Apache-2.0 too and work by setting

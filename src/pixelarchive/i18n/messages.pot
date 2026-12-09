@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-09 11:22+0000\n"
+"POT-Creation-Date: 2026-12-09 11:56+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -214,6 +214,9 @@ msgstr ""
 msgid "Album deleted. Its photos are still in the library."
 msgstr ""
 
+msgid "Album name"
+msgstr ""
+
 msgid "Album saved."
 msgstr ""
 
@@ -227,6 +230,9 @@ msgid "Already archived"
 msgstr ""
 
 msgid "Any"
+msgstr ""
+
+msgid "Appeal"
 msgstr ""
 
 msgid "Apply"
@@ -259,6 +265,9 @@ msgid ""
 msgstr ""
 
 msgid "Best"
+msgstr ""
+
+msgid "Blurry or poorly exposed"
 msgstr ""
 
 msgid "Breadcrumb"
@@ -387,8 +396,15 @@ msgstr ""
 msgid "Delete album"
 msgstr ""
 
+msgid "Delete smart album"
+msgstr ""
+
 #, python-format
 msgid "Delete the album %(name)s? Its photos stay in the library."
+msgstr ""
+
+#, python-format
+msgid "Delete the smart album %(name)s? No photos are removed."
 msgstr ""
 
 msgid ""
@@ -438,6 +454,9 @@ msgid "Exposure"
 msgstr ""
 
 msgid "Failed"
+msgstr ""
+
+msgid "Fair"
 msgstr ""
 
 msgid "File name"
@@ -497,12 +516,18 @@ msgstr ""
 msgid "Go to…"
 msgstr ""
 
+msgid "Good"
+msgstr ""
+
+msgid "Good quality"
+msgstr ""
+
 msgid "Grid"
 msgstr ""
 
 msgid ""
-"Hand-picked sets of photos. A photo can be in many albums; deleting an "
-"album keeps its photos."
+"Hand-picked sets of photos, and smart albums that fill themselves from a "
+"saved search. Deleting an album keeps its photos."
 msgstr ""
 
 msgid "Has camera details"
@@ -606,6 +631,9 @@ msgstr ""
 
 #, python-format
 msgid "Looks like “%(q)s”"
+msgstr ""
+
+msgid "Low"
 msgstr ""
 
 msgid "Main navigation"
@@ -832,6 +860,9 @@ msgstr ""
 msgid "Problems"
 msgstr ""
 
+msgid "Quality"
+msgstr ""
+
 msgid "Queued"
 msgstr ""
 
@@ -906,6 +937,9 @@ msgstr ""
 msgid "Save"
 msgstr ""
 
+msgid "Save as smart album"
+msgstr ""
+
 msgid "Saved"
 msgstr ""
 
@@ -913,6 +947,9 @@ msgid "Saved by compression"
 msgstr ""
 
 msgid "Search"
+msgstr ""
+
+msgid "Search for something or pick filters first."
 msgstr ""
 
 msgid "Search pages and actions"
@@ -954,6 +991,12 @@ msgstr ""
 msgid "Set up your archive"
 msgstr ""
 
+msgid "Sharpest and best exposed"
+msgstr ""
+
+msgid "Sharpness"
+msgstr ""
+
 #, python-format
 msgid "Show %(num)s object"
 msgid_plural "Show %(num)s objects"
@@ -976,6 +1019,18 @@ msgid "Skip to content"
 msgstr ""
 
 msgid "Skipped"
+msgstr ""
+
+msgid "Smart"
+msgstr ""
+
+msgid "Smart album saved. It updates itself as photos are added."
+msgstr ""
+
+msgid "Smart album: shows every photo this search finds, now and later."
+msgstr ""
+
+msgid "Smart albums fill themselves; photos cannot be added by hand."
 msgstr ""
 
 msgid "Something went wrong"
