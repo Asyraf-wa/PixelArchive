@@ -31,7 +31,7 @@ from pixelarchive.media.metadata import extract_preview, to_metadata, write_xmp_
 from pixelarchive.media.probe import probe
 from pixelarchive.media.renditions import make_renditions
 from pixelarchive.media.tools import MediaError
-from pixelarchive.services import analysis, audit, resources
+from pixelarchive.services import analysis, audit, resources, webhooks
 from pixelarchive.services.places import place_fields
 from pixelarchive.services.search import docs as search_docs
 from pixelarchive.storage import cas_key, materialize, sha256_file
@@ -189,6 +189,7 @@ def process_asset(ctx: JobContext, payload: dict[str, Any]) -> dict[str, Any]:
             asset.width, asset.height = access.width, access.height
         asset.phash, asset.dhash = hashes
         asset.status, asset.error, asset.processed_at = AssetStatus.READY, None, utcnow()
+        webhooks.emit(s, "asset.ready", {"asset_id": asset.id, "filename": asset.original_filename})
         mode = _mode(s, asset)
         enqueue(
             s,

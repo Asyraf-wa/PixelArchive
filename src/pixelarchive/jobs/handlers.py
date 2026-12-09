@@ -8,6 +8,7 @@ HANDLER_MODULES = (
     "pixelarchive.services.maintenance",
     "pixelarchive.services.analysis",
     "pixelarchive.services.search.docs",
+    "pixelarchive.services.webhooks",
 )
 
 

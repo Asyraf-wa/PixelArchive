@@ -26,4 +26,7 @@ def test_core_tables_exist(engine: Engine) -> None:
         "captions",
         "detections",
         "quality_scores",
+        "api_keys",
+        "webhooks",
+        "webhook_deliveries",
     } <= tables

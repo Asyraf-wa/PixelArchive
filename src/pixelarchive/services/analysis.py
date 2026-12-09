@@ -42,7 +42,7 @@ from pixelarchive.db.models import (
 )
 from pixelarchive.jobs import JobContext, PermanentError, enqueue, handler
 from pixelarchive.media.pixels import rgb_pixels
-from pixelarchive.services import audit, quality, resources
+from pixelarchive.services import audit, quality, resources, webhooks
 from pixelarchive.services.search import docs as search_docs
 from pixelarchive.services.search import vectors
 from pixelarchive.timeutil import utcnow
@@ -257,6 +257,11 @@ def run_batch(
                 entity="asset",
                 entity_id=item.asset_id,
                 after={"analysis": str(run_id), "provider": a.provider, "model": a.model},
+            )
+            webhooks.emit(
+                s,
+                "analysis.completed",
+                {"asset_id": item.asset_id, "module": a.module, "model": a.model},
             )
             report.done += 1
         done = [i.asset_id for i in inputs]

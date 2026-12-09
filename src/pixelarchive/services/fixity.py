@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from pixelarchive.config import Settings
 from pixelarchive.db.models import File
-from pixelarchive.services import audit
+from pixelarchive.services import audit, webhooks
 from pixelarchive.storage import Storage, StorageError
 from pixelarchive.timeutil import utcnow
 
@@ -74,6 +74,11 @@ def check_due(
                 "storage_key": f.storage_key,
                 "expected": f.sha256,
             },
+        )
+        webhooks.emit(
+            session,
+            "fixity.failed",
+            {"asset_id": f.asset_id, "role": f.role, "file_id": f.id},
         )
         log.error("fixity.failed", asset_id=str(f.asset_id), role=f.role, key=f.storage_key)
     return report

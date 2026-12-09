@@ -16,7 +16,7 @@ from sqlalchemy.orm import Session, selectinload
 
 from pixelarchive.config import Settings
 from pixelarchive.db.models import Asset, AssetStatus
-from pixelarchive.services import audit
+from pixelarchive.services import audit, webhooks
 from pixelarchive.services.search.docs import enqueue_refresh
 from pixelarchive.storage import Storage
 from pixelarchive.timeutil import utcnow
@@ -39,6 +39,7 @@ def trash_assets(s: Session, ids: Iterable[uuid.UUID], *, actor: str, reason: st
             before={"status": AssetStatus.READY},
             after={"status": AssetStatus.TRASHED, "reason": reason},
         )
+        webhooks.emit(s, "asset.trashed", {"asset_id": a.id, "reason": reason})
     return len(assets)
 
 
@@ -56,6 +57,7 @@ def restore_asset(s: Session, asset_id: uuid.UUID, *, actor: str) -> bool:
         before={"status": AssetStatus.TRASHED},
         after={"status": AssetStatus.READY},
     )
+    webhooks.emit(s, "asset.restored", {"asset_id": a.id})
     return True
 
 

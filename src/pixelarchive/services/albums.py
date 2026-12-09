@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 
 from pixelarchive.db.models import Album, AlbumAsset, Asset, AssetStatus, FileRole
 from pixelarchive.i18n import N_
-from pixelarchive.services import audit, library
+from pixelarchive.services import audit, library, webhooks
 from pixelarchive.services.filters import Filters
 from pixelarchive.services.search.docs import enqueue_refresh
 
@@ -71,6 +71,7 @@ def create_smart_album(
         entity_id=album.id,
         after={"name": album.name, "smart": True, "query": album.query, "rules": rules},
     )
+    webhooks.emit(s, "album.created", {"album_id": album.id, "name": album.name})
     return album
 
 
@@ -101,6 +102,7 @@ def create_album(
         entity_id=album.id,
         after={"name": album.name},
     )
+    webhooks.emit(s, "album.created", {"album_id": album.id, "name": album.name})
     return album
 
 

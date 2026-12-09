@@ -12,6 +12,7 @@ from fastapi import APIRouter, HTTPException, Query, Request
 from fastapi.responses import FileResponse, Response, StreamingResponse
 
 from pixelarchive.api.deps import SessionDep, StateDep
+from pixelarchive.app_state import AppState
 from pixelarchive.db.models import Asset, FileRole
 from pixelarchive.storage.local import LocalStorage
 from pixelarchive.web.auth import UserDep
@@ -45,8 +46,17 @@ def media(
     if role not in ROLES:
         raise HTTPException(404)
     asset = s.get(Asset, asset_id)
-    f = asset.file(role) if asset else None
-    if asset is None or f is None:
+    if asset is None:
+        raise HTTPException(404)
+    return serve_file(request, state, asset, role, download=download)
+
+
+def serve_file(
+    request: Request, state: AppState, asset: Asset, role: str, *, download: bool = False
+) -> Response:
+    """The stored file `role` of `asset`, cacheable forever (shared with the REST API)."""
+    f = asset.file(role) if role in ROLES else None
+    if f is None:
         raise HTTPException(404)
     etag = f'"{f.sha256}"'
     headers = {

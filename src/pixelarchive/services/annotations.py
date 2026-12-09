@@ -16,7 +16,7 @@ from sqlalchemy.orm import Session
 from pixelarchive.analysis import labels
 from pixelarchive.db.models import Analysis, Asset, Caption, Detection, Source, Tag
 from pixelarchive.i18n import N_
-from pixelarchive.services import audit
+from pixelarchive.services import audit, webhooks
 from pixelarchive.services.search import docs as search_docs
 
 KINDS = ("short", "detailed")
@@ -230,6 +230,7 @@ def set_caption(
         before=before,
         after={"kind": kind, "lang": lang, "text": text} if text else None,
     )
+    webhooks.emit(s, "asset.annotated", {"asset_id": asset_id, "caption": kind, "text": text})
     search_docs.enqueue_refresh(s, [asset_id])
 
 
@@ -256,6 +257,7 @@ def add_tag(s: Session, asset_id: uuid.UUID, name: str, *, actor: str) -> bool:
     audit.record(
         s, actor=actor, action="tag.add", entity="asset", entity_id=asset_id, after={"tag": tag}
     )
+    webhooks.emit(s, "asset.annotated", {"asset_id": asset_id, "tag_added": tag})
     search_docs.enqueue_refresh(s, [asset_id])
     return True
 
@@ -300,5 +302,6 @@ def remove_tag(s: Session, asset_id: uuid.UUID, name: str, *, actor: str) -> boo
     audit.record(
         s, actor=actor, action="tag.remove", entity="asset", entity_id=asset_id, before={"tag": tag}
     )
+    webhooks.emit(s, "asset.annotated", {"asset_id": asset_id, "tag_removed": tag})
     search_docs.enqueue_refresh(s, [asset_id])
     return True

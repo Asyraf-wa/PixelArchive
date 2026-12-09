@@ -1,0 +1,451 @@
+"""REST API v1. Thin: parse input, call a service, shape the output (AGENTS.md)."""
+
+import uuid
+from typing import Annotated, Any
+
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
+from sqlalchemy import select
+
+from pixelarchive.api.deps import SessionDep, StateDep
+from pixelarchive.api.v1 import schemas as out
+from pixelarchive.api.v1.auth import AdminKey, CuratorKey, Reader, Writer
+from pixelarchive.db.models import Album, Asset, AssetStatus, AuditLog, Role, Webhook
+from pixelarchive.services import albums as albums_service
+from pixelarchive.services import annotations, api_keys, library, webhooks
+from pixelarchive.services import assets as assets_service
+from pixelarchive.services import quality as quality_service
+from pixelarchive.services.api_keys import Caller
+from pixelarchive.services.filters import Filters
+from pixelarchive.services.search import hybrid
+from pixelarchive.web.media import serve_file
+
+router = APIRouter(prefix="/api/v1")
+MAX_LIMIT = 200
+
+
+def _bad(e: ValueError) -> HTTPException:
+    return HTTPException(422, str(e))
+
+
+def filters(
+    caller: Reader,
+    year: Annotated[int | None, Query(ge=1800, le=2200)] = None,
+    month: Annotated[str | None, Query(pattern=r"^\d{4}-\d{2}$")] = None,
+    date_from: Annotated[str | None, Query(alias="from", description="YYYY-MM-DD")] = None,
+    date_to: Annotated[str | None, Query(alias="to", description="YYYY-MM-DD")] = None,
+    camera: str | None = None,
+    orientation: Annotated[str | None, Query(pattern="^(landscape|portrait|square)$")] = None,
+    mp: Annotated[float | None, Query(ge=0, description="Minimum megapixels")] = None,
+    format: str | None = None,
+    collection: uuid.UUID | None = None,
+    album: uuid.UUID | None = None,
+    gps: Annotated[bool | None, Query(description="Only photos with (or without) GPS")] = None,
+    country: str | None = None,
+    city: str | None = None,
+    bbox: Annotated[str | None, Query(description="south,west,north,east")] = None,
+    quality: Annotated[str | None, Query(pattern="^(good|low)$")] = None,
+    trash: Annotated[bool, Query(description="The trash instead of the library (Curator)")] = False,
+) -> Filters:
+    if trash and not caller.at_least(Role.CURATOR):
+        raise HTTPException(403, "Only curators can see the trash.")
+    raw: dict[str, Any] = {
+        "year": year,
+        "month": month,
+        "from": date_from,
+        "to": date_to,
+        "camera": camera,
+        "orientation": orientation,
+        "mp": mp,
+        "format": format,
+        "collection": collection,
+        "album": album,
+        "gps": None if gps is None else ("1" if gps else "0"),
+        "country": country,
+        "city": city,
+        "bbox": bbox,
+        "quality": quality,
+        "trash": "1" if trash else None,
+    }
+    return Filters.from_query({k: str(v) for k, v in raw.items() if v is not None})
+
+
+def _asset(s: SessionDep, asset_id: uuid.UUID, caller: Caller, *, ready: bool = False) -> Asset:
+    """The photo, if this caller may see it: library photos for everyone, trashed ones for
+    curators (unless `ready`, for actions that only make sense on library photos)."""
+    a = s.get(Asset, asset_id)
+    visible = a is not None and (
+        a.status == AssetStatus.READY
+        or (not ready and a.status == AssetStatus.TRASHED and caller.at_least(Role.CURATOR))
+    )
+    if a is None or not visible:
+        raise HTTPException(404, "Photo not found.")
+    return a
+
+
+# ---------- me & keys ----------
+
+
+@router.get("/me", response_model=out.Me, tags=["account"])
+def me(caller: Reader) -> out.Me:
+    u = caller.user
+    return out.Me(
+        id=u.id,
+        email=u.email,
+        name=u.display_name,
+        role=u.role,
+        key=caller.key.prefix,
+        scopes=sorted(api_keys.effective_scopes(u, caller.key.scopes), key=api_keys.SCOPES.index),
+    )
+
+
+@router.get("/keys", response_model=list[out.KeyOut], tags=["account"])
+def keys(s: SessionDep, caller: Reader) -> list[out.KeyOut]:
+    """Your API keys (secrets are never shown again)."""
+    return [out.KeyOut.of(k) for k in api_keys.list_keys(s, caller.user)]
+
+
+@router.delete("/keys/{key_id}", status_code=204, tags=["account"])
+def revoke_key(s: SessionDep, caller: Reader, key_id: uuid.UUID) -> Response:
+    if not api_keys.revoke(s, key_id, by=caller.user, actor=caller.actor):
+        raise HTTPException(404, "Key not found.")
+    s.commit()
+    return Response(status_code=204)
+
+
+# ---------- assets ----------
+
+
+@router.get("/assets", response_model=out.AssetPage, tags=["assets"])
+def list_assets(
+    s: SessionDep,
+    caller: Reader,
+    f: Annotated[Filters, Depends(filters)],
+    cursor: str | None = None,
+    limit: Annotated[int, Query(ge=1, le=MAX_LIMIT)] = 60,
+) -> out.AssetPage:
+    """Photos, newest first. Pass `next_cursor` back as `cursor` for the next page."""
+    page = library.page(s, cursor, f, size=limit)
+    return out.AssetPage(
+        items=[out.AssetOut.of(a) for a in page.assets],
+        total=library.count(s, f),
+        next_cursor=page.next_cursor,
+    )
+
+
+@router.get("/assets/{asset_id}", response_model=out.AssetDetail, tags=["assets"])
+def get_asset(
+    s: SessionDep,
+    caller: Reader,
+    asset_id: uuid.UUID,
+    lang: Annotated[str, Query(pattern="^(en|ms)$")] = "en",
+) -> out.AssetDetail:
+    """A photo with its metadata, files, captions, tags, objects, albums and quality."""
+    a = _asset(s, asset_id, caller)
+    q = quality_service.current(s, [a.id]).get(a.id)
+    return out.AssetDetail.build(
+        a,
+        annotations.for_asset(s, a.id, lang),
+        albums_service.albums_of(s, a.id),
+        round(q.score, 3) if q else None,
+    )
+
+
+@router.get("/assets/{asset_id}/media/{role}", tags=["assets"])
+def asset_media(
+    request: Request,
+    s: SessionDep,
+    state: StateDep,
+    caller: Reader,
+    asset_id: uuid.UUID,
+    role: str,
+    download: bool = False,
+) -> Response:
+    """A stored file: `thumb_s`, `thumb_m`, `access` (viewer size), `original`, `archival`
+    (JPEG XL), `derivative` or `xmp` (metadata sidecar). Add `download=true` for a file name."""
+    return serve_file(request, state, _asset(s, asset_id, caller), role, download=download)
+
+
+@router.get("/assets/{asset_id}/similar", response_model=out.SearchOut, tags=["search"])
+def similar(
+    s: SessionDep,
+    state: StateDep,
+    caller: Reader,
+    asset_id: uuid.UUID,
+    limit: Annotated[int, Query(ge=1, le=MAX_LIMIT)] = 30,
+    offset: Annotated[int, Query(ge=0)] = 0,
+) -> out.SearchOut:
+    """Photos that look like this one."""
+    a = _asset(s, asset_id, caller, ready=True)
+    res = hybrid.similar(s, state.settings, a.id, offset=offset, limit=limit)
+    if res is None:
+        raise HTTPException(409, "This photo has no embedding yet (visual search off or pending).")
+    return out.SearchOut(items=[out.HitOut.of(h) for h in res.hits], total=res.total, visual=True)
+
+
+@router.post("/assets/{asset_id}/tags", response_model=out.Changed, tags=["assets"])
+def add_tag(s: SessionDep, caller: Writer, asset_id: uuid.UUID, body: out.TagIn) -> out.Changed:
+    """Add a tag (stored as a person's tag; AI never removes it)."""
+    a = _asset(s, asset_id, caller, ready=True)
+    try:
+        changed = annotations.add_tag(s, a.id, body.name, actor=caller.actor)
+    except ValueError as e:
+        raise _bad(e) from e
+    s.commit()
+    return out.Changed(changed=changed)
+
+
+@router.delete("/assets/{asset_id}/tags/{name}", response_model=out.Changed, tags=["assets"])
+def remove_tag(s: SessionDep, caller: Writer, asset_id: uuid.UUID, name: str) -> out.Changed:
+    """Remove a tag. An AI tag is hidden (a person's "no"), not deleted."""
+    a = _asset(s, asset_id, caller, ready=True)
+    try:
+        changed = annotations.remove_tag(s, a.id, name, actor=caller.actor)
+    except ValueError as e:
+        raise _bad(e) from e
+    s.commit()
+    return out.Changed(changed=changed)
+
+
+@router.put("/assets/{asset_id}/caption", response_model=out.Changed, tags=["assets"])
+def set_caption(
+    s: SessionDep, caller: Writer, asset_id: uuid.UUID, body: out.CaptionIn
+) -> out.Changed:
+    """Write a caption (wins over the AI caption). Empty text removes yours."""
+    a = _asset(s, asset_id, caller, ready=True)
+    try:
+        annotations.set_caption(
+            s, a.id, kind=body.kind, lang=body.lang, text=body.text, actor=caller.actor
+        )
+    except ValueError as e:
+        raise _bad(e) from e
+    s.commit()
+    return out.Changed(changed=True)
+
+
+@router.post("/assets/trash", response_model=out.Count, tags=["assets"])
+def trash(s: SessionDep, caller: CuratorKey, body: out.AssetIds) -> out.Count:
+    """Move photos to the trash (Curator). They can be restored until the trash is emptied."""
+    n = assets_service.trash_assets(s, body.ids, actor=caller.actor, reason="removed via API")
+    s.commit()
+    return out.Count(count=n)
+
+
+@router.post("/assets/{asset_id}/restore", response_model=out.Changed, tags=["assets"])
+def restore(s: SessionDep, caller: CuratorKey, asset_id: uuid.UUID) -> out.Changed:
+    changed = assets_service.restore_asset(s, asset_id, actor=caller.actor)
+    s.commit()
+    return out.Changed(changed=changed)
+
+
+# ---------- search ----------
+
+
+@router.get("/search", response_model=out.SearchOut, tags=["search"])
+def search(
+    s: SessionDep,
+    state: StateDep,
+    caller: Reader,
+    f: Annotated[Filters, Depends(filters)],
+    q: Annotated[str, Query(min_length=1, max_length=500, description="Words, English or Malay")],
+    limit: Annotated[int, Query(ge=1, le=MAX_LIMIT)] = 30,
+    offset: Annotated[int, Query(ge=0)] = 0,
+) -> out.SearchOut:
+    """Hybrid search: words (file name, captions, tags, places, …) plus visual similarity.
+    Every hit says why it matched."""
+    res = hybrid.search(s, state.settings, q, f, offset=offset, limit=limit)
+    return out.SearchOut(
+        items=[out.HitOut.of(h) for h in res.hits], total=res.total, visual=res.visual
+    )
+
+
+# ---------- albums ----------
+
+
+def _album(s: SessionDep, album_id: uuid.UUID) -> Album:
+    album = albums_service.get_album(s, album_id)
+    if album is None:
+        raise HTTPException(404, "Album not found.")
+    return album
+
+
+@router.get("/albums", response_model=list[out.AlbumOut], tags=["albums"])
+def list_albums(s: SessionDep, caller: Reader) -> list[out.AlbumOut]:
+    return [out.AlbumOut.of(a) for a in albums_service.list_albums(s)]
+
+
+@router.get("/albums/{album_id}", response_model=out.AlbumOut, tags=["albums"])
+def get_album(s: SessionDep, caller: Reader, album_id: uuid.UUID) -> out.AlbumOut:
+    """An album. List its photos with `GET /assets?album=<id>` (manual albums) or, for smart
+    albums, with their `query` and `filters`."""
+    return _summary(s, _album(s, album_id))
+
+
+def _summary(s: SessionDep, album: Album) -> out.AlbumOut:
+    summary = next(x for x in albums_service.list_albums(s) if x.album.id == album.id)
+    return out.AlbumOut.of(summary)
+
+
+@router.post("/albums", response_model=out.AlbumOut, status_code=201, tags=["albums"])
+def create_album(s: SessionDep, caller: Writer, body: out.AlbumIn) -> out.AlbumOut:
+    try:
+        album = albums_service.create_album(
+            s, body.name, description=body.description, actor=caller.actor, user_id=caller.user.id
+        )
+    except ValueError as e:
+        raise _bad(e) from e
+    s.commit()
+    return _summary(s, album)
+
+
+@router.post("/albums/smart", response_model=out.AlbumOut, status_code=201, tags=["albums"])
+def create_smart_album(s: SessionDep, caller: Writer, body: out.SmartAlbumIn) -> out.AlbumOut:
+    """An album that fills itself from search words and/or filters."""
+    try:
+        album = albums_service.create_smart_album(
+            s,
+            body.name,
+            query=body.query,
+            filters=Filters.from_query(body.filters),
+            actor=caller.actor,
+            user_id=caller.user.id,
+        )
+    except ValueError as e:
+        raise _bad(e) from e
+    s.commit()
+    return _summary(s, album)
+
+
+@router.post("/albums/{album_id}/assets", response_model=out.Count, tags=["albums"])
+def album_add(s: SessionDep, caller: Writer, album_id: uuid.UUID, body: out.AssetIds) -> out.Count:
+    """Add photos to a manual album. Returns how many were new to it."""
+    try:
+        n = albums_service.add_assets(s, _album(s, album_id), body.ids, actor=caller.actor)
+    except ValueError as e:
+        raise _bad(e) from e
+    s.commit()
+    return out.Count(count=n)
+
+
+@router.post("/albums/{album_id}/assets/remove", response_model=out.Count, tags=["albums"])
+def album_remove(
+    s: SessionDep, caller: Writer, album_id: uuid.UUID, body: out.AssetIds
+) -> out.Count:
+    try:
+        n = albums_service.remove_assets(s, _album(s, album_id), body.ids, actor=caller.actor)
+    except ValueError as e:
+        raise _bad(e) from e
+    s.commit()
+    return out.Count(count=n)
+
+
+# ---------- webhooks (admin) ----------
+
+
+def _hook(s: SessionDep, hook_id: uuid.UUID) -> Webhook:
+    hook = s.get(Webhook, hook_id)
+    if hook is None:
+        raise HTTPException(404, "Webhook not found.")
+    return hook
+
+
+@router.get("/webhooks/events", response_model=list[str], tags=["webhooks"])
+def webhook_events(caller: AdminKey) -> list[str]:
+    return list(webhooks.EVENTS)
+
+
+@router.get("/webhooks", response_model=list[out.WebhookOut], tags=["webhooks"])
+def list_webhooks(s: SessionDep, caller: AdminKey) -> list[out.WebhookOut]:
+    return [out.WebhookOut.of(h) for h in webhooks.list_webhooks(s)]
+
+
+@router.post("/webhooks", response_model=out.WebhookCreated, status_code=201, tags=["webhooks"])
+def create_webhook(s: SessionDep, caller: AdminKey, body: out.WebhookIn) -> out.WebhookCreated:
+    """Deliveries are signed: `X-PixelArchive-Signature: sha256=<HMAC-SHA256 of the body>`."""
+    try:
+        hook = webhooks.create_webhook(s, body.url, body.events, actor=caller.actor)
+    except ValueError as e:
+        raise _bad(e) from e
+    hook.active = body.active
+    s.commit()
+    return out.WebhookCreated(**out.WebhookOut.of(hook).model_dump(), secret=hook.secret)
+
+
+@router.put("/webhooks/{hook_id}", response_model=out.WebhookOut, tags=["webhooks"])
+def update_webhook(
+    s: SessionDep, caller: AdminKey, hook_id: uuid.UUID, body: out.WebhookIn
+) -> out.WebhookOut:
+    hook = _hook(s, hook_id)
+    try:
+        webhooks.update_webhook(
+            s, hook, url=body.url, events=body.events, active=body.active, actor=caller.actor
+        )
+    except ValueError as e:
+        raise _bad(e) from e
+    s.commit()
+    return out.WebhookOut.of(hook)
+
+
+@router.delete("/webhooks/{hook_id}", status_code=204, tags=["webhooks"])
+def delete_webhook(s: SessionDep, caller: AdminKey, hook_id: uuid.UUID) -> Response:
+    webhooks.delete_webhook(s, _hook(s, hook_id), actor=caller.actor)
+    s.commit()
+    return Response(status_code=204)
+
+
+@router.get(
+    "/webhooks/{hook_id}/deliveries", response_model=list[out.DeliveryOut], tags=["webhooks"]
+)
+def webhook_deliveries(
+    s: SessionDep,
+    caller: AdminKey,
+    hook_id: uuid.UUID,
+    limit: Annotated[int, Query(ge=1, le=MAX_LIMIT)] = 50,
+) -> list[out.DeliveryOut]:
+    _hook(s, hook_id)
+    return [out.DeliveryOut.of(d) for d in webhooks.deliveries(s, hook_id, limit)]
+
+
+@router.post("/webhooks/{hook_id}/test", response_model=out.DeliveryOut, tags=["webhooks"])
+def test_webhook(s: SessionDep, caller: AdminKey, hook_id: uuid.UUID) -> out.DeliveryOut:
+    """Queue a `webhook.test` delivery."""
+    d = webhooks.send_test(s, _hook(s, hook_id))
+    s.commit()
+    return out.DeliveryOut.of(d)
+
+
+# ---------- audit (admin) ----------
+
+
+@router.get("/audit", tags=["audit"])
+def audit_log(
+    s: SessionDep,
+    caller: AdminKey,
+    entity: str | None = None,
+    entity_id: str | None = None,
+    actor: str | None = None,
+    action: str | None = None,
+    limit: Annotated[int, Query(ge=1, le=MAX_LIMIT)] = 100,
+) -> list[dict[str, Any]]:
+    """Newest first."""
+    q = select(AuditLog).order_by(AuditLog.at.desc()).limit(limit)
+    for col, v in (
+        (AuditLog.entity, entity),
+        (AuditLog.entity_id, entity_id),
+        (AuditLog.actor, actor),
+        (AuditLog.action, action),
+    ):
+        if v:
+            q = q.where(col == v)
+    return [
+        {
+            "id": str(r.id),
+            "at": r.at.isoformat(),
+            "actor": r.actor,
+            "action": r.action,
+            "entity": r.entity,
+            "entity_id": r.entity_id,
+            "before": r.before,
+            "after": r.after,
+        }
+        for r in s.scalars(q)
+    ]

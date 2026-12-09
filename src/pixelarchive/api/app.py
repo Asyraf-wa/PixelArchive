@@ -1,6 +1,7 @@
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from pathlib import Path
+from typing import Any
 from urllib.parse import quote
 
 from fastapi import FastAPI, Request, Response
@@ -9,14 +10,17 @@ from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.sessions import SessionMiddleware
+from starlette.routing import Route
 
 from pixelarchive import __version__
 from pixelarchive.api import health
+from pixelarchive.api.v1 import routes as api_v1
 from pixelarchive.app_state import AppState
 from pixelarchive.i18n import LOCALES, current_locale, pick_locale
 from pixelarchive.i18n import gettext as _
 from pixelarchive.jobs.embedded import start_embedded_worker
 from pixelarchive.logs import configure_logging
+from pixelarchive.web import integrations as web_integrations
 from pixelarchive.web import media as web_media
 from pixelarchive.web import routes as web_routes
 from pixelarchive.web.auth import LoginRequired
@@ -32,17 +36,35 @@ SECURITY_HEADERS = {
 }
 
 
+MCP_PATH = "/mcp"
+
+
+def _mcp_endpoint(state: AppState) -> Any:
+    """The MCP HTTP endpoint, or None when the `mcp` extra is not installed."""
+    try:
+        from pixelarchive.mcp.server import HttpEndpoint
+    except ImportError:
+        return None
+    return HttpEndpoint(state)
+
+
 def create_app(state: AppState | None = None) -> FastAPI:
     state = state or AppState.from_env()
     settings = state.settings
     configure_logging(settings.log_level, json=settings.log_json)
     set_display_timezone(settings.media.default_timezone)
 
+    mcp = _mcp_endpoint(state)
+
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         embedded = start_embedded_worker(state) if settings.embedded_worker else None
         try:
-            yield
+            if mcp is None:
+                yield
+            else:
+                async with mcp.manager.run():
+                    yield
         finally:
             if embedded is not None:
                 embedded.stop()
@@ -111,6 +133,10 @@ def create_app(state: AppState | None = None) -> FastAPI:
         https_only=settings.secure_cookies,
     )
     app.include_router(health.router, prefix="/api/v1")
+    app.include_router(api_v1.router)
+    app.include_router(web_integrations.router)
+    if mcp is not None:
+        app.router.routes.append(Route(MCP_PATH, endpoint=mcp, methods=["GET", "POST", "DELETE"]))
     app.include_router(web_routes.router)
     app.include_router(web_media.router)
     app.mount("/static", StaticFiles(directory=WEB_DIR / "static"), name="static")

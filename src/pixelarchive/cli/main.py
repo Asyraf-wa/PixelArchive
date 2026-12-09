@@ -204,6 +204,7 @@ def jobs_list(limit: int = 20) -> None:
 
 # Archive commands (ingest, compress, fixity, trash, ...) register themselves on `app`.
 from pixelarchive.cli import archive as _archive  # noqa: E402, F401
+from pixelarchive.cli import integrations as _integrations  # noqa: E402, F401
 from pixelarchive.cli import search as _search  # noqa: E402, F401
 from pixelarchive.cli import users as _users  # noqa: E402, F401
 

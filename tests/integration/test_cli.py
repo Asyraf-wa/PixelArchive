@@ -54,3 +54,38 @@ def test_ingest_process_status(tmp_path: Path) -> None:
     assert "ready 1" in r.stdout
     assert runner.invoke(app, ["fixity"]).exit_code == 0
     assert runner.invoke(app, ["duplicates"]).exit_code == 0
+
+
+def test_keys_create_list_revoke() -> None:
+    assert runner.invoke(app, ["init", "lib"]).exit_code == 0
+    r = runner.invoke(
+        app,
+        [
+            "users",
+            "create",
+            "cli@example.org",
+            "--role",
+            "contributor",
+            "--password",
+            "cli tester pw",
+        ],
+    )
+    assert r.exit_code == 0, r.output
+    r = runner.invoke(
+        app, ["keys", "create", "cli@example.org", "--name", "backup", "--scope", "write"]
+    )
+    assert r.exit_code == 0, r.output
+    secret = r.output.strip().splitlines()[-1]
+    assert secret.startswith("pa_")
+    bad = runner.invoke(app, ["keys", "create", "cli@example.org", "--scope", "admin"])
+    assert bad.exit_code == 1
+    listed = runner.invoke(app, ["keys", "list"])
+    assert "backup" in listed.output
+    assert secret not in listed.output
+    key_id = secret[:10]  # `keys list` shows the start of each key
+    assert key_id in listed.output
+    assert runner.invoke(app, ["keys", "revoke", key_id]).exit_code == 0
+    assert runner.invoke(app, ["keys", "revoke", key_id]).exit_code == 1  # already revoked
+    assert runner.invoke(app, ["mcp", "--key", secret]).exit_code == 1  # revoked
+    nokey = runner.invoke(app, ["mcp", "--key", "pa_wrong"])
+    assert nokey.exit_code == 1

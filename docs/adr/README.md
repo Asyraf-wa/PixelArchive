@@ -10,3 +10,5 @@ Short notes on decisions that are expensive to reverse. Copy `0000-template.md`,
 | [0004](0004-jpeg-xl-archival-format.md) | JPEG XL lossless as the default archival format | Accepted |
 | [0005](0005-permissive-model-licences.md) | Permissively licensed models by default | Accepted |
 | [0006](0006-append-only-ai-results.md) | Versioned, append-only AI results | Accepted |
+| [0007](0007-embeddings-cpu-first.md) | Embeddings first, CPU-capable, brute-force vectors on SQLite | Accepted |
+| [0008](0008-api-keys-and-mcp.md) | API keys, webhooks and MCP over the same services | Accepted |

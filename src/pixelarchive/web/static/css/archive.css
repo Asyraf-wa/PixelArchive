@@ -473,3 +473,10 @@
 .pa-translated { margin: -2px 0 6px; }
 .pa-translated summary { cursor: pointer; width: fit-content; }
 .pa-translated p { margin: 4px 0 0; }
+
+/* ---- API keys and webhooks ---- */
+.pa-mono { font-family: var(--font-mono); word-break: break-all; }
+.pa-code { font-family: var(--font-mono); background: var(--muted); border-radius: var(--radius-sm); padding: 8px 10px; margin: 0; white-space: pre-wrap; word-break: break-all; }
+.pa-secret { margin-bottom: 24px; }
+.pa-secret .stack { min-width: 0; flex: 1; }
+.pa-secret summary { cursor: pointer; width: fit-content; }

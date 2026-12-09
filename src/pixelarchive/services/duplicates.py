@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session, selectinload
 
 from pixelarchive.db.models import Asset, AssetStatus, DuplicateReview
 from pixelarchive.i18n import N_
-from pixelarchive.services import audit, quality
+from pixelarchive.services import audit, quality, webhooks
 from pixelarchive.services.assets import trash_assets
 from pixelarchive.services.search import vectors
 
@@ -205,5 +205,10 @@ def decide(
         entity="duplicate_group",
         entity_id=key,
         after={"kept": [str(i) for i in keep_set], "trashed": [str(i) for i in to_trash]},
+    )
+    webhooks.emit(
+        session,
+        "duplicate.resolved",
+        {"kept": sorted(map(str, keep_set)), "trashed": sorted(map(str, to_trash))},
     )
     return trashed

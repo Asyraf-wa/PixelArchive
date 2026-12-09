@@ -482,3 +482,11 @@
     });
     form.addEventListener('htmx:afterRequest', function () { if (text) text.textContent = original; });
 })();
+
+/* ---- Fields that hold a one-time secret: select it all on focus so it is easy to copy ---- */
+(function () {
+    'use strict';
+    document.addEventListener('focusin', function (ev) {
+        if (ev.target.matches && ev.target.matches('[data-select-all]')) ev.target.select();
+    });
+})();

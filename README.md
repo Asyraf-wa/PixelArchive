@@ -23,7 +23,7 @@ cp .env.example .env
 docker compose up --build
 ```
 
-Open http://localhost:8070 (API docs at http://localhost:8070/api/docs).
+Open http://localhost:8070 (API docs at http://localhost:8070/api/docs; REST, webhooks and MCP for AI assistants in [docs/api.md](docs/api.md)).
 
 The stack runs PostgreSQL + pgvector, a one-off migration, the web app (auto-reload) and a CPU worker. The GPU worker for AI modules comes in Phase 2 (`docker compose --profile ai up`).
 

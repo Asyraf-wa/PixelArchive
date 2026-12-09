@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PixelArchive VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-09 12:39+0000\n"
+"POT-Creation-Date: 2026-12-09 13:57+0000\n"
 "PO-Revision-Date: 2026-12-09 06:04+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ms\n"
@@ -127,8 +127,14 @@ msgstr "1 dipilih"
 msgid "AI"
 msgstr "AI"
 
+msgid "AI assistants that support MCP over HTTP:"
+msgstr "Pembantu AI yang menyokong MCP melalui HTTP:"
+
 msgid "API"
 msgstr "API"
+
+msgid "API keys"
+msgstr "Kunci API"
 
 msgid "Account"
 msgstr "Akaun"
@@ -164,17 +170,29 @@ msgstr "Tambah tag…"
 msgid "Add a user"
 msgstr "Tambah pengguna"
 
+msgid "Add a webhook"
+msgstr "Tambah webhook"
+
+msgid "Add an address below to be told about new photos, AI results and more."
+msgstr "Tambah alamat di bawah untuk dimaklumkan tentang foto baharu, hasil AI dan banyak lagi."
+
 msgid "Add to album"
 msgstr "Tambah ke album"
 
 msgid "Add user"
 msgstr "Tambah pengguna"
 
+msgid "Add webhook"
+msgstr "Tambah webhook"
+
 msgid "Added"
 msgstr "Ditambah"
 
 msgid "Added by a person"
 msgstr "Ditambah oleh manusia"
+
+msgid "Address (URL)"
+msgstr "Alamat (URL)"
 
 msgid "Admin"
 msgstr "Pentadbir"
@@ -281,8 +299,14 @@ msgstr "Pilih album atau taip nama untuk album baharu."
 msgid "Choose an album…"
 msgstr "Pilih album…"
 
+msgid "Choose at least one event."
+msgstr "Pilih sekurang-kurangnya satu peristiwa."
+
 msgid "Choose at least one photo."
 msgstr "Pilih sekurang-kurangnya satu gambar."
+
+msgid "Choose at least one scope."
+msgstr "Pilih sekurang-kurangnya satu skop."
 
 msgid "Choose files"
 msgstr "Pilih fail"
@@ -311,6 +335,9 @@ msgstr "Koleksi dipaparkan di sini apabila ada gambar."
 msgid "Contributor"
 msgstr "Penyumbang"
 
+msgid "Copy it now. It is not shown again; if you lose it, revoke it and make a new one."
+msgstr "Salin sekarang. Ia tidak akan ditunjukkan lagi; jika hilang, batalkan dan buat yang baharu."
+
 msgid "Copyright"
 msgstr "Hak cipta"
 
@@ -325,6 +352,9 @@ msgstr "Cipta album"
 
 msgid "Create an album, then select photos in the grid and choose Add to album."
 msgstr "Cipta album, kemudian pilih gambar dalam grid dan tekan Tambah ke album."
+
+msgid "Create key"
+msgstr "Cipta kunci"
 
 msgid "Create the first account. It becomes the admin."
 msgstr "Cipta akaun pertama. Akaun ini menjadi pentadbir."
@@ -363,6 +393,9 @@ msgstr "Nyahaktifkan %(name)s? Mereka tidak lagi boleh log masuk. Gambar dan sej
 msgid "Deactivated"
 msgstr "Dinyahaktifkan"
 
+msgid "Delete"
+msgstr "Padam"
+
 msgid "Delete album"
 msgstr "Padam album"
 
@@ -376,6 +409,13 @@ msgstr "Padam album %(name)s? Gambarnya kekal dalam pustaka."
 #, python-format
 msgid "Delete the smart album %(name)s? No photos are removed."
 msgstr "Padam album pintar %(name)s? Tiada gambar akan dibuang."
+
+#, python-format
+msgid "Delete the webhook for %(url)s? Its delivery log is deleted too."
+msgstr "Padam webhook untuk %(url)s? Log penghantarannya juga dipadam."
+
+msgid "Delivered"
+msgstr "Dihantar"
 
 msgid "Describe what is in the photo, in English or Malay, or type a file name, place or album."
 msgstr "Huraikan isi gambar dalam bahasa Melayu atau Inggeris, atau taip nama fail, tempat atau album."
@@ -392,6 +432,13 @@ msgstr "Muat turun"
 msgid "Duplicates"
 msgstr "Pendua"
 
+msgid ""
+"Each request carries X-PixelArchive-Signature: sha256= followed by the HMAC-SHA256 of the raw "
+"body with this secret. Check it before trusting the request."
+msgstr ""
+"Setiap permintaan membawa X-PixelArchive-Signature: sha256= diikuti HMAC-SHA256 badan mentah "
+"dengan rahsia ini. Semak ia sebelum mempercayai permintaan itu."
+
 msgid "Earliest date"
 msgstr "Tarikh terawal"
 
@@ -407,8 +454,17 @@ msgstr "Sunting huraian"
 msgid "Email"
 msgstr "E-mel"
 
+msgid "Enter a full http:// or https:// address."
+msgstr "Masukkan alamat http:// atau https:// yang penuh."
+
 msgid "Enter a valid email address."
 msgstr "Masukkan alamat e-mel yang sah."
+
+msgid "Event"
+msgstr "Peristiwa"
+
+msgid "Events"
+msgstr "Peristiwa"
 
 msgid "Every file the archive keeps, by kind."
 msgstr "Setiap fail yang disimpan arkib, mengikut jenis."
@@ -417,6 +473,15 @@ msgid "Exact copies are refused at upload. Similar photos appear here when they 
 msgstr ""
 "Salinan yang sama tepat ditolak semasa muat naik. Gambar yang serupa dipaparkan di sini apabila "
 "dijumpai."
+
+msgid "Expired"
+msgstr "Tamat tempoh"
+
+msgid "Expires after (days)"
+msgstr "Tamat selepas (hari)"
+
+msgid "Expiry must be between 1 and 3650 days."
+msgstr "Tempoh mesti antara 1 hingga 3650 hari."
 
 msgid "Exposure"
 msgstr "Dedahan"
@@ -460,6 +525,9 @@ msgstr "Muat skrin"
 msgid "Footer"
 msgstr "Kaki halaman"
 
+msgid "For example: Claude, backup script"
+msgstr "Contohnya: Claude, skrip sandaran"
+
 msgid "Forgot your password? An admin can reset it with"
 msgstr "Lupa kata laluan? Pentadbir boleh menetapkannya semula dengan"
 
@@ -474,6 +542,9 @@ msgstr "Skrin penuh"
 
 msgid "Give the album a name."
 msgstr "Berikan nama kepada album."
+
+msgid "Give the key a name."
+msgstr "Beri nama kepada kunci."
 
 msgid "Go back"
 msgstr "Kembali"
@@ -511,6 +582,9 @@ msgstr "Resolusi tertinggi"
 
 msgid "History"
 msgstr "Sejarah"
+
+msgid "How to use it"
+msgstr "Cara menggunakannya"
 
 msgid "In trash"
 msgstr "Dalam tong sampah"
@@ -553,6 +627,20 @@ msgstr "Disimpan"
 msgid "Kept all photos in this group."
 msgstr "Semua gambar dalam kumpulan ini disimpan."
 
+msgid "Key revoked. Programs using it can no longer connect."
+msgstr "Kunci dibatalkan. Program yang menggunakannya tidak lagi boleh bersambung."
+
+#, python-format
+msgid "Key “%(name)s” created"
+msgstr "Kunci “%(name)s” dicipta"
+
+msgid ""
+"Keys let scripts and AI assistants use the archive as you. A key can never do more than your role"
+" allows."
+msgstr ""
+"Kunci membolehkan skrip dan pembantu AI menggunakan arkib sebagai anda. Kunci tidak boleh "
+"melakukan lebih daripada yang dibenarkan oleh peranan anda."
+
 msgid "Keywords"
 msgstr "Kata kunci"
 
@@ -567,6 +655,12 @@ msgstr "Bahasa"
 
 msgid "Largest file"
 msgstr "Fail terbesar"
+
+msgid "Last used"
+msgstr "Terakhir digunakan"
+
+msgid "Leave empty for a key that works until you revoke it."
+msgstr "Biarkan kosong untuk kunci yang berfungsi sehingga anda membatalkannya."
 
 msgid "Lens"
 msgstr "Kanta"
@@ -611,6 +705,9 @@ msgstr "Terjemahan mesin"
 
 msgid "Main navigation"
 msgstr "Navigasi utama"
+
+msgid "Make one below to connect a script or an AI assistant."
+msgstr "Buat satu di bawah untuk menyambungkan skrip atau pembantu AI."
 
 msgid "Map"
 msgstr "Peta"
@@ -658,6 +755,12 @@ msgstr "Pindah ke tong sampah"
 msgid "Name"
 msgstr "Nama"
 
+msgid "Never"
+msgstr "Tidak pernah"
+
+msgid "New API key"
+msgstr "Kunci API baharu"
+
 msgid "New album"
 msgstr "Album baharu"
 
@@ -667,6 +770,9 @@ msgstr "Nama album baharu"
 msgid "New album…"
 msgstr "Album baharu…"
 
+msgid "New key"
+msgstr "Kunci baharu"
+
 msgid "New password"
 msgstr "Kata laluan baharu"
 
@@ -675,6 +781,9 @@ msgstr "Tag baharu"
 
 msgid "Newer photo"
 msgstr "Gambar lebih baharu"
+
+msgid "No API keys yet"
+msgstr "Belum ada kunci API"
 
 msgid "No account with that email."
 msgstr "Tiada akaun dengan e-mel itu."
@@ -724,6 +833,9 @@ msgstr "Tiada hasil"
 msgid "No tags yet."
 msgstr "Belum ada tag."
 
+msgid "No webhooks yet"
+msgstr "Belum ada webhook"
+
 msgid "None (keep originals, archival compression)"
 msgstr "Tiada (simpan fail asal, pemampatan arkib)"
 
@@ -736,11 +848,17 @@ msgstr "Tiada dalam mana-mana album."
 msgid "Nothing compressed yet"
 msgstr "Belum ada yang dimampatkan"
 
+msgid "Nothing sent yet."
+msgstr "Belum ada yang dihantar."
+
 msgid "Nothing to show"
 msgstr "Tiada apa untuk dipaparkan"
 
 msgid "Older photo"
 msgstr "Gambar lebih lama"
+
+msgid "On"
+msgstr "Hidup"
 
 msgid "Open photo"
 msgstr "Buka gambar"
@@ -790,6 +908,15 @@ msgstr "Kata laluan"
 msgid "Password changed."
 msgstr "Kata laluan ditukar."
 
+msgid "Pause"
+msgstr "Jeda"
+
+msgid "Paused"
+msgstr "Dijeda"
+
+msgid "Pending"
+msgstr "Menunggu"
+
 msgid "Person"
 msgstr "Manusia"
 
@@ -835,11 +962,22 @@ msgstr "Kualiti"
 msgid "Queued"
 msgstr "Dalam baris gilir"
 
+#, python-format
+msgid "REST API (documentation at %(url)s):"
+msgstr "API REST (dokumentasi di %(url)s):"
+
 msgid "Reactivate"
 msgstr "Aktifkan semula"
 
+msgid "Read"
+msgstr "Baca"
+
 msgid "Rebuilds the original byte for byte"
 msgstr "Membina semula fail asal bait demi bait"
+
+#, python-format
+msgid "Recent deliveries to %(url)s"
+msgstr "Penghantaran terkini ke %(url)s"
 
 msgid "Recent jobs, newest first"
 msgstr "Kerja terkini, terbaharu dahulu"
@@ -869,6 +1007,9 @@ msgstr "Dibuang, boleh dibina semula dengan tepat"
 msgid "Repeat new password"
 msgstr "Ulang kata laluan baharu"
 
+msgid "Response"
+msgstr "Respons"
+
 msgid "Restore"
 msgstr "Pulihkan"
 
@@ -886,6 +1027,18 @@ msgstr "Cuba semula kerja yang gagal?"
 
 msgid "Retrying"
 msgstr "Mencuba semula"
+
+msgid "Revoke"
+msgstr "Batalkan"
+
+#, python-format
+msgid "Revoke “%(name)s”? Programs using it stop working at once. This cannot be undone."
+msgstr ""
+"Batalkan “%(name)s”? Program yang menggunakannya berhenti berfungsi serta-merta. Tindakan ini "
+"tidak boleh dibuat asal."
+
+msgid "Revoked"
+msgstr "Dibatalkan"
 
 msgid "Role"
 msgstr "Peranan"
@@ -914,6 +1067,9 @@ msgstr "Dijimatkan"
 
 msgid "Saved by compression"
 msgstr "Dijimatkan oleh pemampatan"
+
+msgid "Scopes"
+msgstr "Skop"
 
 msgid "Search"
 msgstr "Cari"
@@ -949,6 +1105,9 @@ msgstr "Pilih tajuk lajur untuk mengisih."
 msgid "Self-hosted image archive"
 msgstr "Arkib imej hos sendiri"
 
+msgid "Send test"
+msgstr "Hantar ujian"
+
 msgid "Set a first password and give it to them in person. They can change it under Account."
 msgstr "Tetapkan kata laluan pertama dan berikan secara bersemuka. Mereka boleh menukarnya di bawah Akaun."
 
@@ -974,6 +1133,9 @@ msgstr "Papar semua gambar"
 
 msgid "Show photos in this area"
 msgstr "Papar gambar di kawasan ini"
+
+msgid "Signing secret"
+msgstr "Rahsia tandatangan"
 
 msgid "Similar photos appear once the AI worker has processed it."
 msgstr "Gambar serupa akan muncul selepas worker AI memprosesnya."
@@ -1041,6 +1203,16 @@ msgstr "Tag tidak boleh melebihi 100 aksara."
 msgid "Take a photo"
 msgstr "Ambil gambar"
 
+msgid ""
+"Tell other systems when something happens: PixelArchive sends a signed JSON POST to each address "
+"for the events it wants."
+msgstr ""
+"Maklumkan sistem lain apabila sesuatu berlaku: PixelArchive menghantar POST JSON bertandatangan "
+"ke setiap alamat bagi peristiwa yang dikehendakinya."
+
+msgid "Test event queued. Reload in a moment to see the result."
+msgstr "Peristiwa ujian dibariskan. Muat semula sebentar lagi untuk melihat hasilnya."
+
 msgid "That email is already registered."
 msgstr "E-mel itu sudah didaftarkan."
 
@@ -1074,6 +1246,9 @@ msgstr "Tema"
 msgid "This group has changed. Reload the page and try again."
 msgstr "Kumpulan ini sudah berubah. Muat semula halaman dan cuba lagi."
 
+msgid "This is its signing secret. Copy it now; it is not shown again."
+msgstr "Ini rahsia tandatangannya. Salin sekarang; ia tidak akan ditunjukkan lagi."
+
 msgid "This photo has not been analysed yet"
 msgstr "Gambar ini belum dianalisis"
 
@@ -1095,6 +1270,9 @@ msgstr "Lakaran kecil, sederhana"
 msgid "Thumbnails, small"
 msgstr "Lakaran kecil, kecil"
 
+msgid "Time"
+msgstr "Masa"
+
 msgid "Timeline"
 msgstr "Garis masa"
 
@@ -1113,6 +1291,9 @@ msgstr "Tong sampah kosong"
 msgid "Try other words, fewer filters, or a description of what is in the photo."
 msgstr "Cuba perkataan lain, kurangkan penapis, atau huraikan isi gambar."
 
+msgid "Turn on"
+msgstr "Hidupkan"
+
 msgid "Type a tag."
 msgstr "Taip satu tag."
 
@@ -1121,6 +1302,10 @@ msgstr "Jenis kapsyen tidak dikenali."
 
 msgid "Until"
 msgstr "Hingga"
+
+#, python-format
+msgid "Until %(date)s"
+msgstr "Sehingga %(date)s"
 
 msgid "Up to 2 GB per file"
 msgstr "Sehingga 2 GB setiap fail"
@@ -1168,6 +1353,21 @@ msgstr "Salinan tontonan (AVIF)"
 msgid "Viewing copy"
 msgstr "Salinan tontonan"
 
+msgid "Webhook created"
+msgstr "Webhook dicipta"
+
+msgid "Webhook deleted."
+msgstr "Webhook dipadam."
+
+msgid "Webhook paused."
+msgstr "Webhook dijeda."
+
+msgid "Webhook turned on."
+msgstr "Webhook dihidupkan."
+
+msgid "Webhooks"
+msgstr "Webhook"
+
 msgid "Welcome back"
 msgstr "Selamat kembali"
 
@@ -1191,6 +1391,9 @@ msgstr ""
 "Perkataan dalam nama fail, tempat, album dan butiran kamera sentiasa boleh dicari. Carian visual "
 "memerlukan modul AI dan mencari gambar mengikut maksud."
 
+msgid "Write"
+msgstr "Tulis"
+
 msgid "Wrong email or password."
 msgstr "E-mel atau kata laluan salah."
 
@@ -1206,6 +1409,9 @@ msgstr "Anda"
 msgid "You cannot deactivate your own account."
 msgstr "Anda tidak boleh menyahaktifkan akaun sendiri."
 
+msgid "Your API keys"
+msgstr "Kunci API anda"
+
 msgid "Your archive is ready. Upload your first photos."
 msgstr "Arkib anda sudah sedia. Muat naik gambar pertama anda."
 
@@ -1217,6 +1423,9 @@ msgstr "Nama anda"
 
 msgid "Your photos are being processed"
 msgstr "Gambar anda sedang diproses"
+
+msgid "Your role does not allow that scope."
+msgstr "Peranan anda tidak membenarkan skop itu."
 
 msgid "Your words replace the AI caption. Leave empty to show the AI caption again."
 msgstr "Kata-kata anda menggantikan kapsyen AI. Biarkan kosong untuk memaparkan kapsyen AI semula."
@@ -1230,6 +1439,12 @@ msgstr "Zum masuk"
 msgid "Zoom out"
 msgstr "Zum keluar"
 
+msgid "also add tags, captions and albums"
+msgstr "juga tambah tag, kapsyen dan album"
+
+msgid "also manage webhooks and read the audit log"
+msgstr "juga urus webhook dan baca log audit"
+
 msgid "e.g. sunset at the beach, kenduri, Kuala Lumpur"
 msgstr "cth. matahari terbenam di pantai, kenduri, Kuala Lumpur"
 
@@ -1241,6 +1456,9 @@ msgstr "atau seret ke sini"
 
 msgid "removes originals"
 msgstr "buang fail asal"
+
+msgid "search and view photos and albums"
+msgstr "cari dan lihat foto serta album"
 
 msgid "time zone assumed"
 msgstr "zon waktu diandaikan"

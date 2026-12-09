@@ -1,0 +1,106 @@
+{% extends "layout.html" %}
+{% from "_macros.html" import page_header, empty_state %}
+{% macro delivery_badge(status) -%}
+{%- if status == "delivered" %}<span class="badge badge-success">{{ icon("check-circle") }} {{ _("Delivered") }}</span>
+{%- elif status == "failed" %}<span class="badge badge-danger">{{ icon("x-circle") }} {{ _("Failed") }}</span>
+{%- else %}<span class="badge badge-secondary">{{ icon("clock") }} {{ _("Pending") }}</span>{% endif -%}
+{%- endmacro %}
+{% block title %}{{ _("Webhooks") }}{% endblock %}
+{% set crumbs = [(_("System"), None), (_("Webhooks"), None)] %}
+{% block content %}
+{{ page_header(_("Webhooks"), _("Tell other systems when something happens: PixelArchive sends a signed JSON POST to each address for the events it wants.")) }}
+
+{% if secret %}
+<section class="alert alert-success pa-secret" role="status" aria-labelledby="secret-title">
+    {{ icon("check-circle") }}
+    <div class="stack">
+        <h2 class="strong" id="secret-title">{{ _("Webhook created") }}</h2>
+        <p>{{ _("This is its signing secret. Copy it now; it is not shown again.") }}</p>
+        <label class="sr-only" for="hook-secret">{{ _("Signing secret") }}</label>
+        <input class="input pa-mono" id="hook-secret" value="{{ secret }}" readonly data-select-all>
+        <p class="small">{{ _("Each request carries X-PixelArchive-Signature: sha256= followed by the HMAC-SHA256 of the raw body with this secret. Check it before trusting the request.") }}</p>
+    </div>
+</section>
+{% endif %}
+
+{% if hooks %}
+<div class="stack">
+{% for h in hooks %}
+<section class="card" aria-labelledby="hook-{{ h.id }}">
+    <div class="card-header">
+        <div>
+            <h2 class="card-title pa-mono" id="hook-{{ h.id }}">{{ h.url }}</h2>
+            <p class="card-description">
+                {% if h.active %}<span class="badge badge-success">{{ icon("check") }} {{ _("On") }}</span>{% else %}<span class="badge badge-secondary">{{ icon("lock") }} {{ _("Paused") }}</span>{% endif %}
+                {% for e in h.events %}<code>{{ e }}</code> {% endfor %}
+            </p>
+        </div>
+        <div class="row pa-inline-form">
+            <form method="post" action="/webhooks/{{ h.id }}/test">
+                <input type="hidden" name="csrf_token" value="{{ csrf }}">
+                <button class="btn btn-outline btn-sm" type="submit">{{ _("Send test") }}</button>
+            </form>
+            <form method="post" action="/webhooks/{{ h.id }}/active">
+                <input type="hidden" name="csrf_token" value="{{ csrf }}">
+                {% if h.active %}
+                <button class="btn btn-outline btn-sm" type="submit">{{ _("Pause") }}</button>
+                {% else %}
+                <input type="hidden" name="active" value="true">
+                <button class="btn btn-outline btn-sm" type="submit">{{ _("Turn on") }}</button>
+                {% endif %}
+            </form>
+            <form method="post" action="/webhooks/{{ h.id }}/delete">
+                <input type="hidden" name="csrf_token" value="{{ csrf }}">
+                <button class="btn btn-ghost btn-sm" type="submit" data-confirm="{{ _('Delete the webhook for %(url)s? Its delivery log is deleted too.', url=h.url) }}">{{ icon("trash") }} {{ _("Delete") }}</button>
+            </form>
+        </div>
+    </div>
+    {% set log = deliveries[h.id] %}
+    {% if log %}
+    <div class="table-wrap">
+    <table class="table">
+        <caption class="sr-only">{{ _("Recent deliveries to %(url)s", url=h.url) }}</caption>
+        <thead><tr><th scope="col">{{ _("Event") }}</th><th scope="col">{{ _("Status") }}</th><th scope="col">{{ _("Attempts") }}</th><th scope="col">{{ _("Response") }}</th><th scope="col">{{ _("Time") }}</th></tr></thead>
+        <tbody>
+        {% for d in log %}
+        <tr>
+            <td><code>{{ d.event }}</code></td>
+            <td>{{ delivery_badge(d.status) }}</td>
+            <td>{{ d.attempts }}</td>
+            <td class="small">{{ d.response_code or "" }}{% if d.error %} <span class="muted">{{ d.error[:120] }}</span>{% endif %}</td>
+            <td class="small">{{ d.created_at|localtime }}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    </div>
+    {% else %}
+    <div class="card-body small muted">{{ _("Nothing sent yet.") }}</div>
+    {% endif %}
+</section>
+{% endfor %}
+</div>
+{% else %}
+<div class="card">{{ empty_state("bell", _("No webhooks yet"), _("Add an address below to be told about new photos, AI results and more.")) }}</div>
+{% endif %}
+
+<section class="card pa-narrow" aria-labelledby="new-hook-title" style="margin-top: 24px">
+    <div class="card-header"><h2 class="card-title" id="new-hook-title">{{ _("Add a webhook") }}</h2></div>
+    <form class="card-body stack" method="post" action="/webhooks">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+        {% if error %}<div class="alert alert-danger" role="alert">{{ icon("x-circle") }}<div>{{ error }}</div></div>{% endif %}
+        <div class="field">
+            <label class="label" for="hook-url">{{ _("Address (URL)") }}</label>
+            <input class="input" id="hook-url" name="url" type="url" required maxlength="2000" placeholder="https://example.org/pixelarchive" value="{{ form.url if form else '' }}" autocomplete="off">
+        </div>
+        <fieldset class="field">
+            <legend class="label">{{ _("Events") }}</legend>
+            {% set chosen = form.events if form else [] %}
+            {% for e in events %}
+            <label class="check"><input type="checkbox" name="events" value="{{ e }}" {% if e in chosen %}checked{% endif %}> <code>{{ e }}</code></label>
+            {% endfor %}
+        </fieldset>
+        <div><button class="btn btn-primary" type="submit">{{ icon("plus") }} {{ _("Add webhook") }}</button></div>
+    </form>
+</section>
+{% endblock %}

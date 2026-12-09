@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-09 12:39+0000\n"
+"POT-Creation-Date: 2026-12-09 13:57+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -151,7 +151,13 @@ msgstr ""
 msgid "AI"
 msgstr ""
 
+msgid "AI assistants that support MCP over HTTP:"
+msgstr ""
+
 msgid "API"
+msgstr ""
+
+msgid "API keys"
 msgstr ""
 
 msgid "Account"
@@ -190,16 +196,28 @@ msgstr ""
 msgid "Add a user"
 msgstr ""
 
+msgid "Add a webhook"
+msgstr ""
+
+msgid "Add an address below to be told about new photos, AI results and more."
+msgstr ""
+
 msgid "Add to album"
 msgstr ""
 
 msgid "Add user"
 msgstr ""
 
+msgid "Add webhook"
+msgstr ""
+
 msgid "Added"
 msgstr ""
 
 msgid "Added by a person"
+msgstr ""
+
+msgid "Address (URL)"
 msgstr ""
 
 msgid "Admin"
@@ -309,7 +327,13 @@ msgstr ""
 msgid "Choose an album…"
 msgstr ""
 
+msgid "Choose at least one event."
+msgstr ""
+
 msgid "Choose at least one photo."
+msgstr ""
+
+msgid "Choose at least one scope."
 msgstr ""
 
 msgid "Choose files"
@@ -339,6 +363,11 @@ msgstr ""
 msgid "Contributor"
 msgstr ""
 
+msgid ""
+"Copy it now. It is not shown again; if you lose it, revoke it and make a "
+"new one."
+msgstr ""
+
 msgid "Copyright"
 msgstr ""
 
@@ -352,6 +381,9 @@ msgid "Create album"
 msgstr ""
 
 msgid "Create an album, then select photos in the grid and choose Add to album."
+msgstr ""
+
+msgid "Create key"
 msgstr ""
 
 msgid "Create the first account. It becomes the admin."
@@ -393,6 +425,9 @@ msgstr ""
 msgid "Deactivated"
 msgstr ""
 
+msgid "Delete"
+msgstr ""
+
 msgid "Delete album"
 msgstr ""
 
@@ -405,6 +440,13 @@ msgstr ""
 
 #, python-format
 msgid "Delete the smart album %(name)s? No photos are removed."
+msgstr ""
+
+#, python-format
+msgid "Delete the webhook for %(url)s? Its delivery log is deleted too."
+msgstr ""
+
+msgid "Delivered"
 msgstr ""
 
 msgid ""
@@ -424,6 +466,12 @@ msgstr ""
 msgid "Duplicates"
 msgstr ""
 
+msgid ""
+"Each request carries X-PixelArchive-Signature: sha256= followed by the "
+"HMAC-SHA256 of the raw body with this secret. Check it before trusting "
+"the request."
+msgstr ""
+
 msgid "Earliest date"
 msgstr ""
 
@@ -439,7 +487,16 @@ msgstr ""
 msgid "Email"
 msgstr ""
 
+msgid "Enter a full http:// or https:// address."
+msgstr ""
+
 msgid "Enter a valid email address."
+msgstr ""
+
+msgid "Event"
+msgstr ""
+
+msgid "Events"
 msgstr ""
 
 msgid "Every file the archive keeps, by kind."
@@ -448,6 +505,15 @@ msgstr ""
 msgid ""
 "Exact copies are refused at upload. Similar photos appear here when they "
 "are found."
+msgstr ""
+
+msgid "Expired"
+msgstr ""
+
+msgid "Expires after (days)"
+msgstr ""
+
+msgid "Expiry must be between 1 and 3650 days."
 msgstr ""
 
 msgid "Exposure"
@@ -492,6 +558,9 @@ msgstr ""
 msgid "Footer"
 msgstr ""
 
+msgid "For example: Claude, backup script"
+msgstr ""
+
 msgid "Forgot your password? An admin can reset it with"
 msgstr ""
 
@@ -505,6 +574,9 @@ msgid "Full screen"
 msgstr ""
 
 msgid "Give the album a name."
+msgstr ""
+
+msgid "Give the key a name."
 msgstr ""
 
 msgid "Go back"
@@ -540,6 +612,9 @@ msgid "Highest resolution"
 msgstr ""
 
 msgid "History"
+msgstr ""
+
+msgid "How to use it"
 msgstr ""
 
 msgid "In trash"
@@ -583,6 +658,18 @@ msgstr ""
 msgid "Kept all photos in this group."
 msgstr ""
 
+msgid "Key revoked. Programs using it can no longer connect."
+msgstr ""
+
+#, python-format
+msgid "Key “%(name)s” created"
+msgstr ""
+
+msgid ""
+"Keys let scripts and AI assistants use the archive as you. A key can "
+"never do more than your role allows."
+msgstr ""
+
 msgid "Keywords"
 msgstr ""
 
@@ -596,6 +683,12 @@ msgid "Language"
 msgstr ""
 
 msgid "Largest file"
+msgstr ""
+
+msgid "Last used"
+msgstr ""
+
+msgid "Leave empty for a key that works until you revoke it."
 msgstr ""
 
 msgid "Lens"
@@ -640,6 +733,9 @@ msgid "Machine translated"
 msgstr ""
 
 msgid "Main navigation"
+msgstr ""
+
+msgid "Make one below to connect a script or an AI assistant."
 msgstr ""
 
 msgid "Map"
@@ -692,6 +788,12 @@ msgstr ""
 msgid "Name"
 msgstr ""
 
+msgid "Never"
+msgstr ""
+
+msgid "New API key"
+msgstr ""
+
 msgid "New album"
 msgstr ""
 
@@ -701,6 +803,9 @@ msgstr ""
 msgid "New album…"
 msgstr ""
 
+msgid "New key"
+msgstr ""
+
 msgid "New password"
 msgstr ""
 
@@ -708,6 +813,9 @@ msgid "New tag"
 msgstr ""
 
 msgid "Newer photo"
+msgstr ""
+
+msgid "No API keys yet"
 msgstr ""
 
 msgid "No account with that email."
@@ -758,6 +866,9 @@ msgstr ""
 msgid "No tags yet."
 msgstr ""
 
+msgid "No webhooks yet"
+msgstr ""
+
 msgid "None (keep originals, archival compression)"
 msgstr ""
 
@@ -770,10 +881,16 @@ msgstr ""
 msgid "Nothing compressed yet"
 msgstr ""
 
+msgid "Nothing sent yet."
+msgstr ""
+
 msgid "Nothing to show"
 msgstr ""
 
 msgid "Older photo"
+msgstr ""
+
+msgid "On"
 msgstr ""
 
 msgid "Open photo"
@@ -824,6 +941,15 @@ msgstr ""
 msgid "Password changed."
 msgstr ""
 
+msgid "Pause"
+msgstr ""
+
+msgid "Paused"
+msgstr ""
+
+msgid "Pending"
+msgstr ""
+
 msgid "Person"
 msgstr ""
 
@@ -869,10 +995,21 @@ msgstr ""
 msgid "Queued"
 msgstr ""
 
+#, python-format
+msgid "REST API (documentation at %(url)s):"
+msgstr ""
+
 msgid "Reactivate"
 msgstr ""
 
+msgid "Read"
+msgstr ""
+
 msgid "Rebuilds the original byte for byte"
+msgstr ""
+
+#, python-format
+msgid "Recent deliveries to %(url)s"
 msgstr ""
 
 msgid "Recent jobs, newest first"
@@ -903,6 +1040,9 @@ msgstr ""
 msgid "Repeat new password"
 msgstr ""
 
+msgid "Response"
+msgstr ""
+
 msgid "Restore"
 msgstr ""
 
@@ -919,6 +1059,18 @@ msgid "Retry failed jobs?"
 msgstr ""
 
 msgid "Retrying"
+msgstr ""
+
+msgid "Revoke"
+msgstr ""
+
+#, python-format
+msgid ""
+"Revoke “%(name)s”? Programs using it stop working at once. This cannot be"
+" undone."
+msgstr ""
+
+msgid "Revoked"
 msgstr ""
 
 msgid "Role"
@@ -947,6 +1099,9 @@ msgid "Saved"
 msgstr ""
 
 msgid "Saved by compression"
+msgstr ""
+
+msgid "Scopes"
 msgstr ""
 
 msgid "Search"
@@ -983,6 +1138,9 @@ msgstr ""
 msgid "Self-hosted image archive"
 msgstr ""
 
+msgid "Send test"
+msgstr ""
+
 msgid ""
 "Set a first password and give it to them in person. They can change it "
 "under Account."
@@ -1010,6 +1168,9 @@ msgid "Show all photos"
 msgstr ""
 
 msgid "Show photos in this area"
+msgstr ""
+
+msgid "Signing secret"
 msgstr ""
 
 msgid "Similar photos appear once the AI worker has processed it."
@@ -1078,6 +1239,14 @@ msgstr ""
 msgid "Take a photo"
 msgstr ""
 
+msgid ""
+"Tell other systems when something happens: PixelArchive sends a signed "
+"JSON POST to each address for the events it wants."
+msgstr ""
+
+msgid "Test event queued. Reload in a moment to see the result."
+msgstr ""
+
 msgid "That email is already registered."
 msgstr ""
 
@@ -1113,6 +1282,9 @@ msgstr ""
 msgid "This group has changed. Reload the page and try again."
 msgstr ""
 
+msgid "This is its signing secret. Copy it now; it is not shown again."
+msgstr ""
+
 msgid "This photo has not been analysed yet"
 msgstr ""
 
@@ -1136,6 +1308,9 @@ msgstr ""
 msgid "Thumbnails, small"
 msgstr ""
 
+msgid "Time"
+msgstr ""
+
 msgid "Timeline"
 msgstr ""
 
@@ -1154,6 +1329,9 @@ msgstr ""
 msgid "Try other words, fewer filters, or a description of what is in the photo."
 msgstr ""
 
+msgid "Turn on"
+msgstr ""
+
 msgid "Type a tag."
 msgstr ""
 
@@ -1161,6 +1339,10 @@ msgid "Unknown caption kind."
 msgstr ""
 
 msgid "Until"
+msgstr ""
+
+#, python-format
+msgid "Until %(date)s"
 msgstr ""
 
 msgid "Up to 2 GB per file"
@@ -1211,6 +1393,21 @@ msgstr ""
 msgid "Viewing copy"
 msgstr ""
 
+msgid "Webhook created"
+msgstr ""
+
+msgid "Webhook deleted."
+msgstr ""
+
+msgid "Webhook paused."
+msgstr ""
+
+msgid "Webhook turned on."
+msgstr ""
+
+msgid "Webhooks"
+msgstr ""
+
 msgid "Welcome back"
 msgstr ""
 
@@ -1232,6 +1429,9 @@ msgid ""
 "Visual search needs the AI module and finds photos by meaning."
 msgstr ""
 
+msgid "Write"
+msgstr ""
+
 msgid "Wrong email or password."
 msgstr ""
 
@@ -1247,6 +1447,9 @@ msgstr ""
 msgid "You cannot deactivate your own account."
 msgstr ""
 
+msgid "Your API keys"
+msgstr ""
+
 msgid "Your archive is ready. Upload your first photos."
 msgstr ""
 
@@ -1257,6 +1460,9 @@ msgid "Your name"
 msgstr ""
 
 msgid "Your photos are being processed"
+msgstr ""
+
+msgid "Your role does not allow that scope."
 msgstr ""
 
 msgid ""
@@ -1273,6 +1479,12 @@ msgstr ""
 msgid "Zoom out"
 msgstr ""
 
+msgid "also add tags, captions and albums"
+msgstr ""
+
+msgid "also manage webhooks and read the audit log"
+msgstr ""
+
 msgid "e.g. sunset at the beach, kenduri, Kuala Lumpur"
 msgstr ""
 
@@ -1283,6 +1495,9 @@ msgid "or drag them here"
 msgstr ""
 
 msgid "removes originals"
+msgstr ""
+
+msgid "search and view photos and albums"
 msgstr ""
 
 msgid "time zone assumed"

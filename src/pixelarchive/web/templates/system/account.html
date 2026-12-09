@@ -3,7 +3,9 @@
 {% block title %}{{ _("Account") }}{% endblock %}
 {% set crumbs = [(_("Account"), None)] %}
 {% block content %}
-{{ page_header(_("Account"), user.email) }}
+{% call page_header(_("Account"), user.email) %}
+<a class="btn btn-outline" href="/account/keys">{{ icon("lock") }} {{ _("API keys") }}</a>
+{% endcall %}
 <section class="card pa-narrow" aria-labelledby="pw-title">
     <div class="card-header">
         <h2 class="card-title" id="pw-title">{{ _("Change password") }}</h2>

@@ -40,6 +40,8 @@ docker compose exec app pixelarchive search "pantai waktu senja"
 docker compose exec app pixelarchive search-index    # rebuild full-text docs
 docker compose exec app pixelarchive benchmark /data/benchmark.json   # search quality per language
 docker compose exec app pixelarchive users create you@example.org --role admin   # or use /setup in the browser
+docker compose exec app pixelarchive keys create you@example.org --scope read   # API/MCP key (docs/api.md)
+docker compose exec -T -e PIXELARCHIVE_API_KEY=pa_... app pixelarchive mcp   # MCP on stdio; HTTP is at /mcp
 docker compose run --rm -u "$(id -u)" -v "$PWD":/app app \
   alembic revision --autogenerate -m "..."  # new migration, written to your checkout
 ```
@@ -47,7 +49,7 @@ docker compose run --rm -u "$(id -u)" -v "$PWD":/app app \
 Locally with uv:
 
 ```bash
-uv sync --all-extras          # install everything (core + ai + faces + ocr + dev)
+uv sync --all-extras          # install everything (core + ai + mcp + dev)
 uv run pixelarchive --help           # CLI
 uv run pixelarchive serve --reload   # web + API on http://localhost:8070
 uv run pixelarchive worker --queue cpu,gpu,io

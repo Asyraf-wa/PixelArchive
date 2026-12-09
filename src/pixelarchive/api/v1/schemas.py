@@ -1,0 +1,355 @@
+"""Pydantic models for /api/v1 input and output."""
+
+import uuid
+from datetime import datetime
+from typing import Literal
+
+from pydantic import BaseModel, Field
+
+from pixelarchive.db.models import Album, ApiKey, Asset, Webhook, WebhookDelivery
+from pixelarchive.services import api_keys
+from pixelarchive.services.albums import AlbumSummary, smart_filters
+from pixelarchive.services.annotations import Annotations
+from pixelarchive.services.search.hybrid import Hit
+
+API = "/api/v1"
+
+
+def media_url(asset_id: uuid.UUID, role: str) -> str:
+    return f"{API}/assets/{asset_id}/media/{role}"
+
+
+class FileOut(BaseModel):
+    role: str
+    format: str
+    bytes: int
+    width: int | None
+    height: int | None
+    sha256: str
+    url: str
+
+
+class AssetOut(BaseModel):
+    id: uuid.UUID
+    filename: str
+    status: str
+    taken_at: datetime | None
+    width: int | None
+    height: int | None
+    format: str | None
+    created_at: datetime
+    thumbnail_url: str | None
+
+    @classmethod
+    def of(cls, a: Asset) -> "AssetOut":
+        thumb = a.file("thumb_m") or a.file("thumb_s")
+        return cls(
+            id=a.id,
+            filename=a.original_filename,
+            status=a.status,
+            taken_at=a.taken_at,
+            width=a.width,
+            height=a.height,
+            format=a.format,
+            created_at=a.created_at,
+            thumbnail_url=media_url(a.id, thumb.role) if thumb else None,
+        )
+
+
+class Place(BaseModel):
+    lat: float | None
+    lon: float | None
+    city: str | None
+    state: str | None
+    country: str | None
+
+
+class Camera(BaseModel):
+    make: str | None
+    model: str | None
+    lens: str | None
+    iso: int | None
+    exposure_time: float | None
+    f_number: float | None
+    focal_length: float | None
+
+
+class CaptionOut(BaseModel):
+    kind: str
+    lang: str
+    text: str
+    source: Literal["ai", "human"] | str
+    model: str | None
+    machine_translated: bool
+
+
+class TagOut(BaseModel):
+    name: str
+    label: str
+    source: str
+    confidence: float | None
+
+
+class ObjectOut(BaseModel):
+    label: str
+    box: tuple[float, float, float, float] = Field(description="x, y, w, h in % of the image")
+    confidence: float
+
+
+class AlbumRef(BaseModel):
+    id: uuid.UUID
+    name: str
+
+
+class AssetDetail(AssetOut):
+    title: str | None
+    description: str | None
+    keywords: list[str]
+    camera: Camera | None
+    place: Place | None
+    files: list[FileOut]
+    captions: list[CaptionOut]
+    tags: list[TagOut]
+    objects: list[ObjectOut]
+    albums: list[AlbumRef]
+    quality: float | None
+
+    @classmethod
+    def build(
+        cls,
+        a: Asset,
+        notes: Annotations,
+        albums: list[Album],
+        quality: float | None,
+    ) -> "AssetDetail":
+        m = a.meta
+        base = AssetOut.of(a).model_dump()
+        return cls(
+            **base,
+            title=m.title if m else None,
+            description=m.description if m else None,
+            keywords=list(m.keywords or []) if m else [],
+            camera=Camera(
+                make=m.camera_make,
+                model=m.camera_model,
+                lens=m.lens,
+                iso=m.iso,
+                exposure_time=m.exposure_time,
+                f_number=m.f_number,
+                focal_length=m.focal_length,
+            )
+            if m
+            else None,
+            place=Place(lat=m.gps_lat, lon=m.gps_lon, city=m.city, state=m.state, country=m.country)
+            if m
+            else None,
+            files=[
+                FileOut(
+                    role=f.role,
+                    format=f.format,
+                    bytes=f.bytes,
+                    width=f.width,
+                    height=f.height,
+                    sha256=f.sha256,
+                    url=media_url(a.id, f.role),
+                )
+                for f in sorted(a.files, key=lambda f: f.role)
+                if f.trashed_at is None
+            ],
+            captions=[
+                CaptionOut(
+                    kind=c.kind,
+                    lang=c.lang,
+                    text=c.text,
+                    source=c.source,
+                    model=c.model,
+                    machine_translated=c.original is not None,
+                )
+                for c in notes.captions.values()
+            ],
+            tags=[
+                TagOut(name=t.name, label=t.label, source=t.source, confidence=t.confidence)
+                for t in notes.tags
+            ],
+            objects=[
+                ObjectOut(label=b.label, box=(b.x, b.y, b.w, b.h), confidence=b.confidence)
+                for b in notes.boxes
+            ],
+            albums=[AlbumRef(id=al.id, name=al.name) for al in albums],
+            quality=quality,
+        )
+
+
+class AssetPage(BaseModel):
+    items: list[AssetOut]
+    total: int
+    next_cursor: str | None
+
+
+class ReasonOut(BaseModel):
+    kind: str
+    detail: str
+    score: float | None
+
+
+class HitOut(BaseModel):
+    asset: AssetOut
+    score: float
+    reasons: list[ReasonOut]
+
+    @classmethod
+    def of(cls, h: Hit) -> "HitOut":
+        return cls(
+            asset=AssetOut.of(h.asset),
+            score=round(h.score, 6),
+            reasons=[ReasonOut(kind=r.kind, detail=r.detail, score=r.score) for r in h.reasons],
+        )
+
+
+class SearchOut(BaseModel):
+    items: list[HitOut]
+    total: int
+    visual: bool = Field(description="Visual (embedding) search took part")
+
+
+class AlbumOut(BaseModel):
+    id: uuid.UUID
+    name: str
+    description: str | None
+    smart: bool
+    count: int | None
+    query: str | None
+    filters: dict[str, str] | None
+    cover_url: str | None
+    created_at: datetime
+
+    @classmethod
+    def of(cls, summary: AlbumSummary) -> "AlbumOut":
+        al = summary.album
+        return cls(
+            id=al.id,
+            name=al.name,
+            description=al.description,
+            smart=al.smart,
+            count=summary.count,
+            query=al.query,
+            filters=smart_filters(al).to_query() if al.smart else None,
+            cover_url=media_url(summary.cover, "thumb_m") if summary.cover else None,
+            created_at=al.created_at,
+        )
+
+
+class AlbumIn(BaseModel):
+    name: str = Field(min_length=1, max_length=200)
+    description: str = Field("", max_length=5000)
+
+
+class SmartAlbumIn(BaseModel):
+    name: str = Field(min_length=1, max_length=200)
+    query: str = Field("", max_length=500, description="Search words")
+    filters: dict[str, str] = Field(
+        default_factory=dict, description="Same keys as GET /assets (year, camera, country, …)"
+    )
+
+
+class AssetIds(BaseModel):
+    ids: list[uuid.UUID] = Field(min_length=1, max_length=1000)
+
+
+class Count(BaseModel):
+    count: int
+
+
+class TagIn(BaseModel):
+    name: str = Field(min_length=1, max_length=100)
+
+
+class CaptionIn(BaseModel):
+    kind: Literal["short", "detailed"] = "short"
+    lang: Literal["en", "ms"] = "en"
+    text: str = Field(max_length=2000, description="Empty removes your caption")
+
+
+class Changed(BaseModel):
+    changed: bool
+
+
+class Me(BaseModel):
+    id: uuid.UUID
+    email: str
+    name: str
+    role: str
+    key: str = Field(description="Prefix of the key in use")
+    scopes: list[str] = Field(description="What this key may do now")
+
+
+class KeyOut(BaseModel):
+    id: uuid.UUID
+    name: str
+    prefix: str
+    scopes: list[str]
+    created_at: datetime
+    expires_at: datetime | None
+    last_used_at: datetime | None
+    active: bool
+
+    @classmethod
+    def of(cls, k: ApiKey) -> "KeyOut":
+        return cls(
+            id=k.id,
+            name=k.name,
+            prefix=k.prefix,
+            scopes=list(k.scopes),
+            created_at=k.created_at,
+            expires_at=k.expires_at,
+            last_used_at=k.last_used_at,
+            active=api_keys.is_active(k),
+        )
+
+
+class WebhookIn(BaseModel):
+    url: str = Field(max_length=2000)
+    events: list[str] = Field(min_length=1)
+    active: bool = True
+
+
+class WebhookOut(BaseModel):
+    id: uuid.UUID
+    url: str
+    events: list[str]
+    active: bool
+    created_at: datetime
+
+    @classmethod
+    def of(cls, h: Webhook) -> "WebhookOut":
+        return cls(
+            id=h.id, url=h.url, events=list(h.events), active=h.active, created_at=h.created_at
+        )
+
+
+class WebhookCreated(WebhookOut):
+    secret: str = Field(description="Signs every delivery. Shown only now; keep it safe.")
+
+
+class DeliveryOut(BaseModel):
+    id: uuid.UUID
+    event: str
+    status: str
+    attempts: int
+    response_code: int | None
+    error: str | None
+    created_at: datetime
+    delivered_at: datetime | None
+
+    @classmethod
+    def of(cls, d: WebhookDelivery) -> "DeliveryOut":
+        return cls(
+            id=d.id,
+            event=d.event,
+            status=d.status,
+            attempts=d.attempts,
+            response_code=d.response_code,
+            error=d.error,
+            created_at=d.created_at,
+            delivered_at=d.delivered_at,
+        )

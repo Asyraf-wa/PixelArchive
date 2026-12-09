@@ -1,0 +1,107 @@
+# REST API, webhooks and MCP
+
+Scripts and AI assistants reach PixelArchive through three doors. All of them run the same
+services as the web UI, act as a person, and are recorded in the audit log.
+
+## API keys
+
+Make a key under **Account → API keys** in the web UI, or on the server:
+
+```bash
+pixelarchive keys create you@example.org --name "backup script" --scope read
+pixelarchive keys list
+pixelarchive keys revoke pa_AbCdEfG        # the key's start, as `keys list` shows it
+```
+
+The secret (`pa_…`) is shown once. Only a SHA-256 hash is stored.
+
+| Scope | Lets the key | Owner needs at least |
+|---|---|---|
+| `read` | search, view photos, albums and files | Viewer |
+| `write` | also add tags, captions and albums (trash and restore for Curators) | Contributor |
+| `admin` | also manage webhooks and read the audit log | Admin |
+
+Wider scopes include narrower ones. A key never does more than its owner's **current** role
+allows: demote the person and their keys shrink with them. Keys can expire (1 to 3650 days).
+
+## REST API
+
+Base: `/api/v1`. Send `Authorization: Bearer pa_…`. Interactive documentation (OpenAPI) is
+at `/api/docs`; the schema at `/api/openapi.json`.
+
+```bash
+KEY=pa_...
+curl -H "Authorization: Bearer $KEY" "http://localhost:8070/api/v1/search?q=pantai%20waktu%20senja"
+curl -H "Authorization: Bearer $KEY" "http://localhost:8070/api/v1/assets?year=2024&country=Malaysia&limit=50"
+curl -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" \
+  -d '{"name": "kenduri"}' "http://localhost:8070/api/v1/assets/<id>/tags"
+```
+
+| Area | Endpoints |
+|---|---|
+| Account | `GET /me`, `GET /keys`, `DELETE /keys/{id}` |
+| Photos | `GET /assets` (filters as in the web UI, cursor paging), `GET /assets/{id}`, `GET /assets/{id}/media/{role}`, `POST/DELETE …/tags`, `PUT …/caption`, `POST /assets/trash`, `POST /assets/{id}/restore` |
+| Search | `GET /search?q=`, `GET /assets/{id}/similar` |
+| Albums | `GET/POST /albums`, `POST /albums/smart`, `GET /albums/{id}`, `POST /albums/{id}/assets`, `POST /albums/{id}/assets/remove` |
+| Webhooks | `GET/POST /webhooks`, `PUT/DELETE /webhooks/{id}`, `GET /webhooks/{id}/deliveries`, `POST /webhooks/{id}/test`, `GET /webhooks/events` |
+| Audit | `GET /audit` |
+| Health | `GET /health` (no key) |
+
+Errors are JSON `{"detail": "…"}`: 401 no or bad key, 403 scope or role too small, 404 not
+found, 409 not ready yet (for example no embedding), 422 invalid input.
+
+## Webhooks
+
+Admins add webhooks under **System → Webhooks** or with the API. Each event is a JSON POST:
+
+```json
+{"id": "<delivery id>", "event": "asset.ready", "created_at": "…", "timestamp": 1765280000,
+ "data": {"asset_id": "…", "filename": "IMG_0001.JPG"}}
+```
+
+Headers: `X-PixelArchive-Event`, `X-PixelArchive-Delivery` and
+`X-PixelArchive-Signature: sha256=<hex HMAC-SHA256 of the raw body with the hook's secret>`.
+Check the signature with a constant-time compare and refuse old `timestamp`s:
+
+```python
+import hashlib
+import hmac
+
+expected = "sha256=" + hmac.new(secret.encode(), body, hashlib.sha256).hexdigest()
+ok = hmac.compare_digest(expected, request.headers["X-PixelArchive-Signature"])
+```
+
+Events: `asset.ready`, `asset.trashed`, `asset.restored`, `asset.annotated`,
+`analysis.completed`, `album.created`, `duplicate.resolved`, `fixity.failed` (and
+`webhook.test` from the Send test button). A delivery counts as done on any 2xx answer.
+Otherwise it is retried with the job queue's backoff, 6 attempts in all; every attempt is
+logged on the webhook's page. Redirects are not followed.
+
+## MCP (AI assistants)
+
+PixelArchive is an [MCP](https://modelcontextprotocol.io) server. Tools: `search_assets`,
+`get_asset`, `similar_assets`, `list_albums` (read) and `add_tags`, `create_album` (need a
+`write` key).
+
+**Over the network** (streamable HTTP): point the assistant at `http://<server>:8070/mcp`
+with the header `Authorization: Bearer pa_…`. For example, Claude Code:
+
+```bash
+claude mcp add --transport http pixelarchive http://localhost:8070/mcp \
+  --header "Authorization: Bearer pa_..."
+```
+
+**On the same machine** (stdio), for assistants that start a command:
+
+```json
+{"mcpServers": {"pixelarchive": {
+  "command": "pixelarchive", "args": ["mcp"],
+  "env": {"PIXELARCHIVE_API_KEY": "pa_..."}}}}
+```
+
+With Docker: `"command": "docker", "args": ["compose", "-f", "/path/to/docker-compose.yml",
+"exec", "-T", "-e", "PIXELARCHIVE_API_KEY=pa_...", "app", "pixelarchive", "mcp"]`.
+
+Photos are described to the assistant (file names, captions, tags, places) and thumbnails
+are linked, not sent. Face data is never exposed through MCP (AGENTS.md rule 8). Give an
+assistant a `read` key unless you want it to change things.

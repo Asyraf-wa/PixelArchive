@@ -1,0 +1,104 @@
+{% extends "layout.html" %}
+{% from "_macros.html" import page_header, empty_state %}
+{% macro scope_label(sc) -%}
+{%- if sc == "admin" %}{{ _("Admin") }}{% elif sc == "write" %}{{ _("Write") }}{% else %}{{ _("Read") }}{% endif -%}
+{%- endmacro %}
+{% block title %}{{ _("API keys") }}{% endblock %}
+{% set crumbs = [(_("Account"), "/account"), (_("API keys"), None)] %}
+{% block content %}
+{{ page_header(_("API keys"), _("Keys let scripts and AI assistants use the archive as you. A key can never do more than your role allows.")) }}
+
+{% if secret %}
+<section class="alert alert-success pa-secret" role="status" aria-labelledby="secret-title">
+    {{ icon("check-circle") }}
+    <div class="stack">
+        <h2 class="strong" id="secret-title">{{ _("Key “%(name)s” created", name=created.name) }}</h2>
+        <p>{{ _("Copy it now. It is not shown again; if you lose it, revoke it and make a new one.") }}</p>
+        <label class="sr-only" for="new-secret">{{ _("New API key") }}</label>
+        <input class="input pa-mono" id="new-secret" value="{{ secret }}" readonly data-select-all>
+        <details>
+            <summary>{{ _("How to use it") }}</summary>
+            <div class="stack small">
+                <p>{{ _("REST API (documentation at %(url)s):", url=base ~ "/api/docs") }}</p>
+                <pre class="pa-code"><code>curl -H "Authorization: Bearer {{ secret }}" "{{ base }}/api/v1/search?q=pantai"</code></pre>
+                <p>{{ _("AI assistants that support MCP over HTTP:") }}</p>
+                <pre class="pa-code"><code>{{ base }}/mcp
+Authorization: Bearer {{ secret }}</code></pre>
+            </div>
+        </details>
+    </div>
+</section>
+{% endif %}
+
+<div class="card">
+    {% if keys %}
+    <div class="table-wrap">
+    <table class="table">
+        <caption class="sr-only">{{ _("Your API keys") }}</caption>
+        <thead><tr>
+            <th scope="col">{{ _("Name") }}</th>
+            <th scope="col">{{ _("Scopes") }}</th>
+            <th scope="col">{{ _("Last used") }}</th>
+            <th scope="col">{{ _("Status") }}</th>
+            <th scope="col"><span class="sr-only">{{ _("Actions") }}</span></th>
+        </tr></thead>
+        <tbody>
+        {% for k in keys %}
+        <tr>
+            <td><div class="strong">{{ k.name }}</div><div class="small muted pa-mono">{{ k.prefix }}…</div></td>
+            <td>{% for sc in k.scopes %}<span class="badge badge-secondary">{{ scope_label(sc) }}</span> {% endfor %}</td>
+            <td class="small">{{ k.last_used_at|localtime if k.last_used_at else _("Never") }}</td>
+            <td>
+                {% if is_active(k) %}<span class="badge badge-success">{{ icon("check") }} {{ _("Active") }}</span>
+                {% elif k.revoked_at %}<span class="badge badge-secondary">{{ icon("lock") }} {{ _("Revoked") }}</span>
+                {% else %}<span class="badge badge-warning">{{ icon("clock") }} {{ _("Expired") }}</span>{% endif %}
+                {% if k.expires_at and is_active(k) %}<div class="small muted">{{ _("Until %(date)s", date=k.expires_at|localtime) }}</div>{% endif %}
+            </td>
+            <td class="pa-end">
+                {% if is_active(k) %}
+                <form method="post" action="/account/keys/{{ k.id }}/revoke">
+                    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+                    <button class="btn btn-ghost btn-sm" type="submit" data-confirm="{{ _('Revoke “%(name)s”? Programs using it stop working at once. This cannot be undone.', name=k.name) }}">{{ _("Revoke") }}</button>
+                </form>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    </div>
+    {% else %}
+    {{ empty_state("lock", _("No API keys yet"), _("Make one below to connect a script or an AI assistant.")) }}
+    {% endif %}
+</div>
+
+<section class="card pa-narrow" aria-labelledby="new-key-title" style="margin-top: 24px">
+    <div class="card-header">
+        <h2 class="card-title" id="new-key-title">{{ _("New key") }}</h2>
+    </div>
+    <form class="card-body stack" method="post" action="/account/keys">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+        {% if error %}<div class="alert alert-danger" role="alert">{{ icon("x-circle") }}<div>{{ error }}</div></div>{% endif %}
+        <div class="field">
+            <label class="label" for="key-name">{{ _("Name") }}</label>
+            <input class="input" id="key-name" name="name" maxlength="200" required value="{{ form.name if form else '' }}" placeholder="{{ _('For example: Claude, backup script') }}" autocomplete="off">
+        </div>
+        <fieldset class="field">
+            <legend class="label">{{ _("Scopes") }}</legend>
+            {% set chosen = form.scopes if form else ["read"] %}
+            {% for sc in allowed %}
+            <label class="check"><input type="checkbox" name="scopes" value="{{ sc }}" {% if sc in chosen %}checked{% endif %}>
+                <span><strong>{{ scope_label(sc) }}</strong> ·
+                {% if sc == "read" %}{{ _("search and view photos and albums") }}{% elif sc == "write" %}{{ _("also add tags, captions and albums") }}{% else %}{{ _("also manage webhooks and read the audit log") }}{% endif %}</span>
+            </label>
+            {% endfor %}
+        </fieldset>
+        <div class="field">
+            <label class="label" for="key-expires">{{ _("Expires after (days)") }}</label>
+            <input class="input" id="key-expires" name="expires" type="number" min="1" max="3650" inputmode="numeric" aria-describedby="key-expires-hint">
+            <p class="hint" id="key-expires-hint">{{ _("Leave empty for a key that works until you revoke it.") }}</p>
+        </div>
+        <div><button class="btn btn-primary" type="submit">{{ icon("plus") }} {{ _("Create key") }}</button></div>
+    </form>
+</section>
+{% endblock %}

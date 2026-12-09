@@ -233,9 +233,10 @@ query text ──┬─▶ text embedding ─▶ vector kNN (top 500)      ─�
 ## 12. API, webhooks, MCP
 
 - REST under `/api/v1`: `assets`, `search`, `albums`, `people`, `concepts`, `groups`, `jobs`, `exports`, `webhooks`, `audit`. OpenAPI at `/api/docs`.
-- Auth: `Authorization: Bearer <api_key>`; keys have scopes (`read`, `write`, `admin`).
-- Webhooks: JSON POST with `X-PixelArchive-Signature: sha256=<hmac>`, retries with backoff, delivery log.
-- MCP tools: `search_assets`, `get_asset`, `similar_assets`, `list_albums`, `add_tags`, `create_album`, `start_export`. Write tools need a key with `write` scope.
+- Auth: `Authorization: Bearer <api_key>`; keys have scopes (`read`, `write`, `admin`), capped by the owner's current role (ADR 0008).
+- Webhooks: JSON POST with `X-PixelArchive-Signature: sha256=<hmac>`, queued in the change's transaction, retries with backoff, delivery log.
+- MCP at `/mcp` (stateless streamable HTTP, bearer key) and `pixelarchive mcp` (stdio). Tools: `search_assets`, `get_asset`, `similar_assets`, `list_albums`, `add_tags`, `create_album`; `start_export` comes with exports. Write tools need a key with `write` scope.
+- Details for users: [docs/api.md](api.md).
 
 ## 13. Security & privacy
 

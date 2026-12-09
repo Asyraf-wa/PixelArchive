@@ -28,15 +28,15 @@ def record(
         action=action,
         entity=entity,
         entity_id=str(entity_id) if entity_id is not None else None,
-        before=_jsonable(before),
-        after=_jsonable(after),
+        before=jsonable(before),
+        after=jsonable(after),
         ip=ip,
     )
     session.add(entry)
     return entry
 
 
-def _jsonable(value: Mapping[str, Any] | None) -> dict[str, Any] | None:
+def jsonable(value: Mapping[str, Any] | None) -> dict[str, Any] | None:
     if value is None:
         return None
     return {k: _scalar(v) for k, v in value.items()}
