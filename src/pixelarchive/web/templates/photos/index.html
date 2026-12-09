@@ -1,14 +1,22 @@
 {% extends "layout.html" %}
 {% from "_macros.html" import page_header, empty_state %}
-{% block title %}{{ _("Photos") }}{% endblock %}
+{% from "photos/_filters.html" import chips, panel, views %}
+{% block title %}{{ _("Trash") if f.trash else _("Photos") }}{% endblock %}
 {% block content_class %} content-wide{% endblock %}
-{% set crumbs = [(_("Library"), "/photos"), (_("Photos"), None)] %}
+{% set crumbs = [(_("Library"), "/photos"), (_("Trash") if f.trash else _("Photos"), None)] %}
 {% block content %}
-{% call page_header(_("Photos"), ngettext("%(num)s photo, newest first", "%(num)s photos, newest first", total)) %}
-    {% if can("contributor") %}<a class="btn btn-primary" href="/upload">{{ icon("upload") }} {{ _("Upload") }}</a>{% endif %}
-{% endcall %}
+{% if f.trash %}
+    {% call page_header(_("Trash"), ngettext("%(num)s photo removed from the library. Nothing is deleted: open one to restore it.", "%(num)s photos removed from the library. Nothing is deleted: open one to restore them.", total)) %}
+        <a class="btn btn-outline" href="/photos">{{ icon("arrow-left") }} {{ _("Back to photos") }}</a>
+    {% endcall %}
+{% else %}
+    {% call page_header(_("Photos"), ngettext("%(num)s photo, newest first", "%(num)s photos, newest first", total)) %}
+        <button class="btn btn-outline" type="button" data-filter-toggle aria-controls="filters" aria-expanded="true">{{ icon("search") }} {{ _("Filters") }}</button>
+        {% if can("contributor") %}<a class="btn btn-primary" href="/upload">{{ icon("upload") }} {{ _("Upload") }}</a>{% endif %}
+    {% endcall %}
+{% endif %}
 
-{% if pending or failed %}
+{% if (pending or failed) and not f.active %}
 <div class="alert alert-info" role="status">
     {{ icon("loader") }}
     <div>
@@ -19,19 +27,33 @@
 </div>
 {% endif %}
 
-{% if not page.assets %}
-    {% if pending %}
-        {% call empty_state("loader", _("Your photos are being processed"), _("Thumbnails appear here when the worker has finished. This page does not refresh by itself.")) %}
-            <a class="btn btn-outline" href="/photos">{{ icon("refresh") }} {{ _("Refresh") }}</a>
-        {% endcall %}
+<div class="row between pa-toolbar">
+    {{ views(f, "grid") }}
+    {{ chips(f, "/photos", collection_names) }}
+</div>
+
+<div class="pa-browse">
+    {% if not f.trash %}{{ panel(f, facets, "/photos") }}{% endif %}
+    <div class="pa-browse-main">
+    {% if not page.assets %}
+        {% if f.active %}
+            {% call empty_state("search", _("Trash is empty") if f.trash else _("No photos match these filters"), "" if f.trash else _("Change or clear the filters.")) %}
+                <a class="btn btn-outline" href="/photos">{{ _("Show all photos") }}</a>
+            {% endcall %}
+        {% elif pending %}
+            {% call empty_state("loader", _("Your photos are being processed"), _("Thumbnails appear here when the worker has finished. This page does not refresh by itself.")) %}
+                <a class="btn btn-outline" href="/photos">{{ icon("refresh") }} {{ _("Refresh") }}</a>
+            {% endcall %}
+        {% else %}
+            {% call empty_state("images", _("No photos yet"), _("Upload photos here, or import a folder with the pixelarchive ingest command.")) %}
+                {% if can("contributor") %}<a class="btn btn-primary" href="/upload">{{ icon("upload") }} {{ _("Upload photos") }}</a>{% endif %}
+            {% endcall %}
+        {% endif %}
     {% else %}
-        {% call empty_state("images", _("No photos yet"), _("Upload photos here, or import a folder with the pixelarchive ingest command.")) %}
-            {% if can("contributor") %}<a class="btn btn-primary" href="/upload">{{ icon("upload") }} {{ _("Upload photos") }}</a>{% endif %}
-        {% endcall %}
+        <div class="pa-grid" data-photo-grid>
+            {% include "photos/_page.html" %}
+        </div>
     {% endif %}
-{% else %}
-    <div class="pa-grid" data-photo-grid>
-        {% include "photos/_page.html" %}
     </div>
-{% endif %}
+</div>
 {% endblock %}

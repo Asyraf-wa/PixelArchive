@@ -11,9 +11,23 @@
 {% set title = meta.title if meta and meta.title else asset.original_filename %}
 {% block title %}{{ title }}{% endblock %}
 {% block content_class %} content-wide{% endblock %}
-{% set crumbs = [(_("Photos"), "/photos"), (title, None)] %}
+{% set crumbs = [(_("Trash") if f.trash else _("Photos"), "/photos" ~ f.qs()), (title, None)] %}
 {% block content %}
-<div class="pa-viewer" data-viewer>
+{% if asset.status == "trashed" %}
+<div class="alert alert-warning" role="status">
+    {{ icon("trash") }}
+    <div class="row between" style="flex: 1; flex-wrap: wrap">
+        <span>{{ _("This photo is in the trash. Its files are kept.") }}</span>
+        {% if can("curator") %}
+        <form method="post" action="/photos/{{ asset.id }}/restore">
+            <input type="hidden" name="csrf_token" value="{{ csrf }}">
+            <button class="btn btn-outline btn-sm" type="submit">{{ icon("rotate-ccw") }} {{ _("Restore") }}</button>
+        </form>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+<div class="pa-viewer" data-viewer data-viewer-back="/photos{{ f.qs() }}">
     <section class="pa-stage" aria-label="{{ _('Photo') }}">
         {% if has_access %}
             <img src="/media/{{ asset.id }}/access" alt="{{ title }}" {% if asset.width %}width="{{ asset.width }}" height="{{ asset.height }}"{% endif %}>
@@ -21,8 +35,8 @@
             <div class="pa-stage-missing">{{ icon("image") }}<p>{{ _("No preview yet. It appears when processing finishes.") }}</p></div>
         {% endif %}
         <div class="pa-stage-nav">
-            {% if newer %}<a class="btn btn-icon pa-stage-btn" href="/photos/{{ newer }}" data-viewer-prev aria-label="{{ _('Newer photo') }}" aria-keyshortcuts="ArrowLeft">{{ icon("chevron-left") }}</a>{% else %}<span></span>{% endif %}
-            {% if older %}<a class="btn btn-icon pa-stage-btn" href="/photos/{{ older }}" data-viewer-next aria-label="{{ _('Older photo') }}" aria-keyshortcuts="ArrowRight">{{ icon("chevron-right") }}</a>{% endif %}
+            {% if newer %}<a class="btn btn-icon pa-stage-btn" href="/photos/{{ newer }}{{ f.qs() }}" data-viewer-prev aria-label="{{ _('Newer photo') }}" aria-keyshortcuts="ArrowLeft">{{ icon("chevron-left") }}</a>{% else %}<span></span>{% endif %}
+            {% if older %}<a class="btn btn-icon pa-stage-btn" href="/photos/{{ older }}{{ f.qs() }}" data-viewer-next aria-label="{{ _('Older photo') }}" aria-keyshortcuts="ArrowRight">{{ icon("chevron-right") }}</a>{% endif %}
         </div>
         {% if newer %}<link rel="prefetch" href="/media/{{ newer }}/access" as="image">{% endif %}
         {% if older %}<link rel="prefetch" href="/media/{{ older }}/access" as="image">{% endif %}

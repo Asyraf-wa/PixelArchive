@@ -5,19 +5,24 @@ Routes only parse input, call a service and render (AGENTS.md); logic lives in `
 
 import shutil
 import uuid
+from dataclasses import replace
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Any
 
 import structlog
 from fastapi import APIRouter, Depends, Form, HTTPException, Request, UploadFile
-from fastapi.responses import HTMLResponse, RedirectResponse, Response
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
 from sqlalchemy import select
 
 from pixelarchive.api.deps import SessionDep, StateDep
 from pixelarchive.db.engine import session_scope
-from pixelarchive.db.models import Collection, FileRole, Role, User
+from pixelarchive.db.models import Asset, AssetStatus, Collection, FileRole, Role, User
 from pixelarchive.i18n import gettext as _
-from pixelarchive.services import job_admin, library, users
+from pixelarchive.i18n import ngettext
+from pixelarchive.services import assets as assets_service
+from pixelarchive.services import duplicates, job_admin, library, users
+from pixelarchive.services import filters as filters_service
+from pixelarchive.services.filters import Filters
 from pixelarchive.services.ingest import Ingestor, IngestResult
 from pixelarchive.services.stats import archive_stats
 from pixelarchive.web import auth
@@ -115,21 +120,31 @@ def home() -> Response:
     return _redirect("/photos")
 
 
+def _filters(request: Request) -> Filters:
+    return Filters.from_query(request.query_params)
+
+
 @router.get("/photos", response_class=HTMLResponse)
 def photos(request: Request, s: SessionDep, user: UserDep, cursor: str | None = None) -> Response:
-    page = library.page(s, cursor)
-    ctx = {"page": page, "groups": _by_month(page.assets)}
+    f = _filters(request)
+    page = library.page(s, cursor, f)
+    ctx: dict[str, Any] = {"page": page, "groups": _by_month(page.assets), "f": f}
     if request.headers.get("hx-request") and cursor:
         return render(request, "photos/_page.html", ctx, user=user)
     st = archive_stats(s)
-    ctx["total"] = st.assets_by_status.get("ready", 0)
-    ctx["pending"] = st.assets_by_status.get("ingesting", 0)
-    ctx["failed"] = st.assets_by_status.get("failed", 0)
+    facets = filters_service.facets(s)
+    ctx.update(
+        total=library.count(s, f),
+        pending=st.assets_by_status.get("ingesting", 0),
+        failed=st.assets_by_status.get("failed", 0),
+        facets=facets,
+        collection_names={str(cid): name for cid, name, _ in facets.collections},
+    )
     return render(request, "photos/index.html", ctx, s=s, user=user)
 
 
-def _by_month(assets: list) -> list[tuple[str, list]]:  # type: ignore[type-arg]
-    groups: list[tuple[str, list]] = []  # type: ignore[type-arg]
+def _by_month(assets: list[Asset]) -> list[tuple[str, list[Asset]]]:
+    groups: list[tuple[str, list[Asset]]] = []
     for a in assets:
         key = library.sort_key(a).strftime("%Y-%m")
         if not groups or groups[-1][0] != key:
@@ -143,19 +158,93 @@ def viewer(request: Request, s: SessionDep, user: UserDep, asset_id: uuid.UUID) 
     asset = library.get_asset(s, asset_id)
     if asset is None:
         raise HTTPException(404, "Photo not found")
-    newer, older = library.neighbours(s, asset)
-    files = sorted((f for f in asset.files if f.trashed_at is None), key=lambda f: f.role)
+    f = _filters(request)
+    if asset.status == AssetStatus.TRASHED and not f.trash:
+        f = replace(f, trash=True)  # browse among trashed photos when viewing one
+    newer, older = library.neighbours(s, asset, f)
+    files = sorted((x for x in asset.files if x.trashed_at is None), key=lambda x: x.role)
     ctx = {
         "asset": asset,
         "meta": asset.meta,
         "files": files,
         "newer": newer,
         "older": older,
+        "f": f,
         "history": library.history(s, asset.id),
         "collection": s.get(Collection, asset.collection_id) if asset.collection_id else None,
         "has_access": asset.file(FileRole.ACCESS) is not None,
     }
     return render(request, "photos/viewer.html", ctx, s=s, user=user)
+
+
+@router.post("/photos/{asset_id}/restore", dependencies=[Csrf])
+def restore(request: Request, s: SessionDep, user: Curator, asset_id: uuid.UUID) -> Response:
+    if assets_service.restore_asset(s, asset_id, actor=auth.actor(user)):
+        s.commit()
+        auth.flash(request, _("Photo restored to the library."))
+    return _redirect(f"/photos/{asset_id}", request)
+
+
+@router.get("/timeline", response_class=HTMLResponse)
+def timeline(request: Request, s: SessionDep, user: UserDep) -> Response:
+    f = _filters(request)
+    months = library.months(s, f)
+    years: list[tuple[str, list[library.Month]]] = []
+    for m in months:
+        if not years or years[-1][0] != m.key[:4]:
+            years.append((m.key[:4], []))
+        years[-1][1].append(m)
+    ctx = {"years": years, "f": f, "total": sum(m.count for m in months)}
+    return render(request, "photos/timeline.html", ctx, s=s, user=user)
+
+
+@router.get("/map", response_class=HTMLResponse)
+def map_page(request: Request, s: SessionDep, state: StateDep, user: UserDep) -> Response:
+    f = _filters(request)
+    ctx = {"f": f, "map": state.settings.map, "with_gps": library.count(s, replace(f, gps=True))}
+    return render(request, "photos/map.html", ctx, s=s, user=user)
+
+
+@router.get("/map/points.json")
+def map_points(request: Request, s: SessionDep, user: UserDep) -> JSONResponse:
+    points = library.map_points(s, _filters(request).without("bbox"))
+    return JSONResponse({"points": points, "limit": library.MAP_POINTS_MAX})
+
+
+# ---------- Curate ----------
+
+
+@router.get("/duplicates", response_class=HTMLResponse)
+def duplicates_page(request: Request, s: SessionDep, user: UserDep) -> Response:
+    groups = duplicates.review_groups(s)
+    return render(request, "curate/duplicates.html", {"groups": groups}, s=s, user=user)
+
+
+@router.post("/duplicates/decide", dependencies=[Csrf])
+async def duplicates_decide(request: Request, s: SessionDep, user: Curator) -> Response:
+    form = await request.form()
+    try:
+        ids = [uuid.UUID(str(v)) for v in form.getlist("ids")]
+        keep = [uuid.UUID(str(v)) for v in form.getlist("keep")]
+        if form.get("keep_all"):
+            keep = ids
+    except ValueError as e:
+        raise HTTPException(422, "Bad photo id") from e
+    try:
+        n = duplicates.decide(s, ids, keep=keep, actor=auth.actor(user))
+    except ValueError as e:
+        s.rollback()
+        auth.flash(request, _(str(e)), "warning")
+        return _redirect("/duplicates", request)
+    s.commit()
+    if n:
+        auth.flash(
+            request,
+            ngettext("%(num)s photo moved to the trash.", "%(num)s photos moved to the trash.", n),
+        )
+    else:
+        auth.flash(request, _("Kept all photos in this group."))
+    return _redirect("/duplicates", request)
 
 
 # ---------- Upload ----------

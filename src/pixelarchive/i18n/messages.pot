@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PixelArchive VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-09 06:04+0000\n"
+"POT-Creation-Date: 2026-12-09 07:16+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -25,6 +25,12 @@ msgstr ""
 #, python-format
 msgid "%(num)s file failed its checksum. Restore it from a backup."
 msgid_plural "%(num)s files failed their checksum. Restore them from a backup."
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(num)s group to review."
+msgid_plural "%(num)s groups to review."
 msgstr[0] ""
 msgstr[1] ""
 
@@ -51,8 +57,20 @@ msgstr[0] ""
 msgstr[1] ""
 
 #, python-format
+msgid "%(num)s photo by month"
+msgid_plural "%(num)s photos by month"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
 msgid "%(num)s photo could not be processed."
 msgid_plural "%(num)s photos could not be processed."
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(num)s photo in the trash"
+msgid_plural "%(num)s photos in the trash"
 msgstr[0] ""
 msgstr[1] ""
 
@@ -69,8 +87,36 @@ msgstr[0] ""
 msgstr[1] ""
 
 #, python-format
+msgid "%(num)s photo moved to the trash."
+msgid_plural "%(num)s photos moved to the trash."
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid ""
+"%(num)s photo removed from the library. Nothing is deleted: open one to "
+"restore it."
+msgid_plural ""
+"%(num)s photos removed from the library. Nothing is deleted: open one to "
+"restore them."
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(num)s photo with a location"
+msgid_plural "%(num)s photos with a location"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
 msgid "%(num)s photo, newest first"
 msgid_plural "%(num)s photos, newest first"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(num)s similar photo"
+msgid_plural "%(num)s similar photos"
 msgstr[0] ""
 msgstr[1] ""
 
@@ -84,6 +130,9 @@ msgstr ""
 msgid "Actions"
 msgstr ""
 
+msgid "Active filters"
+msgstr ""
+
 msgid "Added"
 msgstr ""
 
@@ -91,6 +140,12 @@ msgid "All"
 msgstr ""
 
 msgid "Already archived"
+msgstr ""
+
+msgid "Any"
+msgstr ""
+
+msgid "Apply"
 msgstr ""
 
 msgid "Archival copies (JPEG XL)"
@@ -111,9 +166,15 @@ msgstr ""
 msgid "Attempts"
 msgstr ""
 
+msgid "Back to photos"
+msgstr ""
+
 msgid ""
 "Background work: processing, compression, checksums. Updates every 5 "
 "seconds."
+msgstr ""
+
+msgid "Best"
 msgstr ""
 
 msgid "Breadcrumb"
@@ -128,10 +189,22 @@ msgstr ""
 msgid "Cancel"
 msgstr ""
 
+msgid "Change or clear the filters."
+msgstr ""
+
 msgid "Checksum failed"
 msgstr ""
 
 msgid "Choose files"
+msgstr ""
+
+msgid "Clear"
+msgstr ""
+
+msgid "Clear all"
+msgstr ""
+
+msgid "Clear filters"
 msgstr ""
 
 msgid "Collection"
@@ -152,6 +225,9 @@ msgstr ""
 msgid "Created"
 msgstr ""
 
+msgid "Curate"
+msgstr ""
+
 msgid "Dark"
 msgstr ""
 
@@ -170,6 +246,12 @@ msgstr ""
 msgid "Download"
 msgstr ""
 
+msgid "Duplicates"
+msgstr ""
+
+msgid "Earliest date"
+msgstr ""
+
 msgid "Email"
 msgstr ""
 
@@ -177,6 +259,11 @@ msgid "Enter a valid email address."
 msgstr ""
 
 msgid "Every file the archive keeps, by kind."
+msgstr ""
+
+msgid ""
+"Exact copies are refused at upload. Similar photos appear here when they "
+"are found."
 msgstr ""
 
 msgid "Exposure"
@@ -188,6 +275,9 @@ msgstr ""
 msgid "File name"
 msgstr ""
 
+msgid "File type"
+msgstr ""
+
 msgid "Files"
 msgstr ""
 
@@ -197,10 +287,16 @@ msgstr ""
 msgid "Filter jobs"
 msgstr ""
 
+msgid "Filters"
+msgstr ""
+
 msgid "Footer"
 msgstr ""
 
 msgid "Forgot your password? An admin can reset it with"
+msgstr ""
+
+msgid "From"
 msgstr ""
 
 msgid "Full screen"
@@ -213,6 +309,18 @@ msgid "Go to photos"
 msgstr ""
 
 msgid "Go to…"
+msgstr ""
+
+msgid "Grid"
+msgstr ""
+
+msgid "Has camera details"
+msgstr ""
+
+msgid "Has location"
+msgstr ""
+
+msgid "Highest resolution"
 msgstr ""
 
 msgid "History"
@@ -235,10 +343,28 @@ msgstr ""
 msgid "Jobs appear when photos are uploaded or imported."
 msgstr ""
 
+msgid "Jump to year"
+msgstr ""
+
+msgid "Keep"
+msgstr ""
+
+msgid "Keep all"
+msgstr ""
+
+msgid "Keep at least one photo."
+msgstr ""
+
 msgid "Keep every photo safe, small and easy to find."
 msgstr ""
 
+msgid "Keep ticked, trash the rest"
+msgstr ""
+
 msgid "Kept"
+msgstr ""
+
+msgid "Kept all photos in this group."
 msgstr ""
 
 msgid "Keywords"
@@ -247,7 +373,13 @@ msgstr ""
 msgid "Kind"
 msgstr ""
 
+msgid "Landscape"
+msgstr ""
+
 msgid "Language"
+msgstr ""
+
+msgid "Largest file"
 msgstr ""
 
 msgid "Lens"
@@ -280,7 +412,32 @@ msgstr ""
 msgid "Main navigation"
 msgstr ""
 
+msgid "Map"
+msgstr ""
+
+msgid "Map area"
+msgstr ""
+
+msgid "Map of photo locations"
+msgstr ""
+
+msgid ""
+"Map tiles load from the tile server set in the configuration. Photos and "
+"their locations stay on this server."
+msgstr ""
+
+msgid "Minimum resolution"
+msgstr ""
+
 msgid "Mode"
+msgstr ""
+
+msgid ""
+"Move the photos that are not ticked to the trash? You can restore them "
+"from the trash."
+msgstr ""
+
+msgid "Move to trash"
 msgstr ""
 
 msgid "Newer photo"
@@ -292,6 +449,9 @@ msgstr ""
 msgid "No collection"
 msgstr ""
 
+msgid "No duplicates to review"
+msgstr ""
+
 msgid "No failed jobs to retry."
 msgstr ""
 
@@ -299,6 +459,15 @@ msgid "No failed jobs."
 msgstr ""
 
 msgid "No jobs yet"
+msgstr ""
+
+msgid "No location"
+msgstr ""
+
+msgid "No photos match these filters"
+msgstr ""
+
+msgid "No photos with a location"
 msgstr ""
 
 msgid "No photos yet"
@@ -325,10 +494,16 @@ msgstr ""
 msgid "Older photo"
 msgstr ""
 
+msgid "Open photo"
+msgstr ""
+
 msgid "Open source, MIT licence"
 msgstr ""
 
 msgid "Open user menu"
+msgstr ""
+
+msgid "Orientation"
 msgstr ""
 
 msgid "Original"
@@ -370,7 +545,21 @@ msgstr ""
 msgid "Photo information"
 msgstr ""
 
+msgid "Photo restored to the library."
+msgstr ""
+
 msgid "Photos"
+msgstr ""
+
+msgid "Photos appear on the map when their EXIF has GPS coordinates."
+msgstr ""
+
+msgid ""
+"Photos that look the same (perceptual hash). Removed photos go to the "
+"trash and can be restored."
+msgstr ""
+
+msgid "Portrait"
 msgstr ""
 
 msgid "Problems"
@@ -388,10 +577,16 @@ msgstr ""
 msgid "Refresh"
 msgstr ""
 
+msgid "Remove filter"
+msgstr ""
+
 msgid "Removed"
 msgstr ""
 
 msgid "Removed, rebuilds exactly"
+msgstr ""
+
+msgid "Restore"
 msgstr ""
 
 msgid "Results"
@@ -445,6 +640,12 @@ msgstr ""
 msgid "Set up your archive"
 msgstr ""
 
+msgid "Show all photos"
+msgstr ""
+
+msgid "Show photos in this area"
+msgstr ""
+
 msgid "Size"
 msgstr ""
 
@@ -458,6 +659,9 @@ msgid "Something went wrong"
 msgstr ""
 
 msgid "Space saved by compression"
+msgstr ""
+
+msgid "Square"
 msgstr ""
 
 msgid "Status"
@@ -498,6 +702,12 @@ msgstr ""
 msgid "Theme"
 msgstr ""
 
+msgid "This group has changed. Reload the page and try again."
+msgstr ""
+
+msgid "This photo is in the trash. Its files are kept."
+msgstr ""
+
 msgid "Thumbnail (medium)"
 msgstr ""
 
@@ -515,7 +725,19 @@ msgstr ""
 msgid "Thumbnails, small"
 msgstr ""
 
+msgid "Timeline"
+msgstr ""
+
 msgid "Toggle sidebar"
+msgstr ""
+
+msgid "Trash"
+msgstr ""
+
+msgid "Trash is empty"
+msgstr ""
+
+msgid "Until"
 msgstr ""
 
 msgid "Up to 2 GB per file"
@@ -546,6 +768,9 @@ msgstr ""
 msgid "Version"
 msgstr ""
 
+msgid "View"
+msgstr ""
+
 msgid "Viewing copies (AVIF)"
 msgstr ""
 
@@ -563,6 +788,9 @@ msgid "What the archive keeps on disk and what compression saved."
 msgstr ""
 
 msgid "Wrong email or password."
+msgstr ""
+
+msgid "Year"
 msgstr ""
 
 msgid "Your archive is ready. Upload your first photos."

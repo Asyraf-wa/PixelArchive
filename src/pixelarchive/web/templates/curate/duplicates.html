@@ -1,0 +1,53 @@
+{% extends "layout.html" %}
+{% from "_macros.html" import page_header, empty_state %}
+{% block title %}{{ _("Duplicates") }}{% endblock %}
+{% block content_class %} content-wide{% endblock %}
+{% set crumbs = [(_("Curate"), None), (_("Duplicates"), None)] %}
+{% block content %}
+{{ page_header(_("Duplicates"), _("Photos that look the same (perceptual hash). Removed photos go to the trash and can be restored.")) }}
+
+{% if not groups %}
+    {% call empty_state("check-circle", _("No duplicates to review"), _("Exact copies are refused at upload. Similar photos appear here when they are found.")) %}{% endcall %}
+{% else %}
+<p class="small muted">{{ ngettext("%(num)s group to review.", "%(num)s groups to review.", groups|length) }}</p>
+{% for g in groups %}
+<section class="card pa-dup" aria-labelledby="dup-{{ loop.index }}">
+    <form method="post" action="/duplicates/decide">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+        {% for aid in g.ids %}<input type="hidden" name="ids" value="{{ aid }}">{% endfor %}
+        <div class="card-header">
+            <h2 class="card-title" id="dup-{{ loop.index }}">{{ ngettext("%(num)s similar photo", "%(num)s similar photos", g.assets|length) }}</h2>
+        </div>
+        <div class="pa-dup-items">
+            {% for a in g.assets %}
+            {% set best = loop.first %}
+            <div class="pa-dup-item{% if best %} is-best{% endif %}">
+                <a class="pa-dup-thumb" href="/photos/{{ a.id }}">
+                    {% if a.file("thumb_m") %}<img src="/media/{{ a.id }}/thumb_m" alt="{{ a.original_filename }}" loading="lazy">{% else %}{{ icon("image") }}{% endif %}
+                </a>
+                <div class="pa-dup-info">
+                    <div class="row between">
+                        <span class="strong pa-break">{{ a.original_filename }}</span>
+                        {% if best %}<span class="badge badge-success">{{ icon("check-circle") }} {{ _("Best") }}</span>{% endif %}
+                    </div>
+                    <span class="small muted">{{ a.width }} × {{ a.height }} · {{ (a.format or "")|upper }} · {{ human_bytes(a.bytes_original) }}</span>
+                    <span class="small muted">{{ (a.taken_at or a.created_at)|localtime }}{% if a.meta and a.meta.camera_model %} · {{ a.meta.camera_model }}{% endif %}</span>
+                    {% if best and g.best_reasons %}<span class="small">{% for r in g.best_reasons %}{{ _(r) }}{% if not loop.last %} · {% endif %}{% endfor %}</span>{% endif %}
+                    {% if can("curator") %}
+                    <label class="check"><input type="checkbox" name="keep" value="{{ a.id }}" {% if best %}checked{% endif %}> {{ _("Keep") }}</label>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% if can("curator") %}
+        <div class="card-body row pa-dup-actions">
+            <button class="btn btn-primary" type="submit" data-confirm="{{ _('Move the photos that are not ticked to the trash? You can restore them from the trash.') }}" data-confirm-ok="{{ _('Move to trash') }}" data-confirm-cancel="{{ _('Cancel') }}">{{ icon("check") }} {{ _("Keep ticked, trash the rest") }}</button>
+            <button class="btn btn-outline" type="submit" name="keep_all" value="1" data-keep-all>{{ _("Keep all") }}</button>
+        </div>
+        {% endif %}
+    </form>
+</section>
+{% endfor %}
+{% endif %}
+{% endblock %}

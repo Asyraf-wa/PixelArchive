@@ -72,6 +72,14 @@ class FixitySettings(BaseModel):
     batch_size: int = Field(500, ge=1)
 
 
+class MapSettings(BaseModel):
+    # The browser loads tiles from here, which tells the tile server which areas are viewed.
+    # Point it at your own tile server for full privacy, or leave it empty to show points only.
+    tile_url: str = "https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+    attribution: str = "&copy; OpenStreetMap contributors"
+    max_zoom: int = Field(19, ge=1, le=22)
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_prefix="PIXELARCHIVE_",
@@ -96,6 +104,7 @@ class Settings(BaseSettings):
     media: MediaSettings = MediaSettings()
     compression: CompressionSettings = CompressionSettings()
     fixity: FixitySettings = FixitySettings()
+    map: MapSettings = MapSettings()
 
     @classmethod
     def settings_customise_sources(

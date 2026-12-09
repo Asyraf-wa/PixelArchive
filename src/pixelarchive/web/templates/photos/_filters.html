@@ -1,0 +1,125 @@
+{#- Filter chips and panel shared by the grid, timeline and map. Needs `f` (Filters), `facets`, `base` (page path). -#}
+{% macro orientation_label(o) -%}
+{%- if o == "landscape" %}{{ _("Landscape") }}{% elif o == "portrait" %}{{ _("Portrait") }}{% else %}{{ _("Square") }}{% endif -%}
+{%- endmacro %}
+
+{% macro chips(f, base, collection_names={}) -%}
+{#- (icon or "", text, field). Text is escaped: camera and collection names come from users and EXIF. -#}
+{% set items = [] %}
+{% if f.trash %}{% set _x = items.append(("trash", _("Trash"), "trash")) %}{% endif %}
+{% if f.year %}{% set _x = items.append(("calendar", _("Year") ~ ": " ~ f.year, "year")) %}{% endif %}
+{% if f.month %}{% set _x = items.append(("calendar", f.month|month_label, "month")) %}{% endif %}
+{% if f.date_from %}{% set _x = items.append(("", _("From") ~ " " ~ f.date_from.isoformat(), "date_from")) %}{% endif %}
+{% if f.date_to %}{% set _x = items.append(("", _("Until") ~ " " ~ f.date_to.isoformat(), "date_to")) %}{% endif %}
+{% if f.camera %}{% set _x = items.append(("camera", f.camera, "camera")) %}{% endif %}
+{% if f.orientation %}{% set _x = items.append(("", orientation_label(f.orientation), "orientation")) %}{% endif %}
+{% if f.min_mp %}{% set _x = items.append(("", "≥ " ~ ('%g'|format(f.min_mp)) ~ " MP", "min_mp")) %}{% endif %}
+{% if f.format %}{% set _x = items.append(("file", f.format|upper, "format")) %}{% endif %}
+{% if f.collection %}{% set _x = items.append(("folder", collection_names.get(f.collection|string, _("Collection")), "collection")) %}{% endif %}
+{% if f.gps is true %}{% set _x = items.append(("map-pin", _("Has location"), "gps")) %}{% endif %}
+{% if f.gps is false %}{% set _x = items.append(("", _("No location"), "gps")) %}{% endif %}
+{% if f.bbox %}{% set _x = items.append(("map-pin", _("Map area"), "bbox")) %}{% endif %}
+{% if items %}
+<ul class="pa-chips" aria-label="{{ _('Active filters') }}">
+    {% for icon_name, text, field in items %}
+    <li class="pa-chip">
+        <span>{% if icon_name %}{{ icon(icon_name) }} {% endif %}{{ text }}</span>
+        <a href="{{ base }}{{ f.without(field).qs() }}" aria-label="{{ _('Remove filter') }}: {{ text }}">{{ icon("x") }}</a>
+    </li>
+    {% endfor %}
+    {% if items|length > 1 %}<li><a class="btn btn-link small" href="{{ base }}">{{ _("Clear all") }}</a></li>{% endif %}
+</ul>
+{% endif %}
+{%- endmacro %}
+
+{% macro panel(f, facets, base) -%}
+<form class="pa-filters card" method="get" action="{{ base }}" id="filters" aria-label="{{ _('Filters') }}" {% if not f.active %}data-filter-panel{% endif %}>
+    <div class="card-header"><h2 class="card-title">{{ _("Filters") }}</h2></div>
+    <div class="card-body stack">
+        {% if f.trash %}<input type="hidden" name="trash" value="1">{% endif %}
+        {% if f.bbox %}<input type="hidden" name="bbox" value="{{ f.to_query()['bbox'] }}">{% endif %}
+        {% if f.month %}<input type="hidden" name="month" value="{{ f.month }}">{% endif %}
+        <div class="field">
+            <label class="label" for="flt-year">{{ _("Year") }}</label>
+            <select class="input" id="flt-year" name="year">
+                <option value="">{{ _("Any") }}</option>
+                {% for y, n in facets.years %}<option value="{{ y }}" {% if f.year == y %}selected{% endif %}>{{ y }} ({{ n }})</option>{% endfor %}
+            </select>
+        </div>
+        <div class="grid grid-2" style="gap: 8px">
+            <div class="field">
+                <label class="label" for="flt-from">{{ _("From") }}</label>
+                <input class="input" type="date" id="flt-from" name="from" value="{{ f.date_from.isoformat() if f.date_from else '' }}">
+            </div>
+            <div class="field">
+                <label class="label" for="flt-to">{{ _("Until") }}</label>
+                <input class="input" type="date" id="flt-to" name="to" value="{{ f.date_to.isoformat() if f.date_to else '' }}">
+            </div>
+        </div>
+        {% if facets.cameras %}
+        <div class="field">
+            <label class="label" for="flt-camera">{{ _("Camera") }}</label>
+            <select class="input" id="flt-camera" name="camera">
+                <option value="">{{ _("Any") }}</option>
+                {% for c, n in facets.cameras %}<option value="{{ c }}" {% if f.camera == c %}selected{% endif %}>{{ c }} ({{ n }})</option>{% endfor %}
+            </select>
+        </div>
+        {% endif %}
+        <div class="field">
+            <label class="label" for="flt-orientation">{{ _("Orientation") }}</label>
+            <select class="input" id="flt-orientation" name="orientation">
+                <option value="">{{ _("Any") }}</option>
+                {% for o in ("landscape", "portrait", "square") %}<option value="{{ o }}" {% if f.orientation == o %}selected{% endif %}>{{ orientation_label(o) }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="field">
+            <label class="label" for="flt-mp">{{ _("Minimum resolution") }}</label>
+            <select class="input" id="flt-mp" name="mp">
+                <option value="">{{ _("Any") }}</option>
+                {% for mp in (2, 8, 12, 24, 40) %}<option value="{{ mp }}" {% if f.min_mp == mp %}selected{% endif %}>{{ mp }} MP</option>{% endfor %}
+            </select>
+        </div>
+        {% if facets.formats %}
+        <div class="field">
+            <label class="label" for="flt-format">{{ _("File type") }}</label>
+            <select class="input" id="flt-format" name="format">
+                <option value="">{{ _("Any") }}</option>
+                {% for fmt, n in facets.formats %}<option value="{{ fmt }}" {% if f.format == fmt %}selected{% endif %}>{{ fmt|upper }} ({{ n }})</option>{% endfor %}
+            </select>
+        </div>
+        {% endif %}
+        {% if facets.collections %}
+        <div class="field">
+            <label class="label" for="flt-collection">{{ _("Collection") }}</label>
+            <select class="input" id="flt-collection" name="collection">
+                <option value="">{{ _("Any") }}</option>
+                {% for cid, name, n in facets.collections %}<option value="{{ cid }}" {% if f.collection == cid %}selected{% endif %}>{{ name }} ({{ n }})</option>{% endfor %}
+            </select>
+        </div>
+        {% endif %}
+        <div class="field">
+            <label class="label" for="flt-gps">{{ _("Location") }}</label>
+            <select class="input" id="flt-gps" name="gps">
+                <option value="">{{ _("Any") }}</option>
+                <option value="1" {% if f.gps is true %}selected{% endif %}>{{ _("Has location") }} ({{ facets.with_gps }})</option>
+                <option value="0" {% if f.gps is false %}selected{% endif %}>{{ _("No location") }}</option>
+            </select>
+        </div>
+        <div class="row">
+            <button class="btn btn-primary" type="submit">{{ _("Apply") }}</button>
+            <a class="btn btn-outline" href="{{ base }}">{{ _("Clear") }}</a>
+        </div>
+        {% if facets.trashed and not f.trash %}
+            <a class="small muted" href="/photos?trash=1">{{ icon("trash", "icon icon-inline") }} {{ ngettext("%(num)s photo in the trash", "%(num)s photos in the trash", facets.trashed) }}</a>
+        {% endif %}
+    </div>
+</form>
+{%- endmacro %}
+
+{% macro views(f, current) -%}
+<nav class="tabs" aria-label="{{ _('View') }}">
+    <a class="tab" href="/photos{{ f.qs() }}" {% if current == "grid" %}aria-current="page"{% endif %}>{{ icon("layout-grid") }} {{ _("Grid") }}</a>
+    <a class="tab" href="/timeline{{ f.qs() }}" {% if current == "timeline" %}aria-current="page"{% endif %}>{{ icon("calendar") }} {{ _("Timeline") }}</a>
+    <a class="tab" href="/map{{ f.without('bbox').qs() }}" {% if current == "map" %}aria-current="page"{% endif %}>{{ icon("map-pin") }} {{ _("Map") }}</a>
+</nav>
+{%- endmacro %}

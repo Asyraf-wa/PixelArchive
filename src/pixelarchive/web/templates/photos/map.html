@@ -1,0 +1,34 @@
+{% extends "layout.html" %}
+{% from "_macros.html" import page_header, empty_state %}
+{% from "photos/_filters.html" import chips, views %}
+{% block title %}{{ _("Map") }}{% endblock %}
+{% block content_class %} content-wide{% endblock %}
+{% set crumbs = [(_("Library"), "/photos"), (_("Map"), None)] %}
+{% block content %}
+{% call page_header(_("Map"), ngettext("%(num)s photo with a location", "%(num)s photos with a location", with_gps)) %}
+    {% if with_gps %}<button class="btn btn-outline" type="button" data-map-area disabled>{{ icon("search") }} {{ _("Show photos in this area") }}</button>{% endif %}
+{% endcall %}
+<div class="row between pa-toolbar">
+    {{ views(f, "map") }}
+    {{ chips(f.without("bbox"), "/map") }}
+</div>
+{% if not with_gps %}
+    {% call empty_state("map-pin", _("No photos with a location"), _("Photos appear on the map when their EXIF has GPS coordinates.")) %}
+        {% if f.active %}<a class="btn btn-outline" href="/map">{{ _("Clear filters") }}</a>{% endif %}
+    {% endcall %}
+{% else %}
+<link rel="stylesheet" href="{{ static('vendor/leaflet/leaflet.css') }}">
+<link rel="stylesheet" href="{{ static('vendor/leaflet/MarkerCluster.css') }}">
+<script src="{{ static('vendor/leaflet/leaflet.js') }}" defer></script>
+<script src="{{ static('vendor/leaflet/leaflet.markercluster.js') }}" defer></script>
+<div class="pa-map card" id="map" role="region" aria-label="{{ _('Map of photo locations') }}"
+     data-map
+     data-points="/map/points.json{{ f.without('bbox').qs() }}"
+     data-filters="{{ f.without('bbox').qs() }}"
+     data-tiles="{{ map.tile_url }}"
+     data-attribution="{{ map.attribution }}"
+     data-max-zoom="{{ map.max_zoom }}"
+     data-open-label="{{ _('Open photo') }}"></div>
+<p class="small muted">{{ _("Map tiles load from the tile server set in the configuration. Photos and their locations stay on this server.") }}</p>
+{% endif %}
+{% endblock %}

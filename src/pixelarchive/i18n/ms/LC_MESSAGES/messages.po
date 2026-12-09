@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PixelArchive VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-09 06:04+0000\n"
+"POT-Creation-Date: 2026-12-09 07:16+0000\n"
 "PO-Revision-Date: 2026-12-09 06:04+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ms\n"
@@ -29,6 +29,11 @@ msgid_plural "%(num)s files failed their checksum. Restore them from a backup."
 msgstr[0] "%(num)s fail gagal semakan checksum. Pulihkan daripada sandaran."
 
 #, python-format
+msgid "%(num)s group to review."
+msgid_plural "%(num)s groups to review."
+msgstr[0] "%(num)s kumpulan untuk disemak."
+
+#, python-format
 msgid "%(num)s job gave up after several attempts. It will be queued again from the start."
 msgid_plural "%(num)s jobs gave up after several attempts. They will be queued again from the start."
 msgstr[0] "%(num)s kerja berhenti selepas beberapa cubaan. Kerja itu akan dibaris gilir semula dari awal."
@@ -44,9 +49,19 @@ msgid_plural "%(num)s photos"
 msgstr[0] "%(num)s gambar"
 
 #, python-format
+msgid "%(num)s photo by month"
+msgid_plural "%(num)s photos by month"
+msgstr[0] "%(num)s gambar mengikut bulan"
+
+#, python-format
 msgid "%(num)s photo could not be processed."
 msgid_plural "%(num)s photos could not be processed."
 msgstr[0] "%(num)s gambar tidak dapat diproses."
+
+#, python-format
+msgid "%(num)s photo in the trash"
+msgid_plural "%(num)s photos in the trash"
+msgstr[0] "%(num)s gambar dalam tong sampah"
 
 #, python-format
 msgid "%(num)s photo is queued for processing."
@@ -59,9 +74,29 @@ msgid_plural "%(num)s photos are still processing."
 msgstr[0] "%(num)s gambar masih diproses."
 
 #, python-format
+msgid "%(num)s photo moved to the trash."
+msgid_plural "%(num)s photos moved to the trash."
+msgstr[0] "%(num)s gambar dipindahkan ke tong sampah."
+
+#, python-format
+msgid "%(num)s photo removed from the library. Nothing is deleted: open one to restore it."
+msgid_plural "%(num)s photos removed from the library. Nothing is deleted: open one to restore them."
+msgstr[0] "%(num)s gambar dikeluarkan dari pustaka. Tiada yang dipadam: buka gambar untuk memulihkannya."
+
+#, python-format
+msgid "%(num)s photo with a location"
+msgid_plural "%(num)s photos with a location"
+msgstr[0] "%(num)s gambar dengan lokasi"
+
+#, python-format
 msgid "%(num)s photo, newest first"
 msgid_plural "%(num)s photos, newest first"
 msgstr[0] "%(num)s gambar, terbaharu dahulu"
+
+#, python-format
+msgid "%(num)s similar photo"
+msgid_plural "%(num)s similar photos"
+msgstr[0] "%(num)s gambar yang serupa"
 
 #, python-format
 msgid "%(pct)s smaller than the originals"
@@ -73,6 +108,9 @@ msgstr "API"
 msgid "Actions"
 msgstr "Tindakan"
 
+msgid "Active filters"
+msgstr "Penapis aktif"
+
 msgid "Added"
 msgstr "Ditambah"
 
@@ -81,6 +119,12 @@ msgstr "Semua"
 
 msgid "Already archived"
 msgstr "Sudah diarkib"
+
+msgid "Any"
+msgstr "Semua"
+
+msgid "Apply"
+msgstr "Guna"
 
 msgid "Archival copies (JPEG XL)"
 msgstr "Salinan arkib (JPEG XL)"
@@ -100,8 +144,14 @@ msgstr "Sekurang-kurangnya 10 aksara."
 msgid "Attempts"
 msgstr "Cubaan"
 
+msgid "Back to photos"
+msgstr "Kembali ke gambar"
+
 msgid "Background work: processing, compression, checksums. Updates every 5 seconds."
 msgstr "Kerja latar: pemprosesan, pemampatan, checksum. Dikemas kini setiap 5 saat."
+
+msgid "Best"
+msgstr "Terbaik"
 
 msgid "Breadcrumb"
 msgstr "Serbuk roti"
@@ -115,11 +165,23 @@ msgstr "Kamera"
 msgid "Cancel"
 msgstr "Batal"
 
+msgid "Change or clear the filters."
+msgstr "Ubah atau kosongkan penapis."
+
 msgid "Checksum failed"
 msgstr "Checksum gagal"
 
 msgid "Choose files"
 msgstr "Pilih fail"
+
+msgid "Clear"
+msgstr "Kosongkan"
+
+msgid "Clear all"
+msgstr "Kosongkan semua"
+
+msgid "Clear filters"
+msgstr "Kosongkan penapis"
 
 msgid "Collection"
 msgstr "Koleksi"
@@ -139,6 +201,9 @@ msgstr "Cipta akaun pertama. Akaun ini menjadi pentadbir."
 msgid "Created"
 msgstr "Dicipta"
 
+msgid "Curate"
+msgstr "Kurasi"
+
 msgid "Dark"
 msgstr "Gelap"
 
@@ -157,6 +222,12 @@ msgstr "Selesai"
 msgid "Download"
 msgstr "Muat turun"
 
+msgid "Duplicates"
+msgstr "Pendua"
+
+msgid "Earliest date"
+msgstr "Tarikh terawal"
+
 msgid "Email"
 msgstr "E-mel"
 
@@ -165,6 +236,11 @@ msgstr "Masukkan alamat e-mel yang sah."
 
 msgid "Every file the archive keeps, by kind."
 msgstr "Setiap fail yang disimpan arkib, mengikut jenis."
+
+msgid "Exact copies are refused at upload. Similar photos appear here when they are found."
+msgstr ""
+"Salinan yang sama tepat ditolak semasa muat naik. Gambar yang serupa dipaparkan di sini apabila "
+"dijumpai."
 
 msgid "Exposure"
 msgstr "Dedahan"
@@ -175,6 +251,9 @@ msgstr "Gagal"
 msgid "File name"
 msgstr "Nama fail"
 
+msgid "File type"
+msgstr "Jenis fail"
+
 msgid "Files"
 msgstr "Fail"
 
@@ -184,11 +263,17 @@ msgstr "Fail mengikut jenis"
 msgid "Filter jobs"
 msgstr "Tapis kerja"
 
+msgid "Filters"
+msgstr "Penapis"
+
 msgid "Footer"
 msgstr "Kaki halaman"
 
 msgid "Forgot your password? An admin can reset it with"
 msgstr "Lupa kata laluan? Pentadbir boleh menetapkannya semula dengan"
+
+msgid "From"
+msgstr "Dari"
 
 msgid "Full screen"
 msgstr "Skrin penuh"
@@ -201,6 +286,18 @@ msgstr "Pergi ke gambar"
 
 msgid "Go to…"
 msgstr "Pergi ke…"
+
+msgid "Grid"
+msgstr "Grid"
+
+msgid "Has camera details"
+msgstr "Ada butiran kamera"
+
+msgid "Has location"
+msgstr "Ada lokasi"
+
+msgid "Highest resolution"
+msgstr "Resolusi tertinggi"
 
 msgid "History"
 msgstr "Sejarah"
@@ -222,11 +319,29 @@ msgstr "Kerja"
 msgid "Jobs appear when photos are uploaded or imported."
 msgstr "Kerja dipaparkan apabila gambar dimuat naik atau diimport."
 
+msgid "Jump to year"
+msgstr "Lompat ke tahun"
+
+msgid "Keep"
+msgstr "Simpan"
+
+msgid "Keep all"
+msgstr "Simpan semua"
+
+msgid "Keep at least one photo."
+msgstr "Simpan sekurang-kurangnya satu gambar."
+
 msgid "Keep every photo safe, small and easy to find."
 msgstr "Simpan setiap gambar dengan selamat, kecil dan mudah dicari."
 
+msgid "Keep ticked, trash the rest"
+msgstr "Simpan yang ditanda, buang yang lain"
+
 msgid "Kept"
 msgstr "Disimpan"
+
+msgid "Kept all photos in this group."
+msgstr "Semua gambar dalam kumpulan ini disimpan."
 
 msgid "Keywords"
 msgstr "Kata kunci"
@@ -234,8 +349,14 @@ msgstr "Kata kunci"
 msgid "Kind"
 msgstr "Jenis"
 
+msgid "Landscape"
+msgstr "Landskap"
+
 msgid "Language"
 msgstr "Bahasa"
+
+msgid "Largest file"
+msgstr "Fail terbesar"
 
 msgid "Lens"
 msgstr "Kanta"
@@ -267,8 +388,33 @@ msgstr "Log keluar"
 msgid "Main navigation"
 msgstr "Navigasi utama"
 
+msgid "Map"
+msgstr "Peta"
+
+msgid "Map area"
+msgstr "Kawasan peta"
+
+msgid "Map of photo locations"
+msgstr "Peta lokasi gambar"
+
+msgid ""
+"Map tiles load from the tile server set in the configuration. Photos and their locations stay on "
+"this server."
+msgstr ""
+"Jubin peta dimuatkan dari pelayan jubin dalam konfigurasi. Gambar dan lokasinya kekal di pelayan "
+"ini."
+
+msgid "Minimum resolution"
+msgstr "Resolusi minimum"
+
 msgid "Mode"
 msgstr "Mod"
+
+msgid "Move the photos that are not ticked to the trash? You can restore them from the trash."
+msgstr "Pindahkan gambar yang tidak ditanda ke tong sampah? Anda boleh memulihkannya dari tong sampah."
+
+msgid "Move to trash"
+msgstr "Pindah ke tong sampah"
 
 msgid "Newer photo"
 msgstr "Gambar lebih baharu"
@@ -279,6 +425,9 @@ msgstr "Tiada akaun dengan e-mel itu."
 msgid "No collection"
 msgstr "Tiada koleksi"
 
+msgid "No duplicates to review"
+msgstr "Tiada pendua untuk disemak"
+
 msgid "No failed jobs to retry."
 msgstr "Tiada kerja gagal untuk dicuba semula."
 
@@ -287,6 +436,15 @@ msgstr "Tiada kerja yang gagal."
 
 msgid "No jobs yet"
 msgstr "Belum ada kerja"
+
+msgid "No location"
+msgstr "Tiada lokasi"
+
+msgid "No photos match these filters"
+msgstr "Tiada gambar yang sepadan dengan penapis ini"
+
+msgid "No photos with a location"
+msgstr "Tiada gambar dengan lokasi"
 
 msgid "No photos yet"
 msgstr "Belum ada gambar"
@@ -312,11 +470,17 @@ msgstr "Tiada apa untuk dipaparkan"
 msgid "Older photo"
 msgstr "Gambar lebih lama"
 
+msgid "Open photo"
+msgstr "Buka gambar"
+
 msgid "Open source, MIT licence"
 msgstr "Sumber terbuka, lesen MIT"
 
 msgid "Open user menu"
 msgstr "Buka menu pengguna"
+
+msgid "Orientation"
+msgstr "Orientasi"
 
 msgid "Original"
 msgstr "Asal"
@@ -357,8 +521,22 @@ msgstr "Gambar"
 msgid "Photo information"
 msgstr "Maklumat gambar"
 
+msgid "Photo restored to the library."
+msgstr "Gambar dipulihkan ke pustaka."
+
 msgid "Photos"
 msgstr "Gambar"
+
+msgid "Photos appear on the map when their EXIF has GPS coordinates."
+msgstr "Gambar dipaparkan pada peta apabila EXIF ada koordinat GPS."
+
+msgid "Photos that look the same (perceptual hash). Removed photos go to the trash and can be restored."
+msgstr ""
+"Gambar yang kelihatan sama (cincang persepsi). Gambar yang dibuang masuk ke tong sampah dan boleh"
+" dipulihkan."
+
+msgid "Portrait"
+msgstr "Potret"
 
 msgid "Problems"
 msgstr "Masalah"
@@ -375,11 +553,17 @@ msgstr "Kerja terkini, terbaharu dahulu"
 msgid "Refresh"
 msgstr "Muat semula"
 
+msgid "Remove filter"
+msgstr "Buang penapis"
+
 msgid "Removed"
 msgstr "Dibuang"
 
 msgid "Removed, rebuilds exactly"
 msgstr "Dibuang, boleh dibina semula dengan tepat"
+
+msgid "Restore"
+msgstr "Pulihkan"
 
 msgid "Results"
 msgstr "Hasil"
@@ -432,6 +616,12 @@ msgstr "Persediaan"
 msgid "Set up your archive"
 msgstr "Sediakan arkib anda"
 
+msgid "Show all photos"
+msgstr "Papar semua gambar"
+
+msgid "Show photos in this area"
+msgstr "Papar gambar di kawasan ini"
+
 msgid "Size"
 msgstr "Saiz"
 
@@ -446,6 +636,9 @@ msgstr "Ada yang tidak kena"
 
 msgid "Space saved by compression"
 msgstr "Ruang dijimatkan oleh pemampatan"
+
+msgid "Square"
+msgstr "Segi empat sama"
 
 msgid "Status"
 msgstr "Status"
@@ -483,6 +676,12 @@ msgstr "Halaman yang anda cari tidak wujud atau sudah dipindahkan."
 msgid "Theme"
 msgstr "Tema"
 
+msgid "This group has changed. Reload the page and try again."
+msgstr "Kumpulan ini sudah berubah. Muat semula halaman dan cuba lagi."
+
+msgid "This photo is in the trash. Its files are kept."
+msgstr "Gambar ini dalam tong sampah. Failnya masih disimpan."
+
 msgid "Thumbnail (medium)"
 msgstr "Lakaran kecil (sederhana)"
 
@@ -498,8 +697,20 @@ msgstr "Lakaran kecil, sederhana"
 msgid "Thumbnails, small"
 msgstr "Lakaran kecil, kecil"
 
+msgid "Timeline"
+msgstr "Garis masa"
+
 msgid "Toggle sidebar"
 msgstr "Buka atau tutup bar sisi"
+
+msgid "Trash"
+msgstr "Tong sampah"
+
+msgid "Trash is empty"
+msgstr "Tong sampah kosong"
+
+msgid "Until"
+msgstr "Hingga"
 
 msgid "Up to 2 GB per file"
 msgstr "Sehingga 2 GB setiap fail"
@@ -525,6 +736,9 @@ msgstr "Gunakan sekurang-kurangnya 10 aksara."
 msgid "Version"
 msgstr "Versi"
 
+msgid "View"
+msgstr "Paparan"
+
 msgid "Viewing copies (AVIF)"
 msgstr "Salinan tontonan (AVIF)"
 
@@ -543,6 +757,9 @@ msgstr "Apa yang disimpan arkib pada cakera dan berapa yang dijimatkan oleh pema
 
 msgid "Wrong email or password."
 msgstr "E-mel atau kata laluan salah."
+
+msgid "Year"
+msgstr "Tahun"
 
 msgid "Your archive is ready. Upload your first photos."
 msgstr "Arkib anda sudah sedia. Muat naik gambar pertama anda."

@@ -247,6 +247,23 @@ class Job(TimestampMixin, Base):
     __table_args__ = (Index("ix_jobs_claim", "status", "queue", "run_after", "priority"),)
 
 
+class DuplicateReview(Base):
+    """A curator's decision on a near-duplicate group, so the group is not shown again.
+
+    `group_key` is the SHA-256 of the sorted asset ids: if the group gains or loses a member it
+    gets a new key and comes back for review.
+    """
+
+    __tablename__ = "duplicate_reviews"
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid7)
+    group_key: Mapped[str] = mapped_column(String(64), unique=True)
+    asset_ids: Mapped[list[str]] = mapped_column(JSONType, default=list)
+    decision: Mapped[str] = mapped_column(String(20))  # keep_all / resolved
+    decided_by: Mapped[str] = mapped_column(String(320))
+    decided_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+
+
 class AuditLog(Base):
     __tablename__ = "audit_log"
 

@@ -70,4 +70,4 @@ uv run pixelarchive worker             # in another terminal
 
 ## Licence
 
-[MIT](LICENSE). Bundled third-party files keep their own licences: Inter and Titillium Web (SIL OFL 1.1), Lucide icons (ISC), htmx (0BSD); see `src/pixelarchive/web/static/ctp/README.md`. Default AI models are chosen so the whole stack stays freely usable ([ADR 0005](docs/adr/0005-permissive-model-licences.md)).
+[MIT](LICENSE). Bundled third-party files keep their own licences: Inter and Titillium Web (SIL OFL 1.1), Lucide icons (ISC), htmx (0BSD), Leaflet (BSD-2-Clause), Leaflet.markercluster (MIT); see `src/pixelarchive/web/static/ctp/README.md`. Default AI models are chosen so the whole stack stays freely usable ([ADR 0005](docs/adr/0005-permissive-model-licences.md)).

@@ -10,3 +10,5 @@ and `../js/archive.js`.
 | `css/tokens.css`, `css/app.css`, `js/app.js` | `assets/css/`, `assets/js/` | CTP-Theme (same author as PixelArchive). **Needs an explicit open-source licence upstream before a public release.** |
 | `css/fonts.css`, `fonts/*.woff2` | `assets/css/fonts.css`, `assets/fonts/` | Inter and Titillium Web: SIL Open Font License 1.1 (`fonts/LICENSE-*.txt`) |
 | Icons in `pixelarchive/web/icons.py` | `includes/icons.php` (Lucide) | ISC (`LICENSE-Lucide.txt`) |
+
+Other vendored files (`../vendor/`): htmx 2.0.4 (0BSD), Leaflet 1.9.4 (BSD-2-Clause), Leaflet.markercluster 1.5.3 (MIT). Licence texts sit next to each file.

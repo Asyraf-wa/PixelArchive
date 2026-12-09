@@ -1,12 +1,18 @@
 """Near-duplicate groups from perceptual hashes (exact duplicates are refused at ingest)."""
 
+import hashlib
 import uuid
+from collections.abc import Iterable
+from dataclasses import dataclass
 
 import numpy as np
 from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
-from pixelarchive.db.models import Asset, AssetStatus
+from pixelarchive.db.models import Asset, AssetStatus, DuplicateReview
+from pixelarchive.i18n import N_
+from pixelarchive.services import audit
+from pixelarchive.services.assets import trash_assets
 
 DEFAULT_MAX_DISTANCE = 10
 
@@ -46,3 +52,116 @@ def near_duplicate_groups(
     for i, asset_id in enumerate(ids):
         groups.setdefault(find(i), []).append(asset_id)
     return sorted((g for g in groups.values() if len(g) > 1), key=len, reverse=True)
+
+
+# ---------- review: best pick, keep / trash decisions ----------
+
+REASON_RESOLUTION = N_("Highest resolution")
+REASON_SIZE = N_("Largest file")
+REASON_EARLIEST = N_("Earliest date")
+REASON_METADATA = N_("Has camera details")
+
+
+@dataclass
+class Group:
+    key: str
+    assets: list[Asset]  # best first
+    best_reasons: list[str]  # msgids, translated in the template
+
+    @property
+    def ids(self) -> list[uuid.UUID]:
+        return [a.id for a in self.assets]
+
+
+def group_key(ids: Iterable[uuid.UUID]) -> str:
+    return hashlib.sha256(",".join(sorted(str(i) for i in ids)).encode()).hexdigest()
+
+
+def _pixels(a: Asset) -> int:
+    return (a.width or 0) * (a.height or 0)
+
+
+def _has_camera(a: Asset) -> bool:
+    return bool(a.meta and (a.meta.camera_model or a.meta.camera_make))
+
+
+def rank(assets: list[Asset]) -> tuple[list[Asset], list[str]]:
+    """Best first: resolution, then camera details, then file size, then earliest date."""
+
+    def score(a: Asset) -> tuple[int, int, int, float]:
+        taken = a.taken_at or a.created_at
+        return (_pixels(a), int(_has_camera(a)), a.bytes_original, -taken.timestamp())
+
+    ordered = sorted(assets, key=score, reverse=True)
+    best, rest = ordered[0], ordered[1:]
+    reasons = []
+    if all(_pixels(best) > _pixels(o) for o in rest):
+        reasons.append(REASON_RESOLUTION)
+    if _has_camera(best) and not any(_has_camera(o) for o in rest):
+        reasons.append(REASON_METADATA)
+    if all(best.bytes_original > o.bytes_original for o in rest):
+        reasons.append(REASON_SIZE)
+    if all((best.taken_at or best.created_at) < (o.taken_at or o.created_at) for o in rest):
+        reasons.append(REASON_EARLIEST)
+    return ordered, reasons
+
+
+def review_groups(session: Session, *, max_distance: int = DEFAULT_MAX_DISTANCE) -> list[Group]:
+    """Near-duplicate groups nobody has decided on yet, best photo first in each."""
+    reviewed = set(session.scalars(select(DuplicateReview.group_key)))
+    out = []
+    for ids in near_duplicate_groups(session, max_distance=max_distance):
+        key = group_key(ids)
+        if key in reviewed:
+            continue
+        assets = list(
+            session.scalars(
+                select(Asset)
+                .where(Asset.id.in_(ids))
+                .options(selectinload(Asset.files), selectinload(Asset.meta))
+            )
+        )
+        ordered, reasons = rank(assets)
+        out.append(Group(key, ordered, reasons))
+    return out
+
+
+def decide(
+    session: Session,
+    ids: list[uuid.UUID],
+    *,
+    keep: list[uuid.UUID],
+    actor: str,
+    max_distance: int = DEFAULT_MAX_DISTANCE,
+) -> int:
+    """Record a decision on the current group `ids`: photos not in `keep` go to the trash.
+
+    Refuses when `ids` is no longer a current group (someone else decided, or new photos joined),
+    or when nothing would be kept. Returns how many photos were trashed.
+    """
+    current = {group_key(g): g for g in near_duplicate_groups(session, max_distance=max_distance)}
+    key = group_key(ids)
+    if key not in current:
+        raise ValueError(N_("This group has changed. Reload the page and try again."))
+    keep_set = set(keep) & set(ids)
+    if not keep_set:
+        raise ValueError(N_("Keep at least one photo."))
+    to_trash = [i for i in ids if i not in keep_set]
+    trashed = trash_assets(session, to_trash, actor=actor, reason="duplicate")
+    session.add(
+        DuplicateReview(
+            group_key=key,
+            asset_ids=[str(i) for i in sorted(ids, key=str)],
+            decision="keep_all" if not to_trash else "resolved",
+            decided_by=actor,
+        )
+    )
+    audit.record(
+        session,
+        actor=actor,
+        action="duplicates.decide",
+        entity="duplicate_group",
+        entity_id=key,
+        after={"kept": [str(i) for i in keep_set], "trashed": [str(i) for i in to_trash]},
+    )
+    return trashed

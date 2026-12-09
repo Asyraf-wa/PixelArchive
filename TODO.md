@@ -25,7 +25,7 @@ Legend: **P0** must have for the phase · **P1** should · **P2** nice to have
 
 ## Phase 1: Core archive (no AI), MVP
 
-Split in two: **1a** media pipeline + CLI (merged), **1b** web UI. 1b lands in two parts: shell, auth, grid, viewer, upload, storage, jobs first (`feat/phase1b-web-ui`); filters, timeline, map and duplicates next.
+Split in two: **1a** media pipeline + CLI (merged), **1b** web UI. 1b landed in two parts: shell, auth, grid, viewer, upload, storage, jobs (merged), then filters, timeline, map and duplicates (`feat/phase1b-browse`).
 
 **Ingest & storage**
 - [ ] P0 Embedded worker in `pixelarchive serve` for lite mode (single process on SQLite)
@@ -68,10 +68,15 @@ Split in two: **1a** media pipeline + CLI (merged), **1b** web UI. 1b lands in t
 - [ ] P0 Grid selection (Space, Shift+click range) + bulk bar; windowing past 2,000 tiles
 - [x] P0 Viewer with info panel (EXIF, files, sizes, downloads, history; ←/→, I, Esc)
 - [ ] P1 Viewer zoom (wheel, pinch, +/−) and full-screen mode on `--viewer-bg`
-- [ ] P0 Metadata filters (date, camera, orientation, resolution, type, album)
-- [ ] P0 Timeline view with scrubber
-- [ ] P0 Map view (Leaflet, clusters, area filter)
-- [ ] P0 Duplicates page: exact + pHash groups, compare, keep best
+- [x] P0 Metadata filters (year, month, date range, camera, orientation, resolution, type, collection, location, map area) with chips; shared by grid, viewer, timeline and map
+- [ ] P1 Album filter (after albums get commands and a page)
+- [x] P0 Timeline view (months with sample strips, year jump list)
+- [ ] P2 Group months in the display time zone (now UTC, same as the grid headers)
+- [x] P0 Map view (Leaflet + markercluster vendored, tile URL in `map.tile_url`, "Show photos in this area" filter)
+- [ ] P2 Draw a rectangle to filter (now: the visible map area)
+- [x] P0 Duplicates page: pHash groups, best pick with reasons, keep ticked / keep all (decisions in `duplicate_reviews`), removed photos go to the asset trash and can be restored
+- [ ] P1 Side-by-side compare with synced zoom and 1–4 keys
+- [ ] P1 Purge for trashed assets (after N days, through the same verify → purge flow as originals)
 - [x] P0 Storage dashboard + sidebar meter
 - [ ] P2 Compression chart per collection (Chart.js from `static/vendor/`)
 - [x] P0 Jobs page (status counts, failures, retry dead jobs, 5 s htmx polling)

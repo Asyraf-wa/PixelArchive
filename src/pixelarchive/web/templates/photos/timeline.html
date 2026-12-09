@@ -1,0 +1,50 @@
+{% extends "layout.html" %}
+{% from "_macros.html" import page_header, empty_state %}
+{% from "photos/_filters.html" import chips, views %}
+{% block title %}{{ _("Timeline") }}{% endblock %}
+{% block content_class %} content-wide{% endblock %}
+{% set crumbs = [(_("Library"), "/photos"), (_("Timeline"), None)] %}
+{% block content %}
+{{ page_header(_("Timeline"), ngettext("%(num)s photo by month", "%(num)s photos by month", total)) }}
+<div class="row between pa-toolbar">
+    {{ views(f, "timeline") }}
+    {{ chips(f, "/timeline") }}
+</div>
+
+{% if not years %}
+    {% call empty_state("calendar", _("No photos match these filters") if f.active else _("No photos yet")) %}
+        {% if f.active %}<a class="btn btn-outline" href="/timeline">{{ _("Clear filters") }}</a>{% endif %}
+    {% endcall %}
+{% else %}
+<div class="pa-timeline">
+    <div class="pa-timeline-body">
+        {% for year, months in years %}
+        <section class="pa-year" id="y-{{ year }}" aria-labelledby="yh-{{ year }}">
+            <h2 class="pa-year-title" id="yh-{{ year }}">{{ year }} <span class="small muted">{{ ngettext("%(num)s photo", "%(num)s photos", months|sum(attribute="count")) }}</span></h2>
+            {% for m in months %}
+            <article class="pa-month-row card">
+                <a class="pa-month-head" href="/photos{{ f.without('year').qs(month=m.key) }}">
+                    <span class="strong">{{ m.key|month_label }}</span>
+                    <span class="small muted">{{ ngettext("%(num)s photo", "%(num)s photos", m.count) }} {{ icon("chevron-right", "icon icon-inline") }}</span>
+                </a>
+                {% if m.samples %}
+                <div class="pa-month-strip">
+                    {% for aid in m.samples %}
+                    <a href="/photos/{{ aid }}{{ f.without('year').qs(month=m.key) }}" tabindex="-1" aria-hidden="true"><img src="/media/{{ aid }}/thumb_s" alt="" loading="lazy" decoding="async"></a>
+                    {% endfor %}
+                    {% if m.count > m.samples|length %}<span class="pa-month-more" aria-hidden="true">+{{ m.count - m.samples|length }}</span>{% endif %}
+                </div>
+                {% endif %}
+            </article>
+            {% endfor %}
+        </section>
+        {% endfor %}
+    </div>
+    <nav class="pa-scrubber" aria-label="{{ _('Jump to year') }}">
+        <ol>
+            {% for year, months in years %}<li><a href="#y-{{ year }}">{{ year }}</a></li>{% endfor %}
+        </ol>
+    </nav>
+</div>
+{% endif %}
+{% endblock %}
