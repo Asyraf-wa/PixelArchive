@@ -91,19 +91,21 @@ Split in two: **1a** media pipeline + CLI (merged), **1b** web UI. 1b landed in 
 
 ## Phase 2: AI search
 
-- [ ] P0 `Analyzer` protocol, registry (entry points), fake providers for tests
-- [ ] P0 GPU worker: batching, model kept loaded, device selection
-- [ ] P0 Embedding module (SigLIP 2 multilingual) + pgvector / sqlite-vec index
+- [x] P0 `Analyzer` protocol, registry (entry points), fake providers for tests
+- [x] P0 Model worker: batching (`analysis.batch_size`), model kept loaded, device auto/cpu/cuda; `gpu` queue served by any worker, in-process in lite mode
+- [x] P0 Embedding module (SigLIP 2 multilingual) + pgvector HNSW per model / numpy on SQLite (ADR 0007); `pixelarchive analyze`
 - [ ] P0 Caption module (local VLM provider), short + detailed, EN + BM
 - [ ] P1 Caption provider: Claude API / OpenAI-compatible endpoint (opt-in, shown as "sends data out")
 - [ ] P0 Object detection (RT-DETR / D-FINE) with boxes + confidence
 - [ ] P1 Open-vocabulary detection (OWLv2 / Grounding DINO)
 - [ ] P1 Quality module (blur, exposure, aesthetic) → feeds keep-best score
-- [ ] P0 `search_doc` builder (captions, tags, OCR, filename, place, people)
-- [ ] P0 Hybrid search: vector + full-text + RRF + filters + confidence floor
-- [ ] P0 Match reasons in results ("why this result")
-- [ ] P0 Search by image / "more like this"
-- [ ] P0 Embedding-based near-duplicate confirmation + similar images
+- [x] P0 `search_doc` builder: file name, title, description, keywords, camera, place, collection, albums, month names (en + ms). Captions, tags, OCR, people join when those modules land
+- [x] P0 Hybrid search: vector + full-text + RRF + filters + confidence floor (`/search`, `pixelarchive search`)
+- [x] P0 Match reasons in results ("why this result")
+- [x] P0 Search by image (upload, not stored) / "more like this"
+- [x] P0 Embedding-based near-duplicate confirmation (cosine ≥ 0.95) + similar images
+- [ ] P1 Calibrate `text_score_floor` for SigLIP 2 on a real collection (now 0.06)
+- [ ] P2 Prune old analyses (retention setting)
 - [ ] P0 Viewer overlays (objects), provenance chips, inline caption/tag edit (source = human, locked)
 - [ ] P1 Saved searches + smart albums
 - [ ] P0 Benchmark Malay captions and Malay queries; decide on query translation (PRD open question 3)

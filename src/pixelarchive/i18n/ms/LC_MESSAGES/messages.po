@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PixelArchive VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-09 07:43+0000\n"
+"POT-Creation-Date: 2026-12-09 10:32+0000\n"
 "PO-Revision-Date: 2026-12-09 06:04+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ms\n"
@@ -102,6 +102,11 @@ msgstr[0] "%(num)s gambar dengan lokasi"
 msgid "%(num)s photo, newest first"
 msgid_plural "%(num)s photos, newest first"
 msgstr[0] "%(num)s gambar, terbaharu dahulu"
+
+#, python-format
+msgid "%(num)s result"
+msgid_plural "%(num)s results"
+msgstr[0] "%(num)s hasil"
 
 #, python-format
 msgid "%(num)s selected"
@@ -237,6 +242,9 @@ msgstr "Ubah atau kosongkan penapis."
 msgid "Change password"
 msgstr "Tukar kata laluan"
 
+msgid "Checked visually"
+msgstr "Disemak secara visual"
+
 msgid "Checksum failed"
 msgstr "Checksum gagal"
 
@@ -309,6 +317,9 @@ msgstr "Kata laluan semasa"
 msgid "Dark"
 msgstr "Gelap"
 
+msgid "Date"
+msgstr "Tarikh"
+
 msgid "Date source"
 msgstr "Sumber tarikh"
 
@@ -331,6 +342,9 @@ msgstr "Padam album"
 #, python-format
 msgid "Delete the album %(name)s? Its photos stay in the library."
 msgstr "Padam album %(name)s? Gambarnya kekal dalam pustaka."
+
+msgid "Describe what is in the photo, in English or Malay, or type a file name, place or album."
+msgstr "Huraikan isi gambar dalam bahasa Melayu atau Inggeris, atau taip nama fail, tempat atau album."
 
 msgid "Description"
 msgstr "Penerangan"
@@ -387,6 +401,12 @@ msgstr "Tapis kerja"
 
 msgid "Filters"
 msgstr "Penapis"
+
+msgid "Find photos by what is in them"
+msgstr "Cari gambar mengikut isinya"
+
+msgid "Find similar photos"
+msgstr "Cari gambar serupa"
 
 msgid "First password"
 msgstr "Kata laluan pertama"
@@ -521,6 +541,14 @@ msgstr "Log masuk ke arkib anda."
 msgid "Log out"
 msgstr "Log keluar"
 
+#, python-format
+msgid "Looks %(pct)s%% similar"
+msgstr "%(pct)s%% serupa"
+
+#, python-format
+msgid "Looks like “%(q)s”"
+msgstr "Kelihatan seperti “%(q)s”"
+
 msgid "Main navigation"
 msgstr "Navigasi utama"
 
@@ -540,11 +568,23 @@ msgstr ""
 "Jubin peta dimuatkan dari pelayan jubin dalam konfigurasi. Gambar dan lokasinya kekal di pelayan "
 "ini."
 
+msgid "Matched by hash only"
+msgstr "Dipadankan melalui hash sahaja"
+
+msgid "Matching words only. Install the AI module to also search by what is in the photos."
+msgstr "Padanan perkataan sahaja. Pasang modul AI untuk turut mencari mengikut isi gambar."
+
 msgid "Minimum resolution"
 msgstr "Resolusi minimum"
 
 msgid "Mode"
 msgstr "Mod"
+
+msgid "More like this"
+msgstr "Lagi seperti ini"
+
+msgid "More results"
+msgstr "Lebih banyak hasil"
 
 msgid "Move the photos that are not ticked to the trash? You can restore them from the trash."
 msgstr "Pindahkan gambar yang tidak ditanda ke tong sampah? Anda boleh memulihkannya dari tong sampah."
@@ -596,6 +636,9 @@ msgstr "Belum ada kerja"
 
 msgid "No location"
 msgstr "Tiada lokasi"
+
+msgid "No photos found"
+msgstr "Tiada gambar dijumpai"
 
 msgid "No photos match these filters"
 msgstr "Tiada gambar yang sepadan dengan penapis ini"
@@ -702,6 +745,12 @@ msgstr ""
 "Gambar yang kelihatan sama (cincang persepsi). Gambar yang dibuang masuk ke tong sampah dan boleh"
 " dipulihkan."
 
+msgid "Picture"
+msgstr "Gambar"
+
+msgid "Place"
+msgstr "Tempat"
+
 msgid "Portrait"
 msgstr "Potret"
 
@@ -790,6 +839,15 @@ msgstr "Cari halaman dan tindakan"
 msgid "Search pages and actions…"
 msgstr "Cari halaman dan tindakan…"
 
+msgid "Search photos"
+msgstr "Cari gambar"
+
+msgid "Search with a picture"
+msgstr "Cari menggunakan gambar"
+
+msgid "Searching with a picture needs the AI module (the ai extra)."
+msgstr "Carian menggunakan gambar memerlukan modul AI (extra ai)."
+
 msgid "See jobs"
 msgstr "Lihat kerja"
 
@@ -817,6 +875,9 @@ msgstr "Papar semua gambar"
 
 msgid "Show photos in this area"
 msgstr "Papar gambar di kawasan ini"
+
+msgid "Similar photos appear once the AI worker has processed it."
+msgstr "Gambar serupa akan muncul selepas worker AI memprosesnya."
 
 msgid "Size"
 msgstr "Saiz"
@@ -866,6 +927,12 @@ msgstr "Ambil gambar"
 msgid "That email is already registered."
 msgstr "E-mel itu sudah didaftarkan."
 
+msgid "That file is not a picture this archive can read."
+msgstr "Fail itu bukan gambar yang boleh dibaca oleh arkib ini."
+
+msgid "That picture is too large to search with (30 MB at most)."
+msgstr "Gambar itu terlalu besar untuk carian (maksimum 30 MB)."
+
 msgid "The archive needs at least one active admin."
 msgstr "Arkib memerlukan sekurang-kurangnya seorang pentadbir aktif."
 
@@ -878,11 +945,17 @@ msgstr "Kata laluan baharu tidak sepadan."
 msgid "The page you are looking for does not exist or has been moved."
 msgstr "Halaman yang anda cari tidak wujud atau sudah dipindahkan."
 
+msgid "The picture is only used for this search and is not saved."
+msgstr "Gambar hanya digunakan untuk carian ini dan tidak disimpan."
+
 msgid "Theme"
 msgstr "Tema"
 
 msgid "This group has changed. Reload the page and try again."
 msgstr "Kumpulan ini sudah berubah. Muat semula halaman dan cuba lagi."
+
+msgid "This photo has not been analysed yet"
+msgstr "Gambar ini belum dianalisis"
 
 msgid "This photo is in the trash. Its files are kept."
 msgstr "Gambar ini dalam tong sampah. Failnya masih disimpan."
@@ -905,6 +978,9 @@ msgstr "Lakaran kecil, kecil"
 msgid "Timeline"
 msgstr "Garis masa"
 
+msgid "Title"
+msgstr "Tajuk"
+
 msgid "Toggle sidebar"
 msgstr "Buka atau tutup bar sisi"
 
@@ -913,6 +989,9 @@ msgstr "Tong sampah"
 
 msgid "Trash is empty"
 msgstr "Tong sampah kosong"
+
+msgid "Try other words, fewer filters, or a description of what is in the photo."
+msgstr "Cuba perkataan lain, kurangkan penapis, atau huraikan isi gambar."
 
 msgid "Until"
 msgstr "Hingga"
@@ -973,6 +1052,16 @@ msgstr "Selamat kembali, %(name)s!"
 msgid "What the archive keeps on disk and what compression saved."
 msgstr "Apa yang disimpan arkib pada cakera dan berapa yang dijimatkan oleh pemampatan."
 
+msgid "Why this result"
+msgstr "Sebab hasil ini"
+
+msgid ""
+"Words in file names, places, albums and camera details always work. Visual search needs the AI "
+"module and finds photos by meaning."
+msgstr ""
+"Perkataan dalam nama fail, tempat, album dan butiran kamera sentiasa boleh dicari. Carian visual "
+"memerlukan modul AI dan mencari gambar mengikut maksud."
+
 msgid "Wrong email or password."
 msgstr "E-mel atau kata laluan salah."
 
@@ -1008,6 +1097,9 @@ msgstr "Zum masuk"
 
 msgid "Zoom out"
 msgstr "Zum keluar"
+
+msgid "e.g. sunset at the beach, kenduri, Kuala Lumpur"
+msgstr "cth. matahari terbenam di pantai, kenduri, Kuala Lumpur"
 
 msgid "optional"
 msgstr "pilihan"

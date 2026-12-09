@@ -77,7 +77,10 @@ def test_ingest_process_compress(
     assert r.status == "new"
     assert r.asset_id is not None
 
-    assert worker.run_until_idle() == 2  # process + compress
+    assert worker.run_until_idle() == 3  # process, compress, search refresh (cpu + io queues)
+    with session_scope(session_factory) as s:
+        queued = s.scalars(select(Job.kind).where(Job.queue == "gpu")).all()
+    assert queued == ["analysis.run"]  # waits for a worker on the model queue
     a = _asset(session_factory, r.asset_id)
     assert a.status == AssetStatus.READY
     assert a.taken_at == datetime(2024, 3, 12, 6, 5, 33, tzinfo=UTC)

@@ -17,6 +17,8 @@
         {% for aid in g.ids %}<input type="hidden" name="ids" value="{{ aid }}">{% endfor %}
         <div class="card-header">
             <h2 class="card-title" id="dup-{{ loop.index }}">{{ ngettext("%(num)s similar photo", "%(num)s similar photos", g.assets|length) }}</h2>
+            {% if g.confirmed %}<span class="badge badge-success">{{ icon("shield-check") }} {{ _("Checked visually") }}</span>
+            {% else %}<span class="badge badge-secondary">{{ icon("info") }} {{ _("Matched by hash only") }}</span>{% endif %}
         </div>
         <div class="pa-dup-items">
             {% for a in g.assets %}

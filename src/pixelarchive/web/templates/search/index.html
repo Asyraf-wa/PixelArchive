@@ -1,0 +1,85 @@
+{% extends "layout.html" %}
+{% from "_macros.html" import page_header, empty_state %}
+{% from "photos/_filters.html" import chips %}
+{% macro reason(r) -%}
+{%- if r.kind == "visual" %}{{ icon("sparkles") }} {{ _("Looks like “%(q)s”", q=r.detail) }}
+{%- elif r.kind == "similar" %}{{ icon("layers") }} {{ _("Looks %(pct)s%% similar", pct=(r.score * 100)|round|int) }}
+{%- else %}{{ icon("file-text") }} {{ field_label(r.kind) }}: <span class="pa-reason-detail">{{ r.detail }}</span>{% endif -%}
+{%- endmacro %}
+{% macro field_label(kind) -%}
+{%- if kind == "filename" %}{{ _("File name") }}{% elif kind == "title" %}{{ _("Title") }}{% elif kind == "description" %}{{ _("Description") }}
+{%- elif kind == "keywords" %}{{ _("Keywords") }}{% elif kind == "camera" %}{{ _("Camera") }}{% elif kind == "place" %}{{ _("Place") }}
+{%- elif kind == "collection" %}{{ _("Collection") }}{% elif kind == "albums" %}{{ _("Albums") }}{% elif kind == "date" %}{{ _("Date") }}
+{%- elif kind == "artist" %}{{ _("Artist") }}{% else %}{{ kind }}{% endif -%}
+{%- endmacro %}
+{% block title %}{{ _("Search") }}{% if q %}: {{ q }}{% endif %}{% endblock %}
+{% block content_class %} content-wide{% endblock %}
+{% set crumbs = [(_("Library"), "/photos"), (_("Search"), None)] %}
+{% block content %}
+{{ page_header(_("Search"), _("Describe what is in the photo, in English or Malay, or type a file name, place or album.")) }}
+
+<form class="pa-search" method="get" action="/search" role="search">
+    <label class="sr-only" for="search-q">{{ _("Search photos") }}</label>
+    <div class="input-group pa-search-input">
+        {{ icon("search") }}
+        <input class="input" id="search-q" name="q" type="search" value="{{ q }}" maxlength="300"
+               placeholder="{{ _('e.g. sunset at the beach, kenduri, Kuala Lumpur') }}" {% if not like and not by_image %}autofocus{% endif %}>
+    </div>
+    {% for k, v in f.to_query().items() %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
+    <button class="btn btn-primary" type="submit">{{ _("Search") }}</button>
+</form>
+
+<details class="pa-image-search" {% if by_image %}open{% endif %}>
+    <summary class="btn btn-link small">{{ icon("image") }} {{ _("Search with a picture") }}</summary>
+    <form class="row" method="post" action="/search/image" enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+        <label class="sr-only" for="search-image">{{ _("Picture") }}</label>
+        <input class="input" id="search-image" name="image" type="file" accept="image/*" required>
+        <button class="btn btn-outline" type="submit">{{ _("Find similar photos") }}</button>
+        <span class="hint">{{ _("The picture is only used for this search and is not saved.") }}</span>
+    </form>
+</details>
+
+{% if f.active %}<div class="pa-toolbar">{{ chips(f, "/search", extra={"q": q, "like": (like.id|string) if like else ""}) }}</div>{% endif %}
+
+{% if error %}
+    <div class="alert alert-warning" role="alert">{{ icon("alert-triangle") }}<div>{{ error }}</div></div>
+{% elif like %}
+    <div class="pa-like row">
+        {% if like.file("thumb_s") %}<img src="/media/{{ like.id }}/thumb_s" alt="" width="64" height="64">{% endif %}
+        <div><div class="strong">{{ _("More like this") }}</div><a class="small" href="/photos/{{ like.id }}">{{ like.original_filename }}</a></div>
+    </div>
+    {% if not_ready %}
+        {% call empty_state("loader", _("This photo has not been analysed yet"), _("Similar photos appear once the AI worker has processed it.")) %}{% endcall %}
+    {% endif %}
+{% endif %}
+
+{% if res is not none %}
+    {% if not res.visual and q %}
+    <p class="small muted" role="note">{{ icon("info") }} {{ _("Matching words only. Install the AI module to also search by what is in the photos.") }}</p>
+    {% endif %}
+    {% if not res.hits %}
+        {% call empty_state("search", _("No photos found"), _("Try other words, fewer filters, or a description of what is in the photo.")) %}{% endcall %}
+    {% else %}
+    <p class="small muted" aria-live="polite">{{ ngettext("%(num)s result", "%(num)s results", res.total) }}</p>
+    <ul class="pa-results" role="list">
+        {% for h in res.hits %}
+        {% set a = h.asset %}
+        <li class="pa-result">
+            <a class="pa-result-thumb" href="/photos/{{ a.id }}">
+                {% if a.file("thumb_m") %}<img src="/media/{{ a.id }}/thumb_m" alt="{{ a.original_filename }}" loading="lazy">{% else %}{{ icon("image") }}<span class="sr-only">{{ a.original_filename }}</span>{% endif %}
+            </a>
+            <ul class="pa-reasons" aria-label="{{ _('Why this result') }}">
+                {% for r in h.reasons[:3] %}<li>{{ reason(r) }}</li>{% endfor %}
+            </ul>
+        </li>
+        {% endfor %}
+    </ul>
+    {% if next_url %}
+    <div class="pa-more"><a class="btn btn-outline" href="{{ next_url }}">{{ _("More results") }}</a></div>
+    {% endif %}
+    {% endif %}
+{% elif not like and not error %}
+    {% call empty_state("sparkles", _("Find photos by what is in them"), _("Words in file names, places, albums and camera details always work. Visual search needs the AI module and finds photos by meaning.")) %}{% endcall %}
+{% endif %}
+{% endblock %}

@@ -88,6 +88,12 @@
             </dd>
         </dl>
 
+        {% if asset.status == "ready" %}
+        <div class="card-body pa-info-section">
+            <a class="btn btn-outline btn-sm" href="/search?like={{ asset.id }}">{{ icon("layers") }} {{ _("More like this") }}</a>
+        </div>
+        {% endif %}
+
         {% if in_albums or (albums and asset.status == "ready") %}
         <div class="card-body pa-info-section">
             <h2 class="pa-info-title">{{ _("Albums") }}</h2>

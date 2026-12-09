@@ -84,6 +84,29 @@ class MapSettings(BaseModel):
     max_zoom: int = Field(19, ge=1, le=22)
 
 
+class AnalysisSettings(BaseModel):
+    enabled: bool = Field(
+        True, description="Analyse new photos after processing (needs the `ai` extra)"
+    )
+    embed_provider: str = Field("siglip2", description="Embedding analyzer: siglip2 or fake")
+    embed_model: str = Field(
+        "google/siglip2-base-patch16-224", description="Hugging Face model id for siglip2"
+    )
+    device: Literal["auto", "cpu", "cuda"] = "auto"
+    batch_size: int = Field(16, ge=1, le=256)
+    queue: str = Field("gpu", description="Job queue for model work; any worker may serve it")
+    model_dir: Path | None = Field(None, description="Weights cache; default <library>/models")
+
+
+class SearchSettings(BaseModel):
+    min_text_score: float | None = Field(
+        None, description="Minimum text-to-image similarity; empty uses the model's default"
+    )
+    similar_min_score: float = Field(
+        0.75, ge=-1, le=1, description="Minimum image-to-image similarity for 'more like this'"
+    )
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_prefix="PIXELARCHIVE_",
@@ -109,6 +132,8 @@ class Settings(BaseSettings):
     compression: CompressionSettings = CompressionSettings()
     fixity: FixitySettings = FixitySettings()
     map: MapSettings = MapSettings()
+    analysis: AnalysisSettings = AnalysisSettings()
+    search: SearchSettings = SearchSettings()
 
     @classmethod
     def settings_customise_sources(
@@ -141,6 +166,10 @@ class Settings(BaseSettings):
     def work_dir(self) -> Path:
         """Scratch space for encoders; on the same disk as the library so moves are cheap."""
         return (self.library_path / "tmp").resolve()
+
+    @property
+    def resolved_model_dir(self) -> Path:
+        return self.analysis.model_dir or self.library_path / "models"
 
     @property
     def embedded_worker(self) -> bool:

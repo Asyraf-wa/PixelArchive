@@ -35,6 +35,9 @@ docker compose exec app pixelarchive ingest /data/import --process   # files mus
 docker compose exec app pixelarchive status
 docker compose exec app pixelarchive geocode          # place names for photos with GPS
 docker compose exec app pixelarchive albums list
+docker compose exec app pixelarchive analyze --now   # embeddings for photos missing them
+docker compose exec app pixelarchive search "pantai waktu senja"
+docker compose exec app pixelarchive search-index    # rebuild full-text docs
 docker compose exec app pixelarchive users create you@example.org --role admin   # or use /setup in the browser
 docker compose run --rm -u "$(id -u)" -v "$PWD":/app app \
   alembic revision --autogenerate -m "..."  # new migration, written to your checkout
@@ -49,6 +52,7 @@ uv run pixelarchive serve --reload   # web + API on http://localhost:8070
 uv run pixelarchive worker --queue cpu,gpu,io
 uv run pytest                 # all tests
 uv run pytest -m "not gpu and not slow"   # fast tests, run before every commit
+PIXELARCHIVE_TEST_MODELS=1 uv run pytest -m slow   # real models (downloads weights once)
 uv run ruff check --fix && uv run ruff format
 uv run mypy src
 uv run alembic revision --autogenerate -m "..."   # after model changes; check sa.Text() imports

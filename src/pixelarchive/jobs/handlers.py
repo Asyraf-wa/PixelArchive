@@ -6,6 +6,8 @@ HANDLER_MODULES = (
     "pixelarchive.jobs.queue",
     "pixelarchive.services.pipeline",
     "pixelarchive.services.maintenance",
+    "pixelarchive.services.analysis",
+    "pixelarchive.services.search.docs",
 )
 
 

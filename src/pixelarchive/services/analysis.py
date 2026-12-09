@@ -1,0 +1,251 @@
+"""Run analyzers on assets and store the results append-only (ADR 0006, AGENTS.md rules 3, 6).
+
+One `analysis.run` job handles a batch of assets for one module. The analyzer is loaded once
+per worker and kept (`ctx.resources`). Each asset gets a new `analyses` row; it becomes
+`is_current` only after its results are stored, and older rows stay until pruned.
+"""
+
+import uuid
+from collections.abc import Iterable, Sequence
+from dataclasses import dataclass
+from typing import Any, cast
+
+import structlog
+from sqlalchemy import select, update
+from sqlalchemy.orm import Session
+
+from pixelarchive.analysis import registry
+from pixelarchive.analysis.base import Analyzer, AnalyzerUnavailable, ImageInput
+from pixelarchive.config import Settings
+from pixelarchive.db.engine import session_scope
+from pixelarchive.db.models import (
+    Analysis,
+    AnalysisStatus,
+    Asset,
+    AssetStatus,
+    Embedding,
+    FileRole,
+)
+from pixelarchive.jobs import JobContext, PermanentError, enqueue, handler
+from pixelarchive.media.pixels import rgb_pixels
+from pixelarchive.services import audit, resources
+from pixelarchive.services.search import vectors
+from pixelarchive.timeutil import utcnow
+
+log = structlog.get_logger()
+MODULES = ("embed",)
+# Renditions to analyse, best first: 1024 px is plenty for 224-512 px models.
+SOURCE_ROLES = (FileRole.THUMB_M, FileRole.ACCESS)
+
+
+def provider_name(settings: Settings, module: str) -> str:
+    if module == "embed":
+        return f"embed.{settings.analysis.embed_provider}"
+    raise KeyError(f"unknown analysis module {module!r}")
+
+
+def make_analyzer(settings: Settings, module: str) -> Analyzer:
+    """A new analyzer for `module` from settings (not loaded). Raises AnalyzerUnavailable."""
+    return registry.create(
+        provider_name(settings, module),
+        model=settings.analysis.embed_model,
+        cache_dir=settings.resolved_model_dir,
+    )
+
+
+def embed_model(settings: Settings) -> str | None:
+    """Model id of the configured embedder, or None when the provider is not installed."""
+    try:
+        return make_analyzer(settings, "embed").model
+    except AnalyzerUnavailable:
+        return None
+
+
+def analyzer(ctx: JobContext, module: str) -> Analyzer:
+    """The worker's loaded analyzer for `module`, kept for later jobs."""
+
+    def make() -> Analyzer:
+        a = make_analyzer(ctx.settings, module)
+        a.load(ctx.settings.analysis.device)
+        return a
+
+    return cast(Analyzer, ctx.resource(f"analyzer:{module}", make))
+
+
+def _current(s: Session, asset_id: uuid.UUID, module: str) -> Analysis | None:
+    return s.scalar(
+        select(Analysis).where(
+            Analysis.asset_id == asset_id, Analysis.module == module, Analysis.is_current
+        )
+    )
+
+
+def is_done(s: Session, asset_id: uuid.UUID, a: Analyzer) -> bool:
+    cur = _current(s, asset_id, a.module)
+    return bool(
+        cur
+        and cur.provider == a.provider
+        and cur.model == a.model
+        and cur.model_version == a.model_version
+    )
+
+
+@dataclass
+class BatchReport:
+    done: int = 0
+    skipped: int = 0
+    failed: int = 0
+
+
+def run_batch(
+    ctx: JobContext, asset_ids: Sequence[uuid.UUID], module: str, *, force: bool = False
+) -> BatchReport:
+    a = analyzer(ctx, module)
+    store = resources.storage(ctx)
+    report = BatchReport()
+
+    # 1. Pick the assets that still need this analyzer and start a run for each.
+    inputs: list[ImageInput] = []
+    runs: dict[uuid.UUID, uuid.UUID] = {}
+    with session_scope(ctx.session_factory) as s:
+        for aid in asset_ids:
+            asset = s.get(Asset, aid)
+            if asset is None or asset.status != AssetStatus.READY:
+                report.skipped += 1
+                continue
+            if not force and is_done(s, aid, a):
+                report.skipped += 1
+                continue
+            source = next((f for r in SOURCE_ROLES if (f := asset.file(r))), None)
+            if source is None:
+                report.skipped += 1
+                continue
+            with store.open(source.storage_key) as fh:
+                pixels = rgb_pixels(fh.read())
+            run = Analysis(
+                asset_id=aid,
+                module=a.module,
+                provider=a.provider,
+                model=a.model,
+                model_version=a.model_version,
+                params={"source": source.role},
+                status=AnalysisStatus.RUNNING,
+            )
+            s.add(run)
+            s.flush()
+            runs[aid] = run.id
+            inputs.append(ImageInput(aid, pixels))
+    if not inputs:
+        return report
+
+    # 2. Run the model outside any transaction.
+    try:
+        results = a.analyze(inputs)
+    except Exception as e:
+        with session_scope(ctx.session_factory) as s:
+            s.execute(
+                update(Analysis)
+                .where(Analysis.id.in_(list(runs.values())))
+                .values(status=AnalysisStatus.FAILED, error=str(e)[:2000], finished_at=utcnow())
+            )
+        raise
+
+    # 3. Store results and move `is_current`, one transaction for the batch.
+    with session_scope(ctx.session_factory) as s:
+        for item, result in zip(inputs, results, strict=True):
+            run_id = runs[item.asset_id]
+            if result.embedding is not None:
+                s.add(
+                    Embedding(
+                        asset_id=item.asset_id,
+                        analysis_id=run_id,
+                        model=a.model,
+                        dim=int(result.embedding.shape[0]),
+                        vector=result.embedding.tolist(),
+                    )
+                )
+                vectors.ensure_index(s, a.model, int(result.embedding.shape[0]))
+            s.execute(
+                update(Analysis)
+                .where(
+                    Analysis.asset_id == item.asset_id,
+                    Analysis.module == a.module,
+                    Analysis.id != run_id,
+                )
+                .values(is_current=False)
+            )
+            s.execute(
+                update(Analysis)
+                .where(Analysis.id == run_id)
+                .values(status=AnalysisStatus.DONE, is_current=True, finished_at=utcnow())
+            )
+            audit.record(
+                s,
+                actor=audit.SYSTEM,
+                action=f"analysis.{a.module}",
+                entity="asset",
+                entity_id=item.asset_id,
+                after={"analysis": str(run_id), "provider": a.provider, "model": a.model},
+            )
+            report.done += 1
+    return report
+
+
+@handler("analysis.run", queue="gpu")
+def run_job(ctx: JobContext, payload: dict[str, Any]) -> dict[str, Any]:
+    ids = [uuid.UUID(x) for x in payload["asset_ids"]]
+    try:
+        analyzer(ctx, payload.get("module", "embed"))
+    except AnalyzerUnavailable as e:  # retrying will not install the extra
+        raise PermanentError(str(e)) from e
+    r = run_batch(ctx, ids, payload.get("module", "embed"), force=bool(payload.get("force")))
+    return {"done": r.done, "skipped": r.skipped}
+
+
+def enqueue_analysis(
+    s: Session,
+    settings: Settings,
+    asset_ids: Iterable[uuid.UUID],
+    *,
+    module: str = "embed",
+    force: bool = False,
+) -> int:
+    """Queue `module` for these assets in batches. Returns the number of jobs (0 when the
+    provider is not installed: analysis is optional)."""
+    try:
+        a = make_analyzer(settings, module)
+    except AnalyzerUnavailable as e:
+        log.warning("analysis.unavailable", module=module, error=str(e))
+        return 0
+    ids = list(asset_ids)
+    size = settings.analysis.batch_size
+    jobs = 0
+    for i in range(0, len(ids), size):
+        chunk = ids[i : i + size]
+        key = None
+        if len(chunk) == 1 and not force:
+            # One job per (asset, step, version): repeats of the same work are dropped.
+            key = f"{chunk[0]}:{module}:{a.provider}:{a.model}:v{a.model_version}"
+        enqueue(
+            s,
+            "analysis.run",
+            {"asset_ids": [str(x) for x in chunk], "module": module, "force": force},
+            queue=settings.analysis.queue,
+            dedupe_key=key,
+        )
+        jobs += 1
+    return jobs
+
+
+def missing(s: Session, settings: Settings, module: str = "embed") -> list[uuid.UUID]:
+    """Ready assets without a current run of the configured analyzer for `module`."""
+    a = make_analyzer(settings, module)
+    done = select(Analysis.asset_id).where(
+        Analysis.module == module,
+        Analysis.is_current,
+        Analysis.provider == a.provider,
+        Analysis.model == a.model,
+        Analysis.model_version == a.model_version,
+    )
+    q = select(Asset.id).where(Asset.status == AssetStatus.READY, Asset.id.not_in(done))
+    return list(s.scalars(q.order_by(Asset.id)))

@@ -1,11 +1,13 @@
 """Column types that behave the same on PostgreSQL and SQLite."""
 
 from datetime import UTC, datetime
+from typing import Any
 
-from sqlalchemy import JSON, DateTime
+import numpy as np
+from sqlalchemy import JSON, DateTime, LargeBinary
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.engine import Dialect
-from sqlalchemy.types import TypeDecorator
+from sqlalchemy.types import TypeDecorator, TypeEngine
 
 # JSONB on Postgres (indexable), plain JSON elsewhere.
 JSONType = JSON().with_variant(JSONB(), "postgresql")
@@ -35,3 +37,38 @@ class UTCDateTime(TypeDecorator[datetime]):
         if value.tzinfo is None:
             return value.replace(tzinfo=UTC)
         return value.astimezone(UTC)
+
+
+class VectorType(TypeDecorator[list[float]]):
+    """Embedding vector: pgvector `vector` on PostgreSQL, float32 bytes on SQLite.
+
+    No fixed dimension, so one table holds vectors from several models. Postgres gets a partial
+    HNSW index per model (`services/search/vectors.py`), cast to that model's dimension.
+    """
+
+    impl = LargeBinary
+    cache_ok = True
+
+    def load_dialect_impl(self, dialect: Dialect) -> TypeEngine[Any]:
+        if dialect.name == "postgresql":
+            from pgvector.sqlalchemy import Vector
+
+            return dialect.type_descriptor(Vector())
+        return dialect.type_descriptor(LargeBinary())
+
+    def process_bind_param(self, value: Any, dialect: Dialect) -> Any:
+        if value is None:
+            return None
+        arr = np.asarray(value, dtype=np.float32)
+        if dialect.name == "postgresql":
+            return arr
+        return arr.tobytes()
+
+    def process_result_value(self, value: Any, dialect: Dialect) -> list[float] | None:
+        if value is None:
+            return None
+        if isinstance(value, bytes | bytearray | memoryview):
+            out: list[float] = np.frombuffer(bytes(value), dtype=np.float32).tolist()
+            return out
+        vec: list[float] = np.asarray(value, dtype=np.float32).tolist()
+        return vec

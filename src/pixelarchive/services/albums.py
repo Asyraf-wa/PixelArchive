@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 from pixelarchive.db.models import Album, AlbumAsset, Asset, AssetStatus, FileRole
 from pixelarchive.i18n import N_
 from pixelarchive.services import audit
+from pixelarchive.services.search.docs import enqueue_refresh
 
 
 @dataclass
@@ -18,6 +19,10 @@ class AlbumSummary:
     album: Album
     count: int
     cover: uuid.UUID | None  # most recently added photo that has a thumbnail
+
+
+def _members(s: Session, album: Album) -> list[uuid.UUID]:
+    return list(s.scalars(select(AlbumAsset.asset_id).where(AlbumAsset.album_id == album.id)))
 
 
 def _clean_name(name: str) -> str:
@@ -49,6 +54,8 @@ def create_album(
 def update_album(s: Session, album: Album, *, name: str, description: str, actor: str) -> None:
     before = {"name": album.name, "description": album.description}
     album.name, album.description = _clean_name(name), description.strip() or None
+    if album.name != before["name"]:
+        enqueue_refresh(s, _members(s, album))  # album names are searchable
     audit.record(
         s,
         actor=actor,
@@ -69,7 +76,10 @@ def delete_album(s: Session, album: Album, *, actor: str) -> None:
         entity_id=album.id,
         before={"name": album.name},
     )
+    members = _members(s, album)
     s.delete(album)
+    s.flush()
+    enqueue_refresh(s, members)
 
 
 def add_assets(s: Session, album: Album, ids: Iterable[uuid.UUID], *, actor: str) -> int:
@@ -82,6 +92,7 @@ def add_assets(s: Session, album: Album, ids: Iterable[uuid.UUID], *, actor: str
         s.add(AlbumAsset(album_id=album.id, asset_id=aid, position=pos))
         pos += 1
     if valid:
+        enqueue_refresh(s, valid)
         audit.record(
             s,
             actor=actor,
@@ -108,6 +119,7 @@ def remove_assets(s: Session, album: Album, ids: Iterable[uuid.UUID], *, actor: 
     n = len(present)
     ids = present
     if n:
+        enqueue_refresh(s, present)
         audit.record(
             s,
             actor=actor,

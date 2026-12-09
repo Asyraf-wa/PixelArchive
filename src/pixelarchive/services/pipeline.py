@@ -31,8 +31,9 @@ from pixelarchive.media.metadata import extract_preview, to_metadata, write_xmp_
 from pixelarchive.media.probe import probe
 from pixelarchive.media.renditions import make_renditions
 from pixelarchive.media.tools import MediaError
-from pixelarchive.services import audit, resources
+from pixelarchive.services import analysis, audit, resources
 from pixelarchive.services.places import place_fields
+from pixelarchive.services.search import docs as search_docs
 from pixelarchive.storage import cas_key, materialize, sha256_file
 from pixelarchive.timeutil import utcnow
 
@@ -195,6 +196,9 @@ def process_asset(ctx: JobContext, payload: dict[str, Any]) -> dict[str, Any]:
             {"asset_id": asset_id},
             dedupe_key=f"{asset.id}:compress:{mode}:v{COMPRESS_VERSION}",
         )
+        search_docs.enqueue_refresh(s, [asset.id])
+        if ctx.settings.analysis.enabled:
+            analysis.enqueue_analysis(s, ctx.settings, [asset.id])
     return {"renditions": len(stored), "taken_at": str(md.taken_at), "phash": hashes[0]}
 
 

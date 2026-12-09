@@ -57,7 +57,8 @@ services:
 
   worker:
     <<: *app
-    command: ["pixelarchive", "worker", "--queue", "cpu,io"]
+    # gpu = model work; on a machine without a GPU this worker runs it on the CPU.
+    command: ["pixelarchive", "worker", "--queue", "cpu,io,gpu"]
     depends_on:
       migrate: { condition: service_completed_successfully }
 

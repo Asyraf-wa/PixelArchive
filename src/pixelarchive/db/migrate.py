@@ -28,3 +28,18 @@ def current(database_url: str) -> str | None:
     engine = make_engine(database_url)
     with engine.connect() as conn:
         return MigrationContext.configure(conn).get_current_revision()
+
+
+def include_object(
+    obj: object, name: str | None, type_: str, reflected: bool, compare_to: object
+) -> bool:
+    """Keep autogenerate away from objects made by raw SQL in migrations: the SQLite FTS5 table
+    (and its shadow tables), the Postgres full-text index and per-model HNSW indexes."""
+    if name is None:
+        return True
+    raw_sql = (
+        name.startswith("search_fts")
+        or name == "ix_search_docs_fts"
+        or name.startswith("ix_embeddings_hnsw_")
+    )
+    return not raw_sql

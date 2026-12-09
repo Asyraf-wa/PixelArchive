@@ -17,6 +17,7 @@ from sqlalchemy.orm import Session, selectinload
 from pixelarchive.config import Settings
 from pixelarchive.db.models import Asset, AssetStatus
 from pixelarchive.services import audit
+from pixelarchive.services.search.docs import enqueue_refresh
 from pixelarchive.storage import Storage
 from pixelarchive.timeutil import utcnow
 
@@ -81,6 +82,7 @@ def purge_due(
     now = now or utcnow()
     cutoff = now if ignore_retention else now - timedelta(days=settings.compression.trash_days)
     report = AssetPurge()
+    purged_ids: list[uuid.UUID] = []
     due = s.scalars(
         select(Asset)
         .where(Asset.status == AssetStatus.TRASHED, Asset.trashed_at <= cutoff)
@@ -106,7 +108,10 @@ def purge_due(
         report.storage_keys += [f.storage_key for f in a.files]
         report.bytes_freed += sum(f.bytes for f in a.files)
         report.purged += 1
+        purged_ids.append(a.id)
         s.delete(a)
+    s.flush()
+    enqueue_refresh(s, purged_ids)  # drops them from the full-text index
     return report
 
 

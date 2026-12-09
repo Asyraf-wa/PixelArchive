@@ -65,3 +65,19 @@ def jpeg(
 def save(img: pyvips.Image, path: Path, **opts: object) -> Path:
     img.write_to_file(str(path), **opts)
     return path
+
+
+def solid(
+    rgb: tuple[int, int, int],
+    width: int = 480,
+    height: int = 360,
+    noise: float = 0.0,
+    seed: int = 1,
+) -> pyvips.Image:
+    """A flat colour. Flat pictures share the same pHash whatever their colour, which is what
+    embedding confirmation of near-duplicates has to catch."""
+    img = pyvips.Image.black(width, height).new_from_image(list(rgb))
+    if noise:
+        grain = pyvips.Image.gaussnoise(width, height, sigma=noise, mean=0, seed=seed)
+        img = img + grain.bandjoin([grain, grain])
+    return img.cast("uchar").copy(interpretation="srgb")

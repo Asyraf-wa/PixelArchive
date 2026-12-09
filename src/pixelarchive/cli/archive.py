@@ -38,7 +38,10 @@ CLI_ACTOR = "cli"
 def _run_jobs(state: AppState) -> int:
     from pixelarchive.jobs import Worker
 
-    w = Worker(state.session_factory, state.settings, queues=["cpu", "io"], worker_id="cli")
+    queues = ["cpu", "io"]
+    if state.settings.analysis.enabled:  # lite mode: run the models here too
+        queues.append(state.settings.analysis.queue)
+    w = Worker(state.session_factory, state.settings, queues=queues, worker_id="cli")
     try:
         with console.status("processing…"):
             return w.run_until_idle()
@@ -300,11 +303,12 @@ def duplicates(
     distance: Annotated[int, typer.Option(help="Max differing pHash bits (0-64)")] = 10,
 ) -> None:
     """List groups of near-duplicate images."""
+    from pixelarchive.services.analysis import embed_model
     from pixelarchive.services.duplicates import near_duplicate_groups
 
     state = _state()
     with state.session_factory() as s:
-        groups = near_duplicate_groups(s, max_distance=distance)
+        groups = near_duplicate_groups(s, max_distance=distance, model=embed_model(state.settings))
         if not groups:
             console.print("no near-duplicates found")
             return

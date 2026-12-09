@@ -22,6 +22,7 @@ dependencies = [
     "itsdangerous>=2.2",
     "jinja2>=3.1",
     "numpy>=2.0",
+    "pgvector>=0.3",
     "psycopg[binary]>=3.2",
     "pydantic>=2.9",
     "pydantic-settings>=2.6",
@@ -41,7 +42,9 @@ s3 = ["boto3>=1.35"]
 # Module extras are filled in as each phase lands (see TODO.md).
 # System packages needed by the core: libvips (with JXL/AVIF/HEIF), libjxl tools (cjxl, djxl),
 # exiftool. See deploy/Dockerfile.
-# ai: embeddings, captions, detection (Phase 2)
+# ai: embeddings now; captions and detection later in Phase 2. torch comes from the CPU index
+# (see [tool.uv.sources]) so the default image stays small; GPU builds swap the index.
+ai = ["torch>=2.5", "transformers>=4.50", "sentencepiece>=0.2"]
 # ocr: PaddleOCR / Tesseract (Phase 3) · faces: YuNet + SFace (Phase 4)
 
 [project.urls]
@@ -51,6 +54,11 @@ Issues = "https://github.com/Asyraf-wa/PixelArchive/issues"
 [project.scripts]
 pixelarchive = "pixelarchive.cli.main:app"
 pxa = "pixelarchive.cli.main:app"  # short alias
+
+# Analyzer providers, "<module>.<provider>" = "module:Class" (docs/ARCHITECTURE.md §8).
+[project.entry-points."pixelarchive.analyzers"]
+"embed.fake" = "pixelarchive.analysis.embed.fake:FakeEmbedder"
+"embed.siglip2" = "pixelarchive.analysis.embed.siglip2:SigLIP2Embedder"
 
 [dependency-groups]
 dev = [
@@ -62,6 +70,14 @@ dev = [
     "pytest-cov>=6.0",
     "ruff>=0.8",
 ]
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
 
 [build-system]
 requires = ["hatchling>=1.26"]

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-09 07:43+0000\n"
+"POT-Creation-Date: 2026-12-09 10:32+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -122,6 +122,12 @@ msgstr[1] ""
 #, python-format
 msgid "%(num)s photo, newest first"
 msgid_plural "%(num)s photos, newest first"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(num)s result"
+msgid_plural "%(num)s results"
 msgstr[0] ""
 msgstr[1] ""
 
@@ -264,6 +270,9 @@ msgstr ""
 msgid "Change password"
 msgstr ""
 
+msgid "Checked visually"
+msgstr ""
+
 msgid "Checksum failed"
 msgstr ""
 
@@ -336,6 +345,9 @@ msgstr ""
 msgid "Dark"
 msgstr ""
 
+msgid "Date"
+msgstr ""
+
 msgid "Date source"
 msgstr ""
 
@@ -359,6 +371,11 @@ msgstr ""
 
 #, python-format
 msgid "Delete the album %(name)s? Its photos stay in the library."
+msgstr ""
+
+msgid ""
+"Describe what is in the photo, in English or Malay, or type a file name, "
+"place or album."
 msgstr ""
 
 msgid "Description"
@@ -415,6 +432,12 @@ msgid "Filter jobs"
 msgstr ""
 
 msgid "Filters"
+msgstr ""
+
+msgid "Find photos by what is in them"
+msgstr ""
+
+msgid "Find similar photos"
 msgstr ""
 
 msgid "First password"
@@ -550,6 +573,14 @@ msgstr ""
 msgid "Log out"
 msgstr ""
 
+#, python-format
+msgid "Looks %(pct)s%% similar"
+msgstr ""
+
+#, python-format
+msgid "Looks like “%(q)s”"
+msgstr ""
+
 msgid "Main navigation"
 msgstr ""
 
@@ -567,10 +598,24 @@ msgid ""
 "their locations stay on this server."
 msgstr ""
 
+msgid "Matched by hash only"
+msgstr ""
+
+msgid ""
+"Matching words only. Install the AI module to also search by what is in "
+"the photos."
+msgstr ""
+
 msgid "Minimum resolution"
 msgstr ""
 
 msgid "Mode"
+msgstr ""
+
+msgid "More like this"
+msgstr ""
+
+msgid "More results"
 msgstr ""
 
 msgid ""
@@ -626,6 +671,9 @@ msgid "No jobs yet"
 msgstr ""
 
 msgid "No location"
+msgstr ""
+
+msgid "No photos found"
 msgstr ""
 
 msgid "No photos match these filters"
@@ -733,6 +781,12 @@ msgid ""
 "trash and can be restored."
 msgstr ""
 
+msgid "Picture"
+msgstr ""
+
+msgid "Place"
+msgstr ""
+
 msgid "Portrait"
 msgstr ""
 
@@ -821,6 +875,15 @@ msgstr ""
 msgid "Search pages and actions…"
 msgstr ""
 
+msgid "Search photos"
+msgstr ""
+
+msgid "Search with a picture"
+msgstr ""
+
+msgid "Searching with a picture needs the AI module (the ai extra)."
+msgstr ""
+
 msgid "See jobs"
 msgstr ""
 
@@ -849,6 +912,9 @@ msgid "Show all photos"
 msgstr ""
 
 msgid "Show photos in this area"
+msgstr ""
+
+msgid "Similar photos appear once the AI worker has processed it."
 msgstr ""
 
 msgid "Size"
@@ -899,6 +965,12 @@ msgstr ""
 msgid "That email is already registered."
 msgstr ""
 
+msgid "That file is not a picture this archive can read."
+msgstr ""
+
+msgid "That picture is too large to search with (30 MB at most)."
+msgstr ""
+
 msgid "The archive needs at least one active admin."
 msgstr ""
 
@@ -913,10 +985,16 @@ msgstr ""
 msgid "The page you are looking for does not exist or has been moved."
 msgstr ""
 
+msgid "The picture is only used for this search and is not saved."
+msgstr ""
+
 msgid "Theme"
 msgstr ""
 
 msgid "This group has changed. Reload the page and try again."
+msgstr ""
+
+msgid "This photo has not been analysed yet"
 msgstr ""
 
 msgid "This photo is in the trash. Its files are kept."
@@ -942,6 +1020,9 @@ msgstr ""
 msgid "Timeline"
 msgstr ""
 
+msgid "Title"
+msgstr ""
+
 msgid "Toggle sidebar"
 msgstr ""
 
@@ -949,6 +1030,9 @@ msgid "Trash"
 msgstr ""
 
 msgid "Trash is empty"
+msgstr ""
+
+msgid "Try other words, fewer filters, or a description of what is in the photo."
 msgstr ""
 
 msgid "Until"
@@ -1012,6 +1096,14 @@ msgstr ""
 msgid "What the archive keeps on disk and what compression saved."
 msgstr ""
 
+msgid "Why this result"
+msgstr ""
+
+msgid ""
+"Words in file names, places, albums and camera details always work. "
+"Visual search needs the AI module and finds photos by meaning."
+msgstr ""
+
 msgid "Wrong email or password."
 msgstr ""
 
@@ -1046,6 +1138,9 @@ msgid "Zoom in"
 msgstr ""
 
 msgid "Zoom out"
+msgstr ""
+
+msgid "e.g. sunset at the beach, kenduri, Kuala Lumpur"
 msgstr ""
 
 msgid "optional"

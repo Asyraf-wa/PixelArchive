@@ -104,6 +104,10 @@ class Filters:
         params = {**self.to_query(), **{k: v for k, v in extra.items() if v}}
         return "?" + urlencode(params) if params else ""
 
+    def cleared(self) -> "Filters":
+        """No filters at all (for "Clear all" links that keep other parameters)."""
+        return Filters()
+
     def without(self, field: str) -> "Filters":
         default = asdict(Filters())[field]
         return replace(self, **{field: default})

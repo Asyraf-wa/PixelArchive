@@ -8,9 +8,10 @@ import uuid
 from dataclasses import replace
 from pathlib import Path
 from typing import Annotated, Any
+from urllib.parse import urlencode
 
 import structlog
-from fastapi import APIRouter, Depends, Form, HTTPException, Request, UploadFile
+from fastapi import APIRouter, Depends, Form, HTTPException, Query, Request, UploadFile
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
 from sqlalchemy import select
 
@@ -19,12 +20,14 @@ from pixelarchive.db.engine import session_scope
 from pixelarchive.db.models import Asset, AssetStatus, Collection, FileRole, Role, User
 from pixelarchive.i18n import N_, ngettext
 from pixelarchive.i18n import gettext as _
+from pixelarchive.media.pixels import thumbnail_pixels
 from pixelarchive.services import albums as albums_service
+from pixelarchive.services import analysis, duplicates, job_admin, library, users
 from pixelarchive.services import assets as assets_service
-from pixelarchive.services import duplicates, job_admin, library, users
 from pixelarchive.services import filters as filters_service
 from pixelarchive.services.filters import Filters
 from pixelarchive.services.ingest import Ingestor, IngestResult
+from pixelarchive.services.search import hybrid
 from pixelarchive.services.stats import archive_stats
 from pixelarchive.web import auth
 from pixelarchive.web.auth import UserDep, verify_csrf
@@ -369,17 +372,97 @@ async def albums_remove(
     return _redirect(_back(form, f"/photos?album={album_id}"), request)
 
 
+# ---------- Search ----------
+
+SEARCH_PAGE = 60
+MAX_SEARCH_IMAGE = 30 * 1024 * 1024
+
+
+def _search_ctx(
+    request: Request, f: Filters, res: hybrid.Results | None, offset: int, **extra: Any
+) -> dict[str, Any]:
+    next_url = None
+    if res is not None and res.total > offset + SEARCH_PAGE:
+        params = {k: v for k, v in request.query_params.items() if k != "offset"}
+        next_url = "/search?" + urlencode({**params, "offset": offset + SEARCH_PAGE})
+    return {
+        "f": f,
+        "q": request.query_params.get("q", "").strip(),
+        "res": res,
+        "next_url": next_url,
+        **extra,
+    }
+
+
+@router.get("/search", response_class=HTMLResponse)
+def search_page(
+    request: Request,
+    s: SessionDep,
+    state: StateDep,
+    user: UserDep,
+    q: str = "",
+    like: uuid.UUID | None = None,
+    offset: Annotated[int, Query(ge=0, le=10_000)] = 0,
+) -> Response:
+    f = _filters(request)
+    q = q.strip()[:300]
+    res: hybrid.Results | None = None
+    like_asset = None
+    not_ready = False
+    if like is not None:
+        like_asset = library.get_asset(s, like)
+        if like_asset is None:
+            raise HTTPException(404, "Photo not found")
+        res = hybrid.similar(s, state.settings, like, f, offset=offset, limit=SEARCH_PAGE)
+        not_ready = res is None
+    elif q:
+        res = hybrid.search(s, state.settings, q, f, offset=offset, limit=SEARCH_PAGE)
+    ctx = _search_ctx(request, f, res, offset, like=like_asset, not_ready=not_ready)
+    return render(request, "search/index.html", ctx, s=s, user=user)
+
+
+@router.post("/search/image", dependencies=[Csrf])
+def search_image(
+    request: Request,
+    s: SessionDep,
+    state: StateDep,
+    user: UserDep,
+    image: UploadFile,
+) -> Response:
+    """Search with a picture. The upload is only read in memory, never stored."""
+    data = image.file.read(MAX_SEARCH_IMAGE + 1)
+    error = None
+    res = None
+    if len(data) > MAX_SEARCH_IMAGE:
+        error = _("That picture is too large to search with (30 MB at most).")
+    else:
+        try:
+            pixels = thumbnail_pixels(data)
+        except ValueError:
+            error = _("That file is not a picture this archive can read.")
+        else:
+            res = hybrid.by_image(s, state.settings, pixels, limit=SEARCH_PAGE)
+            if res is None:
+                error = _("Searching with a picture needs the AI module (the ai extra).")
+    ctx = _search_ctx(request, Filters(), res, 0, by_image=True, error=error)
+    return render(
+        request, "search/index.html", ctx, s=s, user=user, status_code=422 if error else 200
+    )
+
+
 # ---------- Curate ----------
 
 
 @router.get("/duplicates", response_class=HTMLResponse)
-def duplicates_page(request: Request, s: SessionDep, user: UserDep) -> Response:
-    groups = duplicates.review_groups(s)
+def duplicates_page(request: Request, s: SessionDep, state: StateDep, user: UserDep) -> Response:
+    groups = duplicates.review_groups(s, model=analysis.embed_model(state.settings))
     return render(request, "curate/duplicates.html", {"groups": groups}, s=s, user=user)
 
 
 @router.post("/duplicates/decide", dependencies=[Csrf])
-async def duplicates_decide(request: Request, s: SessionDep, user: Curator) -> Response:
+async def duplicates_decide(
+    request: Request, s: SessionDep, state: StateDep, user: Curator
+) -> Response:
     form = await request.form()
     try:
         ids = [uuid.UUID(str(v)) for v in form.getlist("ids")]
@@ -389,7 +472,9 @@ async def duplicates_decide(request: Request, s: SessionDep, user: Curator) -> R
     except ValueError as e:
         raise HTTPException(422, "Bad photo id") from e
     try:
-        n = duplicates.decide(s, ids, keep=keep, actor=auth.actor(user))
+        n = duplicates.decide(
+            s, ids, keep=keep, actor=auth.actor(user), model=analysis.embed_model(state.settings)
+        )
     except ValueError as e:
         s.rollback()
         auth.flash(request, _(str(e)), "warning")

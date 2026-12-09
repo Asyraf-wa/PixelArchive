@@ -3,7 +3,7 @@
 {%- if o == "landscape" %}{{ _("Landscape") }}{% elif o == "portrait" %}{{ _("Portrait") }}{% else %}{{ _("Square") }}{% endif -%}
 {%- endmacro %}
 
-{% macro chips(f, base, collection_names={}, album_name=none) -%}
+{% macro chips(f, base, collection_names={}, album_name=none, extra={}) -%}
 {#- (icon or "", text, field). Text is escaped: camera and collection names come from users and EXIF. -#}
 {% set items = [] %}
 {% if f.trash %}{% set _x = items.append(("trash", _("Trash"), "trash")) %}{% endif %}
@@ -27,10 +27,10 @@
     {% for icon_name, text, field in items %}
     <li class="pa-chip">
         <span>{% if icon_name %}{{ icon(icon_name) }} {% endif %}{{ text }}</span>
-        <a href="{{ base }}{{ f.without(field).qs() }}" aria-label="{{ _('Remove filter') }}: {{ text }}">{{ icon("x") }}</a>
+        <a href="{{ base }}{{ f.without(field).qs(**extra) }}" aria-label="{{ _('Remove filter') }}: {{ text }}">{{ icon("x") }}</a>
     </li>
     {% endfor %}
-    {% if items|length > 1 %}<li><a class="btn btn-link small" href="{{ base }}">{{ _("Clear all") }}</a></li>{% endif %}
+    {% if items|length > 1 %}<li><a class="btn btn-link small" href="{{ base }}{{ f.cleared().qs(**extra) }}">{{ _("Clear all") }}</a></li>{% endif %}
 </ul>
 {% endif %}
 {%- endmacro %}

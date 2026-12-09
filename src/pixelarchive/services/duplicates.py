@@ -13,17 +13,26 @@ from pixelarchive.db.models import Asset, AssetStatus, DuplicateReview
 from pixelarchive.i18n import N_
 from pixelarchive.services import audit
 from pixelarchive.services.assets import trash_assets
+from pixelarchive.services.search import vectors
 
 DEFAULT_MAX_DISTANCE = 10
+# pHash finds candidates; embeddings confirm them (docs/ARCHITECTURE.md: near-duplicate).
+EMBED_CONFIRM = 0.95
 
 
 def near_duplicate_groups(
-    session: Session, *, max_distance: int = DEFAULT_MAX_DISTANCE
+    session: Session,
+    *,
+    max_distance: int = DEFAULT_MAX_DISTANCE,
+    model: str | None = None,
 ) -> list[list[uuid.UUID]]:
     """Groups (size ≥ 2) of assets whose pHash differ by at most `max_distance` bits.
 
-    Brute force with numpy: fine for tens of thousands of assets. A BK-tree or a vector index
-    replaces this when collections grow (Phase 2 adds embedding-based grouping).
+    With `model`, a pair whose embeddings both exist must also have cosine ≥ EMBED_CONFIRM:
+    this drops look-alike hashes of different pictures (plain skies, documents). Pairs not
+    analysed yet still group by hash alone.
+
+    Brute force with numpy: fine for tens of thousands of assets.
     """
     rows = session.execute(
         select(Asset.id, Asset.phash)
@@ -35,6 +44,16 @@ def near_duplicate_groups(
     ids = [r[0] for r in rows]
     hashes = np.array([r[1] for r in rows], dtype=np.int64).view(np.uint64)
     parent = list(range(len(ids)))
+    vecs: dict[uuid.UUID, np.ndarray] = {}
+    if model is not None:
+        m = vectors.matrix(session, model)
+        vecs = {aid: m.vectors[i] for i, aid in enumerate(m.ids)}
+
+    def same_picture(a: uuid.UUID, b: uuid.UUID) -> bool:
+        va, vb = vecs.get(a), vecs.get(b)
+        if va is None or vb is None:
+            return True
+        return float(va @ vb) >= EMBED_CONFIRM
 
     def find(i: int) -> int:
         while parent[i] != i:
@@ -45,6 +64,8 @@ def near_duplicate_groups(
     for i in range(len(ids) - 1):
         dist = np.bitwise_count(hashes[i + 1 :] ^ hashes[i])
         for j in np.nonzero(dist <= max_distance)[0]:
+            if not same_picture(ids[i], ids[i + 1 + int(j)]):
+                continue
             a, b = find(i), find(i + 1 + int(j))
             if a != b:
                 parent[b] = a
@@ -67,6 +88,7 @@ class Group:
     key: str
     assets: list[Asset]  # best first
     best_reasons: list[str]  # msgids, translated in the template
+    confirmed: bool = False  # every photo has an embedding, so the match was checked visually
 
     @property
     def ids(self) -> list[uuid.UUID]:
@@ -106,11 +128,14 @@ def rank(assets: list[Asset]) -> tuple[list[Asset], list[str]]:
     return ordered, reasons
 
 
-def review_groups(session: Session, *, max_distance: int = DEFAULT_MAX_DISTANCE) -> list[Group]:
+def review_groups(
+    session: Session, *, max_distance: int = DEFAULT_MAX_DISTANCE, model: str | None = None
+) -> list[Group]:
     """Near-duplicate groups nobody has decided on yet, best photo first in each."""
     reviewed = set(session.scalars(select(DuplicateReview.group_key)))
+    embedded = set(vectors.matrix(session, model).ids) if model else set()
     out = []
-    for ids in near_duplicate_groups(session, max_distance=max_distance):
+    for ids in near_duplicate_groups(session, max_distance=max_distance, model=model):
         key = group_key(ids)
         if key in reviewed:
             continue
@@ -122,7 +147,7 @@ def review_groups(session: Session, *, max_distance: int = DEFAULT_MAX_DISTANCE)
             )
         )
         ordered, reasons = rank(assets)
-        out.append(Group(key, ordered, reasons))
+        out.append(Group(key, ordered, reasons, confirmed=bool(model) and set(ids) <= embedded))
     return out
 
 
@@ -133,13 +158,15 @@ def decide(
     keep: list[uuid.UUID],
     actor: str,
     max_distance: int = DEFAULT_MAX_DISTANCE,
+    model: str | None = None,
 ) -> int:
     """Record a decision on the current group `ids`: photos not in `keep` go to the trash.
 
     Refuses when `ids` is no longer a current group (someone else decided, or new photos joined),
     or when nothing would be kept. Returns how many photos were trashed.
     """
-    current = {group_key(g): g for g in near_duplicate_groups(session, max_distance=max_distance)}
+    groups = near_duplicate_groups(session, max_distance=max_distance, model=model)
+    current = {group_key(g): g for g in groups}
     key = group_key(ids)
     if key not in current:
         raise ValueError(N_("This group has changed. Reload the page and try again."))

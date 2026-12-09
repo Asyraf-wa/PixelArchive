@@ -21,7 +21,7 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from pixelarchive.db.base import Base
-from pixelarchive.db.types import JSONType, UTCDateTime
+from pixelarchive.db.types import JSONType, UTCDateTime, VectorType
 from pixelarchive.ids import uuid7
 from pixelarchive.timeutil import utcnow
 
@@ -287,6 +287,65 @@ class AuditLog(Base):
     __table_args__ = (Index("ix_audit_log_entity", "entity", "entity_id"),)
 
 
+class AnalysisStatus(StrEnum):
+    RUNNING = "running"
+    DONE = "done"
+    FAILED = "failed"
+
+
+class Analysis(Base):
+    """One run of one analyzer on one asset. Append-only (ADR 0006): a new run adds a row and
+    its children; `is_current` moves to it only when it succeeds."""
+
+    __tablename__ = "analyses"
+    __table_args__ = (Index("ix_analyses_current", "asset_id", "module", "is_current"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid7)
+    asset_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("assets.id", ondelete="CASCADE"))
+    module: Mapped[str] = mapped_column(String(32))
+    provider: Mapped[str] = mapped_column(String(64))
+    model: Mapped[str] = mapped_column(String(200))
+    model_version: Mapped[str] = mapped_column(String(64))
+    params: Mapped[dict[str, Any]] = mapped_column(JSONType, default=dict)
+    status: Mapped[str] = mapped_column(String(16), default=AnalysisStatus.RUNNING)
+    error: Mapped[str | None] = mapped_column(Text)
+    is_current: Mapped[bool] = mapped_column(Boolean, default=False)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+    finished_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+
+
+class Embedding(Base):
+    """Unit-length image embedding (cosine similarity = dot product)."""
+
+    __tablename__ = "embeddings"
+    __table_args__ = (Index("ix_embeddings_model_asset", "model", "asset_id"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid7)
+    asset_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("assets.id", ondelete="CASCADE"))
+    analysis_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("analyses.id", ondelete="CASCADE"), index=True
+    )
+    model: Mapped[str] = mapped_column(String(200))
+    dim: Mapped[int] = mapped_column(Integer)
+    vector: Mapped[list[float]] = mapped_column(VectorType)
+
+
+class SearchDoc(Base):
+    """Words that describe an asset (file name, title, keywords, camera, place, albums, …),
+    rebuilt by a job after anything they come from changes. Full-text indexed:
+    to_tsvector('simple') + GIN on Postgres, the `search_fts` FTS5 table on SQLite."""
+
+    __tablename__ = "search_docs"
+
+    asset_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("assets.id", ondelete="CASCADE"), primary_key=True
+    )
+    text: Mapped[str] = mapped_column(Text, default="")
+    # Labelled parts ({"filename": "…", "place": "…"}) to explain why a result matched.
+    fields: Mapped[dict[str, str]] = mapped_column(JSONType, default=dict)
+    updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow, onupdate=utcnow)
+
+
 class Setting(Base):
     """Runtime settings changed from the UI (module toggles, thresholds)."""
 
@@ -300,18 +359,22 @@ class Setting(Base):
 __all__ = [
     "Album",
     "AlbumAsset",
+    "Analysis",
+    "AnalysisStatus",
     "Asset",
     "AssetMetadata",
     "AssetStatus",
     "AuditLog",
     "Collection",
     "CompressionMode",
+    "Embedding",
     "File",
     "FileRole",
     "Job",
     "JobStatus",
     "OriginalState",
     "Role",
+    "SearchDoc",
     "Setting",
     "User",
 ]

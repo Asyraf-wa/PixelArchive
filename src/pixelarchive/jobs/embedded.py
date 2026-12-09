@@ -10,7 +10,7 @@ from pixelarchive.app_state import AppState
 from pixelarchive.jobs.worker import Worker
 
 log = structlog.get_logger()
-QUEUES = ["cpu", "io"]  # GPU work (Phase 2) always runs in its own worker
+QUEUES = ["cpu", "io"]
 
 
 @dataclass
@@ -30,14 +30,16 @@ class EmbeddedWorker:
 def start_embedded_worker(state: AppState) -> EmbeddedWorker:
     from pixelarchive.services.maintenance import schedule
 
+    # Lite mode has no other worker, so it also runs the models (slowly, on the CPU).
+    queues = [*QUEUES, state.settings.analysis.queue] if state.settings.analysis.enabled else QUEUES
     worker = Worker(
         state.session_factory,
         state.settings,
-        queues=QUEUES,
+        queues=queues,
         worker_id="embedded",
         maintenance=lambda: schedule(state.session_factory),
     )
     thread = threading.Thread(target=worker.run_forever, name="pixelarchive-worker", daemon=True)
     thread.start()
-    log.info("embedded_worker.start", queues=QUEUES)
+    log.info("embedded_worker.start", queues=queues)
     return EmbeddedWorker(worker, thread)

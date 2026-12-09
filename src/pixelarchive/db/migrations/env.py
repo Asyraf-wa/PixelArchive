@@ -6,6 +6,7 @@ from pixelarchive.config import get_settings
 from pixelarchive.db import models  # noqa: F401  (register tables on Base.metadata)
 from pixelarchive.db.base import Base
 from pixelarchive.db.engine import make_engine
+from pixelarchive.db.migrate import include_object
 
 config = context.config
 if config.config_file_name is not None:
@@ -38,6 +39,7 @@ def run_migrations_online() -> None:
             target_metadata=target_metadata,
             render_as_batch=True,  # SQLite needs batch mode for ALTER TABLE
             compare_type=True,
+            include_object=include_object,
         )
         with context.begin_transaction():
             context.run_migrations()

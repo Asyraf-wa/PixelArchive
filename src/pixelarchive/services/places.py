@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 
 from pixelarchive.db.models import AssetMetadata
 from pixelarchive.media import geocode
+from pixelarchive.services.search.docs import enqueue_refresh
 
 PLACE_FIELDS = ("city", "state", "country", "country_code")
 
@@ -27,9 +28,10 @@ def backfill(s: Session, *, everything: bool = False) -> int:
     q = select(AssetMetadata).where(AssetMetadata.gps_lat.is_not(None))
     if not everything:
         q = q.where(AssetMetadata.country.is_(None))
-    n = 0
+    changed = []
     for meta in s.scalars(q):
         for k, v in place_fields(meta.gps_lat, meta.gps_lon).items():
             setattr(meta, k, v)
-        n += 1
-    return n
+        changed.append(meta.asset_id)
+    enqueue_refresh(s, changed)
+    return len(changed)

@@ -31,6 +31,7 @@ NAV: list[tuple[str, list[tuple[str, str, str, Role]]]] = [
     (
         "Library",
         [
+            ("Search", "/search", "search", Role.VIEWER),
             ("Photos", "/photos", "images", Role.VIEWER),
             ("Timeline", "/timeline", "calendar", Role.VIEWER),
             ("Map", "/map", "map-pin", Role.VIEWER),
