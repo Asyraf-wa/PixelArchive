@@ -120,6 +120,10 @@
             {% if c or (can_edit and kind == "short") %}
             <div class="pa-caption{% if kind == 'detailed' %} small{% endif %}">
                 {% if c %}<p>{{ c.text }} {{ provenance(c.source, c.model, c.by) }}</p>
+                {% if c.original %}<details class="pa-translated small muted">
+                    <summary>{{ icon("globe", "icon icon-inline") }} {{ _("Machine translated") }}</summary>
+                    <p lang="en">{{ c.original }}</p>
+                </details>{% endif %}
                 {% else %}<p class="small muted">{{ _("No caption yet.") }}</p>{% endif %}
                 {% if can_edit %}
                 <details class="pa-edit">

@@ -100,6 +100,13 @@ class AnalysisSettings(BaseModel):
     detect_min_confidence: float = Field(
         0.5, ge=0, le=1, description="Objects found with less confidence are not kept"
     )
+    # Off by default: opus-mt's Malay is fair at best (docs/models.md). Translations are
+    # labelled "Machine translated" and never indexed for search.
+    caption_languages: list[str] = Field(
+        [], description='Languages English captions are machine translated into, e.g. ["ms"]'
+    )
+    translate_provider: str = Field("opus", description="Caption translator: opus or fake")
+    translate_model: str = Field("Helsinki-NLP/opus-mt-en-mul", description="Hugging Face id")
     quality_provider: str = Field("basic", description="Quality scorer (no model needed)")
     quality_model: str = Field("laplacian-histogram", description="Unused by the basic scorer")
     caption_provider: str = Field("florence2", description="Captioner: florence2 or fake")

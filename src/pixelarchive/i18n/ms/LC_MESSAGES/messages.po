@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PixelArchive VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-09 11:56+0000\n"
+"POT-Creation-Date: 2026-12-09 12:39+0000\n"
 "PO-Revision-Date: 2026-12-09 06:04+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ms\n"
@@ -605,6 +605,9 @@ msgstr "Kelihatan seperti “%(q)s”"
 
 msgid "Low"
 msgstr "Rendah"
+
+msgid "Machine translated"
+msgstr "Terjemahan mesin"
 
 msgid "Main navigation"
 msgstr "Navigasi utama"

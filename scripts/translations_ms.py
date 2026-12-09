@@ -400,6 +400,7 @@ MS: dict[str, str] = {
     "Smart album saved. It updates itself as photos are added.": "Album pintar disimpan. Ia dikemas kini sendiri apabila gambar ditambah.",
     "Smart album: shows every photo this search finds, now and later.": "Album pintar: memaparkan setiap gambar yang dijumpai oleh carian ini, sekarang dan akan datang.",
     "Smart albums fill themselves; photos cannot be added by hand.": "Album pintar terisi sendiri; gambar tidak boleh ditambah secara manual.",
+    "Machine translated": "Terjemahan mesin",
 }
 
 

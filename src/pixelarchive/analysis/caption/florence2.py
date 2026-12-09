@@ -1,7 +1,7 @@
 """Captions with Florence-2 base (MIT): a short and a detailed English caption per photo.
 
 Needs the `ai` extra. About 0.5 GB of weights; a few seconds per photo on a CPU. Florence-2
-writes English only; Malay captions come from a later translation step (TODO.md).
+writes English only; the analysis service adds translations (analysis/translate/).
 """
 
 import re

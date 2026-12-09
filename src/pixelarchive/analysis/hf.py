@@ -9,6 +9,7 @@ from typing import Any
 
 import structlog
 import torch
+from huggingface_hub import try_to_load_from_cache
 
 log = structlog.get_logger()
 
@@ -32,9 +33,16 @@ def load(
         model = model_cls.from_pretrained(model_id, cache_dir=cache, local_files_only=local_only)
         return processor, model
 
-    try:
+    if is_cached(model_id, cache):
         processor, model = fetch(local_only=True)
-    except OSError:
+    else:
         log.info("analyzer.download", model=model_id, cache=cache)
         processor, model = fetch(local_only=False)
     return processor, model.to(device).eval()
+
+
+def is_cached(model_id: str, cache: str | None) -> bool:
+    """Whether the model was downloaded before. Asking the cache (not trying a load) avoids
+    loaders that fail in their own ways when files are missing."""
+    found = try_to_load_from_cache(model_id, "config.json", cache_dir=cache)
+    return isinstance(found, str)

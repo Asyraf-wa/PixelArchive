@@ -7,8 +7,9 @@ Built-in providers are listed here; third parties add their own through the
 from collections.abc import Callable
 from importlib import import_module
 from importlib.metadata import entry_points
+from typing import cast
 
-from pixelarchive.analysis.base import Analyzer, AnalyzerUnavailable
+from pixelarchive.analysis.base import Analyzer, AnalyzerUnavailable, Translator
 
 BUILTIN = {
     "embed.fake": "pixelarchive.analysis.embed.fake:FakeEmbedder",
@@ -18,6 +19,8 @@ BUILTIN = {
     "caption.fake": "pixelarchive.analysis.caption.fake:FakeCaptioner",
     "caption.florence2": "pixelarchive.analysis.caption.florence2:Florence2Captioner",
     "quality.basic": "pixelarchive.analysis.quality.basic:BasicQuality",
+    "translate.fake": "pixelarchive.analysis.translate.fake:FakeTranslator",
+    "translate.opus": "pixelarchive.analysis.translate.opus:OpusTranslator",
 }
 GROUP = "pixelarchive.analyzers"
 
@@ -37,6 +40,13 @@ def _load_class(target: str) -> Callable[..., Analyzer]:
         raise AnalyzerUnavailable(f"{target}: {e}") from e
     cls: Callable[..., Analyzer] = getattr(module, attr)
     return cls
+
+
+def create_translator(name: str, **options: object) -> Translator:
+    target = available().get(name)
+    if target is None:
+        raise KeyError(f"unknown translator {name!r}")
+    return cast(Translator, _load_class(target)(**options))
 
 
 def create(name: str, **options: object) -> Analyzer:

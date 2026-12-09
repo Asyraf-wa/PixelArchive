@@ -81,6 +81,18 @@ class Analyzer(Protocol):
 
 
 @runtime_checkable
+class Translator(Protocol):
+    """Translates short English texts (captions) into another language."""
+
+    provider: str
+    model: str
+
+    def load(self, device: str) -> None: ...
+
+    def translate(self, texts: list[str], target: str) -> list[str]: ...
+
+
+@runtime_checkable
 class TextEmbedder(Protocol):
     """Embedding analyzers that can also embed search text into the same space."""
 

@@ -73,3 +73,16 @@ def test_florence2_writes_both_captions(tmp_path: Path) -> None:
         assert set(kinds) == {"short", "detailed"}
         assert all(t and "<" not in t for t in kinds.values())  # no special tokens left
     assert "red" in " ".join(x.text for x in r.captions).lower()
+
+
+def test_opus_translates_captions_to_malay(tmp_path: Path) -> None:
+    pytest.importorskip("transformers")
+    from pixelarchive.analysis.translate.opus import OpusTranslator
+
+    t = OpusTranslator(cache_dir=_model_dir(tmp_path))
+    t.load("cpu")
+    out = t.translate(["A man and a woman sitting with two children."], "ms")
+    assert "lelaki" in out[0].lower()
+    assert "anak" in out[0].lower()
+    with pytest.raises(ValueError, match="cannot translate"):
+        t.translate(["hello"], "xx")

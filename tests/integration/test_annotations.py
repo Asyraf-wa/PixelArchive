@@ -57,7 +57,9 @@ def test_pipeline_runs_every_module(session: Session, lib: dict[str, uuid.UUID])
     ).all()
     assert dict(modules) == {"embed": 3, "detect": 3, "caption": 3, "quality": 3}
     red = annotations.for_asset(session, lib["red"], "ms")
-    assert red.captions["short"].text == "a mostly red picture"
+    assert annotations.for_asset(session, lib["red"], "en").captions["short"].text == (
+        "a mostly red picture"
+    )
     assert red.captions["short"].source == "ai"
     assert [t.label for t in red.tags] == ["epal"]  # Malay name of "apple"
     assert [b.label for b in red.boxes] == ["epal"]
@@ -104,7 +106,9 @@ def test_rerun_is_append_only_and_keeps_human_edits(
 
     # Old AI rows are kept; only the newest run counts.
     assert session.scalar(select(func.count()).where(Detection.asset_id == aid)) == 2
-    assert session.scalar(select(func.count()).where(Caption.asset_id == aid)) == 5
+    assert (
+        session.scalar(select(func.count()).where(Caption.asset_id == aid)) == 9
+    )  # 2 runs x (en + ms) + 1 human
     # People's rows survived the re-run untouched.
     human = session.scalars(select(Tag).where(Tag.asset_id == aid, Tag.source == "human")).all()
     assert sorted((t.name, t.rejected, t.locked) for t in human) == [
@@ -222,3 +226,32 @@ def test_viewers_cannot_edit(
     assert r.status_code in (302, 303, 403)
     with session_scope(session_factory) as s:
         assert s.scalar(select(func.count()).where(Tag.name == "x")) == 0
+
+
+def test_captions_are_translated_to_malay(
+    session: Session, lib: dict[str, uuid.UUID], app_state: AppState
+) -> None:
+    run = session.scalar(
+        select(Analysis).where(
+            Analysis.asset_id == lib["red"], Analysis.module == "caption", Analysis.is_current
+        )
+    )
+    assert run is not None
+    assert run.model_version == "1+ms"
+    assert run.params["translator"] == "fake-words-ms"
+    ms = annotations.for_asset(session, lib["red"], "ms")
+    assert ms.captions["short"].lang == "ms"
+    assert ms.captions["short"].text == "kebanyakannya merah gambar"
+    assert ms.captions["short"].original == "a mostly red picture"
+    en = annotations.for_asset(session, lib["red"], "en").captions["short"]
+    assert (en.lang, en.original) == ("en", None)
+    # Machine translations are shown, not searched: a wrong word must not match searches.
+    doc = session.get(SearchDoc, lib["red"])
+    assert doc is not None
+    assert "kebanyakannya" not in doc.text
+    assert "mostly red" in doc.fields["caption"]
+    # Turning translation off makes the captions due again under the plain version.
+    off = app_state.settings.model_copy(deep=True)
+    off.analysis.caption_languages = []
+    assert set(analysis.missing(session, off, "caption")) == set(lib.values())
+    assert analysis.missing(session, app_state.settings, "caption") == []

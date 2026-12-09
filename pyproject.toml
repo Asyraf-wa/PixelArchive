@@ -64,6 +64,8 @@ pxa = "pixelarchive.cli.main:app"  # short alias
 "caption.fake" = "pixelarchive.analysis.caption.fake:FakeCaptioner"
 "caption.florence2" = "pixelarchive.analysis.caption.florence2:Florence2Captioner"
 "quality.basic" = "pixelarchive.analysis.quality.basic:BasicQuality"
+"translate.fake" = "pixelarchive.analysis.translate.fake:FakeTranslator"
+"translate.opus" = "pixelarchive.analysis.translate.opus:OpusTranslator"
 
 [dependency-groups]
 dev = [

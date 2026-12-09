@@ -32,6 +32,7 @@ class ShownCaption:
     source: str
     model: str | None  # AI model id; None for people
     by: str | None  # who wrote it; None for AI
+    original: str | None = None  # the English caption a machine translation came from
 
 
 @dataclass(frozen=True)
@@ -113,10 +114,20 @@ def for_asset(s: Session, asset_id: uuid.UUID, lang: str) -> Annotations:
     out = Annotations(models={r.module: r.model for r in runs.values()})
     captions = _visible_captions(s, asset_id, runs)
     for kind in KINDS:
-        c = _pick_caption([x for x in captions if x.kind == kind], lang)
+        same_kind = [x for x in captions if x.kind == kind]
+        c = _pick_caption(same_kind, lang)
         if c is not None:
             model = runs[c.analysis_id].model if c.analysis_id else None
-            out.captions[kind] = ShownCaption(kind, c.lang, c.text, c.source, model, c.created_by)
+            original = None
+            if _machine_translated(c):
+                source = next(
+                    (x for x in same_kind if x.analysis_id == c.analysis_id and x.lang == "en"),
+                    None,
+                )
+                original = source.text if source else None
+            out.captions[kind] = ShownCaption(
+                kind, c.lang, c.text, c.source, model, c.created_by, original
+            )
     human, ai = _visible_tags(s, asset_id, runs)
     for t in human:
         out.tags.append(ShownTag(t.name, t.name, t.source, None, None))
@@ -143,13 +154,24 @@ def for_asset(s: Session, asset_id: uuid.UUID, lang: str) -> Annotations:
     return out
 
 
+def _machine_translated(c: Caption) -> bool:
+    """AI captions are written in English; other languages are machine translations."""
+    return c.source == Source.AI and c.lang != "en"
+
+
 def search_fields(s: Session, asset: Asset) -> dict[str, str]:
     """Caption and tag words for the search text, in every language we know."""
     runs = _current_runs(s, [asset.id])
     fields: dict[str, str] = {}
     captions = _visible_captions(s, asset.id, runs)
     human_kinds = {c.kind for c in captions if c.source == Source.HUMAN}
-    texts = [c.text for c in captions if c.source == Source.HUMAN or c.kind not in human_kinds]
+    # Machine translations stay out of search: a wrong word ("kapal" for a cap) would match
+    # searches it has nothing to do with. Malay queries still work through the embeddings.
+    texts = [
+        c.text
+        for c in captions
+        if c.source == Source.HUMAN or (c.kind not in human_kinds and not _machine_translated(c))
+    ]
     if texts:
         fields["caption"] = " · ".join(dict.fromkeys(texts))
     human, ai = _visible_tags(s, asset.id, runs)

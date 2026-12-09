@@ -19,8 +19,10 @@ from pixelarchive.analysis.base import (
     AnalysisResult,
     Analyzer,
     AnalyzerUnavailable,
+    CaptionOut,
     ImageInput,
     TextEmbedder,
+    Translator,
     Vector,
 )
 from pixelarchive.config import Settings
@@ -101,13 +103,51 @@ def _current(s: Session, asset_id: uuid.UUID, module: str) -> Analysis | None:
     )
 
 
-def is_done(s: Session, asset_id: uuid.UUID, a: Analyzer) -> bool:
+def translator(ctx: JobContext) -> Translator | None:
+    """The worker's loaded caption translator, or None when it is off or not installed."""
+    if not ctx.settings.analysis.caption_languages:
+        return None
+
+    def make() -> Translator:
+        t = make_translator(ctx.settings)
+        t.load(ctx.settings.analysis.device)
+        return t
+
+    try:
+        return cast(Translator, ctx.resource("translator", make))
+    except AnalyzerUnavailable as e:
+        log.warning("translator.unavailable", error=str(e))
+        return None
+
+
+def make_translator(settings: Settings) -> Translator:
+    cfg = settings.analysis
+    return registry.create_translator(
+        f"translate.{cfg.translate_provider}",
+        model=cfg.translate_model,
+        cache_dir=settings.resolved_model_dir,
+    )
+
+
+def version(settings: Settings, a: Analyzer) -> str:
+    """The analyzer's version as stored on its runs. Captions add the languages they are
+    translated into ("2+ms"), so changing those languages makes the captions due again."""
+    if a.module != "caption" or not settings.analysis.caption_languages:
+        return a.model_version
+    try:
+        make_translator(settings)
+    except AnalyzerUnavailable:
+        return a.model_version
+    return "+".join([a.model_version, *sorted(settings.analysis.caption_languages)])
+
+
+def is_done(s: Session, asset_id: uuid.UUID, a: Analyzer, settings: Settings) -> bool:
     cur = _current(s, asset_id, a.module)
     return bool(
         cur
         and cur.provider == a.provider
         and cur.model == a.model
-        and cur.model_version == a.model_version
+        and cur.model_version == version(settings, a)
     )
 
 
@@ -125,6 +165,10 @@ def run_batch(
     store = resources.storage(ctx)
     report = BatchReport()
 
+    run_version = version(ctx.settings, a)
+    run_params: dict[str, object] = {}
+    if a.module == "caption" and (t := translator(ctx)) is not None:
+        run_params = {"translator": t.model, "languages": ctx.settings.analysis.caption_languages}
     # 1. Pick the assets that still need this analyzer and start a run for each.
     inputs: list[ImageInput] = []
     runs: dict[uuid.UUID, uuid.UUID] = {}
@@ -134,7 +178,7 @@ def run_batch(
             if asset is None or asset.status != AssetStatus.READY:
                 report.skipped += 1
                 continue
-            if not force and is_done(s, aid, a):
+            if not force and is_done(s, aid, a, ctx.settings):
                 report.skipped += 1
                 continue
             source = next((f for r in SOURCE_ROLES if (f := asset.file(r))), None)
@@ -148,8 +192,8 @@ def run_batch(
                 module=a.module,
                 provider=a.provider,
                 model=a.model,
-                model_version=a.model_version,
-                params={"source": source.role},
+                model_version=run_version,
+                params={"source": source.role, **run_params},
                 status=AnalysisStatus.RUNNING,
             )
             s.add(run)
@@ -162,6 +206,8 @@ def run_batch(
     # 2. Run the model outside any transaction.
     try:
         results = a.analyze(inputs)
+        if a.module == "caption":
+            _translate_captions(ctx, results)
     except Exception as e:
         with session_scope(ctx.session_factory) as s:
             s.execute(
@@ -289,6 +335,23 @@ def _store_quality(
     )
 
 
+def _translate_captions(ctx: JobContext, results: list[AnalysisResult]) -> None:
+    """Add translations of the English captions to each result (same run, `lang` set)."""
+    t = translator(ctx)
+    if t is None:
+        return
+    english = [(r, c) for r in results for c in r.captions if c.lang == "en"]
+    if not english:
+        return
+    for lang in ctx.settings.analysis.caption_languages:
+        if lang == "en":
+            continue
+        texts = t.translate([c.text for _, c in english], lang)
+        for (result, c), text in zip(english, texts, strict=True):
+            if text.strip():
+                result.captions.append(CaptionOut(lang, c.kind, text.strip()))
+
+
 def _store(s: Session, asset_id: uuid.UUID, run_id: uuid.UUID, result: AnalysisResult) -> None:
     """The run's children: new rows only (AGENTS.md rule 3). Human rows are never touched."""
     for c in result.captions:
@@ -359,7 +422,7 @@ def enqueue_analysis(
         key = None
         if len(chunk) == 1 and not force:
             # One job per (asset, step, version): repeats of the same work are dropped.
-            key = f"{chunk[0]}:{module}:{a.provider}:{a.model}:v{a.model_version}"
+            key = f"{chunk[0]}:{module}:{a.provider}:{a.model}:v{version(settings, a)}"
         enqueue(
             s,
             "analysis.run",
@@ -379,7 +442,7 @@ def missing(s: Session, settings: Settings, module: str = "embed") -> list[uuid.
         Analysis.is_current,
         Analysis.provider == a.provider,
         Analysis.model == a.model,
-        Analysis.model_version == a.model_version,
+        Analysis.model_version == version(settings, a),
     )
     q = select(Asset.id).where(Asset.status == AssetStatus.READY, Asset.id.not_in(done))
     return list(s.scalars(q.order_by(Asset.id)))

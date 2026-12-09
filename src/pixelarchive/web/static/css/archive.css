@@ -470,3 +470,6 @@
 .pa-save-smart > summary { list-style: none; width: fit-content; }
 .pa-save-smart > summary::-webkit-details-marker { display: none; }
 .pa-save-smart form { margin-top: 6px; max-width: 420px; }
+.pa-translated { margin: -2px 0 6px; }
+.pa-translated summary { cursor: pointer; width: fit-content; }
+.pa-translated p { margin: 4px 0 0; }
