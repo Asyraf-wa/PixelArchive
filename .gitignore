@@ -27,3 +27,6 @@ models/
 .idea/
 .vscode/
 .DS_Store
+
+# Tool caches written by containers that mount the checkout
+/.cache/

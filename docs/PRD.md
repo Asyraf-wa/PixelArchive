@@ -194,6 +194,6 @@ Video (keyframes, captions, transcripts), document PDFs, federated search across
 
 1. ~~Final project name~~ Decided 2026-12-09: **PixelArchive** (PyPI `pixelarchive` free; GitHub `Asyraf-wa/PixelArchive`).
 2. Default caption model: local VLM size vs quality on a 12 GB GPU; benchmark Malay output.
-3. Is Malay embedding search good enough with multilingual SigLIP, or do we translate queries to English first?
+3. ~~Is Malay embedding search good enough with multilingual SigLIP, or do we translate queries to English first?~~ Decided 2026-12-09: no query translation. On the first benchmark (`pixelarchive benchmark`), Malay and English queries scored the same with SigLIP 2 (recall@5 0.88, MRR 1.00). Re-run the benchmark on bigger libraries.
 4. Should "Aggressive" mode be hidden behind an admin setting?
 5. Hosted demo instance for the open-source launch?

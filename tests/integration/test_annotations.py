@@ -255,3 +255,18 @@ def test_captions_are_translated_to_malay(
     off.analysis.caption_languages = []
     assert set(analysis.missing(session, off, "caption")) == set(lib.values())
     assert analysis.missing(session, app_state.settings, "caption") == []
+
+
+def test_short_words_do_not_match_as_prefixes(session: Session, lib: dict[str, uuid.UUID]) -> None:
+    from pixelarchive.services.search import fulltext
+
+    annotations.set_caption(
+        session, lib["blue"], kind="short", lang="en", text="an eye-catching sea", actor="u"
+    )
+    session.commit()
+    from pixelarchive.services.search import docs
+
+    docs.refresh(session, [lib["blue"]])
+    session.commit()
+    assert fulltext.search(session, "cat") == []
+    assert {h.asset_id for h in fulltext.search(session, "catc")} == {lib["blue"]}

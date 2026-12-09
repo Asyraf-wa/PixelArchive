@@ -1,7 +1,8 @@
 """Full-text search on `search_docs`: Postgres tsvector ('simple') or SQLite FTS5.
 
 Every query word must match, and the last one also matches as a prefix so results appear
-while typing ("kuala lum" finds Kuala Lumpur).
+while typing ("kuala lump" finds Kuala Lumpur). Short last words match whole only: as a prefix,
+"cat" would find "eye-catching".
 """
 
 import re
@@ -12,6 +13,7 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 MAX_WORDS = 12
+PREFIX_MIN = 4  # shortest last word that also matches as a prefix
 
 
 @dataclass(frozen=True)
@@ -35,7 +37,8 @@ def search(s: Session, query: str, *, k: int = 500) -> list[TextHit]:
 
 def _pg(s: Session, ws: list[str], k: int) -> list[TextHit]:
     # Words are \w+ only, so they are safe inside a tsquery; still passed as a parameter.
-    tsq = " & ".join([*ws[:-1], ws[-1] + ":*"])
+    last = ws[-1] + ":*" if len(ws[-1]) >= PREFIX_MIN else ws[-1]
+    tsq = " & ".join([*ws[:-1], last])
     rows = s.execute(
         text(
             "SELECT asset_id, ts_rank(to_tsvector('simple', text), q) AS rank "
@@ -49,7 +52,8 @@ def _pg(s: Session, ws: list[str], k: int) -> list[TextHit]:
 
 def _sqlite(s: Session, ws: list[str], k: int) -> list[TextHit]:
     # Each word quoted so FTS5 syntax (AND, NEAR, -, :) in user input is taken literally.
-    match = " ".join([f'"{w}"' for w in ws[:-1]] + [f'"{ws[-1]}"*'])
+    star = "*" if len(ws[-1]) >= PREFIX_MIN else ""
+    match = " ".join([f'"{w}"' for w in ws[:-1]] + [f'"{ws[-1]}"{star}'])
     rows = s.execute(
         text(
             "SELECT asset_id, bm25(search_fts) AS r FROM search_fts "

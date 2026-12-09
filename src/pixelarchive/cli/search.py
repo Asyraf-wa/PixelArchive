@@ -1,5 +1,6 @@
-"""AI and search commands: analyze, search, search-index."""
+"""AI and search commands: analyze, search, search-index, benchmark."""
 
+from pathlib import Path
 from typing import Annotated
 
 import typer
@@ -87,3 +88,52 @@ def search_index() -> None:
     with session_scope(_state().session_factory) as s:
         n = rebuild_all(s)
     console.print(f"[green]✓[/] indexed {n} photos")
+
+
+@app.command()
+def benchmark(
+    file: Annotated[Path, typer.Argument(help="Benchmark JSON (see docs/benchmark.example.json)")],
+    as_json: Annotated[bool, typer.Option("--json", help="Print the report as JSON")] = False,
+) -> None:
+    """Measure how well search finds expected photos, per language, and suggest a floor."""
+    import dataclasses
+    import json
+
+    from pixelarchive.services import benchmark as bench
+
+    state = _state()
+    with state.session_factory() as s:
+        try:
+            items = bench.load(s, file)
+        except (OSError, ValueError, KeyError) as e:
+            console.print(f"[red]✗[/] {e}")
+            raise typer.Exit(1) from e
+        report = bench.run(s, state.settings, items)
+    if as_json:
+        data = dataclasses.asdict(report)
+        data.pop("positives")
+        data.pop("negatives")
+        console.print_json(json.dumps(data))
+        return
+    table = Table("item", "lang", "query", "found top 5", "first rank", "false hits")
+    for r in report.results:
+        found = f"{r.found_top}/{min(r.expected, bench.TOP)}" if r.expected else "-"
+        table.add_row(
+            r.item, r.lang, r.query, found, str(r.first_rank or "-"), str(r.false_hits or "")
+        )
+    console.print(table)
+    summary = Table("lang", "queries", "recall@5", "MRR", "false hits")
+    for lang in report.languages:
+        summary.add_row(
+            lang.lang,
+            str(lang.queries),
+            f"{lang.recall_at_5:.2f}",
+            f"{lang.mrr:.2f}",
+            str(lang.false_hits),
+        )
+    console.print(summary)
+    if report.floor_suggested is not None:
+        console.print(
+            f"visual floor: now {report.floor_now:.3f}, suggested {report.floor_suggested:.3f} "
+            f"({len(report.positives)} expected / {len(report.negatives)} other scores)"
+        )

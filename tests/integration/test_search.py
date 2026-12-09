@@ -124,7 +124,7 @@ def test_full_text_fields_and_prefix(session: Session, lib: dict[str, uuid.UUID]
     assert doc.fields["place"] == "Kuala Lumpur Kuala Lumpur Malaysia"
     assert "EOS R6" in doc.fields["camera"]
     assert {h.asset_id for h in fulltext.search(session, "kend")} == {lib["green"]}
-    assert {h.asset_id for h in fulltext.search(session, "kuala lum")} == {lib["kl"]}
+    assert {h.asset_id for h in fulltext.search(session, "kuala lump")} == {lib["kl"]}
     assert {h.asset_id for h in fulltext.search(session, "2024 kenduri")} == {lib["green"]}
     # Query syntax from users is taken literally, never as FTS/tsquery operators.
     for odd in ('" OR *', "AND NOT", "a:b -c", "kenduri)(", "'; DROP TABLE x"):

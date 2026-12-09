@@ -1,0 +1,20 @@
+{
+  "about": "Search benchmark. Each item lists the photos it should find (original file names or asset ids) and the same query in several languages. Items with an empty `expect` count false hits. Run: pixelarchive benchmark FILE",
+  "items": [
+    {
+      "name": "beach sunset",
+      "expect": ["IMG_0412.jpg", "IMG_0413.jpg"],
+      "queries": {"en": "sunset at the beach", "ms": "matahari terbenam di pantai"}
+    },
+    {
+      "name": "wedding",
+      "expect": ["kenduri_2019_001.jpg"],
+      "queries": {"en": "a wedding reception", "ms": "majlis perkahwinan"}
+    },
+    {
+      "name": "no cats here",
+      "expect": [],
+      "queries": {"en": "a cat", "ms": "kucing"}
+    }
+  ]
+}

@@ -71,7 +71,7 @@ def embedder(settings: Settings) -> Any | None:
         return a
 
 
-def _floor(emb: Any, settings: Settings) -> float:
+def text_floor(emb: Any, settings: Settings) -> float:
     configured = settings.search.min_text_score
     if configured is not None:
         return configured
@@ -147,7 +147,9 @@ def search(
     vec_hits: list[vectors.Neighbour] = []
     if emb is not None and words:
         [qv] = emb.embed_text([query])
-        vec_hits = vectors.nearest(s, emb.model, qv, k=CANDIDATES, min_score=_floor(emb, settings))
+        vec_hits = vectors.nearest(
+            s, emb.model, qv, k=CANDIDATES, min_score=text_floor(emb, settings)
+        )
 
     scores = _fuse([h.asset_id for h in text_hits], [n.asset_id for n in vec_hits])
     reasons: dict[uuid.UUID, list[Reason]] = {}

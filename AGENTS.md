@@ -38,6 +38,7 @@ docker compose exec app pixelarchive albums list
 docker compose exec app pixelarchive analyze --now   # embed, detect, caption for photos missing them
 docker compose exec app pixelarchive search "pantai waktu senja"
 docker compose exec app pixelarchive search-index    # rebuild full-text docs
+docker compose exec app pixelarchive benchmark /data/benchmark.json   # search quality per language
 docker compose exec app pixelarchive users create you@example.org --role admin   # or use /setup in the browser
 docker compose run --rm -u "$(id -u)" -v "$PWD":/app app \
   alembic revision --autogenerate -m "..."  # new migration, written to your checkout
