@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from pixelarchive.db.engine import session_scope
 from pixelarchive.jobs import JobContext, enqueue, handler
 from pixelarchive.services import assets as assets_service
-from pixelarchive.services import fixity, resources, trash
+from pixelarchive.services import exports, fixity, resources, trash
 from pixelarchive.timeutil import utcnow
 
 
@@ -39,7 +39,10 @@ def purge_trash(ctx: JobContext, payload: dict[str, Any]) -> dict[str, Any]:
     with session_scope(ctx.session_factory) as s:
         assets = assets_service.purge_due(s, ctx.settings)
     assets_service.delete_files(resources.storage(ctx), assets.storage_keys)  # after the commit
+    with session_scope(ctx.session_factory) as s:
+        expired = exports.expire_due(s, ctx.settings)
     return {
+        "exports_expired": expired,
         "purged": report.purged,
         "bytes_freed": report.bytes_freed + assets.bytes_freed,
         "blocked": report.blocked,

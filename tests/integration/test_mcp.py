@@ -153,6 +153,10 @@ def test_mcp_tools(
     assert album["photos"] == 1
     err, _albums = m.call("list_albums")
     assert not err
+    err, export = m.call("start_export", name="Untuk Claude", album_id=album["album_id"])
+    assert not err
+    assert export["photos"] == 1
+    assert export["status_url"].endswith(export["export_id"])
     with session_scope(session_factory) as s:
         tags = set(s.scalars(select(Tag.name).where(Tag.source == "human")))
         assert {"pantai", "laut"} <= tags

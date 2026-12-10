@@ -20,6 +20,7 @@ from pixelarchive.i18n import LOCALES, current_locale, pick_locale
 from pixelarchive.i18n import gettext as _
 from pixelarchive.jobs.embedded import start_embedded_worker
 from pixelarchive.logs import configure_logging
+from pixelarchive.web import curate as web_curate
 from pixelarchive.web import integrations as web_integrations
 from pixelarchive.web import media as web_media
 from pixelarchive.web import routes as web_routes
@@ -135,6 +136,7 @@ def create_app(state: AppState | None = None) -> FastAPI:
     app.include_router(health.router, prefix="/api/v1")
     app.include_router(api_v1.router)
     app.include_router(web_integrations.router)
+    app.include_router(web_curate.router)
     if mcp is not None:
         app.router.routes.append(Route(MCP_PATH, endpoint=mcp, methods=["GET", "POST", "DELETE"]))
     app.include_router(web_routes.router)

@@ -118,16 +118,18 @@ Split in two: **1a** media pipeline + CLI (merged), **1b** web UI. 1b landed in 
 
 - [ ] P0 OCR module (PaddleOCR + Tesseract `msa+eng`), text boxes, overlay, "has text" filter
 - [ ] P0 Roles (Admin, Curator, Contributor, Viewer) + album permissions
-- [ ] P0 Bulk bar: tag, album, re-run AI, compression mode, delete, export
-- [ ] P0 Export: files + XMP sidecars + CSV manifest; Dublin Core; BagIt
+- [x] P0 Bulk bar: tag, album, re-run AI, delete, export
+- [ ] P1 Bulk bar: remove a tag, set compression mode
+- [x] P0 Export: files + XMP sidecars + CSV manifest; Dublin Core; BagIt (zip, kept 7 days)
 - [x] P0 REST API `/api/v1` + API keys with scopes + OpenAPI docs (people, concepts, groups, exports, jobs endpoints follow their features)
 - [x] P0 Webhooks (HMAC signed, retries, delivery log)
-- [ ] P0 Re-index control: by module / model version / album / search, dry run with estimate
+- [x] P0 Re-index control: by module, outdated or all, library / album / selection, dry run with estimate (web, REST `/reindex`)
+- [ ] P1 Re-index scope by date or search result
 - [ ] P1 Compare old vs new AI results before switching models
-- [ ] P0 Audit log page (filter by user, action, date; export CSV)
+- [x] P0 Audit log page (filter by user, action, date; export CSV)
 - [ ] P0 **Chat with the archive** (LLM tool calling → search; local or Claude provider)
 - [x] P0 **MCP server** (`search_assets`, `get_asset`, `similar_assets`, `list_albums`, `add_tags`, `create_album`; HTTP at `/mcp` and stdio)
-- [ ] P0 MCP `start_export` and REST `/exports` (with the export feature)
+- [x] P0 MCP `start_export` and REST `/exports`
 - [ ] P0 **Custom concepts** (few-shot trainer UI, logistic regression on embeddings, preview, apply)
 - [ ] P1 Event detection + AI summaries; Events page
 - [ ] P1 Share links (expiry, password, watermark)

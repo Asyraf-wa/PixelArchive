@@ -1,0 +1,63 @@
+{% extends "layout.html" %}
+{% from "_macros.html" import page_header, empty_state %}
+{% block title %}{{ _("AI re-index") }}{% endblock %}
+{% set crumbs = [(_("Curate"), None), (_("AI re-index"), None)] %}
+{% block content %}
+{{ page_header(_("AI re-index"), _("Run an AI module again, for example after changing its model. Preview first: you see how many photos would run and about how long it takes. Earlier results are kept, and tags and captions written by people are never changed.")) }}
+
+{% if modules %}
+<section class="card pa-narrow" aria-labelledby="ri-title">
+    <div class="card-header"><h2 class="card-title" id="ri-title">{{ _("What to run") }}</h2></div>
+    <form class="card-body stack" method="get" action="/reindex">
+        {% if error %}<div class="alert alert-danger" role="alert">{{ icon("x-circle") }}<div>{{ error }}</div></div>{% endif %}
+        <div class="field">
+            <label class="label" for="ri-module">{{ _("Module") }}</label>
+            <select class="input" id="ri-module" name="module" required>
+                {% for m, model, ver in modules %}<option value="{{ m }}" {% if form.module == m %}selected{% endif %}>{{ m }} · {{ model }} (v{{ ver }})</option>{% endfor %}
+            </select>
+        </div>
+        <fieldset class="field">
+            <legend class="label">{{ _("Photos") }}</legend>
+            <label class="check"><input type="radio" name="which" value="outdated" {% if form.which != "all" %}checked{% endif %}> {{ _("Only photos without a result from this model and version") }}</label>
+            <label class="check"><input type="radio" name="which" value="all" {% if form.which == "all" %}checked{% endif %}> {{ _("Every photo in scope, again") }}</label>
+        </fieldset>
+        <div class="field">
+            <label class="label" for="ri-album">{{ _("Scope") }}</label>
+            <select class="input" id="ri-album" name="album">
+                <option value="">{{ _("The whole library") }}</option>
+                {% for a in albums %}<option value="{{ a.album.id }}" {% if form.album == a.album.id|string %}selected{% endif %}>{{ _("Album: %(name)s", name=a.album.name) }}</option>{% endfor %}
+            </select>
+        </div>
+        <div><button class="btn btn-outline" type="submit">{{ icon("search") }} {{ _("Preview") }}</button></div>
+    </form>
+</section>
+
+{% if plan %}
+<section class="card pa-narrow" aria-labelledby="plan-title" style="margin-top: 24px">
+    <div class="card-header"><h2 class="card-title" id="plan-title">{{ _("Preview") }}</h2></div>
+    <div class="card-body stack">
+        <dl class="details">
+            <dt>{{ _("Photos in scope") }}</dt><dd>{{ plan.in_scope }}</dd>
+            <dt>{{ _("Already up to date") }}</dt><dd>{{ plan.current }}</dd>
+            <dt>{{ _("Would run") }}</dt><dd class="strong">{{ plan.to_run }}</dd>
+            <dt>{{ _("About") }}</dt><dd>{% if plan.estimated_seconds < 60 %}{{ _("under a minute") }}{% elif plan.estimated_seconds < 3600 %}{{ _("%(n)s minutes", n=(plan.estimated_seconds / 60)|round|int) }}{% else %}{{ _("%(n)s hours", n=(plan.estimated_seconds / 3600)|round(1)) }}{% endif %}
+                <div class="small muted">{% if plan.measured %}{{ _("From recent jobs on this server.") }}{% else %}{{ _("A rough guess: no jobs of this module have finished here yet.") }}{% endif %}</div></dd>
+        </dl>
+        {% if plan.to_run %}
+        <form method="post" action="/reindex">
+            <input type="hidden" name="csrf_token" value="{{ csrf }}">
+            <input type="hidden" name="module" value="{{ plan.module }}">
+            <input type="hidden" name="which" value="{{ plan.which }}">
+            <input type="hidden" name="album" value="{{ form.album or '' }}">
+            <button class="btn btn-primary" type="submit">{{ icon("refresh") }} {{ ngettext("Run on %(num)s photo", "Run on %(num)s photos", plan.to_run) }}</button>
+        </form>
+        {% else %}
+        <p class="muted">{{ _("Nothing to do: every photo in scope is up to date.") }}</p>
+        {% endif %}
+    </div>
+</section>
+{% endif %}
+{% else %}
+<div class="card">{{ empty_state("sparkles", _("No AI modules installed"), _("Install the ai extra to analyse photos.")) }}</div>
+{% endif %}
+{% endblock %}

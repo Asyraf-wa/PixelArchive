@@ -1,0 +1,59 @@
+{% extends "layout.html" %}
+{% from "_macros.html" import page_header, empty_state %}
+{% block title %}{{ _("Audit log") }}{% endblock %}
+{% set crumbs = [(_("System"), None), (_("Audit log"), None)] %}
+{% block content %}
+{% call page_header(_("Audit log"), _("Every change to the archive, by whom and when. Entries are never edited or removed.")) %}
+<a class="btn btn-outline" href="/audit.csv{% if qs %}?{{ qs|urlencode }}{% endif %}" download>{{ icon("download") }} {{ _("Download CSV") }}</a>
+{% endcall %}
+
+<form class="card pa-audit-filters" method="get" action="/audit" role="search" aria-label="{{ _('Filter the audit log') }}">
+    <div class="card-body row">
+        <div class="field">
+            <label class="label" for="af-actor">{{ _("Who") }}</label>
+            <select class="input" id="af-actor" name="actor">
+                <option value="">{{ _("Anyone") }}</option>
+                {% for key, email in names.items()|sort(attribute=1) %}<option value="{{ key }}" {% if af.actor == key %}selected{% endif %}>{{ email }}</option>{% endfor %}
+                <option value="system" {% if af.actor == "system" %}selected{% endif %}>{{ _("System") }}</option>
+                <option value="cli" {% if af.actor == "cli" %}selected{% endif %}>{{ _("Command line") }}</option>
+            </select>
+        </div>
+        <div class="field">
+            <label class="label" for="af-action">{{ _("Action") }}</label>
+            <select class="input" id="af-action" name="action">
+                <option value="">{{ _("Any action") }}</option>
+                {% for a in actions %}<option value="{{ a }}" {% if af.action == a %}selected{% endif %}>{{ a }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="field">
+            <label class="label" for="af-from">{{ _("From") }}</label>
+            <input class="input" id="af-from" name="from" type="date" value="{{ af.date_from or '' }}">
+        </div>
+        <div class="field">
+            <label class="label" for="af-to">{{ _("To") }}</label>
+            <input class="input" id="af-to" name="to" type="date" value="{{ af.date_to or '' }}">
+        </div>
+        {% if af.entity_id %}<input type="hidden" name="entity_id" value="{{ af.entity_id }}">{% endif %}
+        <div class="row pa-audit-buttons">
+            <button class="btn btn-primary" type="submit">{{ icon("search") }} {{ _("Filter") }}</button>
+            {% if qs %}<a class="btn btn-ghost" href="/audit">{{ _("Clear") }}</a>{% endif %}
+        </div>
+    </div>
+</form>
+
+<div class="card" style="margin-top: 16px">
+    {% if page.rows %}
+    <div class="table-wrap">
+    <table class="table">
+        <caption class="sr-only">{{ _("Audit entries, newest first") }}</caption>
+        <thead><tr><th scope="col">{{ _("Time") }}</th><th scope="col">{{ _("Who") }}</th><th scope="col">{{ _("Action") }}</th><th scope="col">{{ _("What") }}</th><th scope="col">{{ _("Details") }}</th></tr></thead>
+        <tbody id="audit-rows">
+        {% include "system/_audit_rows.html" %}
+        </tbody>
+    </table>
+    </div>
+    {% else %}
+    {{ empty_state("shield-check", _("No entries"), _("Nothing matches these filters.")) }}
+    {% endif %}
+</div>
+{% endblock %}

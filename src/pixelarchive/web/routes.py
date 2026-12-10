@@ -155,6 +155,11 @@ def photos(request: Request, s: SessionDep, user: UserDep, cursor: str | None = 
         album=album,
         smart=_smart_album(s, request),
         albums=_manual_albums(s, user),
+        ai_modules=[
+            m
+            for m in analysis.MODULES
+            if analysis.installed(request.app.state.pixelarchive.settings, m)
+        ],
         total=library.count(s, f),
         pending=st.assets_by_status.get("ingesting", 0),
         failed=st.assets_by_status.get("failed", 0),

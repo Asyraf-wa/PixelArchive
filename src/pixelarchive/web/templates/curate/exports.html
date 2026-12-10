@@ -1,0 +1,45 @@
+{% extends "layout.html" %}
+{% from "_macros.html" import page_header, empty_state %}
+{% macro status_badge(e) -%}
+{%- if e.status == "ready" %}<span class="badge badge-success">{{ icon("check-circle") }} {{ _("Ready") }}</span>
+{%- elif e.status == "failed" %}<span class="badge badge-danger">{{ icon("x-circle") }} {{ _("Failed") }}</span>
+{%- elif e.status == "expired" %}<span class="badge badge-secondary">{{ icon("clock") }} {{ _("Expired") }}</span>
+{%- else %}<span class="badge badge-info">{{ icon("loader") }} {{ _("Preparing") }}</span>{% endif -%}
+{%- endmacro %}
+{% block title %}{{ _("Exports") }}{% endblock %}
+{% set crumbs = [(_("Curate"), None), (_("Exports"), None)] %}
+{% block content %}
+{{ page_header(_("Exports"), _("Zip files of chosen photos with their metadata: an XMP file per photo, a CSV list and Dublin Core, packed as a BagIt bag so the receiver can check every file. Kept for %(days)s days.", days=keep_days)) }}
+
+<div class="card"{% if exports|selectattr("status", "equalto", "queued")|list %} hx-get="/exports" hx-trigger="every 5s" hx-select=".card" hx-swap="outerHTML"{% endif %}>
+    {% if exports %}
+    <div class="table-wrap">
+    <table class="table">
+        <caption class="sr-only">{{ _("Exports, newest first") }}</caption>
+        <thead><tr><th scope="col">{{ _("Name") }}</th><th scope="col">{{ _("Photos") }}</th><th scope="col">{{ _("Size") }}</th><th scope="col">{{ _("Status") }}</th><th scope="col"><span class="sr-only">{{ _("Actions") }}</span></th></tr></thead>
+        <tbody>
+        {% for e in exports %}
+        <tr>
+            <td><div class="strong">{{ e.name }}</div><div class="small muted">{{ e.created_at|localtime }} · {% if e.options.files == "access" %}{{ _("access copies") }}{% else %}{{ _("originals") }}{% endif %}{% if e.options.bagit %} · BagIt{% endif %}</div></td>
+            <td>{{ e.count }}</td>
+            <td class="small">{{ human_bytes(e.bytes) if e.bytes else "" }}</td>
+            <td>{{ status_badge(e) }}{% if e.status == "ready" and e.expires_at %}<div class="small muted">{{ _("Until %(date)s", date=e.expires_at|localtime) }}</div>{% endif %}{% if e.error %}<div class="small muted">{{ e.error[:160] }}</div>{% endif %}</td>
+            <td class="pa-end">
+                <div class="row pa-inline-form">
+                {% if e.status == "ready" %}<a class="btn btn-primary btn-sm" href="/exports/{{ e.id }}/download">{{ icon("download") }} {{ _("Download") }}</a>{% endif %}
+                <form method="post" action="/exports/{{ e.id }}/delete">
+                    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+                    <button class="btn btn-ghost btn-sm" type="submit" data-confirm="{{ _('Delete the export “%(name)s”? The photos in the library are not affected.', name=e.name) }}">{{ icon("trash") }} {{ _("Delete") }}</button>
+                </form>
+                </div>
+            </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    </div>
+    {% else %}
+    {{ empty_state("download", _("No exports yet"), _("Select photos in Photos or Search and choose Export, or export a whole album from its page.")) }}
+    {% endif %}
+</div>
+{% endblock %}

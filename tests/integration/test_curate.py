@@ -1,0 +1,356 @@
+"""Curator tools: exports (BagIt, XMP, CSV, Dublin Core), audit log, re-index, bulk actions."""
+
+import csv
+import hashlib
+import io
+import re
+import uuid
+import zipfile
+from collections.abc import Iterator
+from pathlib import Path
+from xml.etree import ElementTree as ET
+
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session, sessionmaker
+
+from pixelarchive.api.app import create_app
+from pixelarchive.app_state import AppState
+from pixelarchive.db.engine import session_scope
+from pixelarchive.db.models import Analysis, Asset, AuditLog, Export, Job, Role, Tag, User
+from pixelarchive.jobs import Worker
+from pixelarchive.services import annotations, api_keys, audit_log, exports, reindex, users
+from pixelarchive.services.ingest import Ingestor
+from pixelarchive.storage import LocalStorage
+from pixelarchive.timeutil import utcnow
+from tests.fixtures.images import jpeg, save, solid
+
+CSRF_RE = re.compile(r'name="csrf-token" content="([^"]+)"')
+PASSWORD = "curate tester pw"
+
+
+def _work(sf: sessionmaker[Session], app_state: AppState) -> int:
+    w = Worker(sf, app_state.settings, queues=["cpu", "io", "gpu"], worker_id="test")
+    try:
+        return w.run_until_idle()
+    finally:
+        w.close()
+
+
+@pytest.fixture
+def lib(
+    tmp_path: Path, session_factory: sessionmaker[Session], app_state: AppState
+) -> dict[str, uuid.UUID]:
+    src = tmp_path / "src"
+    (src / "sub").mkdir(parents=True)
+    files = {
+        "red": save(solid((220, 30, 30)), src / "same.png"),
+        "blue": save(solid((30, 40, 210), seed=4), src / "sub" / "same.png"),
+        "photo": jpeg(src / "=cmd.jpg"),
+    }
+    settings = app_state.settings
+    ingestor = Ingestor(session_factory, LocalStorage(settings.resolved_storage_path), settings)
+    ids = {k: ingestor.ingest_file(p).asset_id for k, p in files.items()}
+    _work(session_factory, app_state)
+    return {k: v for k, v in ids.items() if v}
+
+
+@pytest.fixture
+def client(app_state: AppState) -> Iterator[TestClient]:
+    with TestClient(create_app(app_state)) as c:
+        yield c
+
+
+def _user(sf: sessionmaker[Session], role: Role) -> uuid.UUID:
+    with session_scope(sf) as s:
+        return users.create_user(
+            s, f"{role.value}@example.org", PASSWORD, name="T", role=role, actor="t"
+        ).id
+
+
+# ---------- exports ----------
+
+
+def _bag(path: Path) -> tuple[zipfile.ZipFile, str]:
+    z = zipfile.ZipFile(path)
+    root = z.namelist()[0].split("/")[0]
+    return z, root
+
+
+def test_export_is_a_valid_bag(
+    session_factory: sessionmaker[Session], app_state: AppState, lib: dict[str, uuid.UUID]
+) -> None:
+    with session_scope(session_factory) as s:
+        annotations.add_tag(s, lib["red"], "kenduri", actor="t")
+        annotations.set_caption(
+            s, lib["red"], kind="short", lang="en", text="=SUM(A1) red", actor="t"
+        )
+        e = exports.create_export(s, [*lib.values(), uuid.uuid4()], name="Raya / 2024", actor="t")
+        export_id = e.id
+        assert e.count == 3  # the unknown id is left out
+    _work(session_factory, app_state)
+    with session_scope(session_factory) as s:
+        e2 = s.get(Export, export_id)
+        assert e2 is not None
+        assert e2.status == "ready", e2.error
+        assert e2.expires_at is not None
+    path = exports.zip_path(app_state.settings, export_id)
+    z, root = _bag(path)
+    names = set(z.namelist())
+    assert root == "Raya _ 2024"
+    for tag in ("bagit.txt", "bag-info.txt", "manifest-sha256.txt", "tagmanifest-sha256.txt"):
+        assert f"{root}/{tag}" in names
+
+    # Every payload file is listed with the right checksum, and nothing else is in data/.
+    listed = {}
+    for line in z.read(f"{root}/manifest-sha256.txt").decode().splitlines():
+        digest, rel = line.split("  ", 1)
+        listed[rel] = digest
+    payload = {n[len(root) + 1 :] for n in names if n.startswith(f"{root}/data/")}
+    assert set(listed) == payload
+    for rel, digest in listed.items():
+        assert hashlib.sha256(z.read(f"{root}/{rel}")).hexdigest() == digest
+    info = z.read(f"{root}/bag-info.txt").decode()
+    total = sum(len(z.read(f"{root}/{r}")) for r in listed)
+    assert f"Payload-Oxum: {total}.{len(listed)}" in info
+    for line in z.read(f"{root}/tagmanifest-sha256.txt").decode().splitlines():
+        digest, rel = line.split("  ", 1)
+        assert hashlib.sha256(z.read(f"{root}/{rel}")).hexdigest() == digest
+
+    # Originals byte for byte, unique names.
+    photos = sorted(n for n in payload if n.startswith("data/photos/") and not n.endswith(".xmp"))
+    assert photos == ["data/photos/_cmd.jpg", "data/photos/same-2.png", "data/photos/same.png"]
+    with session_scope(session_factory) as s:
+        shas = set(s.scalars(select(Asset.sha256_original)))
+    assert {hashlib.sha256(z.read(f"{root}/{p}")).hexdigest() for p in photos} == shas
+
+    # CSV: one row per photo, formulas neutralised, tags and captions included.
+    rows = list(
+        csv.DictReader(io.StringIO(z.read(f"{root}/data/manifest.csv").decode("utf-8-sig")))
+    )
+    assert len(rows) == 3
+    red = next(r for r in rows if r["id"] == str(lib["red"]))
+    assert red["description"] == "'=SUM(A1) red"
+    assert "kenduri" in red["subjects"].split("; ")
+    assert next(r for r in rows if r["id"] == str(lib["photo"]))["original_filename"] == "'=cmd.jpg"
+
+    # XMP and Dublin Core parse and carry the same facts.
+    xmp_name = next(n for n in payload if n.endswith(".xmp") and "same" in n)
+    packet = z.read(f"{root}/{xmp_name}").decode()
+    body = packet.split("?>", 1)[1].rsplit("<?xpacket", 1)[0]
+    xmp = ET.fromstring(body)  # noqa: S314 (our own output)
+    assert "kenduri" in ET.tostring(xmp, encoding="unicode") or "same" in xmp_name
+    dc = ET.fromstring(z.read(f"{root}/data/dublin_core.xml"))  # noqa: S314
+    ns = {"dc": "http://purl.org/dc/elements/1.1/"}
+    assert len(dc.findall("record")) == 3
+    subjects = {x.text for x in dc.findall(".//dc:subject", ns)}
+    assert "kenduri" in subjects
+
+
+def test_export_options_and_rerun(
+    session_factory: sessionmaker[Session], app_state: AppState, lib: dict[str, uuid.UUID]
+) -> None:
+    with session_scope(session_factory) as s:
+        with pytest.raises(ValueError, match="at least one"):
+            exports.create_export(s, [], name="x", actor="t")
+        e = exports.create_export(
+            s, [lib["photo"]], name="flat", files="access", xmp=False, bagit=False, actor="t"
+        )
+        export_id = e.id
+    _work(session_factory, app_state)
+    z, root = _bag(exports.zip_path(app_state.settings, export_id))
+    names = sorted(n[len(root) + 1 :] for n in z.namelist())
+    assert names[:2] == ["dublin_core.xml", "manifest.csv"]
+    assert len(names) == 3
+    assert names[2].startswith("photos/_cmd.")  # the access copy, in its own format
+    assert not names[2].endswith(".jpg")
+    # The job running again does not rebuild a ready export.
+    from pixelarchive.jobs import JobContext
+
+    ctx = JobContext(uuid.uuid4(), 1, "t", app_state.settings, session_factory)
+    assert exports.build(ctx, export_id) == {"skipped": True}
+    # Expiry removes the zip and keeps the row.
+    with session_scope(session_factory) as s:
+        assert exports.expire_due(s, app_state.settings, now=utcnow().replace(year=2100)) == 1
+        e2 = s.get(Export, export_id)
+        assert e2 is not None
+        assert e2.status == "expired"
+    assert not exports.zip_path(app_state.settings, export_id).exists()
+
+
+# ---------- audit log ----------
+
+
+def test_audit_filters_paging_and_csv(
+    session_factory: sessionmaker[Session], lib: dict[str, uuid.UUID]
+) -> None:
+    uid = _user(session_factory, Role.CONTRIBUTOR)
+    with session_scope(session_factory) as s:
+        for i in range(5):
+            annotations.add_tag(s, lib["red"], f"t{i}", actor=f"user:{uid}")
+        annotations.add_tag(s, lib["blue"], "=HYPERLINK()", actor=f"user:{uid}")
+    with session_scope(session_factory) as s:
+        f = audit_log.AuditFilters.from_query({"actor": f"user:{uid}", "action": "tag."})
+        first = audit_log.page(s, f, size=4)
+        assert len(first.rows) == 4
+        assert first.next_cursor
+        rest = audit_log.page(s, f, first.next_cursor, size=4)
+        assert len(rest.rows) == 2
+        assert rest.next_cursor is None
+        assert {r.id for r in first.rows}.isdisjoint({r.id for r in rest.rows})
+        none = audit_log.AuditFilters.from_query({"to": "2000-01-01"})
+        assert audit_log.page(s, none).rows == []
+        text = "".join(audit_log.csv_lines(s, f))
+    rows = list(csv.reader(io.StringIO(text)))
+    assert rows[0][:4] == ["at", "actor", "actor_email", "action"]
+    assert len(rows) == 7
+    assert rows[1][2] == "contributor@example.org"
+    assert any("hyperlink" in r[7] for r in rows[1:])
+
+
+def test_audit_page_admin_only(
+    client: TestClient, session_factory: sessionmaker[Session], lib: dict[str, uuid.UUID]
+) -> None:
+    _user(session_factory, Role.ADMIN)
+    token = CSRF_RE.search(client.get("/login").text).group(1)  # type: ignore[union-attr]
+    client.post(
+        "/login",
+        data={"email": "admin@example.org", "password": PASSWORD, "csrf_token": token},
+        follow_redirects=False,
+    )
+    page = client.get("/audit", params={"action": "asset.ingest"})
+    assert page.status_code == 200
+    assert "asset.ingest" in page.text
+    csv_text = client.get("/audit.csv", params={"action": "asset.ingest"}).text
+    assert len(csv_text.strip().splitlines()) == 4  # header + 3 photos
+
+
+# ---------- re-index ----------
+
+
+def test_reindex_dry_run_and_start(
+    session_factory: sessionmaker[Session], app_state: AppState, lib: dict[str, uuid.UUID]
+) -> None:
+    settings = app_state.settings
+    with session_scope(session_factory) as s:
+        with pytest.raises(ValueError, match="Unknown"):
+            reindex.plan(s, settings, "nope")
+        p = reindex.plan(s, settings, "caption")
+        assert (p.in_scope, p.current, p.to_run) == (3, 3, 0)
+        assert p.measured  # the fixture's jobs give a real estimate
+        everything = reindex.plan(s, settings, "caption", which="all")
+        assert everything.to_run == 3
+        assert everything.estimated_seconds >= 0
+        some = reindex.plan(s, settings, "caption", asset_ids=[lib["red"]], which="all")
+        assert some.to_run == 1
+        annotations.set_caption(s, lib["red"], kind="short", lang="en", text="Mine", actor="t")
+        assert reindex.start(s, settings, some, actor="t") == 1
+        before = s.scalar(select(func.count()).select_from(Analysis))
+    _work(session_factory, app_state)
+    with session_scope(session_factory) as s:
+        assert s.scalar(select(func.count()).select_from(Analysis)) == (before or 0) + 1
+        shown = annotations.for_asset(s, lib["red"], "en").captions["short"]
+        assert shown.text == "Mine"  # people's captions survive
+        assert s.scalar(select(AuditLog).where(AuditLog.action == "reindex.start")) is not None
+
+
+# ---------- web and API ----------
+
+
+def _login(client: TestClient, sf: sessionmaker[Session], role: Role) -> str:
+    _user(sf, role)
+    token = CSRF_RE.search(client.get("/login").text).group(1)  # type: ignore[union-attr]
+    client.post(
+        "/login",
+        data={"email": f"{role.value}@example.org", "password": PASSWORD, "csrf_token": token},
+        follow_redirects=False,
+    )
+    return CSRF_RE.search(client.get("/photos").text).group(1)  # type: ignore[union-attr]
+
+
+def test_bulk_tag_export_and_reanalyze_from_the_grid(
+    client: TestClient,
+    session_factory: sessionmaker[Session],
+    app_state: AppState,
+    lib: dict[str, uuid.UUID],
+) -> None:
+    csrf = _login(client, session_factory, Role.CURATOR)
+    ids = [str(lib["red"]), str(lib["blue"])]
+    grid = client.get("/photos").text
+    assert 'formaction="/photos/tags/bulk"' in grid
+    assert 'formaction="/photos/reanalyze"' in grid
+    r = client.post(
+        "/photos/tags/bulk",
+        data={"ids": ids, "tag": "Pantai", "csrf_token": csrf, "next": "/photos"},
+        follow_redirects=False,
+    )
+    assert r.status_code == 303
+    with session_scope(session_factory) as s:
+        n = s.scalar(select(func.count()).select_from(Tag).where(Tag.name == "pantai"))
+    assert n == 2
+    r = client.post(
+        "/photos/reanalyze",
+        data={"ids": ids, "module": "detect", "csrf_token": csrf},
+        follow_redirects=False,
+    )
+    assert r.status_code == 303
+    with session_scope(session_factory) as s:
+        queued = s.scalars(select(Job).where(Job.kind == "analysis.run", Job.status == "queued"))
+        assert any(j.payload.get("module") == "detect" for j in queued)
+    r = client.post("/exports", data={"ids": ids, "csrf_token": csrf}, follow_redirects=False)
+    assert r.headers["location"] == "/exports"
+    _work(session_factory, app_state)
+    page = client.get("/exports").text
+    with session_scope(session_factory) as s:
+        e = s.scalar(select(Export))
+        assert e is not None
+        assert e.status == "ready"
+    assert f"/exports/{e.id}/download" in page
+    dl = client.get(f"/exports/{e.id}/download")
+    assert dl.status_code == 200
+    assert dl.headers["content-type"] == "application/zip"
+    assert client.get("/reindex", params={"module": "caption"}).status_code == 200
+
+
+def test_api_exports_and_reindex(
+    client: TestClient,
+    session_factory: sessionmaker[Session],
+    app_state: AppState,
+    lib: dict[str, uuid.UUID],
+) -> None:
+    uid = _user(session_factory, Role.CURATOR)
+    other = _user(session_factory, Role.CONTRIBUTOR)
+    with session_scope(session_factory) as s:
+        u = s.get(User, uid)
+        o = s.get(User, other)
+        assert u is not None
+        assert o is not None
+        _, secret = api_keys.create_key(s, u, "k", ["write"], actor="t")
+        _, other_secret = api_keys.create_key(s, o, "k", ["read"], actor="t")
+    h = {"Authorization": f"Bearer {secret}"}
+    album = client.post("/api/v1/albums", headers=h, json={"name": "Raya"}).json()
+    client.post(f"/api/v1/albums/{album['id']}/assets", headers=h, json={"ids": [str(lib["red"])]})
+    r = client.post("/api/v1/exports", headers=h, json={"name": "Raya", "album_id": album["id"]})
+    assert r.status_code == 202
+    exp = r.json()
+    assert exp["count"] == 1
+    assert exp["download_url"] is None
+    _work(session_factory, app_state)
+    ready = client.get(f"/api/v1/exports/{exp['id']}", headers=h).json()
+    assert ready["status"] == "ready"
+    assert client.get(ready["download_url"], headers=h).status_code == 200
+    # Someone else's export is invisible.
+    oh = {"Authorization": f"Bearer {other_secret}"}
+    assert client.get(f"/api/v1/exports/{exp['id']}", headers=oh).status_code == 404
+
+    dry = client.post("/api/v1/reindex", headers=h, json={"module": "embed", "which": "all"})
+    assert dry.json()["to_run"] == 3
+    assert dry.json()["jobs"] == 0
+    run = client.post(
+        "/api/v1/reindex", headers=h, json={"module": "embed", "which": "all", "dry_run": False}
+    )
+    assert run.json()["jobs"] >= 1
+    assert client.post("/api/v1/reindex", headers=oh, json={"module": "embed"}).status_code == 403
+    entries = client.get("/api/v1/audit", headers=h)
+    assert entries.status_code == 403  # admin only

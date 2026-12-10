@@ -4,14 +4,22 @@ import uuid
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
-from sqlalchemy import select
+from fastapi.responses import FileResponse
 
 from pixelarchive.api.deps import SessionDep, StateDep
 from pixelarchive.api.v1 import schemas as out
 from pixelarchive.api.v1.auth import AdminKey, CuratorKey, Reader, Writer
-from pixelarchive.db.models import Album, Asset, AssetStatus, AuditLog, Role, Webhook
+from pixelarchive.db.models import Album, Asset, AssetStatus, Export, Role, Webhook
 from pixelarchive.services import albums as albums_service
-from pixelarchive.services import annotations, api_keys, library, webhooks
+from pixelarchive.services import (
+    annotations,
+    api_keys,
+    audit_log,
+    exports,
+    library,
+    reindex,
+    webhooks,
+)
 from pixelarchive.services import assets as assets_service
 from pixelarchive.services import quality as quality_service
 from pixelarchive.services.api_keys import Caller
@@ -338,6 +346,98 @@ def album_remove(
     return out.Count(count=n)
 
 
+# ---------- exports ----------
+
+
+def _export(s: SessionDep, caller: Caller, export_id: uuid.UUID) -> Export:
+    e = s.get(Export, export_id)
+    if e is None or (e.created_by != caller.user.id and not caller.at_least(Role.ADMIN)):
+        raise HTTPException(404, "Export not found.")
+    return e
+
+
+@router.post("/exports", response_model=out.ExportOut, status_code=202, tags=["exports"])
+def create_export(
+    s: SessionDep, state: StateDep, caller: Writer, body: out.ExportIn
+) -> out.ExportOut:
+    """Zip photos with XMP sidecars, a CSV manifest and Dublin Core (BagIt by default).
+    Built in the background: poll `GET /exports/{id}` until `status` is `ready`."""
+    ids = list(body.asset_ids)
+    if body.album_id is not None:
+        album = _album(s, body.album_id)
+        ids = albums_service.photo_ids(s, state.settings, album, limit=exports.MAX_ASSETS)
+    try:
+        e = exports.create_export(
+            s,
+            ids,
+            name=body.name,
+            files=body.files,
+            xmp=body.xmp,
+            bagit=body.bagit,
+            actor=caller.actor,
+            user=caller.user,
+        )
+    except ValueError as err:
+        raise _bad(err) from err
+    s.commit()
+    return out.ExportOut.of(e)
+
+
+@router.get("/exports", response_model=list[out.ExportOut], tags=["exports"])
+def list_exports(s: SessionDep, caller: Reader) -> list[out.ExportOut]:
+    """Your exports (all of them for admins), newest first."""
+    mine = None if caller.at_least(Role.ADMIN) else caller.user
+    return [out.ExportOut.of(e) for e in exports.list_exports(s, mine)]
+
+
+@router.get("/exports/{export_id}", response_model=out.ExportOut, tags=["exports"])
+def get_export(s: SessionDep, caller: Reader, export_id: uuid.UUID) -> out.ExportOut:
+    return out.ExportOut.of(_export(s, caller, export_id))
+
+
+@router.get("/exports/{export_id}/download", tags=["exports"])
+def download_export(
+    s: SessionDep, state: StateDep, caller: Reader, export_id: uuid.UUID
+) -> Response:
+    e = _export(s, caller, export_id)
+    path = exports.zip_path(state.settings, e.id)
+    if e.status != "ready" or not path.exists():
+        raise HTTPException(409, "The export is not ready.")
+    return FileResponse(path, media_type="application/zip", filename=f"{e.name}.zip")
+
+
+# ---------- re-index ----------
+
+
+@router.post("/reindex", response_model=out.ReindexOut, tags=["ai"])
+def reindex_run(
+    s: SessionDep, state: StateDep, caller: CuratorKey, body: out.ReindexIn
+) -> out.ReindexOut:
+    """Re-run an AI module on the library, an album or chosen photos. `dry_run` (default)
+    only counts and estimates. Results stay append-only; people's edits are kept."""
+    f = Filters(album=body.album_id) if body.album_id else Filters()
+    try:
+        p = reindex.plan(
+            s, state.settings, body.module, filters=f, asset_ids=body.asset_ids, which=body.which
+        )
+    except ValueError as e:
+        raise _bad(e) from e
+    jobs = 0 if body.dry_run else reindex.start(s, state.settings, p, actor=caller.actor)
+    s.commit()
+    return out.ReindexOut(
+        module=p.module,
+        model=p.model,
+        version=p.version,
+        which=p.which,
+        in_scope=p.in_scope,
+        current=p.current,
+        to_run=p.to_run,
+        estimated_seconds=p.estimated_seconds,
+        estimate_measured=p.measured,
+        jobs=jobs,
+    )
+
+
 # ---------- webhooks (admin) ----------
 
 
@@ -417,35 +517,35 @@ def test_webhook(s: SessionDep, caller: AdminKey, hook_id: uuid.UUID) -> out.Del
 
 
 @router.get("/audit", tags=["audit"])
-def audit_log(
+def audit_entries(
+    request: Request,
     s: SessionDep,
     caller: AdminKey,
+    actor: str | None = None,
+    action: Annotated[str | None, Query(description='Exact, or a prefix ending in "."')] = None,
     entity: str | None = None,
     entity_id: str | None = None,
-    actor: str | None = None,
-    action: str | None = None,
+    date_from: Annotated[str | None, Query(alias="from", description="YYYY-MM-DD")] = None,
+    date_to: Annotated[str | None, Query(alias="to", description="YYYY-MM-DD")] = None,
+    cursor: str | None = None,
     limit: Annotated[int, Query(ge=1, le=MAX_LIMIT)] = 100,
-) -> list[dict[str, Any]]:
-    """Newest first."""
-    q = select(AuditLog).order_by(AuditLog.at.desc()).limit(limit)
-    for col, v in (
-        (AuditLog.entity, entity),
-        (AuditLog.entity_id, entity_id),
-        (AuditLog.actor, actor),
-        (AuditLog.action, action),
-    ):
-        if v:
-            q = q.where(col == v)
-    return [
-        {
-            "id": str(r.id),
-            "at": r.at.isoformat(),
-            "actor": r.actor,
-            "action": r.action,
-            "entity": r.entity,
-            "entity_id": r.entity_id,
-            "before": r.before,
-            "after": r.after,
-        }
-        for r in s.scalars(q)
-    ]
+) -> dict[str, Any]:
+    """Newest first. Pass `next_cursor` back as `cursor` for older entries."""
+    f = audit_log.AuditFilters.from_query(request.query_params)
+    page = audit_log.page(s, f, cursor, size=limit)
+    return {
+        "items": [
+            {
+                "id": str(r.id),
+                "at": r.at.isoformat(),
+                "actor": r.actor,
+                "action": r.action,
+                "entity": r.entity,
+                "entity_id": r.entity_id,
+                "before": r.before,
+                "after": r.after,
+            }
+            for r in page.rows
+        ],
+        "next_cursor": page.next_cursor,
+    }

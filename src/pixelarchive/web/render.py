@@ -39,7 +39,14 @@ NAV: list[tuple[str, list[tuple[str, str, str, Role]]]] = [
             ("Upload", "/upload", "upload", Role.CONTRIBUTOR),
         ],
     ),
-    ("Curate", [("Duplicates", "/duplicates", "layers", Role.VIEWER)]),
+    (
+        "Curate",
+        [
+            ("Duplicates", "/duplicates", "layers", Role.VIEWER),
+            ("Exports", "/exports", "download", Role.CONTRIBUTOR),
+            ("AI re-index", "/reindex", "refresh", Role.CURATOR),
+        ],
+    ),
     (
         "System",
         [
@@ -47,6 +54,7 @@ NAV: list[tuple[str, list[tuple[str, str, str, Role]]]] = [
             ("Jobs", "/jobs", "activity", Role.VIEWER),
             ("Users", "/users", "users", Role.ADMIN),
             ("Webhooks", "/webhooks", "bell", Role.ADMIN),
+            ("Audit log", "/audit", "shield-check", Role.ADMIN),
         ],
     ),
 ]

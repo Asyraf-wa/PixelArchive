@@ -480,3 +480,10 @@
 .pa-secret { margin-bottom: 24px; }
 .pa-secret .stack { min-width: 0; flex: 1; }
 .pa-secret summary { cursor: pointer; width: fit-content; }
+
+/* ---- Curator tools ---- */
+.pa-audit-filters .row { flex-wrap: wrap; align-items: flex-end; gap: 12px; }
+.pa-audit-filters .field { min-width: 11rem; flex: 1; }
+.pa-audit-buttons { flex: 0 0 auto; gap: 8px; }
+.pa-nowrap { white-space: nowrap; }
+.pa-bulk-actions .input[name="tag"] { width: 10rem; }

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-09 13:57+0000\n"
+"POT-Creation-Date: 2026-12-09 14:33+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,7 +18,15 @@ msgstr ""
 "Generated-By: Babel 2.19.0\n"
 
 #, python-format
+msgid "%(n)s hours"
+msgstr ""
+
+#, python-format
 msgid "%(n)s jobs queued again."
+msgstr ""
+
+#, python-format
+msgid "%(n)s minutes"
 msgstr ""
 
 #, python-format
@@ -98,6 +106,12 @@ msgstr[0] ""
 msgstr[1] ""
 
 #, python-format
+msgid "%(num)s photo queued for analysis. Follow it under Jobs."
+msgid_plural "%(num)s photos queued for analysis. Follow it under Jobs."
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
 msgid "%(num)s photo removed from the album."
 msgid_plural "%(num)s photos removed from the album."
 msgstr[0] ""
@@ -148,16 +162,34 @@ msgstr ""
 msgid "1 selected"
 msgstr ""
 
+msgid "A rough guess: no jobs of this module have finished here yet."
+msgstr ""
+
 msgid "AI"
 msgstr ""
 
 msgid "AI assistants that support MCP over HTTP:"
 msgstr ""
 
+msgid "AI module"
+msgstr ""
+
+#, python-format
+msgid "AI queued again for %(num)s photo."
+msgid_plural "AI queued again for %(num)s photos."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "AI re-index"
+msgstr ""
+
 msgid "API"
 msgstr ""
 
 msgid "API keys"
+msgstr ""
+
+msgid "About"
 msgstr ""
 
 msgid "Account"
@@ -176,6 +208,9 @@ msgid "Account reactivated."
 msgstr ""
 
 msgid "Accounts"
+msgstr ""
+
+msgid "Action"
 msgstr ""
 
 msgid "Actions"
@@ -202,6 +237,9 @@ msgstr ""
 msgid "Add an address below to be told about new photos, AI results and more."
 msgstr ""
 
+msgid "Add tag"
+msgstr ""
+
 msgid "Add to album"
 msgstr ""
 
@@ -223,6 +261,9 @@ msgstr ""
 msgid "Admin"
 msgstr ""
 
+msgid "After"
+msgstr ""
+
 msgid "Album"
 msgstr ""
 
@@ -238,16 +279,35 @@ msgstr ""
 msgid "Album saved."
 msgstr ""
 
+#, python-format
+msgid "Album: %(name)s"
+msgstr ""
+
 msgid "Albums"
 msgstr ""
 
 msgid "All"
 msgstr ""
 
+msgid "All entries for this item"
+msgstr ""
+
 msgid "Already archived"
 msgstr ""
 
+msgid "Already up to date"
+msgstr ""
+
+msgid "An export can hold at most 10,000 photos."
+msgstr ""
+
 msgid "Any"
+msgstr ""
+
+msgid "Any action"
+msgstr ""
+
+msgid "Anyone"
 msgstr ""
 
 msgid "Appeal"
@@ -274,12 +334,21 @@ msgstr ""
 msgid "Attempts"
 msgstr ""
 
+msgid "Audit entries, newest first"
+msgstr ""
+
+msgid "Audit log"
+msgstr ""
+
 msgid "Back to photos"
 msgstr ""
 
 msgid ""
 "Background work: processing, compression, checksums. Updates every 5 "
 "seconds."
+msgstr ""
+
+msgid "Before"
 msgstr ""
 
 msgid "Best"
@@ -339,6 +408,9 @@ msgstr ""
 msgid "Choose files"
 msgstr ""
 
+msgid "Choose originals or access copies."
+msgstr ""
+
 msgid "City"
 msgstr ""
 
@@ -358,6 +430,9 @@ msgid "Collection"
 msgstr ""
 
 msgid "Collections appear here once they hold photos."
+msgstr ""
+
+msgid "Command line"
 msgstr ""
 
 msgid "Contributor"
@@ -439,6 +514,10 @@ msgid "Delete the album %(name)s? Its photos stay in the library."
 msgstr ""
 
 #, python-format
+msgid "Delete the export “%(name)s”? The photos in the library are not affected."
+msgstr ""
+
+#, python-format
 msgid "Delete the smart album %(name)s? No photos are removed."
 msgstr ""
 
@@ -457,10 +536,16 @@ msgstr ""
 msgid "Description"
 msgstr ""
 
+msgid "Details"
+msgstr ""
+
 msgid "Done"
 msgstr ""
 
 msgid "Download"
+msgstr ""
+
+msgid "Download CSV"
 msgstr ""
 
 msgid "Duplicates"
@@ -499,7 +584,15 @@ msgstr ""
 msgid "Events"
 msgstr ""
 
+msgid ""
+"Every change to the archive, by whom and when. Entries are never edited "
+"or removed."
+msgstr ""
+
 msgid "Every file the archive keeps, by kind."
+msgstr ""
+
+msgid "Every photo in scope, again"
 msgstr ""
 
 msgid ""
@@ -514,6 +607,27 @@ msgid "Expires after (days)"
 msgstr ""
 
 msgid "Expiry must be between 1 and 3650 days."
+msgstr ""
+
+msgid "Export"
+msgstr ""
+
+msgid "Export album"
+msgstr ""
+
+msgid "Export deleted. The photos in the library are not affected."
+msgstr ""
+
+#, python-format
+msgid "Export of %(num)s photo started. It appears here when ready."
+msgid_plural "Export of %(num)s photos started. It appears here when ready."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Exports"
+msgstr ""
+
+msgid "Exports, newest first"
 msgstr ""
 
 msgid "Exposure"
@@ -537,7 +651,13 @@ msgstr ""
 msgid "Files by kind"
 msgstr ""
 
+msgid "Filter"
+msgstr ""
+
 msgid "Filter jobs"
+msgstr ""
+
+msgid "Filter the audit log"
 msgstr ""
 
 msgid "Filters"
@@ -570,10 +690,16 @@ msgstr ""
 msgid "From"
 msgstr ""
 
+msgid "From recent jobs on this server."
+msgstr ""
+
 msgid "Full screen"
 msgstr ""
 
 msgid "Give the album a name."
+msgstr ""
+
+msgid "Give the export a name."
 msgstr ""
 
 msgid "Give the key a name."
@@ -618,6 +744,9 @@ msgid "How to use it"
 msgstr ""
 
 msgid "In trash"
+msgstr ""
+
+msgid "Install the ai extra to analyse photos."
 msgstr ""
 
 msgid ""
@@ -766,6 +895,9 @@ msgstr ""
 msgid "Mode"
 msgstr ""
 
+msgid "Module"
+msgstr ""
+
 msgid "More like this"
 msgstr ""
 
@@ -815,6 +947,9 @@ msgstr ""
 msgid "Newer photo"
 msgstr ""
 
+msgid "No AI modules installed"
+msgstr ""
+
 msgid "No API keys yet"
 msgstr ""
 
@@ -831,6 +966,12 @@ msgid "No collection"
 msgstr ""
 
 msgid "No duplicates to review"
+msgstr ""
+
+msgid "No entries"
+msgstr ""
+
+msgid "No exports yet"
 msgstr ""
 
 msgid "No failed jobs to retry."
@@ -872,6 +1013,9 @@ msgstr ""
 msgid "None (keep originals, archival compression)"
 msgstr ""
 
+msgid "None of those photos are in the library."
+msgstr ""
+
 msgid "Not allowed"
 msgstr ""
 
@@ -881,16 +1025,28 @@ msgstr ""
 msgid "Nothing compressed yet"
 msgstr ""
 
+msgid "Nothing matches these filters."
+msgstr ""
+
 msgid "Nothing sent yet."
 msgstr ""
 
+msgid "Nothing to do: every photo in scope is up to date."
+msgstr ""
+
 msgid "Nothing to show"
+msgstr ""
+
+msgid "Older entries"
 msgstr ""
 
 msgid "Older photo"
 msgstr ""
 
 msgid "On"
+msgstr ""
+
+msgid "Only photos without a result from this model and version"
 msgstr ""
 
 msgid "Open photo"
@@ -972,6 +1128,9 @@ msgstr ""
 msgid "Photos appear on the map when their EXIF has GPS coordinates."
 msgstr ""
 
+msgid "Photos in scope"
+msgstr ""
+
 msgid ""
 "Photos that look the same (perceptual hash). Removed photos go to the "
 "trash and can be restored."
@@ -984,6 +1143,12 @@ msgid "Place"
 msgstr ""
 
 msgid "Portrait"
+msgstr ""
+
+msgid "Preparing"
+msgstr ""
+
+msgid "Preview"
 msgstr ""
 
 msgid "Problems"
@@ -1003,6 +1168,9 @@ msgid "Reactivate"
 msgstr ""
 
 msgid "Read"
+msgstr ""
+
+msgid "Ready"
 msgstr ""
 
 msgid "Rebuilds the original byte for byte"
@@ -1083,6 +1251,27 @@ msgstr ""
 msgid "Role for %(name)s"
 msgstr ""
 
+msgid "Run AI again"
+msgstr ""
+
+msgid ""
+"Run an AI module again, for example after changing its model. Preview "
+"first: you see how many photos would run and about how long it takes. "
+"Earlier results are kept, and tags and captions written by people are "
+"never changed."
+msgstr ""
+
+#, python-format
+msgid "Run on %(num)s photo"
+msgid_plural "Run on %(num)s photos"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid ""
+"Run this AI module again on the selected photos? Earlier results are "
+"kept, and tags and captions by people stay."
+msgstr ""
+
 msgid "Running"
 msgstr ""
 
@@ -1099,6 +1288,9 @@ msgid "Saved"
 msgstr ""
 
 msgid "Saved by compression"
+msgstr ""
+
+msgid "Scope"
 msgstr ""
 
 msgid "Scopes"
@@ -1135,6 +1327,11 @@ msgstr ""
 msgid "Select a column heading to sort."
 msgstr ""
 
+msgid ""
+"Select photos in Photos or Search and choose Export, or export a whole "
+"album from its page."
+msgstr ""
+
 msgid "Self-hosted image archive"
 msgstr ""
 
@@ -1156,6 +1353,9 @@ msgid "Sharpest and best exposed"
 msgstr ""
 
 msgid "Sharpness"
+msgstr ""
+
+msgid "Show"
 msgstr ""
 
 #, python-format
@@ -1230,6 +1430,15 @@ msgstr ""
 msgid "System"
 msgstr ""
 
+msgid "Tag"
+msgstr ""
+
+#, python-format
+msgid "Tag added to %(num)s photo."
+msgid_plural "Tag added to %(num)s photos."
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "Tags"
 msgstr ""
 
@@ -1245,6 +1454,9 @@ msgid ""
 msgstr ""
 
 msgid "Test event queued. Reload in a moment to see the result."
+msgstr ""
+
+msgid "That AI module is not installed on this server."
 msgstr ""
 
 msgid "That email is already registered."
@@ -1274,6 +1486,12 @@ msgid "The photo already has that tag."
 msgstr ""
 
 msgid "The picture is only used for this search and is not saved."
+msgstr ""
+
+msgid "The selected photos already have that tag."
+msgstr ""
+
+msgid "The whole library"
 msgstr ""
 
 msgid "Theme"
@@ -1317,6 +1535,9 @@ msgstr ""
 msgid "Title"
 msgstr ""
 
+msgid "To"
+msgstr ""
+
 msgid "Toggle sidebar"
 msgstr ""
 
@@ -1333,6 +1554,9 @@ msgid "Turn on"
 msgstr ""
 
 msgid "Type a tag."
+msgstr ""
+
+msgid "Unknown AI module."
 msgstr ""
 
 msgid "Unknown caption kind."
@@ -1415,10 +1639,19 @@ msgstr ""
 msgid "Welcome back, %(name)s!"
 msgstr ""
 
+msgid "What"
+msgstr ""
+
 msgid "What is in this photo"
 msgstr ""
 
 msgid "What the archive keeps on disk and what compression saved."
+msgstr ""
+
+msgid "What to run"
+msgstr ""
+
+msgid "Who"
 msgstr ""
 
 msgid "Why this result"
@@ -1427,6 +1660,9 @@ msgstr ""
 msgid ""
 "Words in file names, places, albums and camera details always work. "
 "Visual search needs the AI module and finds photos by meaning."
+msgstr ""
+
+msgid "Would run"
 msgstr ""
 
 msgid "Write"
@@ -1470,6 +1706,13 @@ msgid ""
 "again."
 msgstr ""
 
+#, python-format
+msgid ""
+"Zip files of chosen photos with their metadata: an XMP file per photo, a "
+"CSV list and Dublin Core, packed as a BagIt bag so the receiver can check"
+" every file. Kept for %(days)s days."
+msgstr ""
+
 msgid "Zoom"
 msgstr ""
 
@@ -1477,6 +1720,9 @@ msgid "Zoom in"
 msgstr ""
 
 msgid "Zoom out"
+msgstr ""
+
+msgid "access copies"
 msgstr ""
 
 msgid "also add tags, captions and albums"
@@ -1488,10 +1734,16 @@ msgstr ""
 msgid "e.g. sunset at the beach, kenduri, Kuala Lumpur"
 msgstr ""
 
+msgid "open"
+msgstr ""
+
 msgid "optional"
 msgstr ""
 
 msgid "or drag them here"
+msgstr ""
+
+msgid "originals"
 msgstr ""
 
 msgid "removes originals"
@@ -1501,5 +1753,8 @@ msgid "search and view photos and albums"
 msgstr ""
 
 msgid "time zone assumed"
+msgstr ""
+
+msgid "under a minute"
 msgstr ""
 

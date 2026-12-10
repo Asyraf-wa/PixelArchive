@@ -1,0 +1,264 @@
+"""Curator tools: audit log, bulk tag and re-run AI, exports, re-index control."""
+
+import uuid
+from typing import Annotated, Any
+
+from fastapi import APIRouter, Depends, Form, HTTPException, Query, Request
+from fastapi.responses import FileResponse, HTMLResponse, Response, StreamingResponse
+
+from pixelarchive.analysis.base import AnalyzerUnavailable
+from pixelarchive.api.deps import SessionDep, StateDep
+from pixelarchive.db.models import Export, Role, User
+from pixelarchive.i18n import gettext as _
+from pixelarchive.i18n import ngettext
+from pixelarchive.services import albums as albums_service
+from pixelarchive.services import analysis, annotations, audit_log, exports, reindex
+from pixelarchive.services.filters import Filters
+from pixelarchive.web import auth
+from pixelarchive.web.auth import verify_csrf
+from pixelarchive.web.render import render
+from pixelarchive.web.routes import _back, _ids, _redirect
+
+router = APIRouter(include_in_schema=False)
+Csrf = Depends(verify_csrf)
+Contributor = Annotated[User, Depends(auth.require(Role.CONTRIBUTOR))]
+Curator = Annotated[User, Depends(auth.require(Role.CURATOR))]
+Admin = Annotated[User, Depends(auth.require(Role.ADMIN))]
+
+
+# ---------- audit log ----------
+
+
+@router.get("/audit", response_class=HTMLResponse)
+def audit_page(request: Request, s: SessionDep, user: Admin, cursor: str | None = None) -> Response:
+    f = audit_log.AuditFilters.from_query(request.query_params)
+    page = audit_log.page(s, f, cursor)
+    ctx: dict[str, Any] = {
+        "page": page,
+        "af": f,
+        "names": audit_log.actor_names(s),
+        "qs": f.to_query(),
+    }
+    if request.headers.get("hx-request") and cursor:
+        return render(request, "system/_audit_rows.html", ctx, s=s, user=user)
+    ctx["actions"] = audit_log.actions(s)
+    return render(request, "system/audit.html", ctx, s=s, user=user)
+
+
+@router.get("/audit.csv")
+def audit_csv(request: Request, s: SessionDep, user: Admin) -> Response:
+    f = audit_log.AuditFilters.from_query(request.query_params)
+    return StreamingResponse(
+        audit_log.csv_lines(s, f),
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": 'attachment; filename="pixelarchive-audit.csv"'},
+    )
+
+
+# ---------- bulk: tags and AI ----------
+
+
+@router.post("/photos/tags/bulk", dependencies=[Csrf])
+async def bulk_tag(request: Request, s: SessionDep, user: Contributor) -> Response:
+    ids, form = await _ids(request)
+    name = str(form.get("tag") or "")
+    added = 0
+    try:
+        for i in ids:
+            added += annotations.add_tag(s, i, name, actor=auth.actor(user))
+    except ValueError as e:
+        s.rollback()
+        auth.flash(request, _(str(e)), "warning")
+        return _redirect(_back(form), request)
+    s.commit()
+    auth.flash(
+        request,
+        ngettext("Tag added to %(num)s photo.", "Tag added to %(num)s photos.", added)
+        if added
+        else _("The selected photos already have that tag."),
+        "success" if added else "info",
+    )
+    return _redirect(_back(form), request)
+
+
+@router.post("/photos/reanalyze", dependencies=[Csrf])
+async def bulk_reanalyze(
+    request: Request, s: SessionDep, state: StateDep, user: Curator
+) -> Response:
+    ids, form = await _ids(request)
+    module = str(form.get("module") or "")
+    try:
+        p = reindex.plan(s, state.settings, module, asset_ids=ids, which="all")
+    except ValueError as e:
+        auth.flash(request, _(str(e)), "warning")
+        return _redirect(_back(form), request)
+    reindex.start(s, state.settings, p, actor=auth.actor(user))
+    s.commit()
+    auth.flash(
+        request,
+        ngettext(
+            "AI queued again for %(num)s photo.", "AI queued again for %(num)s photos.", p.to_run
+        ),
+    )
+    return _redirect(_back(form), request)
+
+
+# ---------- exports ----------
+
+
+def _export_ctx(s: SessionDep, user: User, **extra: Any) -> dict[str, Any]:
+    mine = None if auth.has_role(user, Role.ADMIN) else user
+    return {"exports": exports.list_exports(s, mine), "keep_days": exports.KEEP_DAYS, **extra}
+
+
+def _own_export(s: SessionDep, user: User, export_id: uuid.UUID) -> Export:
+    e = s.get(Export, export_id)
+    if e is None or (e.created_by != user.id and not auth.has_role(user, Role.ADMIN)):
+        raise HTTPException(404, "Export not found")
+    return e
+
+
+@router.get("/exports", response_class=HTMLResponse)
+def exports_page(request: Request, s: SessionDep, user: Contributor) -> Response:
+    return render(request, "curate/exports.html", _export_ctx(s, user), s=s, user=user)
+
+
+@router.post("/exports", dependencies=[Csrf])
+async def exports_create(
+    request: Request, s: SessionDep, state: StateDep, user: Contributor
+) -> Response:
+    ids, form = await _ids(request)
+    album_id = str(form.get("album_id") or "")
+    if not ids and album_id:
+        try:
+            album = albums_service.get_album(s, uuid.UUID(album_id))
+        except ValueError:
+            album = None
+        if album is None:
+            raise HTTPException(404, "Album not found")
+        ids = albums_service.photo_ids(s, state.settings, album, limit=exports.MAX_ASSETS)
+    # The full form sends "options"; the bulk bar's quick export uses the defaults.
+    full = form.get("options") == "1"
+    name = str(form.get("name") or "") or _("Export")
+    try:
+        e = exports.create_export(
+            s,
+            ids,
+            name=name,
+            files=str(form.get("files") or "original"),
+            xmp=form.get("xmp") == "1" if full else True,
+            bagit=form.get("bagit") == "1" if full else True,
+            actor=auth.actor(user),
+            user=user,
+        )
+    except ValueError as err:
+        s.rollback()
+        auth.flash(request, _(str(err)), "warning")
+        return _redirect(_back(form), request)
+    s.commit()
+    auth.flash(
+        request,
+        ngettext(
+            "Export of %(num)s photo started. It appears here when ready.",
+            "Export of %(num)s photos started. It appears here when ready.",
+            e.count,
+        ),
+    )
+    return _redirect("/exports", request)
+
+
+@router.get("/exports/{export_id}/download")
+def exports_download(
+    s: SessionDep, state: StateDep, user: Contributor, export_id: uuid.UUID
+) -> Response:
+    e = _own_export(s, user, export_id)
+    path = exports.zip_path(state.settings, e.id)
+    if e.status != "ready" or not path.exists():
+        raise HTTPException(404, "Export not ready")
+    filename = f"{e.name}.zip"
+    return FileResponse(path, media_type="application/zip", filename=filename)
+
+
+@router.post("/exports/{export_id}/delete", dependencies=[Csrf])
+def exports_delete(
+    request: Request, s: SessionDep, state: StateDep, user: Contributor, export_id: uuid.UUID
+) -> Response:
+    e = _own_export(s, user, export_id)
+    exports.delete_export(s, state.settings, e, actor=auth.actor(user))
+    s.commit()
+    auth.flash(request, _("Export deleted. The photos in the library are not affected."))
+    return _redirect("/exports", request)
+
+
+# ---------- re-index ----------
+
+
+def _reindex_ctx(s: SessionDep, state: StateDep, **extra: Any) -> dict[str, Any]:
+    modules = []
+    for m in analysis.MODULES:
+        try:
+            a = analysis.make_analyzer(state.settings, m)
+            modules.append((m, a.model, analysis.version(state.settings, a)))
+        except AnalyzerUnavailable:  # extra not installed: not offered
+            continue
+    return {
+        "modules": modules,
+        "albums": albums_service.list_albums(s, manual_only=True),
+        **extra,
+    }
+
+
+@router.get("/reindex", response_class=HTMLResponse)
+def reindex_page(
+    request: Request,
+    s: SessionDep,
+    state: StateDep,
+    user: Curator,
+    module: Annotated[str | None, Query()] = None,
+    which: Annotated[str, Query()] = "outdated",
+    album: Annotated[str | None, Query()] = None,
+) -> Response:
+    ctx = _reindex_ctx(s, state, form={"module": module, "which": which, "album": album})
+    if module:
+        try:
+            f = Filters.from_query({"album": album} if album else {})
+            ctx["plan"] = reindex.plan(
+                s, state.settings, module, filters=f, which="all" if which == "all" else "outdated"
+            )
+        except ValueError as e:
+            ctx["error"] = _(str(e))
+    return render(request, "system/reindex.html", ctx, s=s, user=user)
+
+
+@router.post("/reindex", dependencies=[Csrf])
+def reindex_start(
+    request: Request,
+    s: SessionDep,
+    state: StateDep,
+    user: Curator,
+    module: Annotated[str, Form()] = "",
+    which: Annotated[str, Form()] = "outdated",
+    album: Annotated[str, Form()] = "",
+) -> Response:
+    try:
+        f = Filters.from_query({"album": album} if album else {})
+        p = reindex.plan(
+            s, state.settings, module, filters=f, which="all" if which == "all" else "outdated"
+        )
+    except ValueError as e:
+        auth.flash(request, _(str(e)), "warning")
+        return _redirect("/reindex", request)
+    jobs = reindex.start(s, state.settings, p, actor=auth.actor(user))
+    s.commit()
+    auth.flash(
+        request,
+        ngettext(
+            "%(num)s photo queued for analysis. Follow it under Jobs.",
+            "%(num)s photos queued for analysis. Follow it under Jobs.",
+            p.to_run,
+        )
+        if jobs
+        else _("Nothing to do: every photo in scope is up to date."),
+        "success" if jobs else "info",
+    )
+    return _redirect("/jobs" if jobs else "/reindex", request)

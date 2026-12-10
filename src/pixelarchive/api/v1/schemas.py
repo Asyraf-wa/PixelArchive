@@ -2,11 +2,11 @@
 
 import uuid
 from datetime import datetime
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
-from pixelarchive.db.models import Album, ApiKey, Asset, Webhook, WebhookDelivery
+from pixelarchive.db.models import Album, ApiKey, Asset, Export, Webhook, WebhookDelivery
 from pixelarchive.services import api_keys
 from pixelarchive.services.albums import AlbumSummary, smart_filters
 from pixelarchive.services.annotations import Annotations
@@ -353,3 +353,63 @@ class DeliveryOut(BaseModel):
             created_at=d.created_at,
             delivered_at=d.delivered_at,
         )
+
+
+class ExportIn(BaseModel):
+    name: str = Field("Export", min_length=1, max_length=200)
+    asset_ids: list[uuid.UUID] = Field(default_factory=list, max_length=10_000)
+    album_id: uuid.UUID | None = Field(None, description="Export an album instead of asset_ids")
+    files: Literal["original", "access"] = "original"
+    xmp: bool = Field(True, description="An XMP sidecar per photo")
+    bagit: bool = Field(True, description="Pack as a BagIt bag with checksums")
+
+
+class ExportOut(BaseModel):
+    id: uuid.UUID
+    name: str
+    status: str = Field(description="queued, ready, failed or expired")
+    count: int
+    bytes: int
+    options: dict[str, Any]
+    created_at: datetime
+    finished_at: datetime | None
+    expires_at: datetime | None
+    error: str | None
+    download_url: str | None
+
+    @classmethod
+    def of(cls, e: Export) -> "ExportOut":
+        return cls(
+            id=e.id,
+            name=e.name,
+            status=e.status,
+            count=e.count,
+            bytes=e.bytes,
+            options=dict(e.options),
+            created_at=e.created_at,
+            finished_at=e.finished_at,
+            expires_at=e.expires_at,
+            error=e.error,
+            download_url=f"{API}/exports/{e.id}/download" if e.status == "ready" else None,
+        )
+
+
+class ReindexIn(BaseModel):
+    module: str = Field(description="embed, detect, caption or quality")
+    which: Literal["outdated", "all"] = "outdated"
+    album_id: uuid.UUID | None = None
+    asset_ids: list[uuid.UUID] | None = Field(None, max_length=100_000)
+    dry_run: bool = Field(True, description="Only count and estimate; nothing is queued")
+
+
+class ReindexOut(BaseModel):
+    module: str
+    model: str
+    version: str
+    which: str
+    in_scope: int
+    current: int
+    to_run: int
+    estimated_seconds: int
+    estimate_measured: bool
+    jobs: int = Field(description="Jobs queued (0 on a dry run)")

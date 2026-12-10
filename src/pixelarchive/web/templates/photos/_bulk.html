@@ -18,6 +18,18 @@
         {% if album %}
         <button class="btn btn-outline" type="submit" formaction="/albums/{{ album.id }}/remove">{{ icon("x") }} {{ _("Remove from album") }}</button>
         {% endif %}
+        <label class="sr-only" for="bulk-tag">{{ _("Tag") }}</label>
+        <input class="input" id="bulk-tag" name="tag" maxlength="100" placeholder="{{ _('Tag') }}" autocomplete="off">
+        <button class="btn btn-outline" type="submit" formaction="/photos/tags/bulk">{{ icon("tag") }} {{ _("Add tag") }}</button>
+        <button class="btn btn-outline" type="submit" formaction="/exports">{{ icon("download") }} {{ _("Export") }}</button>
+        {% if can("curator") and ai_modules %}
+        <label class="sr-only" for="bulk-module">{{ _("AI module") }}</label>
+        <select class="input" id="bulk-module" name="module">
+            {% for m in ai_modules %}<option value="{{ m }}">{{ m }}</option>{% endfor %}
+        </select>
+        <button class="btn btn-outline" type="submit" formaction="/photos/reanalyze"
+                data-confirm="{{ _('Run this AI module again on the selected photos? Earlier results are kept, and tags and captions by people stay.') }}">{{ icon("sparkles") }} {{ _("Run AI again") }}</button>
+        {% endif %}
         {% if can("curator") %}
         <button class="btn btn-destructive" type="submit" formaction="/photos/trash"
                 data-confirm="{{ _('Move the selected photos to the trash? You can restore them from the trash.') }}">{{ icon("trash") }} {{ _("Move to trash") }}</button>

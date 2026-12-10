@@ -43,8 +43,10 @@ curl -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" \
 | Photos | `GET /assets` (filters as in the web UI, cursor paging), `GET /assets/{id}`, `GET /assets/{id}/media/{role}`, `POST/DELETE …/tags`, `PUT …/caption`, `POST /assets/trash`, `POST /assets/{id}/restore` |
 | Search | `GET /search?q=`, `GET /assets/{id}/similar` |
 | Albums | `GET/POST /albums`, `POST /albums/smart`, `GET /albums/{id}`, `POST /albums/{id}/assets`, `POST /albums/{id}/assets/remove` |
+| Exports | `POST /exports` (asset ids or an album; 202, built in the background), `GET /exports`, `GET /exports/{id}`, `GET /exports/{id}/download` |
+| AI | `POST /reindex` (`dry_run` true by default: counts and an estimate; Curator) |
 | Webhooks | `GET/POST /webhooks`, `PUT/DELETE /webhooks/{id}`, `GET /webhooks/{id}/deliveries`, `POST /webhooks/{id}/test`, `GET /webhooks/events` |
-| Audit | `GET /audit` |
+| Audit | `GET /audit` (filters `actor`, `action` or a prefix like `album.`, `entity`, `entity_id`, `from`, `to`; cursor paging) |
 | Health | `GET /health` (no key) |
 
 Errors are JSON `{"detail": "…"}`: 401 no or bad key, 403 scope or role too small, 404 not
@@ -72,7 +74,7 @@ ok = hmac.compare_digest(expected, request.headers["X-PixelArchive-Signature"])
 ```
 
 Events: `asset.ready`, `asset.trashed`, `asset.restored`, `asset.annotated`,
-`analysis.completed`, `album.created`, `duplicate.resolved`, `fixity.failed` (and
+`analysis.completed`, `album.created`, `duplicate.resolved`, `fixity.failed`, `export.ready` (and
 `webhook.test` from the Send test button). A delivery counts as done on any 2xx answer.
 Otherwise it is retried with the job queue's backoff, 6 attempts in all; every attempt is
 logged on the webhook's page. Redirects are not followed.
@@ -80,8 +82,8 @@ logged on the webhook's page. Redirects are not followed.
 ## MCP (AI assistants)
 
 PixelArchive is an [MCP](https://modelcontextprotocol.io) server. Tools: `search_assets`,
-`get_asset`, `similar_assets`, `list_albums` (read) and `add_tags`, `create_album` (need a
-`write` key).
+`get_asset`, `similar_assets`, `list_albums` (read) and `add_tags`, `create_album`,
+`start_export` (need a `write` key).
 
 **Over the network** (streamable HTTP): point the assistant at `http://<server>:8070/mcp`
 with the header `Authorization: Bearer pa_…`. For example, Claude Code:
@@ -105,3 +107,20 @@ With Docker: `"command": "docker", "args": ["compose", "-f", "/path/to/docker-co
 Photos are described to the assistant (file names, captions, tags, places) and thumbnails
 are linked, not sent. Face data is never exposed through MCP (AGENTS.md rule 8). Give an
 assistant a `read` key unless you want it to change things.
+
+## Exports
+
+An export is a zip, built in the background and kept for 7 days:
+
+```
+<name>/
+  bagit.txt  bag-info.txt  manifest-sha256.txt  tagmanifest-sha256.txt   (BagIt 1.0, RFC 8493)
+  data/photos/<file>        originals (or access copies), checked against their stored checksum
+  data/photos/<file>.xmp    Dublin Core, places, people's and AI captions and tags
+  data/manifest.csv         one row per photo (UTF-8; cells that look like formulas get a ')
+  data/dublin_core.xml      the same records as simple Dublin Core
+```
+
+Make one from the bulk bar (Export), an album page (Export album), `POST /api/v1/exports` or
+the MCP tool `start_export`. When a photo's original was replaced by its lossless JPEG XL,
+the JPEG XL is exported (djxl rebuilds the JPEG byte for byte).

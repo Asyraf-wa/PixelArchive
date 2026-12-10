@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PixelArchive VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-09 13:57+0000\n"
+"POT-Creation-Date: 2026-12-09 14:33+0000\n"
 "PO-Revision-Date: 2026-12-09 06:04+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ms\n"
@@ -20,8 +20,16 @@ msgstr ""
 "Generated-By: Babel 2.19.0\n"
 
 #, python-format
+msgid "%(n)s hours"
+msgstr "%(n)s jam"
+
+#, python-format
 msgid "%(n)s jobs queued again."
 msgstr "%(n)s kerja dibaris gilir semula."
+
+#, python-format
+msgid "%(n)s minutes"
+msgstr "%(n)s minit"
 
 #, python-format
 msgid "%(num)s file failed its checksum. Restore it from a backup."
@@ -84,6 +92,11 @@ msgid_plural "%(num)s photos moved to the trash."
 msgstr[0] "%(num)s gambar dipindahkan ke tong sampah."
 
 #, python-format
+msgid "%(num)s photo queued for analysis. Follow it under Jobs."
+msgid_plural "%(num)s photos queued for analysis. Follow it under Jobs."
+msgstr[0] "%(num)s gambar dibariskan untuk analisis. Ikuti di bawah Kerja."
+
+#, python-format
 msgid "%(num)s photo removed from the album."
 msgid_plural "%(num)s photos removed from the album."
 msgstr[0] "%(num)s gambar dikeluarkan daripada album."
@@ -124,17 +137,34 @@ msgstr "%(pct)s lebih kecil daripada fail asal"
 msgid "1 selected"
 msgstr "1 dipilih"
 
+msgid "A rough guess: no jobs of this module have finished here yet."
+msgstr "Anggaran kasar: belum ada kerja modul ini yang selesai di sini."
+
 msgid "AI"
 msgstr "AI"
 
 msgid "AI assistants that support MCP over HTTP:"
 msgstr "Pembantu AI yang menyokong MCP melalui HTTP:"
 
+msgid "AI module"
+msgstr "Modul AI"
+
+#, python-format
+msgid "AI queued again for %(num)s photo."
+msgid_plural "AI queued again for %(num)s photos."
+msgstr[0] "AI dibariskan semula untuk %(num)s gambar."
+
+msgid "AI re-index"
+msgstr "Indeks semula AI"
+
 msgid "API"
 msgstr "API"
 
 msgid "API keys"
 msgstr "Kunci API"
+
+msgid "About"
+msgstr "Lebih kurang"
 
 msgid "Account"
 msgstr "Akaun"
@@ -151,6 +181,9 @@ msgstr "Akaun diaktifkan semula."
 
 msgid "Accounts"
 msgstr "Akaun"
+
+msgid "Action"
+msgstr "Tindakan"
 
 msgid "Actions"
 msgstr "Tindakan"
@@ -176,6 +209,9 @@ msgstr "Tambah webhook"
 msgid "Add an address below to be told about new photos, AI results and more."
 msgstr "Tambah alamat di bawah untuk dimaklumkan tentang foto baharu, hasil AI dan banyak lagi."
 
+msgid "Add tag"
+msgstr "Tambah tag"
+
 msgid "Add to album"
 msgstr "Tambah ke album"
 
@@ -197,6 +233,9 @@ msgstr "Alamat (URL)"
 msgid "Admin"
 msgstr "Pentadbir"
 
+msgid "After"
+msgstr "Selepas"
+
 msgid "Album"
 msgstr "Album"
 
@@ -212,17 +251,36 @@ msgstr "Nama album"
 msgid "Album saved."
 msgstr "Album disimpan."
 
+#, python-format
+msgid "Album: %(name)s"
+msgstr "Album: %(name)s"
+
 msgid "Albums"
 msgstr "Album"
 
 msgid "All"
 msgstr "Semua"
 
+msgid "All entries for this item"
+msgstr "Semua catatan untuk item ini"
+
 msgid "Already archived"
 msgstr "Sudah diarkib"
 
+msgid "Already up to date"
+msgstr "Sudah terkini"
+
+msgid "An export can hold at most 10,000 photos."
+msgstr "Satu eksport boleh memuatkan paling banyak 10,000 gambar."
+
 msgid "Any"
 msgstr "Semua"
+
+msgid "Any action"
+msgstr "Sebarang tindakan"
+
+msgid "Anyone"
+msgstr "Sesiapa"
 
 msgid "Appeal"
 msgstr "Daya tarikan"
@@ -248,11 +306,20 @@ msgstr "Sekurang-kurangnya 10 aksara."
 msgid "Attempts"
 msgstr "Cubaan"
 
+msgid "Audit entries, newest first"
+msgstr "Catatan audit, terbaharu dahulu"
+
+msgid "Audit log"
+msgstr "Log audit"
+
 msgid "Back to photos"
 msgstr "Kembali ke gambar"
 
 msgid "Background work: processing, compression, checksums. Updates every 5 seconds."
 msgstr "Kerja latar: pemprosesan, pemampatan, checksum. Dikemas kini setiap 5 saat."
+
+msgid "Before"
+msgstr "Sebelum"
 
 msgid "Best"
 msgstr "Terbaik"
@@ -311,6 +378,9 @@ msgstr "Pilih sekurang-kurangnya satu skop."
 msgid "Choose files"
 msgstr "Pilih fail"
 
+msgid "Choose originals or access copies."
+msgstr "Pilih fail asal atau salinan akses."
+
 msgid "City"
 msgstr "Bandar"
 
@@ -331,6 +401,9 @@ msgstr "Koleksi"
 
 msgid "Collections appear here once they hold photos."
 msgstr "Koleksi dipaparkan di sini apabila ada gambar."
+
+msgid "Command line"
+msgstr "Baris arahan"
 
 msgid "Contributor"
 msgstr "Penyumbang"
@@ -407,6 +480,10 @@ msgid "Delete the album %(name)s? Its photos stay in the library."
 msgstr "Padam album %(name)s? Gambarnya kekal dalam pustaka."
 
 #, python-format
+msgid "Delete the export “%(name)s”? The photos in the library are not affected."
+msgstr "Padam eksport “%(name)s”? Gambar dalam perpustakaan tidak terjejas."
+
+#, python-format
 msgid "Delete the smart album %(name)s? No photos are removed."
 msgstr "Padam album pintar %(name)s? Tiada gambar akan dibuang."
 
@@ -423,11 +500,17 @@ msgstr "Huraikan isi gambar dalam bahasa Melayu atau Inggeris, atau taip nama fa
 msgid "Description"
 msgstr "Penerangan"
 
+msgid "Details"
+msgstr "Butiran"
+
 msgid "Done"
 msgstr "Selesai"
 
 msgid "Download"
 msgstr "Muat turun"
+
+msgid "Download CSV"
+msgstr "Muat turun CSV"
 
 msgid "Duplicates"
 msgstr "Pendua"
@@ -466,8 +549,14 @@ msgstr "Peristiwa"
 msgid "Events"
 msgstr "Peristiwa"
 
+msgid "Every change to the archive, by whom and when. Entries are never edited or removed."
+msgstr "Setiap perubahan pada arkib, oleh siapa dan bila. Catatan tidak pernah diubah atau dibuang."
+
 msgid "Every file the archive keeps, by kind."
 msgstr "Setiap fail yang disimpan arkib, mengikut jenis."
+
+msgid "Every photo in scope, again"
+msgstr "Semua gambar dalam skop, sekali lagi"
 
 msgid "Exact copies are refused at upload. Similar photos appear here when they are found."
 msgstr ""
@@ -482,6 +571,26 @@ msgstr "Tamat selepas (hari)"
 
 msgid "Expiry must be between 1 and 3650 days."
 msgstr "Tempoh mesti antara 1 hingga 3650 hari."
+
+msgid "Export"
+msgstr "Eksport"
+
+msgid "Export album"
+msgstr "Eksport album"
+
+msgid "Export deleted. The photos in the library are not affected."
+msgstr "Eksport dipadam. Gambar dalam perpustakaan tidak terjejas."
+
+#, python-format
+msgid "Export of %(num)s photo started. It appears here when ready."
+msgid_plural "Export of %(num)s photos started. It appears here when ready."
+msgstr[0] "Eksport %(num)s gambar dimulakan. Ia muncul di sini apabila siap."
+
+msgid "Exports"
+msgstr "Eksport"
+
+msgid "Exports, newest first"
+msgstr "Eksport, terbaharu dahulu"
 
 msgid "Exposure"
 msgstr "Dedahan"
@@ -504,8 +613,14 @@ msgstr "Fail"
 msgid "Files by kind"
 msgstr "Fail mengikut jenis"
 
+msgid "Filter"
+msgstr "Tapis"
+
 msgid "Filter jobs"
 msgstr "Tapis kerja"
+
+msgid "Filter the audit log"
+msgstr "Tapis log audit"
 
 msgid "Filters"
 msgstr "Penapis"
@@ -537,11 +652,17 @@ msgstr "Dikesan oleh AI"
 msgid "From"
 msgstr "Dari"
 
+msgid "From recent jobs on this server."
+msgstr "Daripada kerja terkini di pelayan ini."
+
 msgid "Full screen"
 msgstr "Skrin penuh"
 
 msgid "Give the album a name."
 msgstr "Berikan nama kepada album."
+
+msgid "Give the export a name."
+msgstr "Beri nama kepada eksport."
 
 msgid "Give the key a name."
 msgstr "Beri nama kepada kunci."
@@ -588,6 +709,9 @@ msgstr "Cara menggunakannya"
 
 msgid "In trash"
 msgstr "Dalam tong sampah"
+
+msgid "Install the ai extra to analyse photos."
+msgstr "Pasang extra ai untuk menganalisis gambar."
 
 msgid "JPEG, PNG, TIFF, HEIC, AVIF, WebP, JPEG XL and camera RAW. The same file is never stored twice."
 msgstr ""
@@ -737,6 +861,9 @@ msgstr "Resolusi minimum"
 msgid "Mode"
 msgstr "Mod"
 
+msgid "Module"
+msgstr "Modul"
+
 msgid "More like this"
 msgstr "Lagi seperti ini"
 
@@ -782,6 +909,9 @@ msgstr "Tag baharu"
 msgid "Newer photo"
 msgstr "Gambar lebih baharu"
 
+msgid "No AI modules installed"
+msgstr "Tiada modul AI dipasang"
+
 msgid "No API keys yet"
 msgstr "Belum ada kunci API"
 
@@ -799,6 +929,12 @@ msgstr "Tiada koleksi"
 
 msgid "No duplicates to review"
 msgstr "Tiada pendua untuk disemak"
+
+msgid "No entries"
+msgstr "Tiada catatan"
+
+msgid "No exports yet"
+msgstr "Belum ada eksport"
 
 msgid "No failed jobs to retry."
 msgstr "Tiada kerja gagal untuk dicuba semula."
@@ -839,6 +975,9 @@ msgstr "Belum ada webhook"
 msgid "None (keep originals, archival compression)"
 msgstr "Tiada (simpan fail asal, pemampatan arkib)"
 
+msgid "None of those photos are in the library."
+msgstr "Tiada satu pun gambar itu dalam perpustakaan."
+
 msgid "Not allowed"
 msgstr "Tidak dibenarkan"
 
@@ -848,17 +987,29 @@ msgstr "Tiada dalam mana-mana album."
 msgid "Nothing compressed yet"
 msgstr "Belum ada yang dimampatkan"
 
+msgid "Nothing matches these filters."
+msgstr "Tiada yang sepadan dengan penapis ini."
+
 msgid "Nothing sent yet."
 msgstr "Belum ada yang dihantar."
 
+msgid "Nothing to do: every photo in scope is up to date."
+msgstr "Tiada apa perlu dibuat: semua gambar dalam skop sudah terkini."
+
 msgid "Nothing to show"
 msgstr "Tiada apa untuk dipaparkan"
+
+msgid "Older entries"
+msgstr "Catatan lebih lama"
 
 msgid "Older photo"
 msgstr "Gambar lebih lama"
 
 msgid "On"
 msgstr "Hidup"
+
+msgid "Only photos without a result from this model and version"
+msgstr "Hanya gambar tanpa hasil daripada model dan versi ini"
 
 msgid "Open photo"
 msgstr "Buka gambar"
@@ -939,6 +1090,9 @@ msgstr "Gambar"
 msgid "Photos appear on the map when their EXIF has GPS coordinates."
 msgstr "Gambar dipaparkan pada peta apabila EXIF ada koordinat GPS."
 
+msgid "Photos in scope"
+msgstr "Gambar dalam skop"
+
 msgid "Photos that look the same (perceptual hash). Removed photos go to the trash and can be restored."
 msgstr ""
 "Gambar yang kelihatan sama (cincang persepsi). Gambar yang dibuang masuk ke tong sampah dan boleh"
@@ -952,6 +1106,12 @@ msgstr "Tempat"
 
 msgid "Portrait"
 msgstr "Potret"
+
+msgid "Preparing"
+msgstr "Sedang disediakan"
+
+msgid "Preview"
+msgstr "Pratonton"
 
 msgid "Problems"
 msgstr "Masalah"
@@ -971,6 +1131,9 @@ msgstr "Aktifkan semula"
 
 msgid "Read"
 msgstr "Baca"
+
+msgid "Ready"
+msgstr "Sedia"
 
 msgid "Rebuilds the original byte for byte"
 msgstr "Membina semula fail asal bait demi bait"
@@ -1050,6 +1213,30 @@ msgstr "Peranan ditukar."
 msgid "Role for %(name)s"
 msgstr "Peranan untuk %(name)s"
 
+msgid "Run AI again"
+msgstr "Jalankan AI semula"
+
+msgid ""
+"Run an AI module again, for example after changing its model. Preview first: you see how many "
+"photos would run and about how long it takes. Earlier results are kept, and tags and captions "
+"written by people are never changed."
+msgstr ""
+"Jalankan modul AI sekali lagi, contohnya selepas menukar modelnya. Pratonton dahulu: anda nampak "
+"berapa gambar akan diproses dan lebih kurang berapa lama. Hasil terdahulu disimpan, dan tag serta"
+" kapsyen yang ditulis orang tidak pernah diubah."
+
+#, python-format
+msgid "Run on %(num)s photo"
+msgid_plural "Run on %(num)s photos"
+msgstr[0] "Jalankan pada %(num)s gambar"
+
+msgid ""
+"Run this AI module again on the selected photos? Earlier results are kept, and tags and captions "
+"by people stay."
+msgstr ""
+"Jalankan modul AI ini semula pada gambar yang dipilih? Hasil terdahulu disimpan dan tag serta "
+"kapsyen orang kekal."
+
 msgid "Running"
 msgstr "Sedang berjalan"
 
@@ -1067,6 +1254,9 @@ msgstr "Dijimatkan"
 
 msgid "Saved by compression"
 msgstr "Dijimatkan oleh pemampatan"
+
+msgid "Scope"
+msgstr "Skop"
 
 msgid "Scopes"
 msgstr "Skop"
@@ -1102,6 +1292,9 @@ msgstr "Pilih %(name)s"
 msgid "Select a column heading to sort."
 msgstr "Pilih tajuk lajur untuk mengisih."
 
+msgid "Select photos in Photos or Search and choose Export, or export a whole album from its page."
+msgstr "Pilih gambar di Gambar atau Carian dan pilih Eksport, atau eksport seluruh album dari halamannya."
+
 msgid "Self-hosted image archive"
 msgstr "Arkib imej hos sendiri"
 
@@ -1122,6 +1315,9 @@ msgstr "Paling tajam dan pencahayaan terbaik"
 
 msgid "Sharpness"
 msgstr "Ketajaman"
+
+msgid "Show"
+msgstr "Tunjuk"
 
 #, python-format
 msgid "Show %(num)s object"
@@ -1194,6 +1390,14 @@ msgstr "Tukar ke tema cerah"
 msgid "System"
 msgstr "Sistem"
 
+msgid "Tag"
+msgstr "Tag"
+
+#, python-format
+msgid "Tag added to %(num)s photo."
+msgid_plural "Tag added to %(num)s photos."
+msgstr[0] "Tag ditambah pada %(num)s gambar."
+
 msgid "Tags"
 msgstr "Tag"
 
@@ -1212,6 +1416,9 @@ msgstr ""
 
 msgid "Test event queued. Reload in a moment to see the result."
 msgstr "Peristiwa ujian dibariskan. Muat semula sebentar lagi untuk melihat hasilnya."
+
+msgid "That AI module is not installed on this server."
+msgstr "Modul AI itu tidak dipasang di pelayan ini."
 
 msgid "That email is already registered."
 msgstr "E-mel itu sudah didaftarkan."
@@ -1239,6 +1446,12 @@ msgstr "Gambar ini sudah ada tag itu."
 
 msgid "The picture is only used for this search and is not saved."
 msgstr "Gambar hanya digunakan untuk carian ini dan tidak disimpan."
+
+msgid "The selected photos already have that tag."
+msgstr "Gambar yang dipilih sudah mempunyai tag itu."
+
+msgid "The whole library"
+msgstr "Seluruh perpustakaan"
 
 msgid "Theme"
 msgstr "Tema"
@@ -1279,6 +1492,9 @@ msgstr "Garis masa"
 msgid "Title"
 msgstr "Tajuk"
 
+msgid "To"
+msgstr "Hingga"
+
 msgid "Toggle sidebar"
 msgstr "Buka atau tutup bar sisi"
 
@@ -1296,6 +1512,9 @@ msgstr "Hidupkan"
 
 msgid "Type a tag."
 msgstr "Taip satu tag."
+
+msgid "Unknown AI module."
+msgstr "Modul AI tidak dikenali."
 
 msgid "Unknown caption kind."
 msgstr "Jenis kapsyen tidak dikenali."
@@ -1375,11 +1594,20 @@ msgstr "Selamat kembali"
 msgid "Welcome back, %(name)s!"
 msgstr "Selamat kembali, %(name)s!"
 
+msgid "What"
+msgstr "Apa"
+
 msgid "What is in this photo"
 msgstr "Apa yang ada dalam gambar ini"
 
 msgid "What the archive keeps on disk and what compression saved."
 msgstr "Apa yang disimpan arkib pada cakera dan berapa yang dijimatkan oleh pemampatan."
+
+msgid "What to run"
+msgstr "Apa yang hendak dijalankan"
+
+msgid "Who"
+msgstr "Siapa"
 
 msgid "Why this result"
 msgstr "Sebab hasil ini"
@@ -1390,6 +1618,9 @@ msgid ""
 msgstr ""
 "Perkataan dalam nama fail, tempat, album dan butiran kamera sentiasa boleh dicari. Carian visual "
 "memerlukan modul AI dan mencari gambar mengikut maksud."
+
+msgid "Would run"
+msgstr "Akan dijalankan"
 
 msgid "Write"
 msgstr "Tulis"
@@ -1430,6 +1661,15 @@ msgstr "Peranan anda tidak membenarkan skop itu."
 msgid "Your words replace the AI caption. Leave empty to show the AI caption again."
 msgstr "Kata-kata anda menggantikan kapsyen AI. Biarkan kosong untuk memaparkan kapsyen AI semula."
 
+#, python-format
+msgid ""
+"Zip files of chosen photos with their metadata: an XMP file per photo, a CSV list and Dublin "
+"Core, packed as a BagIt bag so the receiver can check every file. Kept for %(days)s days."
+msgstr ""
+"Fail zip gambar pilihan bersama metadatanya: satu fail XMP bagi setiap gambar, senarai CSV dan "
+"Dublin Core, dibungkus sebagai beg BagIt supaya penerima boleh menyemak setiap fail. Disimpan "
+"selama %(days)s hari."
+
 msgid "Zoom"
 msgstr "Zum"
 
@@ -1438,6 +1678,9 @@ msgstr "Zum masuk"
 
 msgid "Zoom out"
 msgstr "Zum keluar"
+
+msgid "access copies"
+msgstr "salinan akses"
 
 msgid "also add tags, captions and albums"
 msgstr "juga tambah tag, kapsyen dan album"
@@ -1448,18 +1691,27 @@ msgstr "juga urus webhook dan baca log audit"
 msgid "e.g. sunset at the beach, kenduri, Kuala Lumpur"
 msgstr "cth. matahari terbenam di pantai, kenduri, Kuala Lumpur"
 
+msgid "open"
+msgstr "buka"
+
 msgid "optional"
 msgstr "pilihan"
 
 msgid "or drag them here"
 msgstr "atau seret ke sini"
 
+msgid "originals"
+msgstr "fail asal"
+
 msgid "removes originals"
 msgstr "buang fail asal"
 
 msgid "search and view photos and albums"
-msgstr "cari dan lihat foto serta album"
+msgstr "cari dan lihat gambar serta album"
 
 msgid "time zone assumed"
 msgstr "zon waktu diandaikan"
+
+msgid "under a minute"
+msgstr "kurang dari seminit"
 

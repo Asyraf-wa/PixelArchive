@@ -1,7 +1,7 @@
 {% extends "layout.html" %}
 {% from "_macros.html" import page_header, empty_state %}
 {% from "photos/_filters.html" import chips, panel, views %}
-{% from "albums/_smart.html" import smart_banner, save_smart with context %}
+{% from "albums/_smart.html" import smart_banner, save_smart, export_album with context %}
 {% block title %}{{ album.name if album else (_("Trash") if f.trash else _("Photos")) }}{% endblock %}
 {% block content_class %} content-wide{% endblock %}
 {% if album %}
@@ -13,6 +13,7 @@
 {% if album %}
     {% call page_header(album.name, album.description or ngettext("%(num)s photo", "%(num)s photos", total)) %}
         <button class="btn btn-outline" type="button" data-filter-toggle aria-controls="filters" aria-expanded="true">{{ icon("search") }} {{ _("Filters") }}</button>
+        {{ export_album(album) }}
         {% if can("contributor") %}
         <details class="pa-menu">
             <summary class="btn btn-outline">{{ icon("pencil") }} {{ _("Edit album") }}</summary>

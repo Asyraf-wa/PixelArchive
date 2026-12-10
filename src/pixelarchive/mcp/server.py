@@ -25,7 +25,7 @@ from pixelarchive.api.v1 import schemas as out
 from pixelarchive.app_state import AppState
 from pixelarchive.db.models import Asset, AssetStatus, Role
 from pixelarchive.services import albums as albums_service
-from pixelarchive.services import annotations, api_keys
+from pixelarchive.services import annotations, api_keys, exports
 from pixelarchive.services import quality as quality_service
 from pixelarchive.services.api_keys import Caller
 from pixelarchive.services.filters import Filters
@@ -187,6 +187,44 @@ def build_server(state: AppState, *, key: str | None = None) -> MCPServer:
                 raise ToolError(str(e)) from e
             s.commit()
             return {"album_id": str(album.id), "name": album.name, "photos": added}
+
+    @server.tool(annotations=WRITE)
+    def start_export(
+        name: str,
+        asset_ids: list[str] | None = None,
+        album_id: str | None = None,
+        files: str = "original",
+        ctx: Context | None = None,
+    ) -> dict[str, Any]:
+        """Start a zip export of photos (by id, or a whole album) with XMP sidecars, a CSV
+        manifest and Dublin Core, packed as a BagIt bag. Needs the write scope. It builds in
+        the background; the result has the REST URL to check and download it."""
+        with state.session_factory() as s:
+            c = caller(s, ctx, "write", Role.CONTRIBUTOR)
+            try:
+                if album_id:
+                    album = albums_service.get_album(s, uuid.UUID(album_id))
+                    if album is None:
+                        raise ToolError(f"No album with id {album_id}.")
+                    ids = albums_service.photo_ids(
+                        s, state.settings, album, limit=exports.MAX_ASSETS
+                    )
+                else:
+                    ids = [uuid.UUID(x) for x in asset_ids or []]
+                e = exports.create_export(
+                    s, ids, name=name, files=files, actor=c.actor, user=c.user
+                )
+            except ValueError as err:
+                s.rollback()
+                raise ToolError(str(err)) from err
+            s.commit()
+            return {
+                "export_id": str(e.id),
+                "status": e.status,
+                "photos": e.count,
+                "status_url": f"{out.API}/exports/{e.id}",
+                "download_url": f"{out.API}/exports/{e.id}/download",
+            }
 
     return server
 

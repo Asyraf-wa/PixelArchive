@@ -29,4 +29,5 @@ def test_core_tables_exist(engine: Engine) -> None:
         "api_keys",
         "webhooks",
         "webhook_deliveries",
+        "exports",
     } <= tables

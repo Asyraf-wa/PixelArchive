@@ -1,0 +1,28 @@
+{%- for r in page.rows %}
+<tr>
+    <td class="small pa-nowrap">{{ r.at|localtime }}</td>
+    <td class="small">{{ names.get(r.actor, r.actor) }}</td>
+    <td><code>{{ r.action }}</code></td>
+    <td class="small">
+        {{ r.entity }}
+        {% if r.entity == "asset" and r.entity_id %}<a href="/photos/{{ r.entity_id }}">{{ _("open") }}</a>
+        {% elif r.entity_id %}<a class="muted" href="/audit?entity_id={{ r.entity_id|urlencode }}" title="{{ _('All entries for this item') }}">{{ r.entity_id[:8] }}</a>{% endif %}
+    </td>
+    <td class="small">
+        {% if r.before or r.after %}
+        <details><summary>{{ _("Show") }}</summary>
+            {% if r.before %}<div><span class="muted">{{ _("Before") }}:</span> <code class="pa-mono">{{ r.before|tojson }}</code></div>{% endif %}
+            {% if r.after %}<div><span class="muted">{{ _("After") }}:</span> <code class="pa-mono">{{ r.after|tojson }}</code></div>{% endif %}
+        </details>
+        {% endif %}
+    </td>
+</tr>
+{%- endfor %}
+{%- if page.next_cursor %}
+<tr id="audit-more">
+    <td colspan="5">
+        <a class="btn btn-outline btn-sm" href="/audit?{{ dict(qs, cursor=page.next_cursor)|urlencode }}"
+           hx-get="/audit?{{ dict(qs, cursor=page.next_cursor)|urlencode }}" hx-target="#audit-more" hx-swap="outerHTML">{{ _("Older entries") }}</a>
+    </td>
+</tr>
+{%- endif %}

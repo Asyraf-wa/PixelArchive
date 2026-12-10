@@ -12,10 +12,11 @@ from urllib.parse import urlencode
 from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
+from pixelarchive.config import Settings
 from pixelarchive.db.models import Album, AlbumAsset, Asset, AssetStatus, FileRole
 from pixelarchive.i18n import N_
 from pixelarchive.services import audit, library, webhooks
-from pixelarchive.services.filters import Filters
+from pixelarchive.services.filters import SORT_AT, Filters
 from pixelarchive.services.search.docs import enqueue_refresh
 
 MAX_QUERY = 500
@@ -73,6 +74,18 @@ def create_smart_album(
     )
     webhooks.emit(s, "album.created", {"album_id": album.id, "name": album.name})
     return album
+
+
+def photo_ids(s: Session, settings: Settings, album: Album, *, limit: int) -> list[uuid.UUID]:
+    """The library photos an album shows, newest first: members of a manual album, or what a
+    smart album's search words and filters find."""
+    if album.smart and album.query:
+        from pixelarchive.services.search import hybrid  # search imports albums
+
+        res = hybrid.search(s, settings, album.query, smart_filters(album), limit=limit)
+        return [h.asset.id for h in res.hits]
+    f = smart_filters(album) if album.smart else Filters(album=album.id)
+    return list(s.scalars(f.apply(select(Asset.id)).order_by(SORT_AT.desc()).limit(limit)))
 
 
 def _members(s: Session, album: Album) -> list[uuid.UUID]:
