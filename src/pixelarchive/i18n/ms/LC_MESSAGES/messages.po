@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PixelArchive VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-09 14:33+0000\n"
+"POT-Creation-Date: 2026-12-10 01:10+0000\n"
 "PO-Revision-Date: 2026-12-09 06:04+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ms\n"
@@ -18,6 +18,10 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.19.0\n"
+
+#, python-format
+msgid "%(found)s of %(n)s examples recognised"
+msgstr "%(found)s daripada %(n)s contoh dikenali"
 
 #, python-format
 msgid "%(n)s hours"
@@ -30,6 +34,11 @@ msgstr "%(n)s kerja dibaris gilir semula."
 #, python-format
 msgid "%(n)s minutes"
 msgstr "%(n)s minit"
+
+#, python-format
+msgid "%(num)s example removed."
+msgid_plural "%(num)s examples removed."
+msgstr[0] "%(num)s contoh dibuang."
 
 #, python-format
 msgid "%(num)s file failed its checksum. Restore it from a backup."
@@ -87,6 +96,16 @@ msgid_plural "%(num)s photos are still processing."
 msgstr[0] "%(num)s gambar masih diproses."
 
 #, python-format
+msgid "%(num)s photo marked as not “%(name)s”."
+msgid_plural "%(num)s photos marked as not “%(name)s”."
+msgstr[0] "%(num)s gambar ditanda sebagai bukan “%(name)s”."
+
+#, python-format
+msgid "%(num)s photo marked as “%(name)s”."
+msgid_plural "%(num)s photos marked as “%(name)s”."
+msgstr[0] "%(num)s gambar ditanda sebagai “%(name)s”."
+
+#, python-format
 msgid "%(num)s photo moved to the trash."
 msgid_plural "%(num)s photos moved to the trash."
 msgstr[0] "%(num)s gambar dipindahkan ke tong sampah."
@@ -107,9 +126,24 @@ msgid_plural "%(num)s photos removed from the library. Nothing is deleted: open 
 msgstr[0] "%(num)s gambar dikeluarkan dari pustaka. Tiada yang dipadam: buka gambar untuk memulihkannya."
 
 #, python-format
+msgid "%(num)s photo scored"
+msgid_plural "%(num)s photos scored"
+msgstr[0] "%(num)s gambar dinilai"
+
+#, python-format
+msgid "%(num)s photo tagged"
+msgid_plural "%(num)s photos tagged"
+msgstr[0] "%(num)s gambar ditag"
+
+#, python-format
 msgid "%(num)s photo with a location"
 msgid_plural "%(num)s photos with a location"
 msgstr[0] "%(num)s gambar dengan lokasi"
+
+#, python-format
+msgid "%(num)s photo would be tagged"
+msgid_plural "%(num)s photos would be tagged"
+msgstr[0] "%(num)s gambar akan ditag"
 
 #, python-format
 msgid "%(num)s photo, newest first"
@@ -136,6 +170,12 @@ msgstr "%(pct)s lebih kecil daripada fail asal"
 
 msgid "1 selected"
 msgstr "1 dipilih"
+
+msgid "A concept can have at most 500 example photos."
+msgstr "Satu konsep boleh mempunyai paling banyak 500 gambar contoh."
+
+msgid "A concept with that name already exists."
+msgstr "Konsep dengan nama itu sudah wujud."
 
 msgid "A rough guess: no jobs of this module have finished here yet."
 msgstr "Anggaran kasar: belum ada kerja modul ini yang selesai di sini."
@@ -270,6 +310,11 @@ msgstr "Sudah diarkib"
 msgid "Already up to date"
 msgstr "Sudah terkini"
 
+msgid "Also the tag that matching photos get. Photos people already tagged with it count as examples."
+msgstr ""
+"Juga tag yang diberi kepada gambar yang sepadan. Gambar yang sudah ditag dengan nama ini oleh "
+"orang dikira sebagai contoh."
+
 msgid "An export can hold at most 10,000 photos."
 msgstr "Satu eksport boleh memuatkan paling banyak 10,000 gambar."
 
@@ -285,8 +330,14 @@ msgstr "Sesiapa"
 msgid "Appeal"
 msgstr "Daya tarikan"
 
+msgid "Applied"
+msgstr "Digunakan"
+
 msgid "Apply"
 msgstr "Guna"
+
+msgid "Apply to the library"
+msgstr "Guna pada perpustakaan"
 
 msgid "Archival copies (JPEG XL)"
 msgstr "Salinan arkib (JPEG XL)"
@@ -324,6 +375,9 @@ msgstr "Sebelum"
 msgid "Best"
 msgstr "Terbaik"
 
+msgid "Best matches"
+msgstr "Padanan terbaik"
+
 msgid "Blurry or poorly exposed"
 msgstr "Kabur atau pencahayaan lemah"
 
@@ -360,6 +414,9 @@ msgstr "Disemak secara visual"
 msgid "Checksum failed"
 msgstr "Checksum gagal"
 
+msgid "Choose a concept."
+msgstr "Pilih satu konsep."
+
 msgid "Choose an album or type a name for a new one."
 msgstr "Pilih album atau taip nama untuk album baharu."
 
@@ -381,6 +438,9 @@ msgstr "Pilih fail"
 msgid "Choose originals or access copies."
 msgstr "Pilih fail asal atau salinan akses."
 
+msgid "Choose positive or negative."
+msgstr "Pilih positif atau negatif."
+
 msgid "City"
 msgstr "Bandar"
 
@@ -396,6 +456,11 @@ msgstr "Kosongkan penapis"
 msgid "Clear selection"
 msgstr "Kosongkan pilihan"
 
+msgid "Close to the threshold. Answering Yes or No for these teaches the concept the most."
+msgstr ""
+"Hampir dengan ambang. Menjawab Ya atau Tidak untuk gambar ini paling banyak membantu konsep "
+"belajar."
+
 msgid "Collection"
 msgstr "Koleksi"
 
@@ -404,6 +469,28 @@ msgstr "Koleksi dipaparkan di sini apabila ada gambar."
 
 msgid "Command line"
 msgstr "Baris arahan"
+
+msgid "Concept"
+msgstr "Konsep"
+
+msgid "Concept created. Mark at least 3 example photos, then train it."
+msgstr "Konsep dicipta. Tanda sekurang-kurangnya 3 gambar contoh, kemudian latih."
+
+msgid "Concept names can be at most 100 characters."
+msgstr "Nama konsep boleh mempunyai paling banyak 100 aksara."
+
+#, python-format
+msgid "Concept “%(name)s” deleted. Its tags no longer show."
+msgstr "Konsep “%(name)s” dipadam. Tagnya tidak lagi dipaparkan."
+
+msgid "Concepts"
+msgstr "Konsep"
+
+msgid "Concepts need the embed module. Install the ai extra."
+msgstr "Konsep memerlukan modul embed. Pasang extra ai."
+
+msgid "Concepts, by name"
+msgstr "Konsep, mengikut nama"
 
 msgid "Contributor"
 msgstr "Penyumbang"
@@ -417,6 +504,9 @@ msgstr "Hak cipta"
 msgid "Country"
 msgstr "Negara"
 
+msgid "Create"
+msgstr "Cipta"
+
 msgid "Create account"
 msgstr "Cipta akaun"
 
@@ -428,6 +518,9 @@ msgstr "Cipta album, kemudian pilih gambar dalam grid dan tekan Tambah ke album.
 
 msgid "Create key"
 msgstr "Cipta kunci"
+
+msgid "Create one above, then mark example photos here or from the selection bar in Photos."
+msgstr "Cipta satu di atas, kemudian tanda gambar contoh di sini atau dari bar pilihan di Gambar."
 
 msgid "Create the first account. It becomes the admin."
 msgstr "Cipta akaun pertama. Akaun ini menjadi pentadbir."
@@ -472,12 +565,19 @@ msgstr "Padam"
 msgid "Delete album"
 msgstr "Padam album"
 
+msgid "Delete concept"
+msgstr "Padam konsep"
+
 msgid "Delete smart album"
 msgstr "Padam album pintar"
 
 #, python-format
 msgid "Delete the album %(name)s? Its photos stay in the library."
 msgstr "Padam album %(name)s? Gambarnya kekal dalam pustaka."
+
+#, python-format
+msgid "Delete the concept “%(name)s”? Its tags stop showing. Tags people added stay."
+msgstr "Padam konsep “%(name)s”? Tagnya tidak lagi dipaparkan. Tag yang ditambah orang kekal."
 
 #, python-format
 msgid "Delete the export “%(name)s”? The photos in the library are not affected."
@@ -563,6 +663,12 @@ msgstr ""
 "Salinan yang sama tepat ditolak semasa muat naik. Gambar yang serupa dipaparkan di sini apabila "
 "dijumpai."
 
+msgid "Example of concept"
+msgstr "Contoh konsep"
+
+msgid "Examples"
+msgstr "Contoh"
+
 msgid "Expired"
 msgstr "Tamat tempoh"
 
@@ -625,6 +731,9 @@ msgstr "Tapis log audit"
 msgid "Filters"
 msgstr "Penapis"
 
+msgid "Find more in Photos"
+msgstr "Cari lagi di Gambar"
+
 msgid "Find photos by what is in them"
 msgstr "Cari gambar mengikut isinya"
 
@@ -649,17 +758,26 @@ msgstr "Lupa kata laluan? Pentadbir boleh menetapkannya semula dengan"
 msgid "Found by AI"
 msgstr "Dikesan oleh AI"
 
+msgid "Found by a custom concept"
+msgstr "Ditemui oleh konsep tersuai"
+
 msgid "From"
 msgstr "Dari"
 
 msgid "From recent jobs on this server."
 msgstr "Daripada kerja terkini di pelayan ini."
 
+msgid "From tag"
+msgstr "Daripada tag"
+
 msgid "Full screen"
 msgstr "Skrin penuh"
 
 msgid "Give the album a name."
 msgstr "Berikan nama kepada album."
+
+msgid "Give the concept a name."
+msgstr "Beri nama kepada konsep."
 
 msgid "Give the export a name."
 msgstr "Beri nama kepada eksport."
@@ -698,14 +816,30 @@ msgstr "Ada butiran kamera"
 msgid "Has location"
 msgstr "Ada lokasi"
 
+msgid "Higher: fewer photos, fewer mistakes. Lower: more photos, more to check."
+msgstr ""
+"Lebih tinggi: kurang gambar, kurang silap. Lebih rendah: lebih banyak gambar, lebih banyak perlu "
+"disemak."
+
 msgid "Highest resolution"
 msgstr "Resolusi tertinggi"
 
 msgid "History"
 msgstr "Sejarah"
 
+msgid "How sure before tagging"
+msgstr "Tahap keyakinan sebelum ditag"
+
 msgid "How to use it"
 msgstr "Cara menggunakannya"
+
+#, python-format
+msgid ""
+"In Photos, select pictures and use the concept buttons in the selection bar. Photos tagged "
+"“%(tag)s” by people count as examples; photos where people removed the tag count against it."
+msgstr ""
+"Di Gambar, pilih gambar dan guna butang konsep dalam bar pilihan. Gambar yang ditag “%(tag)s” "
+"oleh orang dikira sebagai contoh; gambar yang tagnya dibuang oleh orang dikira sebagai bukan."
 
 msgid "In trash"
 msgstr "Dalam tong sampah"
@@ -849,6 +983,14 @@ msgstr ""
 "Jubin peta dimuatkan dari pelayan jubin dalam konfigurasi. Gambar dan lokasinya kekal di pelayan "
 "ini."
 
+#, python-format
+msgid "Mark at least %(num)s photo."
+msgid_plural "Mark at least %(num)s photos."
+msgstr[0] "Tanda sekurang-kurangnya %(num)s gambar."
+
+msgid "Mark at least 3 analysed photos as examples first."
+msgstr "Tanda sekurang-kurangnya 3 gambar yang sudah dianalisis sebagai contoh dahulu."
+
 msgid "Matched by hash only"
 msgstr "Dipadankan melalui hash sahaja"
 
@@ -882,6 +1024,11 @@ msgstr "Pindah ke tong sampah"
 msgid "Name"
 msgstr "Nama"
 
+#, python-format
+msgid "Needs at least %(num)s example photo."
+msgid_plural "Needs at least %(num)s example photos."
+msgstr[0] "Perlukan sekurang-kurangnya %(num)s gambar contoh."
+
 msgid "Never"
 msgstr "Tidak pernah"
 
@@ -897,6 +1044,9 @@ msgstr "Nama album baharu"
 msgid "New album…"
 msgstr "Album baharu…"
 
+msgid "New concept"
+msgstr "Konsep baharu"
+
 msgid "New key"
 msgstr "Kunci baharu"
 
@@ -908,6 +1058,12 @@ msgstr "Tag baharu"
 
 msgid "Newer photo"
 msgstr "Gambar lebih baharu"
+
+msgid "Newer training not applied"
+msgstr "Latihan terbaharu belum digunakan"
+
+msgid "No"
+msgstr "Tidak"
 
 msgid "No AI modules installed"
 msgstr "Tiada modul AI dipasang"
@@ -926,6 +1082,9 @@ msgstr "Belum ada kapsyen."
 
 msgid "No collection"
 msgstr "Tiada koleksi"
+
+msgid "No concepts yet"
+msgstr "Belum ada konsep"
 
 msgid "No duplicates to review"
 msgstr "Tiada pendua untuk disemak"
@@ -947,6 +1106,9 @@ msgstr "Belum ada kerja"
 
 msgid "No location"
 msgstr "Tiada lokasi"
+
+msgid "No other photo reaches this threshold."
+msgstr "Tiada gambar lain yang mencapai ambang ini."
 
 msgid "No photos found"
 msgstr "Tiada gambar dijumpai"
@@ -972,6 +1134,10 @@ msgstr "Belum ada tag."
 msgid "No webhooks yet"
 msgstr "Belum ada webhook"
 
+#, python-format
+msgid "No, this is not “%(name)s”: %(file)s"
+msgstr "Tidak, ini bukan “%(name)s”: %(file)s"
+
 msgid "None (keep originals, archival compression)"
 msgstr "Tiada (simpan fail asal, pemampatan arkib)"
 
@@ -983,6 +1149,19 @@ msgstr "Tidak dibenarkan"
 
 msgid "Not in any album."
 msgstr "Tiada dalam mana-mana album."
+
+msgid "Not this concept"
+msgstr "Bukan konsep ini"
+
+msgid "Not trained"
+msgstr "Belum dilatih"
+
+#, python-format
+msgid "Not “%(name)s”"
+msgstr "Bukan “%(name)s”"
+
+msgid "Nothing changed."
+msgstr "Tiada perubahan."
 
 msgid "Nothing compressed yet"
 msgstr "Belum ada yang dimampatkan"
@@ -1019,6 +1198,9 @@ msgstr "Sumber terbuka, lesen MIT"
 
 msgid "Open user menu"
 msgstr "Buka menu pengguna"
+
+msgid "Optional: look-alikes that are not it. Other photos in the library are used too."
+msgstr "Pilihan: gambar yang mirip tetapi bukan. Gambar lain dalam perpustakaan juga digunakan."
 
 msgid "Orientation"
 msgstr "Orientasi"
@@ -1093,10 +1275,17 @@ msgstr "Gambar dipaparkan pada peta apabila EXIF ada koordinat GPS."
 msgid "Photos in scope"
 msgstr "Gambar dalam skop"
 
+msgid "Photos tagged"
+msgstr "Gambar ditag"
+
 msgid "Photos that look the same (perceptual hash). Removed photos go to the trash and can be restored."
 msgstr ""
 "Gambar yang kelihatan sama (cincang persepsi). Gambar yang dibuang masuk ke tong sampah dan boleh"
 " dipulihkan."
+
+#, python-format
+msgid "Photos that match get the tag “%(tag)s”."
+msgstr "Gambar yang sepadan diberi tag “%(tag)s”."
 
 msgid "Picture"
 msgstr "Gambar"
@@ -1150,6 +1339,10 @@ msgstr "Muat semula"
 
 msgid "Remove"
 msgstr "Buang"
+
+#, python-format
+msgid "Remove example %(file)s"
+msgstr "Buang contoh %(file)s"
 
 msgid "Remove filter"
 msgstr "Buang penapis"
@@ -1330,6 +1523,9 @@ msgstr "Papar semua gambar"
 msgid "Show photos in this area"
 msgstr "Papar gambar di kawasan ini"
 
+msgid "Show tagged photos"
+msgstr "Tunjuk gambar yang ditag"
+
 msgid "Signing secret"
 msgstr "Rahsia tandatangan"
 
@@ -1398,6 +1594,18 @@ msgid "Tag added to %(num)s photo."
 msgid_plural "Tag added to %(num)s photos."
 msgstr[0] "Tag ditambah pada %(num)s gambar."
 
+#, python-format
+msgid ""
+"Tag matching photos in the whole library with “%(tag)s”? People can remove the tag from any "
+"photo, and it stays removed."
+msgstr ""
+"Tag gambar yang sepadan dalam seluruh perpustakaan dengan “%(tag)s”? Orang boleh membuang tag "
+"daripada mana-mana gambar, dan ia kekal dibuang."
+
+#, python-format
+msgid "Tagging the library with “%(name)s”. Follow it under Jobs."
+msgstr "Sedang mengetag perpustakaan dengan “%(name)s”. Ikuti di bawah Kerja."
+
 msgid "Tags"
 msgstr "Tag"
 
@@ -1406,6 +1614,15 @@ msgstr "Tag tidak boleh melebihi 100 aksara."
 
 msgid "Take a photo"
 msgstr "Ambil gambar"
+
+msgid ""
+"Teach the archive your own labels, such as a logo, a uniform or a building. Mark a few example "
+"photos, train, check the preview, then apply: matching photos get the concept as a tag. "
+"Everything runs on this server."
+msgstr ""
+"Ajar arkib label anda sendiri, seperti logo, pakaian seragam atau bangunan. Tanda beberapa gambar"
+" contoh, latih, semak pratonton, kemudian gunakan: gambar yang sepadan diberi konsep itu sebagai "
+"tag. Semuanya berjalan di pelayan ini."
 
 msgid ""
 "Tell other systems when something happens: PixelArchive sends a signed JSON POST to each address "
@@ -1435,6 +1652,9 @@ msgstr "Arkib memerlukan sekurang-kurangnya seorang pentadbir aktif."
 msgid "The collection decides how photos are compressed and whether originals go to trash."
 msgstr "Koleksi menentukan cara gambar dimampatkan dan sama ada fail asal dihantar ke tong sampah."
 
+msgid "The embedding model changed since this concept was trained. Train it again before applying."
+msgstr "Model embedding telah bertukar sejak konsep ini dilatih. Latih semula sebelum digunakan."
+
 msgid "The new passwords do not match."
 msgstr "Kata laluan baharu tidak sepadan."
 
@@ -1450,17 +1670,27 @@ msgstr "Gambar hanya digunakan untuk carian ini dan tidak disimpan."
 msgid "The selected photos already have that tag."
 msgstr "Gambar yang dipilih sudah mempunyai tag itu."
 
+msgid "The threshold must be between 0.05 and 0.99."
+msgstr "Ambang mesti antara 0.05 dan 0.99."
+
 msgid "The whole library"
 msgstr "Seluruh perpustakaan"
 
 msgid "Theme"
 msgstr "Tema"
 
+msgid "There are no other photos to compare with yet."
+msgstr "Belum ada gambar lain untuk dibandingkan."
+
 msgid "This group has changed. Reload the page and try again."
 msgstr "Kumpulan ini sudah berubah. Muat semula halaman dan cuba lagi."
 
 msgid "This is its signing secret. Copy it now; it is not shown again."
 msgstr "Ini rahsia tandatangannya. Salin sekarang; ia tidak akan ditunjukkan lagi."
+
+#, python-format
+msgid "This is “%(name)s”"
+msgstr "Ini “%(name)s”"
 
 msgid "This photo has not been analysed yet"
 msgstr "Gambar ini belum dianalisis"
@@ -1498,6 +1728,21 @@ msgstr "Hingga"
 msgid "Toggle sidebar"
 msgstr "Buka atau tutup bar sisi"
 
+msgid "Train"
+msgstr "Latih"
+
+msgid "Train again"
+msgstr "Latih semula"
+
+msgid "Train the concept first."
+msgstr "Latih konsep dahulu."
+
+msgid "Trained, not applied"
+msgstr "Dilatih, belum digunakan"
+
+msgid "Trained. Check the preview, then apply it to the library."
+msgstr "Sudah dilatih. Semak pratonton, kemudian gunakan pada perpustakaan."
+
 msgid "Trash"
 msgstr "Tong sampah"
 
@@ -1518,6 +1763,9 @@ msgstr "Modul AI tidak dikenali."
 
 msgid "Unknown caption kind."
 msgstr "Jenis kapsyen tidak dikenali."
+
+msgid "Unsure"
+msgstr "Tidak pasti"
 
 msgid "Until"
 msgstr "Hingga"
@@ -1552,6 +1800,10 @@ msgstr "Pengguna"
 
 msgid "Version"
 msgstr "Versi"
+
+#, python-format
+msgid "Version %(v)s, trained %(when)s"
+msgstr "Versi %(v)s, dilatih %(when)s"
 
 msgid "View"
 msgstr "Paparan"
@@ -1634,6 +1886,13 @@ msgstr "Fail sisi XMP"
 msgid "Year"
 msgstr "Tahun"
 
+msgid "Yes"
+msgstr "Ya"
+
+#, python-format
+msgid "Yes, this is “%(name)s”: %(file)s"
+msgstr "Ya, ini “%(name)s”: %(file)s"
+
 msgid "You"
 msgstr "Anda"
 
@@ -1708,6 +1967,10 @@ msgstr "buang fail asal"
 
 msgid "search and view photos and albums"
 msgstr "cari dan lihat gambar serta album"
+
+#, python-format
+msgid "threshold %(pct)s%%"
+msgstr "ambang %(pct)s%%"
 
 msgid "time zone assumed"
 msgstr "zon waktu diandaikan"

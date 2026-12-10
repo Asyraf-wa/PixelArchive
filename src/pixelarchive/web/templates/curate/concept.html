@@ -1,0 +1,78 @@
+{% extends "layout.html" %}
+{% from "_macros.html" import page_header, empty_state %}
+{% from "curate/_concept_macros.html" import concept_status, example_tile with context %}
+{% block title %}{{ c.name }}{% endblock %}
+{% block content_class %} content-wide{% endblock %}
+{% set crumbs = [(_("Curate"), None), (_("Concepts"), "/concepts"), (c.name, None)] %}
+{% block content %}
+{{ page_header(c.name, c.description or _("Photos that match get the tag “%(tag)s”.", tag=c.tag)) }}
+
+<div class="row pa-concept-status">
+    {{ concept_status(c) }}
+    {% if c.applied_version %}<span class="small muted">{{ ngettext("%(num)s photo tagged", "%(num)s photos tagged", c.matched) }} · {{ c.applied_at|localtime }}</span>{% endif %}
+    {% if c.applied_version %}<a class="btn btn-ghost btn-sm" href="/search?q={{ c.tag|urlencode }}">{{ icon("search") }} {{ _("Show tagged photos") }}</a>{% endif %}
+</div>
+{% if stale %}
+<div class="alert alert-warning" role="status">{{ icon("alert-triangle") }}<div>{{ _("The embedding model changed since this concept was trained. Train it again before applying.") }}</div></div>
+{% endif %}
+
+<section class="card" aria-labelledby="examples-title">
+    <div class="card-header">
+        <h2 class="card-title" id="examples-title">{{ _("Examples") }}</h2>
+        <a class="btn btn-ghost btn-sm" href="/photos">{{ icon("images") }} {{ _("Find more in Photos") }}</a>
+    </div>
+    <div class="card-body stack">
+        <p class="small muted">{{ _("In Photos, select pictures and use the concept buttons in the selection bar. Photos tagged “%(tag)s” by people count as examples; photos where people removed the tag count against it.", tag=c.tag) }}</p>
+        <div class="grid-2 pa-concept-columns">
+            <div>
+                <h3 class="pa-concept-h">{{ icon("check-circle") }} {{ _("This is “%(name)s”", name=c.name) }} <span class="muted">({{ positives|length }})</span></h3>
+                {% if positives %}<div class="pa-concept-grid">{% for a in positives %}{{ example_tile(c, a, "positive", marked) }}{% endfor %}</div>
+                {% else %}<p class="muted">{{ ngettext("Mark at least %(num)s photo.", "Mark at least %(num)s photos.", min_positives) }}</p>{% endif %}
+            </div>
+            <div>
+                <h3 class="pa-concept-h">{{ icon("x-circle") }} {{ _("Not “%(name)s”", name=c.name) }} <span class="muted">({{ negatives|length }})</span></h3>
+                {% if negatives %}<div class="pa-concept-grid">{% for a in negatives %}{{ example_tile(c, a, "negative", marked) }}{% endfor %}</div>
+                {% else %}<p class="muted">{{ _("Optional: look-alikes that are not it. Other photos in the library are used too.") }}</p>{% endif %}
+            </div>
+        </div>
+        {% if can("curator") %}
+        <form method="post" action="/concepts/{{ c.id }}/train">
+            <input type="hidden" name="csrf_token" value="{{ csrf }}">
+            <button class="btn btn-primary" type="submit" {% if positives|length < min_positives %}aria-describedby="train-hint"{% endif %}>{{ icon("sparkles") }} {% if c.version %}{{ _("Train again") }}{% else %}{{ _("Train") }}{% endif %}</button>
+            {% if c.trained_at %}<span class="small muted">{{ _("Version %(v)s, trained %(when)s", v=c.version, when=c.trained_at|localtime) }}{% if c.stats.positives %} · {{ _("%(found)s of %(n)s examples recognised", found=c.stats.positives_found, n=c.stats.positives) }}{% endif %}</span>{% endif %}
+            {% if positives|length < min_positives %}<p class="small muted" id="train-hint">{{ ngettext("Needs at least %(num)s example photo.", "Needs at least %(num)s example photos.", min_positives) }}</p>{% endif %}
+        </form>
+        {% endif %}
+    </div>
+</section>
+
+{% if preview %}
+<section class="card" id="preview" aria-labelledby="preview-title" style="margin-top: 24px">
+    <div class="card-header"><h2 class="card-title" id="preview-title">{{ _("Preview") }}</h2></div>
+    <div class="card-body stack">
+        <form class="stack" method="post" action="/concepts/{{ c.id }}/apply">
+            <input type="hidden" name="csrf_token" value="{{ csrf }}">
+            <div class="field">
+                <label class="label" for="concept-threshold">{{ _("How sure before tagging") }}: <output id="threshold-out" for="concept-threshold">{{ (threshold * 100)|round|int }}%</output></label>
+                <input id="concept-threshold" type="range" name="threshold" min="0.05" max="0.99" step="0.01" value="{{ threshold }}"
+                       hx-get="/concepts/{{ c.id }}" hx-trigger="change, input delay:400ms" hx-target="#concept-preview" hx-select="#concept-preview" hx-swap="outerHTML"
+                       data-threshold-out="threshold-out" aria-describedby="threshold-hint">
+                <p class="small muted" id="threshold-hint">{{ _("Higher: fewer photos, fewer mistakes. Lower: more photos, more to check.") }}</p>
+            </div>
+            {% if can("curator") %}
+            <div><button class="btn btn-primary" type="submit" {% if stale %}disabled{% endif %}
+                data-confirm="{{ _('Tag matching photos in the whole library with “%(tag)s”? People can remove the tag from any photo, and it stays removed.', tag=c.tag) }}">{{ icon("check") }} {{ _("Apply to the library") }}</button></div>
+            {% endif %}
+        </form>
+        {% include "curate/_concept_preview.html" %}
+    </div>
+</section>
+{% endif %}
+
+{% if can("curator") %}
+<form method="post" action="/concepts/{{ c.id }}/delete" style="margin-top: 24px">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <button class="btn btn-ghost" type="submit" data-confirm="{{ _('Delete the concept “%(name)s”? Its tags stop showing. Tags people added stay.', name=c.name) }}">{{ icon("trash") }} {{ _("Delete concept") }}</button>
+</form>
+{% endif %}
+{% endblock %}

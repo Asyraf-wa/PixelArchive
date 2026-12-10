@@ -267,6 +267,10 @@ def run_batch(
         done = [i.asset_id for i in inputs]
         if a.module in SEARCHABLE and report.done:
             search_docs.enqueue_refresh(s, done)
+        if a.module == "embed" and report.done:
+            from pixelarchive.services import concepts  # concepts reads embed settings from here
+
+            concepts.enqueue_all_applied(s)
         for module in dependents(ctx.settings, a.module):
             # Inputs changed, so re-run what was built on them even if its version did not.
             enqueue_analysis(s, ctx.settings, done, module=module, force=True)

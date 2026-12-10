@@ -24,6 +24,7 @@ from pixelarchive.media.pixels import thumbnail_pixels
 from pixelarchive.services import albums as albums_service
 from pixelarchive.services import analysis, annotations, duplicates, job_admin, library, users
 from pixelarchive.services import assets as assets_service
+from pixelarchive.services import concepts as concepts_service
 from pixelarchive.services import filters as filters_service
 from pixelarchive.services import quality as quality_service
 from pixelarchive.services.filters import Filters
@@ -160,6 +161,7 @@ def photos(request: Request, s: SessionDep, user: UserDep, cursor: str | None = 
             for m in analysis.MODULES
             if analysis.installed(request.app.state.pixelarchive.settings, m)
         ],
+        concepts=concepts_service.list_all(s) if auth.has_role(user, Role.CURATOR) else [],
         total=library.count(s, f),
         pending=st.assets_by_status.get("ingesting", 0),
         failed=st.assets_by_status.get("failed", 0),

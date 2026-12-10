@@ -130,7 +130,8 @@ Split in two: **1a** media pipeline + CLI (merged), **1b** web UI. 1b landed in 
 - [ ] P0 **Chat with the archive** (LLM tool calling → search; local or Claude provider)
 - [x] P0 **MCP server** (`search_assets`, `get_asset`, `similar_assets`, `list_albums`, `add_tags`, `create_album`; HTTP at `/mcp` and stdio)
 - [x] P0 MCP `start_export` and REST `/exports`
-- [ ] P0 **Custom concepts** (few-shot trainer UI, logistic regression on embeddings, preview, apply)
+- [x] P0 **Custom concepts** (few-shot trainer UI, logistic regression on embeddings, preview, apply; REST `/concepts`)
+- [ ] P2 MCP tools for concepts (list, mark examples)
 - [ ] P1 Event detection + AI summaries; Events page
 - [ ] P1 Share links (expiry, password, watermark)
 - [ ] P1 OIDC SSO

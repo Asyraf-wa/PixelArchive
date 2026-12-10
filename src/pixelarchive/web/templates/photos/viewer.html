@@ -148,8 +148,8 @@
                 {% for t in notes.tags %}
                 <li class="pa-tag">
                     <a class="badge {{ 'badge-secondary' if t.source == 'human' else 'badge-outline' }}" href="/search?q={{ t.label|urlencode }}"{% if t.model %} title="{{ t.model }}"{% endif %}>
-                        {{ icon("user" if t.source == "human" else "sparkles", "icon icon-inline") }}
-                        <span class="sr-only">{{ _("Added by a person") if t.source == "human" else _("Found by AI") }}:</span>
+                        {{ icon({"human": "user", "concept": "scan"}.get(t.source, "sparkles"), "icon icon-inline") }}
+                        <span class="sr-only">{% if t.source == "human" %}{{ _("Added by a person") }}{% elif t.source == "concept" %}{{ _("Found by a custom concept") }}{% else %}{{ _("Found by AI") }}{% endif %}:</span>
                         {{ t.label }}{% if t.confidence is not none %} <span class="muted">{{ (t.confidence * 100)|round|int }}%</span>{% endif %}
                     </a>
                     {% if can_edit %}

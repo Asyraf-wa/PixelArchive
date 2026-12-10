@@ -487,3 +487,23 @@
 .pa-audit-buttons { flex: 0 0 auto; gap: 8px; }
 .pa-nowrap { white-space: nowrap; }
 .pa-bulk-actions .input[name="tag"] { width: 10rem; }
+
+/* ---- Concepts ---- */
+.pa-concept-status { gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+.pa-concept-columns { gap: 24px; align-items: start; }
+.pa-concept-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 12px;
+}
+.pa-concept-example {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 6px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+}
+.pa-concept-meta { gap: 4px; min-height: 32px; }
+.pa-concept-meta .btn { padding-inline: 6px; }
+.pa-concept-h { display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 600; margin: 0 0 8px; }

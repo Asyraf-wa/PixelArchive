@@ -1,0 +1,54 @@
+{% extends "layout.html" %}
+{% from "_macros.html" import page_header, empty_state %}
+{% from "curate/_concept_macros.html" import concept_status with context %}
+{% block title %}{{ _("Concepts") }}{% endblock %}
+{% set crumbs = [(_("Curate"), None), (_("Concepts"), None)] %}
+{% block content %}
+{{ page_header(_("Concepts"), _("Teach the archive your own labels, such as a logo, a uniform or a building. Mark a few example photos, train, check the preview, then apply: matching photos get the concept as a tag. Everything runs on this server.")) }}
+
+{% if not ready %}
+<div class="alert alert-warning" role="status">{{ icon("alert-triangle") }}<div>{{ _("Concepts need the embed module. Install the ai extra.") }}</div></div>
+{% endif %}
+
+{% if can("curator") %}
+<section class="card pa-narrow" aria-labelledby="new-concept">
+    <div class="card-header"><h2 class="card-title" id="new-concept">{{ _("New concept") }}</h2></div>
+    <form class="card-body stack" method="post" action="/concepts">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+        <div class="field">
+            <label class="label" for="concept-name">{{ _("Name") }}</label>
+            <input class="input" id="concept-name" name="name" maxlength="100" required aria-describedby="concept-name-hint">
+            <p class="small muted" id="concept-name-hint">{{ _("Also the tag that matching photos get. Photos people already tagged with it count as examples.") }}</p>
+        </div>
+        <div class="field">
+            <label class="label" for="concept-desc">{{ _("Description") }} <span class="muted">({{ _("optional") }})</span></label>
+            <input class="input" id="concept-desc" name="description" maxlength="500">
+        </div>
+        <div><button class="btn btn-primary" type="submit">{{ icon("plus") }} {{ _("Create") }}</button></div>
+    </form>
+</section>
+{% endif %}
+
+<div class="card" style="margin-top: 24px">
+    {% if concepts %}
+    <div class="table-wrap">
+    <table class="table">
+        <caption class="sr-only">{{ _("Concepts, by name") }}</caption>
+        <thead><tr><th scope="col">{{ _("Name") }}</th><th scope="col">{{ _("Examples") }}</th><th scope="col">{{ _("Photos tagged") }}</th><th scope="col">{{ _("Status") }}</th></tr></thead>
+        <tbody>
+        {% for c in concepts %}
+        <tr>
+            <td><a class="strong" href="/concepts/{{ c.id }}">{{ c.name }}</a>{% if c.description %}<div class="small muted">{{ c.description }}</div>{% endif %}</td>
+            <td>{{ c.positives|length }} / {{ c.negatives|length }}</td>
+            <td>{{ c.matched if c.applied_version else "" }}</td>
+            <td>{{ concept_status(c) }}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    </div>
+    {% else %}
+    {{ empty_state("scan", _("No concepts yet"), _("Create one above, then mark example photos here or from the selection bar in Photos.")) }}
+    {% endif %}
+</div>
+{% endblock %}

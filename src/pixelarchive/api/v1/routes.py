@@ -9,12 +9,13 @@ from fastapi.responses import FileResponse
 from pixelarchive.api.deps import SessionDep, StateDep
 from pixelarchive.api.v1 import schemas as out
 from pixelarchive.api.v1.auth import AdminKey, CuratorKey, Reader, Writer
-from pixelarchive.db.models import Album, Asset, AssetStatus, Export, Role, Webhook
+from pixelarchive.db.models import Album, Asset, AssetStatus, Concept, Export, Role, Webhook
 from pixelarchive.services import albums as albums_service
 from pixelarchive.services import (
     annotations,
     api_keys,
     audit_log,
+    concepts,
     exports,
     library,
     reindex,
@@ -436,6 +437,117 @@ def reindex_run(
         estimate_measured=p.measured,
         jobs=jobs,
     )
+
+
+# ---------- custom concepts ----------
+
+
+def _concept(s: SessionDep, concept_id: uuid.UUID) -> Concept:
+    c = concepts.get(s, concept_id)
+    if c is None:
+        raise HTTPException(404, "Concept not found.")
+    return c
+
+
+def _preview(s: SessionDep, c: Concept) -> out.ConceptPreviewOut:
+    p = concepts.preview(s, c)
+
+    def brief(items: list[tuple[Asset, float]]) -> list[dict[str, Any]]:
+        return [
+            {"id": str(a.id), "filename": a.original_filename, "score": round(v, 4)}
+            for a, v in items
+        ]
+
+    return out.ConceptPreviewOut(
+        threshold=c.threshold,
+        matches=p.matches,
+        scored=p.scored,
+        top=brief(p.top),
+        unsure=brief(p.unsure),
+    )
+
+
+@router.get("/concepts", response_model=list[out.ConceptOut], tags=["concepts"])
+def concepts_list(s: SessionDep, caller: Reader) -> list[out.ConceptOut]:
+    return [out.ConceptOut.of(c) for c in concepts.list_all(s)]
+
+
+@router.get("/concepts/{concept_id}", response_model=out.ConceptOut, tags=["concepts"])
+def concept_get(s: SessionDep, caller: Reader, concept_id: uuid.UUID) -> out.ConceptOut:
+    c = _concept(s, concept_id)
+    return out.ConceptOut.of(c, _preview(s, c) if c.weights is not None else None)
+
+
+@router.post("/concepts", response_model=out.ConceptOut, status_code=201, tags=["concepts"])
+def concept_create(s: SessionDep, caller: CuratorKey, body: out.ConceptIn) -> out.ConceptOut:
+    try:
+        c = concepts.create(
+            s,
+            body.name,
+            description=body.description,
+            positives=body.positives,
+            negatives=body.negatives,
+            actor=caller.actor,
+            user=caller.user,
+        )
+    except ValueError as e:
+        raise _bad(e) from e
+    s.commit()
+    return out.ConceptOut.of(c)
+
+
+@router.post("/concepts/{concept_id}/examples", response_model=out.ConceptOut, tags=["concepts"])
+def concept_examples(
+    s: SessionDep, caller: CuratorKey, concept_id: uuid.UUID, body: out.ConceptExamplesIn
+) -> out.ConceptOut:
+    c = _concept(s, concept_id)
+    try:
+        concepts.set_examples(s, c, body.ids, body.kind, actor=caller.actor)
+    except ValueError as e:
+        raise _bad(e) from e
+    s.commit()
+    return out.ConceptOut.of(c)
+
+
+@router.post("/concepts/{concept_id}/train", response_model=out.ConceptOut, tags=["concepts"])
+def concept_train(
+    s: SessionDep,
+    state: StateDep,
+    caller: CuratorKey,
+    concept_id: uuid.UUID,
+    body: out.ConceptTrainIn | None = None,
+) -> out.ConceptOut:
+    """Fit on the examples and return a preview. The library is not changed until `apply`."""
+    c = _concept(s, concept_id)
+    try:
+        if body is not None and body.threshold is not None:
+            concepts.set_threshold(s, c, body.threshold, actor=caller.actor)
+        concepts.train(s, state.settings, c, actor=caller.actor)
+    except ValueError as e:
+        raise _bad(e) from e
+    s.commit()
+    return out.ConceptOut.of(c, _preview(s, c))
+
+
+@router.post(
+    "/concepts/{concept_id}/apply", response_model=out.Queued, status_code=202, tags=["concepts"]
+)
+def concept_apply(s: SessionDep, caller: CuratorKey, concept_id: uuid.UUID) -> out.Queued:
+    """Tag the library with the trained concept (a background job; new photos follow)."""
+    c = _concept(s, concept_id)
+    try:
+        job_id = concepts.apply(s, c, actor=caller.actor)
+    except ValueError as e:
+        raise _bad(e) from e
+    s.commit()
+    return out.Queued(job_id=job_id)
+
+
+@router.delete("/concepts/{concept_id}", response_model=out.Changed, tags=["concepts"])
+def concept_delete(s: SessionDep, caller: CuratorKey, concept_id: uuid.UUID) -> out.Changed:
+    concepts.delete(s, _concept(s, concept_id), actor=caller.actor)
+    s.commit()
+    return out.Changed(changed=True)
 
 
 # ---------- webhooks (admin) ----------

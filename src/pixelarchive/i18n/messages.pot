@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-09 14:33+0000\n"
+"POT-Creation-Date: 2026-12-10 01:10+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -16,6 +16,10 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.19.0\n"
+
+#, python-format
+msgid "%(found)s of %(n)s examples recognised"
+msgstr ""
 
 #, python-format
 msgid "%(n)s hours"
@@ -28,6 +32,12 @@ msgstr ""
 #, python-format
 msgid "%(n)s minutes"
 msgstr ""
+
+#, python-format
+msgid "%(num)s example removed."
+msgid_plural "%(num)s examples removed."
+msgstr[0] ""
+msgstr[1] ""
 
 #, python-format
 msgid "%(num)s file failed its checksum. Restore it from a backup."
@@ -100,6 +110,18 @@ msgstr[0] ""
 msgstr[1] ""
 
 #, python-format
+msgid "%(num)s photo marked as not “%(name)s”."
+msgid_plural "%(num)s photos marked as not “%(name)s”."
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(num)s photo marked as “%(name)s”."
+msgid_plural "%(num)s photos marked as “%(name)s”."
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
 msgid "%(num)s photo moved to the trash."
 msgid_plural "%(num)s photos moved to the trash."
 msgstr[0] ""
@@ -128,8 +150,26 @@ msgstr[0] ""
 msgstr[1] ""
 
 #, python-format
+msgid "%(num)s photo scored"
+msgid_plural "%(num)s photos scored"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(num)s photo tagged"
+msgid_plural "%(num)s photos tagged"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
 msgid "%(num)s photo with a location"
 msgid_plural "%(num)s photos with a location"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(num)s photo would be tagged"
+msgid_plural "%(num)s photos would be tagged"
 msgstr[0] ""
 msgstr[1] ""
 
@@ -160,6 +200,12 @@ msgid "%(pct)s smaller than the originals"
 msgstr ""
 
 msgid "1 selected"
+msgstr ""
+
+msgid "A concept can have at most 500 example photos."
+msgstr ""
+
+msgid "A concept with that name already exists."
 msgstr ""
 
 msgid "A rough guess: no jobs of this module have finished here yet."
@@ -298,6 +344,11 @@ msgstr ""
 msgid "Already up to date"
 msgstr ""
 
+msgid ""
+"Also the tag that matching photos get. Photos people already tagged with "
+"it count as examples."
+msgstr ""
+
 msgid "An export can hold at most 10,000 photos."
 msgstr ""
 
@@ -313,7 +364,13 @@ msgstr ""
 msgid "Appeal"
 msgstr ""
 
+msgid "Applied"
+msgstr ""
+
 msgid "Apply"
+msgstr ""
+
+msgid "Apply to the library"
 msgstr ""
 
 msgid "Archival copies (JPEG XL)"
@@ -354,6 +411,9 @@ msgstr ""
 msgid "Best"
 msgstr ""
 
+msgid "Best matches"
+msgstr ""
+
 msgid "Blurry or poorly exposed"
 msgstr ""
 
@@ -390,6 +450,9 @@ msgstr ""
 msgid "Checksum failed"
 msgstr ""
 
+msgid "Choose a concept."
+msgstr ""
+
 msgid "Choose an album or type a name for a new one."
 msgstr ""
 
@@ -411,6 +474,9 @@ msgstr ""
 msgid "Choose originals or access copies."
 msgstr ""
 
+msgid "Choose positive or negative."
+msgstr ""
+
 msgid "City"
 msgstr ""
 
@@ -426,6 +492,11 @@ msgstr ""
 msgid "Clear selection"
 msgstr ""
 
+msgid ""
+"Close to the threshold. Answering Yes or No for these teaches the concept"
+" the most."
+msgstr ""
+
 msgid "Collection"
 msgstr ""
 
@@ -433,6 +504,28 @@ msgid "Collections appear here once they hold photos."
 msgstr ""
 
 msgid "Command line"
+msgstr ""
+
+msgid "Concept"
+msgstr ""
+
+msgid "Concept created. Mark at least 3 example photos, then train it."
+msgstr ""
+
+msgid "Concept names can be at most 100 characters."
+msgstr ""
+
+#, python-format
+msgid "Concept “%(name)s” deleted. Its tags no longer show."
+msgstr ""
+
+msgid "Concepts"
+msgstr ""
+
+msgid "Concepts need the embed module. Install the ai extra."
+msgstr ""
+
+msgid "Concepts, by name"
 msgstr ""
 
 msgid "Contributor"
@@ -449,6 +542,9 @@ msgstr ""
 msgid "Country"
 msgstr ""
 
+msgid "Create"
+msgstr ""
+
 msgid "Create account"
 msgstr ""
 
@@ -459,6 +555,11 @@ msgid "Create an album, then select photos in the grid and choose Add to album."
 msgstr ""
 
 msgid "Create key"
+msgstr ""
+
+msgid ""
+"Create one above, then mark example photos here or from the selection bar"
+" in Photos."
 msgstr ""
 
 msgid "Create the first account. It becomes the admin."
@@ -506,11 +607,20 @@ msgstr ""
 msgid "Delete album"
 msgstr ""
 
+msgid "Delete concept"
+msgstr ""
+
 msgid "Delete smart album"
 msgstr ""
 
 #, python-format
 msgid "Delete the album %(name)s? Its photos stay in the library."
+msgstr ""
+
+#, python-format
+msgid ""
+"Delete the concept “%(name)s”? Its tags stop showing. Tags people added "
+"stay."
 msgstr ""
 
 #, python-format
@@ -600,6 +710,12 @@ msgid ""
 "are found."
 msgstr ""
 
+msgid "Example of concept"
+msgstr ""
+
+msgid "Examples"
+msgstr ""
+
 msgid "Expired"
 msgstr ""
 
@@ -663,6 +779,9 @@ msgstr ""
 msgid "Filters"
 msgstr ""
 
+msgid "Find more in Photos"
+msgstr ""
+
 msgid "Find photos by what is in them"
 msgstr ""
 
@@ -687,16 +806,25 @@ msgstr ""
 msgid "Found by AI"
 msgstr ""
 
+msgid "Found by a custom concept"
+msgstr ""
+
 msgid "From"
 msgstr ""
 
 msgid "From recent jobs on this server."
 msgstr ""
 
+msgid "From tag"
+msgstr ""
+
 msgid "Full screen"
 msgstr ""
 
 msgid "Give the album a name."
+msgstr ""
+
+msgid "Give the concept a name."
 msgstr ""
 
 msgid "Give the export a name."
@@ -734,13 +862,26 @@ msgstr ""
 msgid "Has location"
 msgstr ""
 
+msgid "Higher: fewer photos, fewer mistakes. Lower: more photos, more to check."
+msgstr ""
+
 msgid "Highest resolution"
 msgstr ""
 
 msgid "History"
 msgstr ""
 
+msgid "How sure before tagging"
+msgstr ""
+
 msgid "How to use it"
+msgstr ""
+
+#, python-format
+msgid ""
+"In Photos, select pictures and use the concept buttons in the selection "
+"bar. Photos tagged “%(tag)s” by people count as examples; photos where "
+"people removed the tag count against it."
 msgstr ""
 
 msgid "In trash"
@@ -881,6 +1022,15 @@ msgid ""
 "their locations stay on this server."
 msgstr ""
 
+#, python-format
+msgid "Mark at least %(num)s photo."
+msgid_plural "Mark at least %(num)s photos."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Mark at least 3 analysed photos as examples first."
+msgstr ""
+
 msgid "Matched by hash only"
 msgstr ""
 
@@ -920,6 +1070,12 @@ msgstr ""
 msgid "Name"
 msgstr ""
 
+#, python-format
+msgid "Needs at least %(num)s example photo."
+msgid_plural "Needs at least %(num)s example photos."
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "Never"
 msgstr ""
 
@@ -935,6 +1091,9 @@ msgstr ""
 msgid "New album…"
 msgstr ""
 
+msgid "New concept"
+msgstr ""
+
 msgid "New key"
 msgstr ""
 
@@ -945,6 +1104,12 @@ msgid "New tag"
 msgstr ""
 
 msgid "Newer photo"
+msgstr ""
+
+msgid "Newer training not applied"
+msgstr ""
+
+msgid "No"
 msgstr ""
 
 msgid "No AI modules installed"
@@ -963,6 +1128,9 @@ msgid "No caption yet."
 msgstr ""
 
 msgid "No collection"
+msgstr ""
+
+msgid "No concepts yet"
 msgstr ""
 
 msgid "No duplicates to review"
@@ -984,6 +1152,9 @@ msgid "No jobs yet"
 msgstr ""
 
 msgid "No location"
+msgstr ""
+
+msgid "No other photo reaches this threshold."
 msgstr ""
 
 msgid "No photos found"
@@ -1010,6 +1181,10 @@ msgstr ""
 msgid "No webhooks yet"
 msgstr ""
 
+#, python-format
+msgid "No, this is not “%(name)s”: %(file)s"
+msgstr ""
+
 msgid "None (keep originals, archival compression)"
 msgstr ""
 
@@ -1020,6 +1195,19 @@ msgid "Not allowed"
 msgstr ""
 
 msgid "Not in any album."
+msgstr ""
+
+msgid "Not this concept"
+msgstr ""
+
+msgid "Not trained"
+msgstr ""
+
+#, python-format
+msgid "Not “%(name)s”"
+msgstr ""
+
+msgid "Nothing changed."
 msgstr ""
 
 msgid "Nothing compressed yet"
@@ -1056,6 +1244,11 @@ msgid "Open source, MIT licence"
 msgstr ""
 
 msgid "Open user menu"
+msgstr ""
+
+msgid ""
+"Optional: look-alikes that are not it. Other photos in the library are "
+"used too."
 msgstr ""
 
 msgid "Orientation"
@@ -1131,9 +1324,16 @@ msgstr ""
 msgid "Photos in scope"
 msgstr ""
 
+msgid "Photos tagged"
+msgstr ""
+
 msgid ""
 "Photos that look the same (perceptual hash). Removed photos go to the "
 "trash and can be restored."
+msgstr ""
+
+#, python-format
+msgid "Photos that match get the tag “%(tag)s”."
 msgstr ""
 
 msgid "Picture"
@@ -1187,6 +1387,10 @@ msgid "Refresh"
 msgstr ""
 
 msgid "Remove"
+msgstr ""
+
+#, python-format
+msgid "Remove example %(file)s"
 msgstr ""
 
 msgid "Remove filter"
@@ -1370,6 +1574,9 @@ msgstr ""
 msgid "Show photos in this area"
 msgstr ""
 
+msgid "Show tagged photos"
+msgstr ""
+
 msgid "Signing secret"
 msgstr ""
 
@@ -1439,6 +1646,16 @@ msgid_plural "Tag added to %(num)s photos."
 msgstr[0] ""
 msgstr[1] ""
 
+#, python-format
+msgid ""
+"Tag matching photos in the whole library with “%(tag)s”? People can "
+"remove the tag from any photo, and it stays removed."
+msgstr ""
+
+#, python-format
+msgid "Tagging the library with “%(name)s”. Follow it under Jobs."
+msgstr ""
+
 msgid "Tags"
 msgstr ""
 
@@ -1446,6 +1663,13 @@ msgid "Tags can be at most 100 characters."
 msgstr ""
 
 msgid "Take a photo"
+msgstr ""
+
+msgid ""
+"Teach the archive your own labels, such as a logo, a uniform or a "
+"building. Mark a few example photos, train, check the preview, then "
+"apply: matching photos get the concept as a tag. Everything runs on this "
+"server."
 msgstr ""
 
 msgid ""
@@ -1476,6 +1700,11 @@ msgid ""
 " to trash."
 msgstr ""
 
+msgid ""
+"The embedding model changed since this concept was trained. Train it "
+"again before applying."
+msgstr ""
+
 msgid "The new passwords do not match."
 msgstr ""
 
@@ -1491,16 +1720,26 @@ msgstr ""
 msgid "The selected photos already have that tag."
 msgstr ""
 
+msgid "The threshold must be between 0.05 and 0.99."
+msgstr ""
+
 msgid "The whole library"
 msgstr ""
 
 msgid "Theme"
 msgstr ""
 
+msgid "There are no other photos to compare with yet."
+msgstr ""
+
 msgid "This group has changed. Reload the page and try again."
 msgstr ""
 
 msgid "This is its signing secret. Copy it now; it is not shown again."
+msgstr ""
+
+#, python-format
+msgid "This is “%(name)s”"
 msgstr ""
 
 msgid "This photo has not been analysed yet"
@@ -1541,6 +1780,21 @@ msgstr ""
 msgid "Toggle sidebar"
 msgstr ""
 
+msgid "Train"
+msgstr ""
+
+msgid "Train again"
+msgstr ""
+
+msgid "Train the concept first."
+msgstr ""
+
+msgid "Trained, not applied"
+msgstr ""
+
+msgid "Trained. Check the preview, then apply it to the library."
+msgstr ""
+
 msgid "Trash"
 msgstr ""
 
@@ -1560,6 +1814,9 @@ msgid "Unknown AI module."
 msgstr ""
 
 msgid "Unknown caption kind."
+msgstr ""
+
+msgid "Unsure"
 msgstr ""
 
 msgid "Until"
@@ -1598,6 +1855,10 @@ msgid "Users"
 msgstr ""
 
 msgid "Version"
+msgstr ""
+
+#, python-format
+msgid "Version %(v)s, trained %(when)s"
 msgstr ""
 
 msgid "View"
@@ -1677,6 +1938,13 @@ msgstr ""
 msgid "Year"
 msgstr ""
 
+msgid "Yes"
+msgstr ""
+
+#, python-format
+msgid "Yes, this is “%(name)s”: %(file)s"
+msgstr ""
+
 msgid "You"
 msgstr ""
 
@@ -1750,6 +2018,10 @@ msgid "removes originals"
 msgstr ""
 
 msgid "search and view photos and albums"
+msgstr ""
+
+#, python-format
+msgid "threshold %(pct)s%%"
 msgstr ""
 
 msgid "time zone assumed"

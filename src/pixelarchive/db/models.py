@@ -342,6 +342,7 @@ class Source(StrEnum):
     AI = "ai"
     HUMAN = "human"
     IMPORT = "import"
+    CONCEPT = "concept"  # from a custom concept (a classifier trained by a curator)
 
 
 class Tag(Base):
@@ -502,6 +503,40 @@ class Export(Base):
     error: Mapped[str | None] = mapped_column(Text)
 
 
+class Concept(Base):
+    """A curator's own label, learnt from example photos: logistic regression on the stored
+    image embeddings (ADR 0009). Training changes `weights`; applying copies them to the
+    `applied_*` columns, which the `concept.apply` job uses to tag the library."""
+
+    __tablename__ = "concepts"
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid7)
+    name: Mapped[str] = mapped_column(String(100))
+    tag: Mapped[str] = mapped_column(String(100), unique=True)  # lower case
+    description: Mapped[str | None] = mapped_column(Text)
+    positives: Mapped[list[str]] = mapped_column(JSONType, default=list)  # asset ids
+    negatives: Mapped[list[str]] = mapped_column(JSONType, default=list)
+    model: Mapped[str | None] = mapped_column(String(200))  # embedding model trained on
+    weights: Mapped[list[float] | None] = mapped_column(JSONType)
+    bias: Mapped[float | None] = mapped_column(Float)
+    threshold: Mapped[float] = mapped_column(Float, default=0.5)
+    version: Mapped[int] = mapped_column(Integer, default=0)  # +1 per training
+    stats: Mapped[dict[str, Any]] = mapped_column(JSONType, default=dict)
+    trained_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    applied_version: Mapped[int | None] = mapped_column(Integer)
+    applied_model: Mapped[str | None] = mapped_column(String(200))
+    applied_weights: Mapped[list[float] | None] = mapped_column(JSONType)
+    applied_bias: Mapped[float | None] = mapped_column(Float)
+    applied_threshold: Mapped[float | None] = mapped_column(Float)
+    applied_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    matched: Mapped[int] = mapped_column(Integer, default=0)
+    created_by: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL")
+    )
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+
+
 class SearchDoc(Base):
     """Words that describe an asset (file name, title, keywords, camera, place, albums, …),
     rebuilt by a job after anything they come from changes. Full-text indexed:
@@ -541,6 +576,7 @@ __all__ = [
     "Caption",
     "Collection",
     "CompressionMode",
+    "Concept",
     "Detection",
     "Embedding",
     "Export",

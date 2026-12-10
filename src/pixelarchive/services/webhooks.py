@@ -40,6 +40,7 @@ EVENTS = (
     "duplicate.resolved",
     "fixity.failed",  # a stored file no longer matches its checksum
     "export.ready",
+    "concept.applied",  # a custom concept tagged or untagged photos
 )
 TEST_EVENT = "webhook.test"
 ATTEMPTS = 6  # with the default backoff, about half an hour of retries

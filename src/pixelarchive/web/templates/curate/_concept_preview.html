@@ -1,0 +1,16 @@
+{% from "curate/_concept_macros.html" import example_tile with context %}
+<div id="concept-preview" class="stack">
+    <p aria-live="polite"><span class="strong">{{ ngettext("%(num)s photo would be tagged", "%(num)s photos would be tagged", preview.matches) }}</span>
+        <span class="muted">· {{ _("threshold %(pct)s%%", pct=(threshold * 100)|round|int) }} · {{ ngettext("%(num)s photo scored", "%(num)s photos scored", preview.scored) }}</span></p>
+    {% if preview.top %}
+    <h3 class="pa-concept-h">{{ _("Best matches") }}</h3>
+    <div class="pa-concept-grid">{% for a, p in preview.top %}{{ example_tile(c, a, "candidate", marked, p) }}{% endfor %}</div>
+    {% else %}
+    <p class="muted">{{ _("No other photo reaches this threshold.") }}</p>
+    {% endif %}
+    {% if preview.unsure %}
+    <h3 class="pa-concept-h">{{ _("Unsure") }}</h3>
+    <p class="small muted">{{ _("Close to the threshold. Answering Yes or No for these teaches the concept the most.") }}</p>
+    <div class="pa-concept-grid">{% for a, p in preview.unsure %}{{ example_tile(c, a, "candidate", marked, p) }}{% endfor %}</div>
+    {% endif %}
+</div>

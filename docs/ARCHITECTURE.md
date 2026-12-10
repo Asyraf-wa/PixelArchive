@@ -196,7 +196,7 @@ Providers register through entry points (`pixelarchive.analyzers`), so third par
 | OCR | PaddleOCR (Apache-2.0) + Tesseract `msa+eng` (Apache-2.0) | VLM OCR |
 | Quality | Laplacian blur, histogram exposure, aesthetic from SigLIP 2 prompt directions (the LAION head expects CLIP ViT-L/14, not SigLIP) | LAION aesthetic head with a CLIP embedder |
 | Faces | YuNet detector + SFace embedding, OpenCV Zoo (Apache-2.0/MIT); HDBSCAN clustering | InsightFace (**non-commercial weights**, opt-in with warning) |
-| Concepts | Logistic regression on stored embeddings (scikit-learn, BSD) | |
+| Concepts | Logistic regression on stored embeddings (numpy, ADR 0009) | |
 
 Malay captions: generate in English and Malay directly when the model supports it; otherwise translate with the same LLM. Both are stored with `lang`.
 
@@ -220,7 +220,7 @@ query text ──┬─▶ text embedding ─▶ vector kNN (top 500)      ─�
 - **Similar:** embedding cosine ≥ `search.similar_min_score` (0.75), ranked, shown as "more like this", not grouped by default.
 - **Keep best score:** `0.35·resolution + 0.25·sharpness + 0.15·exposure + 0.15·metadata completeness + 0.10·file size` (weights configurable).
 - **Events:** split the timeline where gaps exceed 3 h or places differ by > 5 km, then merge neighbours with similar embeddings; an LLM writes title and summary from captions.
-- **Custom concepts:** user marks positives (and optional negatives); train logistic regression on embeddings; score all assets; store as `tags(source=concept)` with confidence. Retrain in seconds.
+- **Custom concepts (ADR 0009):** a curator marks positives (and optional negatives); people's tags with the same name count too. Logistic regression on the current embeddings with background negatives, previewed with a threshold before it is applied. `concept.apply` writes append-only runs (module `concept:<id>`) with `tags(source=concept)` and re-runs after each embed batch. Retrain in about a second.
 
 ## 11. Jobs, re-index and audit
 

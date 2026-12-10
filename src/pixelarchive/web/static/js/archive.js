@@ -490,3 +490,14 @@
         if (ev.target.matches && ev.target.matches('[data-select-all]')) ev.target.select();
     });
 })();
+
+/* ---- Range inputs with a live value: <input type="range" data-threshold-out="output-id"> ---- */
+(function () {
+    'use strict';
+    document.addEventListener('input', function (ev) {
+        var el = ev.target;
+        if (!el.dataset || !el.dataset.thresholdOut) return;
+        var out = document.getElementById(el.dataset.thresholdOut);
+        if (out) out.textContent = Math.round(parseFloat(el.value) * 100) + '%';
+    });
+})();

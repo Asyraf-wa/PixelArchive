@@ -1,0 +1,30 @@
+{% macro concept_status(c) -%}
+{%- if c.applied_version and c.applied_version == c.version %}<span class="badge badge-success">{{ icon("check-circle") }} {{ _("Applied") }}</span>
+{%- elif c.applied_version %}<span class="badge badge-warning">{{ icon("alert-triangle") }} {{ _("Newer training not applied") }}</span>
+{%- elif c.version %}<span class="badge badge-info">{{ icon("info") }} {{ _("Trained, not applied") }}</span>
+{%- else %}<span class="badge badge-secondary">{{ icon("clock") }} {{ _("Not trained") }}</span>{% endif -%}
+{%- endmacro %}
+
+{% macro example_tile(c, a, kind, marked, p=None) -%}
+<div class="pa-concept-example">
+    <a class="pa-dup-thumb" href="/photos/{{ a.id }}">
+        {% if a.file("thumb_m") %}<img src="/media/{{ a.id }}/thumb_m" alt="{{ a.original_filename }}" loading="lazy">{% else %}{{ icon("image") }}<span class="sr-only">{{ a.original_filename }}</span>{% endif %}
+    </a>
+    <div class="row between pa-concept-meta">
+        <span class="small">{% if p is not none %}{{ (p * 100)|round|int }}%{% elif a.id|string not in marked %}<span class="badge badge-outline">{{ icon("tag", "icon icon-inline") }} {{ _("From tag") }}</span>{% endif %}</span>
+        {% if can("curator") %}
+        <form method="post" action="/concepts/{{ c.id }}/examples" class="row pa-inline-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf }}">
+            <input type="hidden" name="ids" value="{{ a.id }}">
+            <input type="hidden" name="next" value="/concepts/{{ c.id }}{% if kind == 'candidate' %}#preview{% endif %}">
+            {% if kind == "candidate" %}
+            <button class="btn btn-ghost btn-sm" type="submit" name="kind" value="positive" aria-label="{{ _('Yes, this is “%(name)s”: %(file)s', name=c.name, file=a.original_filename) }}">{{ icon("check") }} {{ _("Yes") }}</button>
+            <button class="btn btn-ghost btn-sm" type="submit" name="kind" value="negative" aria-label="{{ _('No, this is not “%(name)s”: %(file)s', name=c.name, file=a.original_filename) }}">{{ icon("x") }} {{ _("No") }}</button>
+            {% elif a.id|string in marked %}
+            <button class="btn btn-ghost btn-sm" type="submit" name="kind" value="none" aria-label="{{ _('Remove example %(file)s', file=a.original_filename) }}">{{ icon("x") }} {{ _("Remove") }}</button>
+            {% endif %}
+        </form>
+        {% endif %}
+    </div>
+</div>
+{%- endmacro %}

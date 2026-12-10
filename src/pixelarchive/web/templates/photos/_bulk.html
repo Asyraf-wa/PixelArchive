@@ -30,6 +30,14 @@
         <button class="btn btn-outline" type="submit" formaction="/photos/reanalyze"
                 data-confirm="{{ _('Run this AI module again on the selected photos? Earlier results are kept, and tags and captions by people stay.') }}">{{ icon("sparkles") }} {{ _("Run AI again") }}</button>
         {% endif %}
+        {% if can("curator") and concepts %}
+        <label class="sr-only" for="bulk-concept">{{ _("Concept") }}</label>
+        <select class="input" id="bulk-concept" name="concept">
+            {% for c in concepts %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}
+        </select>
+        <button class="btn btn-outline" type="submit" formaction="/concepts/examples" name="kind" value="positive">{{ icon("check") }} {{ _("Example of concept") }}</button>
+        <button class="btn btn-outline" type="submit" formaction="/concepts/examples" name="kind" value="negative">{{ icon("x") }} {{ _("Not this concept") }}</button>
+        {% endif %}
         {% if can("curator") %}
         <button class="btn btn-destructive" type="submit" formaction="/photos/trash"
                 data-confirm="{{ _('Move the selected photos to the trash? You can restore them from the trash.') }}">{{ icon("trash") }} {{ _("Move to trash") }}</button>

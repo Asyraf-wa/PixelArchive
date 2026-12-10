@@ -44,6 +44,7 @@ curl -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" \
 | Search | `GET /search?q=`, `GET /assets/{id}/similar` |
 | Albums | `GET/POST /albums`, `POST /albums/smart`, `GET /albums/{id}`, `POST /albums/{id}/assets`, `POST /albums/{id}/assets/remove` |
 | Exports | `POST /exports` (asset ids or an album; 202, built in the background), `GET /exports`, `GET /exports/{id}`, `GET /exports/{id}/download` |
+| Concepts | `GET /concepts`, `GET /concepts/{id}` (with a preview once trained), `POST /concepts`, `POST /concepts/{id}/examples`, `POST /concepts/{id}/train`, `POST /concepts/{id}/apply` (202), `DELETE /concepts/{id}`; changes need a Curator key with `write` |
 | AI | `POST /reindex` (`dry_run` true by default: counts and an estimate; Curator) |
 | Webhooks | `GET/POST /webhooks`, `PUT/DELETE /webhooks/{id}`, `GET /webhooks/{id}/deliveries`, `POST /webhooks/{id}/test`, `GET /webhooks/events` |
 | Audit | `GET /audit` (filters `actor`, `action` or a prefix like `album.`, `entity`, `entity_id`, `from`, `to`; cursor paging) |
@@ -74,7 +75,7 @@ ok = hmac.compare_digest(expected, request.headers["X-PixelArchive-Signature"])
 ```
 
 Events: `asset.ready`, `asset.trashed`, `asset.restored`, `asset.annotated`,
-`analysis.completed`, `album.created`, `duplicate.resolved`, `fixity.failed`, `export.ready` (and
+`analysis.completed`, `album.created`, `duplicate.resolved`, `fixity.failed`, `export.ready`, `concept.applied` (and
 `webhook.test` from the Send test button). A delivery counts as done on any 2xx answer.
 Otherwise it is retried with the job queue's backoff, 6 attempts in all; every attempt is
 logged on the webhook's page. Redirects are not followed.

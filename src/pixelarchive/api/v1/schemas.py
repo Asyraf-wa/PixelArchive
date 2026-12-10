@@ -6,7 +6,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
-from pixelarchive.db.models import Album, ApiKey, Asset, Export, Webhook, WebhookDelivery
+from pixelarchive.db.models import Album, ApiKey, Asset, Concept, Export, Webhook, WebhookDelivery
 from pixelarchive.services import api_keys
 from pixelarchive.services.albums import AlbumSummary, smart_filters
 from pixelarchive.services.annotations import Annotations
@@ -274,6 +274,10 @@ class Changed(BaseModel):
     changed: bool
 
 
+class Queued(BaseModel):
+    job_id: uuid.UUID = Field(description="Follow it at GET /jobs")
+
+
 class Me(BaseModel):
     id: uuid.UUID
     email: str
@@ -413,3 +417,63 @@ class ReindexOut(BaseModel):
     estimated_seconds: int
     estimate_measured: bool
     jobs: int = Field(description="Jobs queued (0 on a dry run)")
+
+
+class ConceptIn(BaseModel):
+    name: str = Field(max_length=100, description="Also the tag matching photos get")
+    description: str | None = Field(None, max_length=500)
+    positives: list[uuid.UUID] = Field(default_factory=list, max_length=500)
+    negatives: list[uuid.UUID] = Field(default_factory=list, max_length=500)
+
+
+class ConceptExamplesIn(BaseModel):
+    ids: list[uuid.UUID] = Field(max_length=500)
+    kind: Literal["positive", "negative", "none"]
+
+
+class ConceptTrainIn(BaseModel):
+    threshold: float | None = Field(None, ge=0.05, le=0.99)
+
+
+class ConceptPreviewOut(BaseModel):
+    threshold: float
+    matches: int = Field(description="Photos at or above the threshold")
+    scored: int
+    top: list[dict[str, Any]] = Field(description="Best matches that are not examples")
+    unsure: list[dict[str, Any]] = Field(description="Near the threshold: good next examples")
+
+
+class ConceptOut(BaseModel):
+    id: uuid.UUID
+    name: str
+    tag: str
+    description: str | None
+    positives: list[str]
+    negatives: list[str]
+    threshold: float
+    version: int
+    trained_at: datetime | None
+    stats: dict[str, Any]
+    applied_version: int | None
+    applied_at: datetime | None
+    matched: int
+    preview: ConceptPreviewOut | None = None
+
+    @classmethod
+    def of(cls, c: Concept, preview: ConceptPreviewOut | None = None) -> "ConceptOut":
+        return cls(
+            id=c.id,
+            name=c.name,
+            tag=c.tag,
+            description=c.description,
+            positives=c.positives,
+            negatives=c.negatives,
+            threshold=c.threshold,
+            version=c.version,
+            trained_at=c.trained_at,
+            stats=c.stats,
+            applied_version=c.applied_version,
+            applied_at=c.applied_at,
+            matched=c.matched,
+            preview=preview,
+        )
