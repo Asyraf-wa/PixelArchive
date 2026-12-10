@@ -131,7 +131,7 @@ async def exports_create(
     album_id = str(form.get("album_id") or "")
     if not ids and album_id:
         try:
-            album = albums_service.get_album(s, uuid.UUID(album_id))
+            album = albums_service.get_visible(s, user, uuid.UUID(album_id))
         except ValueError:
             album = None
         if album is None:
@@ -193,7 +193,7 @@ def exports_delete(
 # ---------- re-index ----------
 
 
-def _reindex_ctx(s: SessionDep, state: StateDep, **extra: Any) -> dict[str, Any]:
+def _reindex_ctx(s: SessionDep, state: StateDep, user: User, **extra: Any) -> dict[str, Any]:
     modules = []
     for m in analysis.MODULES:
         try:
@@ -203,7 +203,7 @@ def _reindex_ctx(s: SessionDep, state: StateDep, **extra: Any) -> dict[str, Any]
             continue
     return {
         "modules": modules,
-        "albums": albums_service.list_albums(s, manual_only=True),
+        "albums": albums_service.list_albums(s, user=user, manual_only=True),
         **extra,
     }
 
@@ -218,10 +218,12 @@ def reindex_page(
     which: Annotated[str, Query()] = "outdated",
     album: Annotated[str | None, Query()] = None,
 ) -> Response:
-    ctx = _reindex_ctx(s, state, form={"module": module, "which": which, "album": album})
+    ctx = _reindex_ctx(s, state, user, form={"module": module, "which": which, "album": album})
     if module:
         try:
             f = Filters.from_query({"album": album} if album else {})
+            if not albums_service.check_filters(s, user, f):
+                raise HTTPException(404, "Album not found")
             ctx["plan"] = reindex.plan(
                 s, state.settings, module, filters=f, which="all" if which == "all" else "outdated"
             )
@@ -242,6 +244,8 @@ def reindex_start(
 ) -> Response:
     try:
         f = Filters.from_query({"album": album} if album else {})
+        if not albums_service.check_filters(s, user, f):
+            raise HTTPException(404, "Album not found")
         p = reindex.plan(
             s, state.settings, module, filters=f, which="all" if which == "all" else "outdated"
         )

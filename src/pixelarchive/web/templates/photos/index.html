@@ -11,10 +11,11 @@
 {% endif %}
 {% block content %}
 {% if album %}
-    {% call page_header(album.name, album.description or ngettext("%(num)s photo", "%(num)s photos", total)) %}
+    {% call page_header(album.name, (album.description or ngettext("%(num)s photo", "%(num)s photos", total)) ~ ((" · " ~ _("Restricted")) if album.restricted else "")) %}
         <button class="btn btn-outline" type="button" data-filter-toggle aria-controls="filters" aria-expanded="true">{{ icon("search") }} {{ _("Filters") }}</button>
         {{ export_album(album) }}
-        {% if can("contributor") %}
+        {% if album_can_manage %}<a class="btn btn-outline" href="/albums/{{ album.id }}/sharing">{{ icon("lock" if album.restricted else "users") }} {{ _("Sharing") }}</a>{% endif %}
+        {% if album_can_edit %}
         <details class="pa-menu">
             <summary class="btn btn-outline">{{ icon("pencil") }} {{ _("Edit album") }}</summary>
             <div class="card pa-menu-body">
@@ -30,7 +31,7 @@
                     </div>
                     <div class="row">
                         <button class="btn btn-primary" type="submit">{{ _("Save") }}</button>
-                        {% if can("curator") %}
+                        {% if album_can_manage %}
                         <button class="btn btn-destructive" type="submit" formaction="/albums/{{ album.id }}/delete" formnovalidate
                                 data-confirm="{{ _('Delete the album %(name)s? Its photos stay in the library.', name=album.name) }}">{{ icon("trash") }} {{ _("Delete album") }}</button>
                         {% endif %}

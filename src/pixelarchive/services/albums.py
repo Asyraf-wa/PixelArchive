@@ -2,6 +2,11 @@
 
 A photo can be in many albums; removing a photo from an album or deleting an album never
 touches the photo. Smart albums have no members: they show whatever their search finds now.
+
+Access (ADR 0010): a library album is seen by everyone signed in and edited by contributors.
+A restricted album is seen only by its owner, admins and the people it is shared with; its
+photos stay in the library, but the album, its name and its membership are hidden from others.
+`user=None` means the system (CLI, jobs): it sees everything.
 """
 
 import uuid
@@ -9,17 +14,198 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from urllib.parse import urlencode
 
-from sqlalchemy import delete, func, select
+from sqlalchemy import ColumnElement, delete, func, or_, select, true
 from sqlalchemy.orm import Session
 
 from pixelarchive.config import Settings
-from pixelarchive.db.models import Album, AlbumAsset, Asset, AssetStatus, FileRole
+from pixelarchive.db.models import (
+    Album,
+    AlbumAccess,
+    AlbumAsset,
+    Asset,
+    AssetStatus,
+    FileRole,
+    Role,
+    User,
+)
 from pixelarchive.i18n import N_
 from pixelarchive.services import audit, library, webhooks
 from pixelarchive.services.filters import SORT_AT, Filters
 from pixelarchive.services.search.docs import enqueue_refresh
 
 MAX_QUERY = 500
+LIBRARY = "library"
+RESTRICTED = "restricted"
+VISIBILITIES = (LIBRARY, RESTRICTED)
+LEVELS = ("view", "edit")
+_RANK = {Role.VIEWER: 0, Role.CONTRIBUTOR: 1, Role.CURATOR: 2, Role.ADMIN: 3}
+
+
+def _at_least(user: User, role: Role) -> bool:
+    return _RANK.get(Role(user.role), 0) >= _RANK[role]
+
+
+# ---------- access ----------
+
+
+def visible_clause(user: User | None) -> ColumnElement[bool]:
+    """SQL condition on `Album` for the albums `user` may see."""
+    if user is None or _at_least(user, Role.ADMIN):
+        return true()
+    shared = select(AlbumAccess.album_id).where(AlbumAccess.user_id == user.id)
+    return or_(
+        Album.visibility != RESTRICTED,
+        Album.created_by == user.id,
+        Album.id.in_(shared),
+    )
+
+
+def _level(s: Session, user: User, album: Album) -> str | None:
+    return s.scalar(
+        select(AlbumAccess.level).where(
+            AlbumAccess.album_id == album.id, AlbumAccess.user_id == user.id
+        )
+    )
+
+
+def _sees(s: Session, user: User, album: Album) -> bool:
+    if not album.restricted or _at_least(user, Role.ADMIN):
+        return True
+    return album.created_by == user.id or _level(s, user, album) is not None
+
+
+def can_view(s: Session, user: User | None, album: Album) -> bool:
+    if user is None:
+        return True
+    if not _sees(s, user, album):
+        return False
+    # A smart album filtered on an album would reveal that album's photos and size.
+    inner_id = (album.rules or {}).get("album")
+    if inner_id and inner_id != str(album.id):
+        try:
+            inner = s.get(Album, uuid.UUID(inner_id))
+        except ValueError:
+            return True
+        return inner is None or _sees(s, user, inner)
+    return True
+
+
+def can_edit(s: Session, user: User | None, album: Album) -> bool:
+    """Rename, add and remove photos. Contributors and up only, whatever was shared."""
+    if user is None:
+        return True
+    if not _at_least(user, Role.CONTRIBUTOR):
+        return False
+    if not album.restricted or _at_least(user, Role.ADMIN) or album.created_by == user.id:
+        return True
+    return _level(s, user, album) == "edit"
+
+
+def can_manage(user: User | None, album: Album) -> bool:
+    """Change who can see the album, and delete it."""
+    if user is None or _at_least(user, Role.ADMIN):
+        return True
+    if album.created_by == user.id and _at_least(user, Role.CONTRIBUTOR):
+        return True
+    return not album.restricted and _at_least(user, Role.CURATOR)
+
+
+def get_visible(s: Session, user: User | None, album_id: uuid.UUID) -> Album | None:
+    """The album, or None when it does not exist or `user` may not see it (never tell which)."""
+    album = s.get(Album, album_id)
+    return album if album is not None and can_view(s, user, album) else None
+
+
+def check_filters(s: Session, user: User | None, f: Filters) -> bool:
+    """False when the filters name an album `user` may not see."""
+    return f.album is None or get_visible(s, user, f.album) is not None
+
+
+def set_visibility(s: Session, album: Album, visibility: str, *, actor: str) -> bool:
+    if visibility not in VISIBILITIES:
+        raise ValueError(N_("Choose who can see the album."))
+    if visibility == album.visibility:
+        return False
+    before = album.visibility
+    album.visibility = visibility
+    audit.record(
+        s,
+        actor=actor,
+        action="album.visibility",
+        entity="album",
+        entity_id=album.id,
+        before={"visibility": before},
+        after={"visibility": visibility},
+    )
+    enqueue_refresh(s, _members(s, album))  # restricted album names leave the search text
+    return True
+
+
+def share(s: Session, album: Album, user: User, level: str, *, actor: str) -> bool:
+    if level not in LEVELS:
+        raise ValueError(N_("Choose view or edit."))
+    if user.id == album.created_by:
+        raise ValueError(N_("The owner can always see and edit the album."))
+    row = s.get(AlbumAccess, (album.id, user.id))
+    before = row.level if row else None
+    if before == level:
+        return False
+    if row is None:
+        s.add(AlbumAccess(album_id=album.id, user_id=user.id, level=level, granted_by=actor))
+    else:
+        row.level = level
+    audit.record(
+        s,
+        actor=actor,
+        action="album.share",
+        entity="album",
+        entity_id=album.id,
+        before={"user": str(user.id), "level": before} if before else None,
+        after={"user": str(user.id), "email": user.email, "level": level},
+    )
+    return True
+
+
+def share_by_email(s: Session, album: Album, email: str, level: str, *, actor: str) -> User:
+    user = s.scalar(
+        select(User).where(User.email == email.strip().lower(), User.is_active.is_(True))
+    )
+    if user is None:
+        raise ValueError(N_("No active account has that email address."))
+    share(s, album, user, level, actor=actor)
+    return user
+
+
+def unshare(s: Session, album: Album, user_id: uuid.UUID, *, actor: str) -> bool:
+    row = s.get(AlbumAccess, (album.id, user_id))
+    if row is None:
+        return False
+    audit.record(
+        s,
+        actor=actor,
+        action="album.unshare",
+        entity="album",
+        entity_id=album.id,
+        before={"user": str(user_id), "level": row.level},
+    )
+    s.delete(row)
+    return True
+
+
+@dataclass(frozen=True)
+class Share:
+    user: User
+    level: str
+
+
+def shares(s: Session, album: Album) -> list[Share]:
+    rows = s.execute(
+        select(User, AlbumAccess.level)
+        .join(AlbumAccess, AlbumAccess.user_id == User.id)
+        .where(AlbumAccess.album_id == album.id)
+        .order_by(User.email)
+    ).all()
+    return [Share(u, level) for u, level in rows]
 
 
 @dataclass
@@ -54,14 +240,23 @@ def create_smart_album(
     filters: Filters,
     actor: str,
     user_id: uuid.UUID | None = None,
+    visibility: str = LIBRARY,
 ) -> Album:
     """Save a search and its filters as an album that fills itself."""
+    if visibility not in VISIBILITIES:
+        raise ValueError(N_("Choose who can see the album."))
     words = " ".join(query.split())[:MAX_QUERY]
     rules = filters.to_query()
     rules.pop("trash", None)  # a smart album shows library photos, never the trash
     if not words and not rules:
         raise ValueError(N_("Search for something or pick filters first."))
-    album = Album(name=_clean_name(name), created_by=user_id, rules=rules, query=words or None)
+    album = Album(
+        name=_clean_name(name),
+        created_by=user_id,
+        rules=rules,
+        query=words or None,
+        visibility=visibility,
+    )
     s.add(album)
     s.flush()
     audit.record(
@@ -100,10 +295,21 @@ def _clean_name(name: str) -> str:
 
 
 def create_album(
-    s: Session, name: str, *, description: str = "", actor: str, user_id: uuid.UUID | None = None
+    s: Session,
+    name: str,
+    *,
+    description: str = "",
+    actor: str,
+    user_id: uuid.UUID | None = None,
+    visibility: str = LIBRARY,
 ) -> Album:
+    if visibility not in VISIBILITIES:
+        raise ValueError(N_("Choose who can see the album."))
     album = Album(
-        name=_clean_name(name), description=description.strip() or None, created_by=user_id
+        name=_clean_name(name),
+        description=description.strip() or None,
+        created_by=user_id,
+        visibility=visibility,
     )
     s.add(album)
     s.flush()
@@ -113,7 +319,7 @@ def create_album(
         action="album.create",
         entity="album",
         entity_id=album.id,
-        after={"name": album.name},
+        after={"name": album.name, "visibility": album.visibility},
     )
     webhooks.emit(s, "album.created", {"album_id": album.id, "name": album.name})
     return album
@@ -209,8 +415,15 @@ def find_album(s: Session, name: str) -> Album | None:
     return s.scalar(select(Album).where(Album.name == " ".join(name.split())))
 
 
-def list_albums(s: Session, *, manual_only: bool = False) -> list[AlbumSummary]:
-    """All albums by name. `manual_only` leaves out smart albums (for "Add to album")."""
+def list_albums(
+    s: Session,
+    *,
+    user: User | None = None,
+    manual_only: bool = False,
+    editable: bool = False,
+) -> list[AlbumSummary]:
+    """Albums `user` may see, by name. `manual_only` leaves out smart albums and `editable`
+    keeps those `user` may add photos to (for "Add to album")."""
     visible = (AlbumAsset.asset_id == Asset.id) & (Asset.status == AssetStatus.READY)
     counts = dict(
         s.execute(
@@ -227,11 +440,15 @@ def list_albums(s: Session, *, manual_only: bool = False) -> list[AlbumSummary]:
         .order_by(AlbumAsset.album_id, AlbumAsset.added_at.desc())
     ).all():
         covers.setdefault(album_id, asset_id)
-    query = select(Album).order_by(Album.name)
+    query = select(Album).where(visible_clause(user)).order_by(Album.name)
     if manual_only:
         query = query.where(Album.rules.is_(None))
     out = []
     for a in s.scalars(query):
+        if editable and not can_edit(s, user, a):
+            continue
+        if a.smart and not can_view(s, user, a):
+            continue
         if not a.smart:
             out.append(AlbumSummary(a, int(counts.get(a.id, 0)), covers.get(a.id)))
         elif a.query:
@@ -243,12 +460,12 @@ def list_albums(s: Session, *, manual_only: bool = False) -> list[AlbumSummary]:
     return out
 
 
-def albums_of(s: Session, asset_id: uuid.UUID) -> list[Album]:
+def albums_of(s: Session, asset_id: uuid.UUID, user: User | None = None) -> list[Album]:
     return list(
         s.scalars(
             select(Album)
             .join(AlbumAsset, AlbumAsset.album_id == Album.id)
-            .where(AlbumAsset.asset_id == asset_id)
+            .where(AlbumAsset.asset_id == asset_id, visible_clause(user))
             .order_by(Album.name)
         )
     )

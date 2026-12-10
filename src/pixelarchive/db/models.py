@@ -218,10 +218,34 @@ class Album(TimestampMixin, Base):
     # query-string dict, `query` the search words (None: filters only).
     rules: Mapped[dict[str, str] | None] = mapped_column(JSONType)
     query: Mapped[str | None] = mapped_column(String(500))
+    # "library": everyone signed in sees it. "restricted": only its owner, admins and the
+    # people in `album_access` (ADR 0010).
+    visibility: Mapped[str] = mapped_column(String(16), default="library", server_default="library")
 
     @property
     def smart(self) -> bool:
         return self.rules is not None
+
+    @property
+    def restricted(self) -> bool:
+        return self.visibility == "restricted"
+
+
+class AlbumAccess(Base):
+    """Someone a restricted album is shared with: `view` (see it and its photos as an album) or
+    `edit` (also add and remove photos, rename)."""
+
+    __tablename__ = "album_access"
+
+    album_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("albums.id", ondelete="CASCADE"), primary_key=True
+    )
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True, index=True
+    )
+    level: Mapped[str] = mapped_column(String(8), default="view")
+    granted_by: Mapped[str] = mapped_column(String(320))
+    granted_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
 
 
 class AlbumAsset(Base):
@@ -565,6 +589,7 @@ class Setting(Base):
 
 __all__ = [
     "Album",
+    "AlbumAccess",
     "AlbumAsset",
     "Analysis",
     "AnalysisStatus",

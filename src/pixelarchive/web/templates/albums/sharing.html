@@ -1,0 +1,64 @@
+{% extends "layout.html" %}
+{% from "_macros.html" import page_header, empty_state %}
+{% block title %}{{ _("Sharing: %(name)s", name=album.name) }}{% endblock %}
+{% set crumbs = [(_("Library"), "/photos"), (_("Albums"), "/albums"), (album.name, back), (_("Sharing"), None)] %}
+{% block content %}
+{% call page_header(_("Who can see “%(name)s”", name=album.name), _("Photos stay in the library either way. A restricted album hides its name and which photos it holds.")) %}
+    <a class="btn btn-outline" href="{{ back }}">{{ icon("arrow-left") }} {{ _("Back to the album") }}</a>
+{% endcall %}
+
+<section class="card pa-narrow" aria-labelledby="vis-title">
+    <div class="card-header"><h2 class="card-title" id="vis-title">{{ _("Visibility") }}</h2></div>
+    <form class="card-body stack" method="post" action="/albums/{{ album.id }}/visibility">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+        <fieldset class="field">
+            <legend class="sr-only">{{ _("Who can see the album") }}</legend>
+            <label class="check"><input type="radio" name="visibility" value="library" {% if not album.restricted %}checked{% endif %}> {{ icon("users", "icon icon-inline") }} <span><strong>{{ _("Everyone") }}</strong> · {{ _("all signed-in users; contributors can add photos") }}</span></label>
+            <label class="check"><input type="radio" name="visibility" value="restricted" {% if album.restricted %}checked{% endif %}> {{ icon("lock", "icon icon-inline") }} <span><strong>{{ _("Restricted") }}</strong> · {{ _("only the owner, admins and the people below") }}</span></label>
+        </fieldset>
+        <div><button class="btn btn-primary" type="submit">{{ _("Save") }}</button></div>
+    </form>
+</section>
+
+<section class="card pa-narrow" aria-labelledby="people-title" style="margin-top: 24px">
+    <div class="card-header"><h2 class="card-title" id="people-title">{{ _("People") }}</h2></div>
+    <div class="card-body stack">
+        {% if not album.restricted %}<p class="small muted">{{ _("These take effect when the album is restricted.") }}</p>{% endif %}
+        <ul class="pa-share-list" role="list">
+            <li class="row between"><span>{{ icon("user", "icon icon-inline") }} {{ owner.email if owner else _("Unknown") }}</span><span class="badge badge-secondary">{{ _("Owner") }}</span></li>
+            {% for sh in shares %}
+            <li class="row between">
+                <span>{{ icon("user", "icon icon-inline") }} {{ sh.user.email }}</span>
+                <span class="row pa-inline-form">
+                    <span class="badge badge-outline">{% if sh.level == "edit" %}{{ icon("pencil", "icon icon-inline") }} {{ _("Can edit") }}{% else %}{{ icon("images", "icon icon-inline") }} {{ _("Can view") }}{% endif %}</span>
+                    <form method="post" action="/albums/{{ album.id }}/unshare">
+                        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+                        <input type="hidden" name="user_id" value="{{ sh.user.id }}">
+                        <button class="btn btn-ghost btn-sm" type="submit" aria-label="{{ _('Remove access for %(email)s', email=sh.user.email) }}"
+                                data-confirm="{{ _('Remove access for %(email)s?', email=sh.user.email) }}">{{ icon("x") }} {{ _("Remove") }}</button>
+                    </form>
+                </span>
+            </li>
+            {% endfor %}
+        </ul>
+        <form class="stack" method="post" action="/albums/{{ album.id }}/share">
+            <input type="hidden" name="csrf_token" value="{{ csrf }}">
+            <div class="grid-2 pa-share-add">
+                <div class="field">
+                    <label class="label" for="share-email">{{ _("Email address") }}</label>
+                    <input class="input" id="share-email" name="email" type="email" required autocomplete="off" aria-describedby="share-hint">
+                </div>
+                <div class="field">
+                    <label class="label" for="share-level">{{ _("Access") }}</label>
+                    <select class="input" id="share-level" name="level">
+                        <option value="view">{{ _("Can view") }}</option>
+                        <option value="edit">{{ _("Can edit (add and remove photos)") }}</option>
+                    </select>
+                </div>
+            </div>
+            <p class="small muted" id="share-hint">{{ _("They need an account here. Viewers can only view, whatever is chosen.") }}</p>
+            <div><button class="btn btn-outline" type="submit">{{ icon("plus") }} {{ _("Share") }}</button></div>
+        </form>
+    </div>
+</section>
+{% endblock %}

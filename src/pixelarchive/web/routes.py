@@ -128,13 +128,16 @@ def home() -> Response:
     return _redirect("/photos")
 
 
-def _filters(request: Request) -> Filters:
-    return Filters.from_query(request.query_params)
+def _filters(request: Request, s: SessionDep, user: User) -> Filters:
+    f = Filters.from_query(request.query_params)
+    if not albums_service.check_filters(s, user, f):
+        raise HTTPException(404, "Album not found")  # same answer as a missing album
+    return f
 
 
 @router.get("/photos", response_class=HTMLResponse)
 def photos(request: Request, s: SessionDep, user: UserDep, cursor: str | None = None) -> Response:
-    f = _filters(request)
+    f = _filters(request, s, user)
     page = library.page(s, cursor, f)
     ctx: dict[str, Any] = {
         "page": page,
@@ -147,14 +150,16 @@ def photos(request: Request, s: SessionDep, user: UserDep, cursor: str | None = 
         return render(request, "photos/_page.html", ctx, user=user)
     st = archive_stats(s)
     facets = filters_service.facets(s)
-    album = albums_service.get_album(s, f.album) if f.album else None
-    if f.album and album is None:
-        raise HTTPException(404, "Album not found")
+    album = albums_service.get_visible(s, user, f.album) if f.album else None
     if album is not None and album.smart:
         return _redirect(albums_service.smart_url(album))
+    smart = _smart_album(s, request, user)
+    shown = album or smart
     ctx.update(
         album=album,
-        smart=_smart_album(s, request),
+        smart=smart,
+        album_can_edit=album is not None and albums_service.can_edit(s, user, album),
+        album_can_manage=shown is not None and albums_service.can_manage(user, shown),
         albums=_manual_albums(s, user),
         ai_modules=[
             m
@@ -186,7 +191,7 @@ def viewer(request: Request, s: SessionDep, user: UserDep, asset_id: uuid.UUID) 
     asset = library.get_asset(s, asset_id)
     if asset is None:
         raise HTTPException(404, "Photo not found")
-    f = _filters(request)
+    f = _filters(request, s, user)
     if asset.status == AssetStatus.TRASHED and not f.trash:
         f = replace(f, trash=True)  # browse among trashed photos when viewing one
     newer, older = library.neighbours(s, asset, f)
@@ -201,7 +206,7 @@ def viewer(request: Request, s: SessionDep, user: UserDep, asset_id: uuid.UUID) 
         "history": library.history(s, asset.id),
         "collection": s.get(Collection, asset.collection_id) if asset.collection_id else None,
         "has_access": asset.file(FileRole.ACCESS) is not None,
-        "in_albums": albums_service.albums_of(s, asset.id),
+        "in_albums": albums_service.albums_of(s, asset.id, user),
         "albums": _manual_albums(s, user),
         "notes": annotations.for_asset(s, asset.id, current_locale.get()),
         "quality": (q := quality_service.current(s, [asset.id]).get(asset.id)),
@@ -283,7 +288,7 @@ def restore(request: Request, s: SessionDep, user: Curator, asset_id: uuid.UUID)
 
 @router.get("/timeline", response_class=HTMLResponse)
 def timeline(request: Request, s: SessionDep, user: UserDep) -> Response:
-    f = _filters(request)
+    f = _filters(request, s, user)
     months = library.months(s, f)
     years: list[tuple[str, list[library.Month]]] = []
     for m in months:
@@ -296,14 +301,14 @@ def timeline(request: Request, s: SessionDep, user: UserDep) -> Response:
 
 @router.get("/map", response_class=HTMLResponse)
 def map_page(request: Request, s: SessionDep, state: StateDep, user: UserDep) -> Response:
-    f = _filters(request)
+    f = _filters(request, s, user)
     ctx = {"f": f, "map": state.settings.map, "with_gps": library.count(s, replace(f, gps=True))}
     return render(request, "photos/map.html", ctx, s=s, user=user)
 
 
 @router.get("/map/points.json")
 def map_points(request: Request, s: SessionDep, user: UserDep) -> JSONResponse:
-    points = library.map_points(s, _filters(request).without("bbox"))
+    points = library.map_points(s, _filters(request, s, user).without("bbox"))
     return JSONResponse({"points": points, "limit": library.MAP_POINTS_MAX})
 
 
@@ -338,7 +343,7 @@ async def photos_trash(request: Request, s: SessionDep, user: Curator) -> Respon
 
 @router.get("/albums", response_class=HTMLResponse)
 def albums_page(request: Request, s: SessionDep, user: UserDep) -> Response:
-    ctx = {"albums": albums_service.list_albums(s)}
+    ctx = {"albums": albums_service.list_albums(s, user=user)}
     return render(request, "albums/index.html", ctx, s=s, user=user)
 
 
@@ -349,10 +354,16 @@ def albums_create(
     user: Contributor,
     name: Annotated[str, Form()] = "",
     description: Annotated[str, Form()] = "",
+    visibility: Annotated[str, Form()] = "library",
 ) -> Response:
     try:
         album = albums_service.create_album(
-            s, name, description=description, actor=auth.actor(user), user_id=user.id
+            s,
+            name,
+            description=description,
+            actor=auth.actor(user),
+            user_id=user.id,
+            visibility=visibility,
         )
     except ValueError as e:
         auth.flash(request, _(str(e)), "warning")
@@ -363,8 +374,8 @@ def albums_create(
 
 
 @router.get("/albums/{album_id}")
-def album_page(s: SessionDep, album_id: uuid.UUID) -> Response:
-    album = _album(s, album_id)
+def album_page(s: SessionDep, user: UserDep, album_id: uuid.UUID) -> Response:
+    album = _album(s, user, album_id)
     if album.smart:
         return _redirect(albums_service.smart_url(album))
     return _redirect(f"/photos?album={album_id}")
@@ -383,6 +394,7 @@ async def albums_create_smart(request: Request, s: SessionDep, user: Contributor
             filters=rules,
             actor=auth.actor(user),
             user_id=user.id,
+            visibility=str(form.get("visibility") or "library"),
         )
     except ValueError as e:
         auth.flash(request, _(str(e)), "warning")
@@ -396,23 +408,28 @@ def _manual_albums(s: SessionDep, user: User) -> list[albums_service.AlbumSummar
     """Albums a person can add photos to (only shown to contributors)."""
     if not auth.has_role(user, Role.CONTRIBUTOR):
         return []
-    return albums_service.list_albums(s, manual_only=True)
+    return albums_service.list_albums(s, user=user, manual_only=True, editable=True)
 
 
-def _smart_album(s: SessionDep, request: Request) -> Any:
+def _smart_album(s: SessionDep, request: Request, user: User) -> Any:
     """The smart album this page was opened from (`?smart=<id>`), if any."""
     raw = request.query_params.get("smart")
     try:
-        album = albums_service.get_album(s, uuid.UUID(raw)) if raw else None
+        album = albums_service.get_visible(s, user, uuid.UUID(raw)) if raw else None
     except ValueError:
         return None
     return album if album is not None and album.smart else None
 
 
-def _album(s: SessionDep, album_id: uuid.UUID) -> Any:
-    album = albums_service.get_album(s, album_id)
+def _album(s: SessionDep, user: User, album_id: uuid.UUID, need: str = "view") -> Any:
+    """The album if `user` may `need` it ("view", "edit" or "manage"); 404 when it is hidden."""
+    album = albums_service.get_visible(s, user, album_id)
     if album is None:
         raise HTTPException(404, "Album not found")
+    if need == "edit" and not albums_service.can_edit(s, user, album):
+        raise HTTPException(403, "You cannot change this album.")
+    if need == "manage" and not albums_service.can_manage(user, album):
+        raise HTTPException(403, "Only the album's owner or an admin can do this.")
     return album
 
 
@@ -425,7 +442,7 @@ def albums_edit(
     name: Annotated[str, Form()] = "",
     description: Annotated[str, Form()] = "",
 ) -> Response:
-    album = _album(s, album_id)
+    album = _album(s, user, album_id, "edit")
     try:
         albums_service.update_album(
             s, album, name=name, description=description, actor=auth.actor(user)
@@ -440,11 +457,89 @@ def albums_edit(
 
 
 @router.post("/albums/{album_id}/delete", dependencies=[Csrf])
-def albums_delete(request: Request, s: SessionDep, user: Curator, album_id: uuid.UUID) -> Response:
-    albums_service.delete_album(s, _album(s, album_id), actor=auth.actor(user))
+def albums_delete(
+    request: Request, s: SessionDep, user: Contributor, album_id: uuid.UUID
+) -> Response:
+    albums_service.delete_album(s, _album(s, user, album_id, "manage"), actor=auth.actor(user))
     s.commit()
     auth.flash(request, _("Album deleted. Its photos are still in the library."))
     return _redirect("/albums", request)
+
+
+@router.get("/albums/{album_id}/sharing", response_class=HTMLResponse)
+def album_sharing(
+    request: Request, s: SessionDep, user: Contributor, album_id: uuid.UUID
+) -> Response:
+    album = _album(s, user, album_id, "manage")
+    owner = users.get_user(s, album.created_by) if album.created_by else None
+    ctx = {
+        "album": album,
+        "owner": owner,
+        "shares": albums_service.shares(s, album),
+        "back": albums_service.smart_url(album) if album.smart else f"/photos?album={album.id}",
+    }
+    return render(request, "albums/sharing.html", ctx, s=s, user=user)
+
+
+@router.post("/albums/{album_id}/visibility", dependencies=[Csrf])
+def album_visibility(
+    request: Request,
+    s: SessionDep,
+    user: Contributor,
+    album_id: uuid.UUID,
+    visibility: Annotated[str, Form()] = "",
+) -> Response:
+    album = _album(s, user, album_id, "manage")
+    try:
+        changed = albums_service.set_visibility(s, album, visibility, actor=auth.actor(user))
+    except ValueError as e:
+        auth.flash(request, _(str(e)), "warning")
+        return _redirect(f"/albums/{album_id}/sharing", request)
+    s.commit()
+    if changed:
+        auth.flash(
+            request,
+            _("Only you, admins and the people below can see this album now.")
+            if album.restricted
+            else _("Everyone who can sign in can see this album now."),
+        )
+    return _redirect(f"/albums/{album_id}/sharing", request)
+
+
+@router.post("/albums/{album_id}/share", dependencies=[Csrf])
+def album_share(
+    request: Request,
+    s: SessionDep,
+    user: Contributor,
+    album_id: uuid.UUID,
+    email: Annotated[str, Form()] = "",
+    level: Annotated[str, Form()] = "view",
+) -> Response:
+    album = _album(s, user, album_id, "manage")
+    try:
+        target = albums_service.share_by_email(s, album, email, level, actor=auth.actor(user))
+    except ValueError as e:
+        s.rollback()
+        auth.flash(request, _(str(e)), "warning")
+        return _redirect(f"/albums/{album_id}/sharing", request)
+    s.commit()
+    auth.flash(request, _("Shared with %(email)s.", email=target.email))
+    return _redirect(f"/albums/{album_id}/sharing", request)
+
+
+@router.post("/albums/{album_id}/unshare", dependencies=[Csrf])
+def album_unshare(
+    request: Request,
+    s: SessionDep,
+    user: Contributor,
+    album_id: uuid.UUID,
+    user_id: Annotated[uuid.UUID, Form()],
+) -> Response:
+    album = _album(s, user, album_id, "manage")
+    if albums_service.unshare(s, album, user_id, actor=auth.actor(user)):
+        s.commit()
+        auth.flash(request, _("Access removed."))
+    return _redirect(f"/albums/{album_id}/sharing", request)
 
 
 @router.post("/albums/add", dependencies=[Csrf])
@@ -457,7 +552,7 @@ async def albums_add(request: Request, s: SessionDep, user: Contributor) -> Resp
                 s, new_name, actor=auth.actor(user), user_id=user.id
             )
         else:
-            album = _album(s, uuid.UUID(str(form.get("album") or "")))
+            album = _album(s, user, uuid.UUID(str(form.get("album") or "")), "edit")
     except ValueError:
         auth.flash(request, _("Choose an album or type a name for a new one."), "warning")
         return _redirect(_back(form), request)
@@ -485,7 +580,9 @@ async def albums_remove(
     request: Request, s: SessionDep, user: Contributor, album_id: uuid.UUID
 ) -> Response:
     ids, form = await _ids(request)
-    n = albums_service.remove_assets(s, _album(s, album_id), ids, actor=auth.actor(user))
+    n = albums_service.remove_assets(
+        s, _album(s, user, album_id, "edit"), ids, actor=auth.actor(user)
+    )
     s.commit()
     auth.flash(
         request,
@@ -528,7 +625,7 @@ def search_page(
     like: uuid.UUID | None = None,
     offset: Annotated[int, Query(ge=0, le=10_000)] = 0,
 ) -> Response:
-    f = _filters(request)
+    f = _filters(request, s, user)
     q = q.strip()[:300]
     res: hybrid.Results | None = None
     like_asset = None
@@ -548,7 +645,8 @@ def search_page(
         offset,
         like=like_asset,
         not_ready=not_ready,
-        smart=_smart_album(s, request),
+        smart=(smart := _smart_album(s, request, user)),
+        album_can_manage=smart is not None and albums_service.can_manage(user, smart),
     )
     return render(request, "search/index.html", ctx, s=s, user=user)
 

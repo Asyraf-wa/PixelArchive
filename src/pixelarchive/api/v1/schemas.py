@@ -221,6 +221,7 @@ class AlbumOut(BaseModel):
     query: str | None
     filters: dict[str, str] | None
     cover_url: str | None
+    visibility: Literal["library", "restricted"]
     created_at: datetime
 
     @classmethod
@@ -230,6 +231,7 @@ class AlbumOut(BaseModel):
             id=al.id,
             name=al.name,
             description=al.description,
+            visibility="restricted" if al.restricted else "library",
             smart=al.smart,
             count=summary.count,
             query=al.query,
@@ -242,6 +244,30 @@ class AlbumOut(BaseModel):
 class AlbumIn(BaseModel):
     name: str = Field(min_length=1, max_length=200)
     description: str = Field("", max_length=5000)
+    visibility: Literal["library", "restricted"] = Field(
+        "library", description="restricted: only you, admins and people you share it with"
+    )
+
+
+class VisibilityIn(BaseModel):
+    visibility: Literal["library", "restricted"]
+
+
+class ShareIn(BaseModel):
+    email: str = Field(min_length=3, max_length=320)
+    level: Literal["view", "edit"] = "view"
+
+
+class ShareOut(BaseModel):
+    user_id: uuid.UUID
+    email: str
+    level: str
+
+
+class SharingOut(BaseModel):
+    visibility: Literal["library", "restricted"]
+    owner_id: uuid.UUID | None
+    shares: list[ShareOut]
 
 
 class SmartAlbumIn(BaseModel):

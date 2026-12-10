@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PixelArchive VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-10 01:10+0000\n"
+"POT-Creation-Date: 2026-12-10 02:23+0000\n"
 "PO-Revision-Date: 2026-12-09 06:04+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ms\n"
@@ -206,6 +206,12 @@ msgstr "Kunci API"
 msgid "About"
 msgstr "Lebih kurang"
 
+msgid "Access"
+msgstr "Akses"
+
+msgid "Access removed."
+msgstr "Akses dibuang."
+
 msgid "Account"
 msgstr "Akaun"
 
@@ -366,6 +372,9 @@ msgstr "Log audit"
 msgid "Back to photos"
 msgstr "Kembali ke gambar"
 
+msgid "Back to the album"
+msgstr "Kembali ke album"
+
 msgid "Background work: processing, compression, checksums. Updates every 5 seconds."
 msgstr "Kerja latar: pemprosesan, pemampatan, checksum. Dikemas kini setiap 5 saat."
 
@@ -389,6 +398,15 @@ msgstr "Mengikut koleksi"
 
 msgid "Camera"
 msgstr "Kamera"
+
+msgid "Can edit"
+msgstr "Boleh sunting"
+
+msgid "Can edit (add and remove photos)"
+msgstr "Boleh sunting (tambah dan buang gambar)"
+
+msgid "Can view"
+msgstr "Boleh lihat"
 
 msgid "Cancel"
 msgstr "Batal"
@@ -440,6 +458,12 @@ msgstr "Pilih fail asal atau salinan akses."
 
 msgid "Choose positive or negative."
 msgstr "Pilih positif atau negatif."
+
+msgid "Choose view or edit."
+msgstr "Pilih lihat atau sunting."
+
+msgid "Choose who can see the album."
+msgstr "Pilih siapa boleh melihat album."
 
 msgid "City"
 msgstr "Bandar"
@@ -637,6 +661,9 @@ msgstr "Sunting huraian"
 msgid "Email"
 msgstr "E-mel"
 
+msgid "Email address"
+msgstr "Alamat e-mel"
+
 msgid "Enter a full http:// or https:// address."
 msgstr "Masukkan alamat http:// atau https:// yang penuh."
 
@@ -657,6 +684,12 @@ msgstr "Setiap fail yang disimpan arkib, mengikut jenis."
 
 msgid "Every photo in scope, again"
 msgstr "Semua gambar dalam skop, sekali lagi"
+
+msgid "Everyone"
+msgstr "Semua orang"
+
+msgid "Everyone who can sign in can see this album now."
+msgstr "Semua orang yang boleh log masuk kini boleh melihat album ini."
 
 msgid "Exact copies are refused at upload. Similar photos appear here when they are found."
 msgstr ""
@@ -1074,6 +1107,9 @@ msgstr "Belum ada kunci API"
 msgid "No account with that email."
 msgstr "Tiada akaun dengan e-mel itu."
 
+msgid "No active account has that email address."
+msgstr "Tiada akaun aktif dengan alamat e-mel itu."
+
 msgid "No albums yet"
 msgstr "Belum ada album"
 
@@ -1187,8 +1223,14 @@ msgstr "Gambar lebih lama"
 msgid "On"
 msgstr "Hidup"
 
+msgid "Only me, admins and people I share it with"
+msgstr "Hanya saya, admin dan orang yang saya kongsikan"
+
 msgid "Only photos without a result from this model and version"
 msgstr "Hanya gambar tanpa hasil daripada model dan versi ini"
+
+msgid "Only you, admins and the people below can see this album now."
+msgstr "Kini hanya anda, admin dan orang di bawah boleh melihat album ini."
 
 msgid "Open photo"
 msgstr "Buka gambar"
@@ -1229,6 +1271,9 @@ msgstr "Fail asal diterima"
 msgid "Originals kept"
 msgstr "Fail asal disimpan"
 
+msgid "Owner"
+msgstr "Pemilik"
+
 msgid "Page not found"
 msgstr "Halaman tidak dijumpai"
 
@@ -1249,6 +1294,9 @@ msgstr "Dijeda"
 
 msgid "Pending"
 msgstr "Menunggu"
+
+msgid "People"
+msgstr "Orang"
 
 msgid "Person"
 msgstr "Manusia"
@@ -1274,6 +1322,13 @@ msgstr "Gambar dipaparkan pada peta apabila EXIF ada koordinat GPS."
 
 msgid "Photos in scope"
 msgstr "Gambar dalam skop"
+
+msgid ""
+"Photos stay in the library either way. A restricted album hides its name and which photos it "
+"holds."
+msgstr ""
+"Gambar tetap berada dalam perpustakaan. Album terhad menyembunyikan namanya dan gambar yang "
+"dikandungnya."
 
 msgid "Photos tagged"
 msgstr "Gambar ditag"
@@ -1341,6 +1396,14 @@ msgid "Remove"
 msgstr "Buang"
 
 #, python-format
+msgid "Remove access for %(email)s"
+msgstr "Buang akses untuk %(email)s"
+
+#, python-format
+msgid "Remove access for %(email)s?"
+msgstr "Buang akses untuk %(email)s?"
+
+#, python-format
 msgid "Remove example %(file)s"
 msgstr "Buang contoh %(file)s"
 
@@ -1368,6 +1431,9 @@ msgstr "Respons"
 
 msgid "Restore"
 msgstr "Pulihkan"
+
+msgid "Restricted"
+msgstr "Terhad"
 
 msgid "Results"
 msgstr "Hasil"
@@ -1502,6 +1568,20 @@ msgstr "Persediaan"
 
 msgid "Set up your archive"
 msgstr "Sediakan arkib anda"
+
+msgid "Share"
+msgstr "Kongsi"
+
+#, python-format
+msgid "Shared with %(email)s."
+msgstr "Dikongsi dengan %(email)s."
+
+msgid "Sharing"
+msgstr "Perkongsian"
+
+#, python-format
+msgid "Sharing: %(name)s"
+msgstr "Perkongsian: %(name)s"
 
 msgid "Sharpest and best exposed"
 msgstr "Paling tajam dan pencahayaan terbaik"
@@ -1658,6 +1738,9 @@ msgstr "Model embedding telah bertukar sejak konsep ini dilatih. Latih semula se
 msgid "The new passwords do not match."
 msgstr "Kata laluan baharu tidak sepadan."
 
+msgid "The owner can always see and edit the album."
+msgstr "Pemilik sentiasa boleh melihat dan menyunting album."
+
 msgid "The page you are looking for does not exist or has been moved."
 msgstr "Halaman yang anda cari tidak wujud atau sudah dipindahkan."
 
@@ -1681,6 +1764,12 @@ msgstr "Tema"
 
 msgid "There are no other photos to compare with yet."
 msgstr "Belum ada gambar lain untuk dibandingkan."
+
+msgid "These take effect when the album is restricted."
+msgstr "Ini berkuat kuasa apabila album ditetapkan sebagai terhad."
+
+msgid "They need an account here. Viewers can only view, whatever is chosen."
+msgstr "Mereka perlu ada akaun di sini. Viewer hanya boleh melihat, walau apa pun yang dipilih."
 
 msgid "This group has changed. Reload the page and try again."
 msgstr "Kumpulan ini sudah berubah. Muat semula halaman dan cuba lagi."
@@ -1758,6 +1847,9 @@ msgstr "Hidupkan"
 msgid "Type a tag."
 msgstr "Taip satu tag."
 
+msgid "Unknown"
+msgstr "Tidak diketahui"
+
 msgid "Unknown AI module."
 msgstr "Modul AI tidak dikenali."
 
@@ -1824,6 +1916,9 @@ msgstr "Salinan tontonan (AVIF)"
 msgid "Viewing copy"
 msgstr "Salinan tontonan"
 
+msgid "Visibility"
+msgstr "Keterlihatan"
+
 msgid "Webhook created"
 msgstr "Webhook dicipta"
 
@@ -1860,6 +1955,16 @@ msgstr "Apa yang hendak dijalankan"
 
 msgid "Who"
 msgstr "Siapa"
+
+msgid "Who can see it"
+msgstr "Siapa boleh melihatnya"
+
+msgid "Who can see the album"
+msgstr "Siapa boleh melihat album"
+
+#, python-format
+msgid "Who can see “%(name)s”"
+msgstr "Siapa boleh melihat “%(name)s”"
 
 msgid "Why this result"
 msgstr "Sebab hasil ini"
@@ -1941,6 +2046,9 @@ msgstr "Zum keluar"
 msgid "access copies"
 msgstr "salinan akses"
 
+msgid "all signed-in users; contributors can add photos"
+msgstr "semua pengguna yang log masuk; contributor boleh menambah gambar"
+
 msgid "also add tags, captions and albums"
 msgstr "juga tambah tag, kapsyen dan album"
 
@@ -1949,6 +2057,9 @@ msgstr "juga urus webhook dan baca log audit"
 
 msgid "e.g. sunset at the beach, kenduri, Kuala Lumpur"
 msgstr "cth. matahari terbenam di pantai, kenduri, Kuala Lumpur"
+
+msgid "only the owner, admins and the people below"
+msgstr "hanya pemilik, admin dan orang di bawah"
 
 msgid "open"
 msgstr "buka"

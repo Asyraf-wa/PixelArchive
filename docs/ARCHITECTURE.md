@@ -105,12 +105,13 @@ roles ─┘                                         │
                                                  ├──< concept_scores >── concepts
                                                  ├──< group_members >── groups (dup | near | similar | event)
                                                  └──< audit_log
-jobs   webhooks ──< webhook_deliveries   api_keys   settings
+jobs   webhooks ──< webhook_deliveries   api_keys   settings   album_access (users × albums)
 ```
 
 | Table | Key columns |
 |---|---|
 | `assets` | `id` (UUIDv7), `sha256_original`, `status` (ingesting/ready/trashed), `taken_at`, `width`, `height`, `orientation`, `collection_id`, `compression_mode`, `original_state` (kept/trash/purged/reconstructible) |
+| `albums` / `album_access` | `visibility` (library/restricted), `created_by`; access rows `user_id`, `level` (view/edit) (ADR 0010) |
 | `files` | `asset_id`, `role` (original/archival/access/thumb_s/thumb_m/derivative), `storage_key`, `format`, `bytes`, `sha256`, `quality_score` |
 | `metadata` | typed columns (camera_make, camera_model, lens, iso, gps_lat, gps_lon, place_country/state/city, author, copyright) + `raw` JSON |
 | `analyses` | `id`, `asset_id`, `module`, `provider`, `model`, `model_version`, `params` (JSON), `status`, `created_at`, `is_current` |

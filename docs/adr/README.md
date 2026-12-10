@@ -13,3 +13,4 @@ Short notes on decisions that are expensive to reverse. Copy `0000-template.md`,
 | [0007](0007-embeddings-cpu-first.md) | Embeddings first, CPU-capable, brute-force vectors on SQLite | Accepted |
 | [0008](0008-api-keys-and-mcp.md) | API keys, webhooks and MCP over the same services | Accepted |
 | [0009](0009-custom-concepts.md) | Custom concepts: logistic regression on stored embeddings | Accepted |
+| [0010](0010-album-permissions.md) | Album permissions: restricted albums shared per person | Accepted |

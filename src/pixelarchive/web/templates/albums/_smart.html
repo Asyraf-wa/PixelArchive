@@ -18,7 +18,8 @@
         <span><strong>{{ album.name }}</strong> · {{ _("Smart album: shows every photo this search finds, now and later.") }}</span>
         <div class="row">
         {{ export_album(album) }}
-        {% if can("curator") %}
+        {% if album_can_manage %}
+        <a class="btn btn-outline btn-sm" href="/albums/{{ album.id }}/sharing">{{ icon("lock" if album.restricted else "users") }} {{ _("Sharing") }}</a>
         <form method="post" action="/albums/{{ album.id }}/delete">
             <input type="hidden" name="csrf_token" value="{{ csrf }}">
             <button class="btn btn-outline btn-sm" type="submit" data-confirm="{{ _('Delete the smart album %(name)s? No photos are removed.', name=album.name) }}">{{ icon("trash") }} {{ _("Delete smart album") }}</button>

@@ -507,3 +507,9 @@
 .pa-concept-meta { gap: 4px; min-height: 32px; }
 .pa-concept-meta .btn { padding-inline: 6px; }
 .pa-concept-h { display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 600; margin: 0 0 8px; }
+
+/* ---- Album sharing ---- */
+.pa-share-list { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.pa-share-list > li { gap: 12px; flex-wrap: wrap; padding: 8px 0; border-bottom: 1px solid var(--border); }
+.pa-share-add { gap: 12px; }
+.pa-album-lock { display: inline-flex; align-items: center; gap: 4px; }

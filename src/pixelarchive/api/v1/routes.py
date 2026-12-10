@@ -37,6 +37,7 @@ def _bad(e: ValueError) -> HTTPException:
 
 
 def filters(
+    s: SessionDep,
     caller: Reader,
     year: Annotated[int | None, Query(ge=1800, le=2200)] = None,
     month: Annotated[str | None, Query(pattern=r"^\d{4}-\d{2}$")] = None,
@@ -75,7 +76,10 @@ def filters(
         "quality": quality,
         "trash": "1" if trash else None,
     }
-    return Filters.from_query({k: str(v) for k, v in raw.items() if v is not None})
+    f = Filters.from_query({k: str(v) for k, v in raw.items() if v is not None})
+    if not albums_service.check_filters(s, caller.user, f):
+        raise HTTPException(404, "Album not found.")
+    return f
 
 
 def _asset(s: SessionDep, asset_id: uuid.UUID, caller: Caller, *, ready: bool = False) -> Asset:
@@ -154,7 +158,7 @@ def get_asset(
     return out.AssetDetail.build(
         a,
         annotations.for_asset(s, a.id, lang),
-        albums_service.albums_of(s, a.id),
+        albums_service.albums_of(s, a.id, caller.user),
         round(q.score, 3) if q else None,
     )
 
@@ -270,23 +274,28 @@ def search(
 # ---------- albums ----------
 
 
-def _album(s: SessionDep, album_id: uuid.UUID) -> Album:
-    album = albums_service.get_album(s, album_id)
+def _album(s: SessionDep, caller: Caller, album_id: uuid.UUID, need: str = "view") -> Album:
+    """The album if the caller may `need` it; 404 when it is hidden from them (ADR 0010)."""
+    album = albums_service.get_visible(s, caller.user, album_id)
     if album is None:
         raise HTTPException(404, "Album not found.")
+    if need == "edit" and not albums_service.can_edit(s, caller.user, album):
+        raise HTTPException(403, "You cannot change this album.")
+    if need == "manage" and not albums_service.can_manage(caller.user, album):
+        raise HTTPException(403, "Only the album's owner or an admin can do this.")
     return album
 
 
 @router.get("/albums", response_model=list[out.AlbumOut], tags=["albums"])
 def list_albums(s: SessionDep, caller: Reader) -> list[out.AlbumOut]:
-    return [out.AlbumOut.of(a) for a in albums_service.list_albums(s)]
+    return [out.AlbumOut.of(a) for a in albums_service.list_albums(s, user=caller.user)]
 
 
 @router.get("/albums/{album_id}", response_model=out.AlbumOut, tags=["albums"])
 def get_album(s: SessionDep, caller: Reader, album_id: uuid.UUID) -> out.AlbumOut:
     """An album. List its photos with `GET /assets?album=<id>` (manual albums) or, for smart
     albums, with their `query` and `filters`."""
-    return _summary(s, _album(s, album_id))
+    return _summary(s, _album(s, caller, album_id))
 
 
 def _summary(s: SessionDep, album: Album) -> out.AlbumOut:
@@ -294,11 +303,69 @@ def _summary(s: SessionDep, album: Album) -> out.AlbumOut:
     return out.AlbumOut.of(summary)
 
 
+def _sharing(s: SessionDep, album: Album) -> out.SharingOut:
+    return out.SharingOut(
+        visibility="restricted" if album.restricted else "library",
+        owner_id=album.created_by,
+        shares=[
+            out.ShareOut(user_id=x.user.id, email=x.user.email, level=x.level)
+            for x in albums_service.shares(s, album)
+        ],
+    )
+
+
+@router.get("/albums/{album_id}/sharing", response_model=out.SharingOut, tags=["albums"])
+def album_sharing(s: SessionDep, caller: Writer, album_id: uuid.UUID) -> out.SharingOut:
+    """Who can see the album. Owner or admin only."""
+    return _sharing(s, _album(s, caller, album_id, "manage"))
+
+
+@router.put("/albums/{album_id}/visibility", response_model=out.SharingOut, tags=["albums"])
+def album_visibility(
+    s: SessionDep, caller: Writer, album_id: uuid.UUID, body: out.VisibilityIn
+) -> out.SharingOut:
+    album = _album(s, caller, album_id, "manage")
+    albums_service.set_visibility(s, album, body.visibility, actor=caller.actor)
+    s.commit()
+    return _sharing(s, album)
+
+
+@router.post("/albums/{album_id}/shares", response_model=out.SharingOut, tags=["albums"])
+def album_share(
+    s: SessionDep, caller: Writer, album_id: uuid.UUID, body: out.ShareIn
+) -> out.SharingOut:
+    """Share a (restricted) album with someone who has an account, to view or to edit."""
+    album = _album(s, caller, album_id, "manage")
+    try:
+        albums_service.share_by_email(s, album, body.email, body.level, actor=caller.actor)
+    except ValueError as e:
+        raise _bad(e) from e
+    s.commit()
+    return _sharing(s, album)
+
+
+@router.delete(
+    "/albums/{album_id}/shares/{user_id}", response_model=out.SharingOut, tags=["albums"]
+)
+def album_unshare(
+    s: SessionDep, caller: Writer, album_id: uuid.UUID, user_id: uuid.UUID
+) -> out.SharingOut:
+    album = _album(s, caller, album_id, "manage")
+    albums_service.unshare(s, album, user_id, actor=caller.actor)
+    s.commit()
+    return _sharing(s, album)
+
+
 @router.post("/albums", response_model=out.AlbumOut, status_code=201, tags=["albums"])
 def create_album(s: SessionDep, caller: Writer, body: out.AlbumIn) -> out.AlbumOut:
     try:
         album = albums_service.create_album(
-            s, body.name, description=body.description, actor=caller.actor, user_id=caller.user.id
+            s,
+            body.name,
+            description=body.description,
+            actor=caller.actor,
+            user_id=caller.user.id,
+            visibility=body.visibility,
         )
     except ValueError as e:
         raise _bad(e) from e
@@ -328,7 +395,8 @@ def create_smart_album(s: SessionDep, caller: Writer, body: out.SmartAlbumIn) ->
 def album_add(s: SessionDep, caller: Writer, album_id: uuid.UUID, body: out.AssetIds) -> out.Count:
     """Add photos to a manual album. Returns how many were new to it."""
     try:
-        n = albums_service.add_assets(s, _album(s, album_id), body.ids, actor=caller.actor)
+        album = _album(s, caller, album_id, "edit")
+        n = albums_service.add_assets(s, album, body.ids, actor=caller.actor)
     except ValueError as e:
         raise _bad(e) from e
     s.commit()
@@ -340,7 +408,8 @@ def album_remove(
     s: SessionDep, caller: Writer, album_id: uuid.UUID, body: out.AssetIds
 ) -> out.Count:
     try:
-        n = albums_service.remove_assets(s, _album(s, album_id), body.ids, actor=caller.actor)
+        album = _album(s, caller, album_id, "edit")
+        n = albums_service.remove_assets(s, album, body.ids, actor=caller.actor)
     except ValueError as e:
         raise _bad(e) from e
     s.commit()
@@ -365,7 +434,7 @@ def create_export(
     Built in the background: poll `GET /exports/{id}` until `status` is `ready`."""
     ids = list(body.asset_ids)
     if body.album_id is not None:
-        album = _album(s, body.album_id)
+        album = _album(s, caller, body.album_id)
         ids = albums_service.photo_ids(s, state.settings, album, limit=exports.MAX_ASSETS)
     try:
         e = exports.create_export(
@@ -416,6 +485,8 @@ def reindex_run(
 ) -> out.ReindexOut:
     """Re-run an AI module on the library, an album or chosen photos. `dry_run` (default)
     only counts and estimates. Results stay append-only; people's edits are kept."""
+    if body.album_id:
+        _album(s, caller, body.album_id)
     f = Filters(album=body.album_id) if body.album_id else Filters()
     try:
         p = reindex.plan(

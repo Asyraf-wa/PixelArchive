@@ -49,7 +49,8 @@ def build_fields(s: Session, asset: Asset) -> dict[str, str]:
     albums = s.scalars(
         select(Album.name)
         .join(AlbumAsset, AlbumAsset.album_id == Album.id)
-        .where(AlbumAsset.asset_id == asset.id)
+        # A restricted album's name would tell everyone what it holds (ADR 0010).
+        .where(AlbumAsset.asset_id == asset.id, Album.visibility != "restricted")
         .order_by(Album.name)
     ).all()
     if albums:

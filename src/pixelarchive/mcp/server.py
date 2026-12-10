@@ -104,8 +104,10 @@ def build_server(state: AppState, *, key: str | None = None) -> MCPServer:
         tags, file names, months. Optional `filters` use the web UI's keys, for example
         {"year": "2024", "country": "Malaysia", "camera": "iPhone 13", "quality": "good"}."""
         with state.session_factory() as s:
-            caller(s, ctx, "read")
+            c = caller(s, ctx, "read")
             f = Filters.from_query(filters or {})
+            if not albums_service.check_filters(s, c.user, f):
+                raise ToolError("No album with that id.")
             res = hybrid.search(s, state.settings, query, f, limit=max(1, min(limit, MAX_RESULTS)))
             return {"total": res.total, "visual": res.visual, "hits": [_hit(h) for h in res.hits]}
 
@@ -114,13 +116,13 @@ def build_server(state: AppState, *, key: str | None = None) -> MCPServer:
         """One photo: date, camera, place, captions, tags, objects, albums, quality and file
         links. `lang` is "en" or "ms" for tag names and captions."""
         with state.session_factory() as s:
-            caller(s, ctx, "read")
+            c = caller(s, ctx, "read")
             a = asset_or_error(s, asset_id)
             q = quality_service.current(s, [a.id]).get(a.id)
             detail = out.AssetDetail.build(
                 a,
                 annotations.for_asset(s, a.id, "ms" if lang == "ms" else "en"),
-                albums_service.albums_of(s, a.id),
+                albums_service.albums_of(s, a.id, c.user),
                 round(q.score, 3) if q else None,
             )
             return detail.model_dump(mode="json")
@@ -143,9 +145,10 @@ def build_server(state: AppState, *, key: str | None = None) -> MCPServer:
         """All albums, with how many photos each has. Smart albums fill themselves from a
         saved search."""
         with state.session_factory() as s:
-            caller(s, ctx, "read")
+            c = caller(s, ctx, "read")
             return [
-                out.AlbumOut.of(x).model_dump(mode="json") for x in albums_service.list_albums(s)
+                out.AlbumOut.of(x).model_dump(mode="json")
+                for x in albums_service.list_albums(s, user=c.user)
             ]
 
     @server.tool(annotations=WRITE)
@@ -171,15 +174,22 @@ def build_server(state: AppState, *, key: str | None = None) -> MCPServer:
         name: str,
         description: str = "",
         asset_ids: list[str] | None = None,
+        restricted: bool = False,
         ctx: Context | None = None,
     ) -> dict[str, Any]:
-        """Create an album, optionally with photos in it (needs the write scope)."""
+        """Create an album, optionally with photos in it (needs the write scope). A
+        `restricted` album is seen only by you, admins and people you share it with."""
         with state.session_factory() as s:
             c = caller(s, ctx, "write", Role.CONTRIBUTOR)
             try:
                 ids = [uuid.UUID(x) for x in asset_ids or []]
                 album = albums_service.create_album(
-                    s, name, description=description, actor=c.actor, user_id=c.user.id
+                    s,
+                    name,
+                    description=description,
+                    actor=c.actor,
+                    user_id=c.user.id,
+                    visibility="restricted" if restricted else "library",
                 )
                 added = albums_service.add_assets(s, album, ids, actor=c.actor) if ids else 0
             except ValueError as e:
@@ -203,7 +213,7 @@ def build_server(state: AppState, *, key: str | None = None) -> MCPServer:
             c = caller(s, ctx, "write", Role.CONTRIBUTOR)
             try:
                 if album_id:
-                    album = albums_service.get_album(s, uuid.UUID(album_id))
+                    album = albums_service.get_visible(s, c.user, uuid.UUID(album_id))
                     if album is None:
                         raise ToolError(f"No album with id {album_id}.")
                     ids = albums_service.photo_ids(

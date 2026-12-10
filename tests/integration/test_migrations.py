@@ -31,4 +31,5 @@ def test_core_tables_exist(engine: Engine) -> None:
         "webhook_deliveries",
         "exports",
         "concepts",
+        "album_access",
     } <= tables

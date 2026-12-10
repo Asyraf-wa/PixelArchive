@@ -117,7 +117,7 @@ Split in two: **1a** media pipeline + CLI (merged), **1b** web UI. 1b landed in 
 ## Phase 3: Organisation features
 
 - [ ] P0 OCR module (PaddleOCR + Tesseract `msa+eng`), text boxes, overlay, "has text" filter
-- [ ] P0 Roles (Admin, Curator, Contributor, Viewer) + album permissions
+- [x] P0 Roles (Admin, Curator, Contributor, Viewer) + album permissions (restricted albums, shared to view or edit; ADR 0010)
 - [x] P0 Bulk bar: tag, album, re-run AI, delete, export
 - [ ] P1 Bulk bar: remove a tag, set compression mode
 - [x] P0 Export: files + XMP sidecars + CSV manifest; Dublin Core; BagIt (zip, kept 7 days)

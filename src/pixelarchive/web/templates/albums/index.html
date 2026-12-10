@@ -18,7 +18,7 @@
             <span class="pa-album-cover">
                 {% if a.cover %}<img src="/media/{{ a.cover }}/thumb_m" alt="" loading="lazy">{% else %}{{ icon("sparkles" if a.album.smart else "images") }}{% endif %}
             </span>
-            <span class="pa-album-name">{{ a.album.name }}</span>
+            <span class="pa-album-name">{% if a.album.restricted %}<span class="pa-album-lock">{{ icon("lock", "icon icon-inline") }}<span class="sr-only">{{ _("Restricted") }}:</span></span> {% endif %}{{ a.album.name }}</span>
             <span class="small muted">
                 {%- if a.album.smart %}{{ icon("sparkles", "icon icon-inline") }} {{ _("Smart") }}{% if a.album.query %} · “{{ a.album.query }}”{% endif %}{% if a.count is not none %} · {% endif %}{% endif -%}
                 {%- if a.count is not none %}{{ ngettext("%(num)s photo", "%(num)s photos", a.count) }}{% endif -%}
@@ -42,6 +42,11 @@
             <label class="label" for="album-description">{{ _("Description") }} <span class="muted">({{ _("optional") }})</span></label>
             <textarea class="textarea" id="album-description" name="description" rows="2"></textarea>
         </div>
+        <fieldset class="field">
+            <legend class="label">{{ _("Who can see it") }}</legend>
+            <label class="check"><input type="radio" name="visibility" value="library" checked> {{ _("Everyone") }}</label>
+            <label class="check"><input type="radio" name="visibility" value="restricted"> {{ _("Only me, admins and people I share it with") }}</label>
+        </fieldset>
         <div><button class="btn btn-primary" type="submit">{{ icon("plus") }} {{ _("Create album") }}</button></div>
     </form>
 </section>

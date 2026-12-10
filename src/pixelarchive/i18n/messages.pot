@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-10 01:10+0000\n"
+"POT-Creation-Date: 2026-12-10 02:23+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -238,6 +238,12 @@ msgstr ""
 msgid "About"
 msgstr ""
 
+msgid "Access"
+msgstr ""
+
+msgid "Access removed."
+msgstr ""
+
 msgid "Account"
 msgstr ""
 
@@ -400,6 +406,9 @@ msgstr ""
 msgid "Back to photos"
 msgstr ""
 
+msgid "Back to the album"
+msgstr ""
+
 msgid ""
 "Background work: processing, compression, checksums. Updates every 5 "
 "seconds."
@@ -424,6 +433,15 @@ msgid "By collection"
 msgstr ""
 
 msgid "Camera"
+msgstr ""
+
+msgid "Can edit"
+msgstr ""
+
+msgid "Can edit (add and remove photos)"
+msgstr ""
+
+msgid "Can view"
 msgstr ""
 
 msgid "Cancel"
@@ -475,6 +493,12 @@ msgid "Choose originals or access copies."
 msgstr ""
 
 msgid "Choose positive or negative."
+msgstr ""
+
+msgid "Choose view or edit."
+msgstr ""
+
+msgid "Choose who can see the album."
 msgstr ""
 
 msgid "City"
@@ -682,6 +706,9 @@ msgstr ""
 msgid "Email"
 msgstr ""
 
+msgid "Email address"
+msgstr ""
+
 msgid "Enter a full http:// or https:// address."
 msgstr ""
 
@@ -703,6 +730,12 @@ msgid "Every file the archive keeps, by kind."
 msgstr ""
 
 msgid "Every photo in scope, again"
+msgstr ""
+
+msgid "Everyone"
+msgstr ""
+
+msgid "Everyone who can sign in can see this album now."
 msgstr ""
 
 msgid ""
@@ -1121,6 +1154,9 @@ msgstr ""
 msgid "No account with that email."
 msgstr ""
 
+msgid "No active account has that email address."
+msgstr ""
+
 msgid "No albums yet"
 msgstr ""
 
@@ -1234,7 +1270,13 @@ msgstr ""
 msgid "On"
 msgstr ""
 
+msgid "Only me, admins and people I share it with"
+msgstr ""
+
 msgid "Only photos without a result from this model and version"
+msgstr ""
+
+msgid "Only you, admins and the people below can see this album now."
 msgstr ""
 
 msgid "Open photo"
@@ -1278,6 +1320,9 @@ msgstr ""
 msgid "Originals kept"
 msgstr ""
 
+msgid "Owner"
+msgstr ""
+
 msgid "Page not found"
 msgstr ""
 
@@ -1297,6 +1342,9 @@ msgid "Paused"
 msgstr ""
 
 msgid "Pending"
+msgstr ""
+
+msgid "People"
 msgstr ""
 
 msgid "Person"
@@ -1322,6 +1370,11 @@ msgid "Photos appear on the map when their EXIF has GPS coordinates."
 msgstr ""
 
 msgid "Photos in scope"
+msgstr ""
+
+msgid ""
+"Photos stay in the library either way. A restricted album hides its name "
+"and which photos it holds."
 msgstr ""
 
 msgid "Photos tagged"
@@ -1390,6 +1443,14 @@ msgid "Remove"
 msgstr ""
 
 #, python-format
+msgid "Remove access for %(email)s"
+msgstr ""
+
+#, python-format
+msgid "Remove access for %(email)s?"
+msgstr ""
+
+#, python-format
 msgid "Remove example %(file)s"
 msgstr ""
 
@@ -1416,6 +1477,9 @@ msgid "Response"
 msgstr ""
 
 msgid "Restore"
+msgstr ""
+
+msgid "Restricted"
 msgstr ""
 
 msgid "Results"
@@ -1551,6 +1615,20 @@ msgid "Set up"
 msgstr ""
 
 msgid "Set up your archive"
+msgstr ""
+
+msgid "Share"
+msgstr ""
+
+#, python-format
+msgid "Shared with %(email)s."
+msgstr ""
+
+msgid "Sharing"
+msgstr ""
+
+#, python-format
+msgid "Sharing: %(name)s"
 msgstr ""
 
 msgid "Sharpest and best exposed"
@@ -1708,6 +1786,9 @@ msgstr ""
 msgid "The new passwords do not match."
 msgstr ""
 
+msgid "The owner can always see and edit the album."
+msgstr ""
+
 msgid "The page you are looking for does not exist or has been moved."
 msgstr ""
 
@@ -1730,6 +1811,12 @@ msgid "Theme"
 msgstr ""
 
 msgid "There are no other photos to compare with yet."
+msgstr ""
+
+msgid "These take effect when the album is restricted."
+msgstr ""
+
+msgid "They need an account here. Viewers can only view, whatever is chosen."
 msgstr ""
 
 msgid "This group has changed. Reload the page and try again."
@@ -1810,6 +1897,9 @@ msgstr ""
 msgid "Type a tag."
 msgstr ""
 
+msgid "Unknown"
+msgstr ""
+
 msgid "Unknown AI module."
 msgstr ""
 
@@ -1878,6 +1968,9 @@ msgstr ""
 msgid "Viewing copy"
 msgstr ""
 
+msgid "Visibility"
+msgstr ""
+
 msgid "Webhook created"
 msgstr ""
 
@@ -1913,6 +2006,16 @@ msgid "What to run"
 msgstr ""
 
 msgid "Who"
+msgstr ""
+
+msgid "Who can see it"
+msgstr ""
+
+msgid "Who can see the album"
+msgstr ""
+
+#, python-format
+msgid "Who can see “%(name)s”"
 msgstr ""
 
 msgid "Why this result"
@@ -1993,6 +2096,9 @@ msgstr ""
 msgid "access copies"
 msgstr ""
 
+msgid "all signed-in users; contributors can add photos"
+msgstr ""
+
 msgid "also add tags, captions and albums"
 msgstr ""
 
@@ -2000,6 +2106,9 @@ msgid "also manage webhooks and read the audit log"
 msgstr ""
 
 msgid "e.g. sunset at the beach, kenduri, Kuala Lumpur"
+msgstr ""
+
+msgid "only the owner, admins and the people below"
 msgstr ""
 
 msgid "open"
