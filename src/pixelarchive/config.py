@@ -122,22 +122,25 @@ class AnalysisSettings(BaseModel):
         0.6, ge=0, le=1, description="Lines read with less confidence are not kept"
     )
     # Faces are opt-in (not in the default modules) and never leave the machine (ADR 0012).
-    faces_provider: str = Field("sface", description="Face finder: sface or fake")
+    faces_provider: str = Field(
+        "sface",
+        description="Face finder: sface, insightface (non-commercial weights) or fake",
+    )
     faces_model: str = Field("yunet-2023mar+sface-2021dec", description="Label for the models")
     faces_min_confidence: float = Field(
         0.8, ge=0, le=1, description="Faces found with less confidence are not kept"
     )
     faces_min_size: int = Field(24, ge=8, le=512, description="Smallest face kept, in pixels")
-    # Family members can be 0.45-0.55 alike in SFace; the same person is usually 0.6 and up.
-    # A wrong merge is harder to notice than a split, which "Merge" fixes in one step.
-    faces_match: float = Field(
-        0.65,
+    # Empty: the provider's own values (services/people.py LIMITS); each model scores the
+    # same pair of faces differently.
+    faces_match: float | None = Field(
+        None,
         ge=0,
         le=1,
         description="Cosine similarity a new face needs to join a known person automatically",
     )
-    faces_cluster: float = Field(
-        0.6,
+    faces_cluster: float | None = Field(
+        None,
         ge=0,
         le=1,
         description="Average cosine similarity for unknown faces to form a new person",

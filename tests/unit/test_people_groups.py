@@ -28,3 +28,34 @@ def test_a_stricter_threshold_keeps_faces_apart() -> None:
     assert _groups(_faces(sims), 0.4)[0] == _groups(_faces(sims), 0.4)[1]
     labels = _groups(_faces(sims), 0.6)
     assert labels[0] != labels[1]
+
+
+def test_limits_follow_the_provider() -> None:
+    from pixelarchive.config import Settings
+    from pixelarchive.services import people
+
+    s = Settings()
+    assert people.limits(s) == people.LIMITS["sface"]
+    s.analysis.faces_provider = "insightface"
+    assert people.limits(s).match == people.LIMITS["insightface"].match
+    s.analysis.faces_match = 0.5  # set by hand: wins over the provider's value
+    assert people.limits(s).match == 0.5
+    assert people.limits(s).cluster == people.LIMITS["insightface"].cluster
+
+
+def test_only_faces_from_the_newest_model_are_compared() -> None:
+    import uuid
+
+    import numpy as np
+
+    from pixelarchive.db.models import Face
+    from pixelarchive.services import people
+
+    def face(dim: int) -> Face:
+        return Face(id=uuid.uuid4(), embedding=np.zeros(dim, dtype=np.float32).tobytes())
+
+    old = [face(128), face(128)]
+    new = face(512)
+    new.id = uuid.UUID(int=max(f.id.int for f in old) + 1)
+    assert people._one_model([*old, new]) == [new]
+    assert people._one_model(old) == old

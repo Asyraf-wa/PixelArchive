@@ -22,6 +22,8 @@ BUILTIN = {
     "ocr.tesseract": "pixelarchive.analysis.ocr.tesseract:TesseractOCR",
     "faces.fake": "pixelarchive.analysis.faces.fake:FakeFaces",
     "faces.sface": "pixelarchive.analysis.faces.sface:SFaceFaces",
+    # Non-commercial weights: optional only, never a default (AGENTS.md rule 2, ADR 0012).
+    "faces.insightface": "pixelarchive.analysis.faces.insightface:InsightFaces",
     "quality.basic": "pixelarchive.analysis.quality.basic:BasicQuality",
     "translate.fake": "pixelarchive.analysis.translate.fake:FakeTranslator",
     "translate.opus": "pixelarchive.analysis.translate.opus:OpusTranslator",

@@ -61,9 +61,9 @@ def face_image(s: SessionDep, state: StateDep, user: Viewer, face_id: uuid.UUID)
 
 
 @router.get("/people/unknown", response_class=HTMLResponse)
-def unknown_page(request: Request, s: SessionDep, user: Viewer) -> Response:
+def unknown_page(request: Request, s: SessionDep, state: StateDep, user: Viewer) -> Response:
     ctx = {
-        "items": people.unknown_faces(s),
+        "items": people.unknown_faces(s, state.settings),
         "names": [name for _, name, _ in filters_service.named_people(s)],
     }
     return render(request, "people/unknown.html", ctx, s=s, user=user)

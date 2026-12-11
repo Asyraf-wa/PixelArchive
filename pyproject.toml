@@ -53,6 +53,10 @@ mcp = ["mcp>=2.3"]
 # faces: YuNet (MIT) + SFace (Apache-2.0) through OpenCV's face API, clustering from scikit-learn.
 # The module is opt-in (analysis.modules); weights (~37 MB) download on first use.
 faces = ["opencv-python-headless>=4.10", "scikit-learn>=1.5", "huggingface-hub>=0.26"]
+# insightface: onnxruntime (MIT) to run InsightFace's SCRFD + ArcFace (faces_provider =
+# "insightface"). The code and onnxruntime are permissive; the WEIGHTS are non-commercial
+# research only and are downloaded by the user's server, never shipped (ADR 0012).
+insightface = ["pixelarchive[faces]", "onnxruntime>=1.18"]
 
 [project.urls]
 Homepage = "https://github.com/Asyraf-wa/PixelArchive"
@@ -74,6 +78,7 @@ pxa = "pixelarchive.cli.main:app"  # short alias
 "ocr.tesseract" = "pixelarchive.analysis.ocr.tesseract:TesseractOCR"
 "faces.fake" = "pixelarchive.analysis.faces.fake:FakeFaces"
 "faces.sface" = "pixelarchive.analysis.faces.sface:SFaceFaces"
+"faces.insightface" = "pixelarchive.analysis.faces.insightface:InsightFaces"
 "quality.basic" = "pixelarchive.analysis.quality.basic:BasicQuality"
 "translate.fake" = "pixelarchive.analysis.translate.fake:FakeTranslator"
 "translate.opus" = "pixelarchive.analysis.translate.opus:OpusTranslator"
@@ -131,7 +136,7 @@ packages = ["pixelarchive"]
 plugins = ["pydantic.mypy"]
 
 [[tool.mypy.overrides]]
-module = ["boto3.*", "botocore.*", "pyvips.*", "ssimulacra2.*", "sklearn.*"]
+module = ["boto3.*", "botocore.*", "pyvips.*", "ssimulacra2.*", "sklearn.*", "onnxruntime.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

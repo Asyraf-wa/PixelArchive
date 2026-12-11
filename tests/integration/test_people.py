@@ -234,11 +234,11 @@ def test_fix_groups_and_who_is_this(
     _work(session_factory, app_state)
     with session_scope(session_factory) as s:
         # A face seen once is unknown, and offered on "Who is this?".
-        unknown = people.unknown_faces(s)
+        unknown = people.unknown_faces(s, app_state.settings)
         assert [u.asset.id for u in unknown] == [green]
         p = people.name_face(s, unknown[0].face, "Pak Mat", actor="user:1")
         assert p.name == "Pak Mat"
-        assert people.unknown_faces(s) == []
+        assert people.unknown_faces(s, app_state.settings) == []
         # Naming another face with the same name joins the same person.
         red = s.get(Person, _person_of(s, lib["red"][0]))
         assert red is not None
@@ -251,7 +251,9 @@ def test_fix_groups_and_who_is_this(
         people.cluster(s, app_state.settings)
         assert two.person_id is None
         assert two.assigned_by == "human"
-        assert people.unknown_faces(s) == []  # dismissed faces are not asked about again
+        assert (
+            people.unknown_faces(s, app_state.settings) == []
+        )  # dismissed faces are not asked about again
 
         # Split: the rest of the red group becomes a new, named person.
         three = _face_of(s, lib["red"][2])
@@ -392,3 +394,33 @@ def test_names_and_corrections_survive_a_re_run(
         assert cover is not None
         assert people._is_current(s, cover)
         assert s.scalar(select(func.count()).select_from(Person)) == 2
+
+
+def test_carry_over_uses_the_run_people_last_saw(
+    session_factory: sessionmaker[Session], app_state: AppState, lib: dict[str, list[uuid.UUID]]
+) -> None:
+    """An older run can hold the same face with a person fixed by hand since: its box may
+    overlap the new one better, but the newest earlier run is what counts."""
+    from pixelarchive.services import analysis
+
+    photo = lib["red"][0]
+    red = _person_of_id(session_factory, photo)
+    analysis_ids = [photo]
+    with session_scope(session_factory) as s:
+        analysis.enqueue_analysis(s, app_state.settings, analysis_ids, module="faces", force=True)
+    _work(session_factory, app_state)
+    with session_scope(session_factory) as s:
+        face = _face_of(s, photo)
+        assert face.person_id == red  # carried from the first run
+        airis = people.name_face(s, face, "Airis", actor="user:1")  # fixed by hand
+        face.bbox = [face.bbox[0] + 0.01, *face.bbox[1:]]  # now overlaps the next run a bit less
+        airis_id = airis.id
+        analysis.enqueue_analysis(s, app_state.settings, analysis_ids, module="faces", force=True)
+    _work(session_factory, app_state)
+    with session_scope(session_factory) as s:
+        assert _face_of(s, photo).person_id == airis_id
+
+
+def _person_of_id(sf: sessionmaker[Session], asset_id: uuid.UUID) -> uuid.UUID | None:
+    with session_scope(sf) as s:
+        return _person_of(s, asset_id)

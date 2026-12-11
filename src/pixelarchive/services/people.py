@@ -4,7 +4,7 @@ Faces come from the opt-in `faces` analysis module and are append-only like all 
 Grouping them into people is a separate, changeable index:
 
 1. A new face joins a known person when it is close enough to that person's faces
-   (`analysis.faces_match`, cosine similarity).
+   (`analysis.faces_match`, cosine similarity; per provider by default, see LIMITS).
 2. Faces left over are grouped by average-linkage clustering (`analysis.faces_cluster`);
    each group of two or more becomes a new, unnamed person.
 3. A person's decisions win: faces moved or merged by someone (`assigned_by = "human"`) are
@@ -28,6 +28,7 @@ from pixelarchive.config import Settings
 from pixelarchive.db.engine import session_scope
 from pixelarchive.db.models import (
     Analysis,
+    AnalysisStatus,
     Asset,
     AssetStatus,
     Face,
@@ -43,7 +44,44 @@ from pixelarchive.storage import Storage
 
 log = structlog.get_logger(__name__)
 MIN_CLUSTER = 2  # a face seen once is not a person yet
-SUGGEST = 0.3  # "Who is this?" offers people at least this alike (below the match bar)
+
+
+@dataclass(frozen=True)
+class Limits:
+    match: float  # a new face joins a known person at this cosine similarity
+    cluster: float  # average similarity for loose faces to form a new person
+    suggest: float  # "Who is this?" offers people at least this alike
+
+
+# Each model scores the same pair of faces differently. SFace: family members 0.45-0.55, the
+# same person usually 0.6 and up (a wrong merge is harder to notice than a split, which
+# "Merge" fixes). ArcFace (InsightFace): the same person usually 0.4 and up, others below 0.3.
+LIMITS = {
+    "sface": Limits(match=0.65, cluster=0.6, suggest=0.3),
+    "insightface": Limits(match=0.45, cluster=0.4, suggest=0.25),
+}
+
+
+def limits(settings: Settings) -> Limits:
+    cfg = settings.analysis
+    base = LIMITS.get(cfg.faces_provider, LIMITS["sface"])
+    return Limits(
+        match=base.match if cfg.faces_match is None else cfg.faces_match,
+        cluster=base.cluster if cfg.faces_cluster is None else cfg.faces_cluster,
+        suggest=base.suggest,
+    )
+
+
+def _one_model(faces: list[Face]) -> list[Face]:
+    """Only faces whose vectors come from the same model as the newest face. After switching
+    provider, faces not yet re-analysed have vectors of another size and meaning: they keep
+    their person but take no part in matching until AI re-index reaches them."""
+    if not faces:
+        return faces
+    size = len(max(faces, key=lambda f: f.id).embedding)  # UUIDv7: newest last
+    return [f for f in faces if len(f.embedding) == size]
+
+
 CLUSTER = "cluster"
 HUMAN = "human"
 MAX_NAME = 200
@@ -109,7 +147,8 @@ def _groups(vectors: Matrix, similarity: float) -> npt.NDArray[np.int64]:
 def cluster(s: Session, settings: Settings) -> ClusterReport:
     """Group faces that belong to nobody yet. Idempotent: a second run changes nothing."""
     report = ClusterReport()
-    faces = current_faces(s)
+    bars = limits(settings)
+    faces = _one_model(current_faces(s))
     owned: dict[uuid.UUID, list[Face]] = defaultdict(list)
     loose: list[Face] = []
     for f in faces:
@@ -126,7 +165,7 @@ def cluster(s: Session, settings: Settings) -> ClusterReport:
         still: list[Face] = []
         for f, row in zip(loose, sims, strict=True):
             best = int(np.argmax(row))
-            if float(row[best]) >= settings.analysis.faces_match:
+            if float(row[best]) >= bars.match:
                 f.person_id, f.assigned_by = ids[best], CLUSTER
                 report.matched += 1
             else:
@@ -136,7 +175,7 @@ def cluster(s: Session, settings: Settings) -> ClusterReport:
     # 2. The rest: new people from clusters of look-alike faces.
     if len(loose) >= MIN_CLUSTER:
         vectors = _vectors(loose)
-        labels = _groups(vectors, settings.analysis.faces_cluster)
+        labels = _groups(vectors, bars.cluster)
         for label in sorted(set(labels.tolist())):
             members = [int(i) for i in np.flatnonzero(labels == label)]
             if len(members) < MIN_CLUSTER:
@@ -217,15 +256,27 @@ def carry_over(s: Session, asset_id: uuid.UUID, run_id: uuid.UUID) -> int:
 
     s.flush()
     new = list(s.scalars(select(Face).where(Face.analysis_id == run_id)))
+    # Only the run people last saw: an older run can hold the same face with a stale person
+    # (fixed by hand since), and its box may overlap the new one a little better.
+    before = s.scalar(
+        select(Analysis.id)
+        .where(
+            Analysis.asset_id == asset_id,
+            Analysis.module == "faces",
+            Analysis.id != run_id,
+            Analysis.status == AnalysisStatus.DONE,
+        )
+        .order_by(Analysis.id.desc())  # UUIDv7: newest first
+        .limit(1)
+    )
+    if before is None:
+        return 0
     old = list(
         s.scalars(
-            select(Face)
-            .where(
-                Face.asset_id == asset_id,
-                Face.analysis_id != run_id,
+            select(Face).where(
+                Face.analysis_id == before,
                 Face.person_id.is_not(None) | (Face.assigned_by == HUMAN),
             )
-            .order_by(Face.analysis_id.desc())  # UUIDv7: newest run first
         )
     )
     carried = 0
@@ -481,10 +532,11 @@ class UnknownFace:
     suggestions: list[Person]
 
 
-def unknown_faces(s: Session, *, limit: int = 60) -> list[UnknownFace]:
+def unknown_faces(s: Session, settings: Settings, *, limit: int = 60) -> list[UnknownFace]:
     """Faces in nobody's group that no one has dismissed, biggest first, each with up to three
     people it looks like."""
-    faces = current_faces(s)
+    suggest = limits(settings).suggest
+    faces = _one_model(current_faces(s))
     owned: dict[uuid.UUID, list[Face]] = defaultdict(list)
     loose = []
     for f in faces:
@@ -503,7 +555,7 @@ def unknown_faces(s: Session, *, limit: int = 60) -> list[UnknownFace]:
         if centres is not None:
             sims = centres @ np.frombuffer(f.embedding, dtype=np.float32)
             for i in np.argsort(-sims)[:3]:
-                if float(sims[i]) >= SUGGEST:
+                if float(sims[i]) >= suggest:
                     picks.append(people_by_id[ids[int(i)]])
         asset = s.get(Asset, f.asset_id)
         if asset is not None:

@@ -66,3 +66,16 @@ ArcFace weights) are non-commercial, which rule 2 forbids as a default.
   the newest earlier run. Names and corrections are kept; only faces new to that photo are
   grouped again with the current thresholds.
 
+## Update 2026-12-11: InsightFace as an optional provider
+- `faces.insightface` runs SCRFD + ArcFace (buffalo_l or buffalo_s) with onnxruntime, without
+  the `insightface` package. The weights are non-commercial research only, so rule 2 applies:
+  never a default, chosen in config, a warning logged on each load, documented in
+  `docs/models.md`, and downloaded by the user's server from the InsightFace release rather
+  than shipped.
+- Grouping bars are per provider (`services/people.py` `LIMITS`); `faces_match` and
+  `faces_cluster` override them only when set.
+- Vectors of different models are never compared: matching and clustering use the faces
+  whose vectors come from the same model as the newest face. While AI re-index moves a
+  library to the new provider, faces not yet re-analysed keep their person; carry-over by
+  box gives the new faces the same person and corrections.
+

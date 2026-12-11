@@ -3,6 +3,24 @@
 All notable changes to PixelArchive. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: minor versions may break things).
 
+## [Unreleased]
+
+### Added
+- **InsightFace** as an optional face provider (`analysis.faces_provider = "insightface"`,
+  `insightface` extra): SCRFD + ArcFace through onnxruntime, more accurate than SFace for
+  children and faces at an angle. Its weights are **non-commercial research only**: never a
+  default, a licence warning is logged on load, and the server downloads them (~280 MB).
+
+### Changed
+- Face grouping bars are per provider; `faces_match` and `faces_cluster` now override them
+  only when set.
+- While switching face provider, faces from the old model are left out of matching until
+  AI re-index reaches them (they keep their person).
+
+### Fixed
+- Re-running faces could give a face the person of an older run (fixed by hand since)
+  when its box overlapped a little better; only the run people last saw is used now.
+
 ## [0.5.0] - 2026-12-11
 
 Sensitive data in photos (Phase 4, P1). Detection is rule-based and runs for everyone.
