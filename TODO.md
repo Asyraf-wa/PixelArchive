@@ -146,7 +146,7 @@ Split in two: **1a** media pipeline + CLI (merged), **1b** web UI. 1b landed in 
 - [x] P0 Face filter in search; face overlays in viewer (P key) and people panel
 - [x] P0 Turning the module off offers full face-data deletion (People page, `pixelarchive people purge`)
 - [x] P0 People in REST (`/people`, `person` filter, faces in asset detail); names in the search text; MCP shares no faces or names
-- [ ] P1 Real-model face test with a CC0 fixture photo
+- [x] P1 Real-model face test with a public-domain fixture photo (`crew.jpg`, NASA; SFace and InsightFace)
 - [x] P1 InsightFace as optional provider with non-commercial licence warning (`faces_provider = "insightface"`)
 - [x] P1 Sensitive data detection: Malaysian IC and card numbers in OCR text (ADR 0013)
 - [ ] P2 Sensitive data: number plates, minors (need models)

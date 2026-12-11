@@ -165,8 +165,11 @@ class InsightFaces:
         if device != "cpu" and "CUDAExecutionProvider" in ort.get_available_providers():
             providers.insert(0, "CUDAExecutionProvider")
         log.info("analyzer.load", provider=self.provider, model=self.pack, device=providers[0])
-        self._det = ort.InferenceSession(str(det), providers=providers)
-        self._rec = ort.InferenceSession(str(rec), providers=providers)
+        options = ort.SessionOptions()
+        # SCRFD's outputs are sized by the input; onnxruntime warns about it on every image.
+        options.log_severity_level = 3
+        self._det = ort.InferenceSession(str(det), options, providers=providers)
+        self._rec = ort.InferenceSession(str(rec), options, providers=providers)
 
     def analyze(self, batch: list[ImageInput]) -> list[AnalysisResult]:
         return [AnalysisResult(faces=self._faces(item.pixels)) for item in batch]

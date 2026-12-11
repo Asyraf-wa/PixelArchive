@@ -1,12 +1,15 @@
 """Real model checks. Slow and they download weights, so they only run when asked:
 PIXELARCHIVE_TEST_MODELS=1 pytest -m slow"""
 
+import itertools
 import os
 import uuid
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import pytest
+import pyvips
 
 from pixelarchive.analysis.base import ImageInput
 from pixelarchive.media.pixels import thumbnail_pixels
@@ -86,3 +89,56 @@ def test_opus_translates_captions_to_malay(tmp_path: Path) -> None:
     assert "anak" in out[0].lower()
     with pytest.raises(ValueError, match="cannot translate"):
         t.translate(["hello"], "xx")
+
+
+FIXTURES = Path(__file__).parent.parent / "fixtures" / "images"
+
+
+def _face_model(provider: str, tmp_path: Path) -> Any:
+    if provider == "insightface":
+        pytest.importorskip("onnxruntime")
+        from pixelarchive.analysis.faces.insightface import InsightFaces
+
+        return InsightFaces(cache_dir=_model_dir(tmp_path))
+    pytest.importorskip("cv2")
+    from pixelarchive.analysis.faces.sface import SFaceFaces
+
+    return SFaceFaces(cache_dir=_model_dir(tmp_path))
+
+
+@pytest.mark.parametrize("provider", ["sface", "insightface"])
+def test_faces_find_and_match_real_people(provider: str, tmp_path: Path) -> None:
+    """crew.jpg: seven astronauts side by side (NASA, public domain; SOURCES.md)."""
+    from pixelarchive.services.people import LIMITS
+
+    model = _face_model(provider, tmp_path)
+    model.load("cpu")
+    data = (FIXTURES / "crew.jpg").read_bytes()
+    whole = thumbnail_pixels(data, 2048)
+    # The right half, enlarged by half: the same people at another size and position.
+    right = pyvips.Image.new_from_buffer(data, "").crop(480, 0, 480, 300).resize(1.5)
+    half = thumbnail_pixels(right.write_to_buffer(".png"), 2048)
+    a, b = model.analyze([ImageInput(uuid.uuid4(), whole), ImageInput(uuid.uuid4(), half)])
+
+    faces = sorted(a.faces, key=lambda f: f.bbox[0])
+    assert len(faces) == 7
+    assert all(f.confidence >= 0.8 for f in faces)
+    centres = [f.bbox[0] + f.bbox[2] / 2 for f in faces]
+    assert all(right - left > 0.08 for left, right in itertools.pairwise(centres))
+
+    limits = LIMITS[provider]
+    known = np.stack([f.embedding for f in faces])
+    # Different people stay apart: no two of the seven would be merged into one person.
+    sims = known @ known.T
+    np.fill_diagonal(sims, -1)
+    assert float(sims.max()) < limits.cluster
+
+    # The same people in the enlarged half match their own face, above the match bar.
+    seen = sorted(b.faces, key=lambda f: f.bbox[0])
+    assert len(seen) >= 3
+    for f in seen:
+        x = 0.5 + (f.bbox[0] + f.bbox[2] / 2) / 2  # back to the whole picture's frame
+        own = int(np.argmin([abs(c - x) for c in centres]))
+        scores = known @ f.embedding
+        assert int(np.argmax(scores)) == own
+        assert float(scores[own]) >= limits.match

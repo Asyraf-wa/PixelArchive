@@ -3,6 +3,16 @@
 All notable changes to PixelArchive. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: minor versions may break things).
 
+## [Unreleased]
+
+### Added
+- Real-model face test (`pytest -m slow`): a public-domain NASA crew photo checks that
+  YuNet + SFace and InsightFace find all seven faces, keep different people apart and match
+  the same people at another size.
+
+### Changed
+- InsightFace no longer floods the log with onnxruntime shape warnings on every photo.
+
 ## [0.8.0] - 2026-12-11
 
 Know what each storage policy costs before choosing it, and smaller previews.
