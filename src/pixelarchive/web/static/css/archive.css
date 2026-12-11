@@ -572,3 +572,5 @@
 .pa-face-actions { flex-wrap: wrap; gap: 10px; }
 .pa-untag { margin-left: auto; }
 .pa-sensitive { color: var(--warning); }
+.pa-export-one { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 0.75rem; }
+.pa-export-one p { flex-basis: 100%; margin: 0; }

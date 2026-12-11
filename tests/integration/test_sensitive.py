@@ -146,6 +146,39 @@ def client(app_state: AppState) -> Iterator[TestClient]:
         yield c
 
 
+def test_export_from_the_viewer(
+    client: TestClient, session_factory: sessionmaker[Session], lib: dict[str, uuid.UUID]
+) -> None:
+    import re
+
+    with session_scope(session_factory) as s:
+        users.create_user(
+            s, "c@example.org", "sensitive tester", name="C", role=Role.CONTRIBUTOR, actor="t"
+        )
+    token = re.search(r'name="csrf-token" content="([^"]+)"', client.get("/login").text)
+    assert token is not None
+    client.post(
+        "/login",
+        data={"email": "c@example.org", "password": "sensitive tester", "csrf_token": token[1]},
+    )
+    page = client.get(f"/photos/{lib['card']}").text
+    assert 'class="pa-export-one"' in page
+    assert "IC number" in page
+    token = re.search(r'name="csrf-token" content="([^"]+)"', page)
+    assert token is not None
+    r = client.post(
+        "/exports",
+        data={"csrf_token": token[1], "ids": str(lib["card"]), "name": "kad.png"},
+        follow_redirects=False,
+    )
+    assert r.headers["location"] == "/exports"
+    with session_scope(session_factory) as s:
+        e = exports.list_exports(s)[0]
+        assert e.asset_ids == [str(lib["card"])]
+        assert e.options["hide_ids"] is True
+        assert e.options["blur_faces"] is False
+
+
 def test_mcp_masks_ids_and_the_viewer_marks_them(
     client: TestClient, session_factory: sessionmaker[Session], lib: dict[str, uuid.UUID]
 ) -> None:

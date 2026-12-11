@@ -296,6 +296,16 @@
                 </li>
                 {% endfor %}
             </ul>
+            {% if can("contributor") and asset.status == "ready" %}
+            <form class="pa-export-one" method="post" action="/exports">
+                <input type="hidden" name="csrf_token" value="{{ csrf }}">
+                <input type="hidden" name="ids" value="{{ asset.id }}">
+                <input type="hidden" name="name" value="{{ asset.original_filename }}">
+                <button class="btn btn-outline btn-sm" type="submit">{{ icon("archive") }} {{ _("Export") }}</button>
+                {% if faces_on and faces %}<label class="check small"><input type="checkbox" name="blur_faces" value="1"> {{ _("Blur faces in the export") }}</label>{% endif %}
+                <p class="small muted">{{ _("A zip with this photo, its XMP sidecar and a manifest. ID numbers read in it are blacked out.") }}</p>
+            </form>
+            {% endif %}
         </div>
 
         {% if history %}

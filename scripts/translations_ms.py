@@ -744,6 +744,7 @@ MS: dict[str, str] = {
     "Sensitive data (IC or card number)": "Data sensitif (nombor IC atau kad)",
     "faces blurred": "wajah dikaburkan",
     "Looks like an ID or bank card. It is shown here, but exports blur the whole photo and MCP masks the number.": "Kelihatan seperti kad pengenalan atau kad bank. Ia dipaparkan di sini, tetapi eksport mengaburkan seluruh gambar dan MCP menutup nombornya.",
+    "A zip with this photo, its XMP sidecar and a manifest. ID numbers read in it are blacked out.": "Zip yang mengandungi gambar ini, fail XMP dan manifesnya. Nombor pengenalan yang dibaca daripadanya dihitamkan.",
 }
 
 
