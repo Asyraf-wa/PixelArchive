@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PixelArchive VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-11 11:51+0000\n"
+"POT-Creation-Date: 2026-12-11 13:33+0000\n"
 "PO-Revision-Date: 2026-12-09 06:04+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ms\n"
@@ -105,6 +105,11 @@ msgid_plural ""
 msgstr[0] ""
 "%(num)s gambar mempunyai pratonton yang dibuat dengan tetapan lama (%(size)s). Membina semula "
 "pada %(edge)s px, kualiti %(q)s menjadikannya lebih kecil; salinan arkib tidak disentuh."
+
+#, python-format
+msgid "%(num)s photo imported"
+msgid_plural "%(num)s photos imported"
+msgstr[0] "%(num)s gambar diimport"
 
 #, python-format
 msgid "%(num)s photo in the trash"
@@ -219,8 +224,19 @@ msgstr "Satu konsep boleh mempunyai paling banyak 500 gambar contoh."
 msgid "A concept with that name already exists."
 msgstr "Konsep dengan nama itu sudah wujud."
 
+#, python-format
+msgid ""
+"A file is imported once it has not changed for %(num)s seconds, so copies still in progress are "
+"left for the next scan. Files already in the archive are skipped."
+msgstr ""
+"Fail diimport setelah ia tidak berubah selama %(num)s saat, jadi salinan yang masih berjalan "
+"ditinggalkan untuk imbasan seterusnya. Fail yang sudah ada dalam arkib dilangkau."
+
 msgid "A rough guess: no jobs of this module have finished here yet."
 msgstr "Anggaran kasar: belum ada kerja modul ini yang selesai di sini."
+
+msgid "A watch folder cannot hold the archive's own files."
+msgstr "Folder pantauan tidak boleh mengandungi fail arkib itu sendiri."
 
 msgid "A zip with this photo, its XMP sidecar and a manifest. ID numbers read in it are blacked out."
 msgstr ""
@@ -289,6 +305,9 @@ msgstr "Penapis aktif"
 
 msgid "Add"
 msgstr "Tambah"
+
+msgid "Add a folder below; its photos are imported within minutes."
+msgstr "Tambah folder di bawah; gambarnya diimport dalam beberapa minit."
 
 msgid "Add a tag…"
 msgstr "Tambah tag…"
@@ -554,6 +573,9 @@ msgstr "Pilih satu konsep."
 msgid "Choose an album or type a name for a new one."
 msgstr "Pilih album atau taip nama untuk album baharu."
 
+msgid "Choose an album that holds photos (not a smart album)."
+msgstr "Pilih album yang menyimpan gambar (bukan album pintar)."
+
 msgid "Choose an album…"
 msgstr "Pilih album…"
 
@@ -574,6 +596,9 @@ msgstr "Pilih wajah yang sebenarnya orang lain, kemudian nyatakan ke mana ia pat
 
 msgid "Choose files"
 msgstr "Pilih fail"
+
+msgid "Choose how often to look."
+msgstr "Pilih kekerapan semakan."
 
 msgid "Choose one or more faces first."
 msgstr "Pilih satu atau lebih wajah dahulu."
@@ -621,6 +646,9 @@ msgstr "Koleksi"
 
 msgid "Collection created: choose it when you upload."
 msgstr "Koleksi dicipta: pilih koleksi ini semasa memuat naik."
+
+msgid "Collection not found."
+msgstr "Koleksi tidak ditemui."
 
 msgid "Collections appear here once they hold photos."
 msgstr "Koleksi dipaparkan di sini apabila ada gambar."
@@ -828,11 +856,18 @@ msgstr "Masukkan alamat http:// atau https:// yang penuh."
 msgid "Enter a valid email address."
 msgstr "Masukkan alamat e-mel yang sah."
 
+msgid "Enter the folder's path on the server."
+msgstr "Masukkan laluan folder pada pelayan."
+
 msgid "Event"
 msgstr "Peristiwa"
 
 msgid "Events"
 msgstr "Peristiwa"
+
+#, python-format
+msgid "Every %(num)s minutes"
+msgstr "Setiap %(num)s minit"
 
 msgid "Every change to the archive, by whom and when. Entries are never edited or removed."
 msgstr "Setiap perubahan pada arkib, oleh siapa dan bila. Catatan tidak pernah diubah atau dibuang."
@@ -842,6 +877,11 @@ msgstr "Setiap wajah yang ditemui sudah dalam kumpulan atau telah dilangkau."
 
 msgid "Every file the archive keeps, by kind."
 msgstr "Setiap fail yang disimpan arkib, mengikut jenis."
+
+#, python-format
+msgid "Every hour"
+msgid_plural "Every %(num)s hours"
+msgstr[0] "Setiap %(num)s jam"
 
 msgid "Every photo in scope, again"
 msgstr "Semua gambar dalam skop, sekali lagi"
@@ -965,6 +1005,16 @@ msgid "Fix this group (%(num)s face)"
 msgid_plural "Fix this group (%(num)s faces)"
 msgstr[0] "Betulkan kumpulan ini (%(num)s wajah)"
 
+msgid "Folder on the server"
+msgstr "Folder pada pelayan"
+
+msgid ""
+"Folders on the server whose new photos are imported automatically, for example a scanner's output"
+" or a shared folder. Their files are only read: never moved, changed or deleted."
+msgstr ""
+"Folder pada pelayan yang gambar baharunya diimport secara automatik, contohnya output pengimbas "
+"atau folder kongsi. Failnya hanya dibaca: tidak pernah dialih, diubah atau dipadam."
+
 msgid "Footer"
 msgstr "Kaki halaman"
 
@@ -1076,6 +1126,9 @@ msgstr ""
 "Mengandungi nombor pengenalan. Ia dipaparkan di sini, tetapi ditutup melalui MCP dan dihitamkan "
 "dalam eksport."
 
+msgid "How often"
+msgstr "Kekerapan"
+
 msgid "How sure before tagging"
 msgstr "Tahap keyakinan sebelum ditag"
 
@@ -1114,6 +1167,9 @@ msgstr ""
 
 msgid "In trash"
 msgstr "Dalam tong sampah"
+
+msgid "Include sub-folders"
+msgstr "Termasuk subfolder"
 
 msgid "Install the ai extra to analyse photos."
 msgstr "Pasang extra ai untuk menganalisis gambar."
@@ -1418,6 +1474,9 @@ msgstr "Tiada akaun dengan e-mel itu."
 msgid "No active account has that email address."
 msgstr "Tiada akaun aktif dengan alamat e-mel itu."
 
+msgid "No album"
+msgstr "Tiada album"
+
 msgid "No albums yet"
 msgstr "Belum ada album"
 
@@ -1453,6 +1512,9 @@ msgstr "Belum ada kerja"
 
 msgid "No location"
 msgstr "Tiada lokasi"
+
+msgid "No longer watched. Photos already imported stay."
+msgstr "Tidak lagi dipantau. Gambar yang sudah diimport kekal."
 
 msgid "No other photo reaches this threshold."
 msgstr "Tiada gambar lain yang mencapai ambang ini."
@@ -1492,6 +1554,9 @@ msgstr "Tiada teks"
 
 msgid "No unknown faces"
 msgstr "Tiada wajah yang belum dikenali"
+
+msgid "No watch folders yet"
+msgstr "Belum ada folder pantauan"
 
 msgid "No webhooks yet"
 msgstr "Belum ada webhook"
@@ -1572,6 +1637,9 @@ msgstr "Gambar lebih lama"
 
 msgid "On"
 msgstr "Hidup"
+
+msgid "Once a day"
+msgstr "Sekali sehari"
 
 #, python-format
 msgid ""
@@ -1658,6 +1726,9 @@ msgstr "Jeda"
 msgid "Paused"
 msgstr "Dijeda"
 
+msgid "Paused."
+msgstr "Dijeda."
+
 msgid "Pending"
 msgstr "Menunggu"
 
@@ -1738,6 +1809,9 @@ msgstr "Sedang disediakan"
 
 msgid "Preview"
 msgstr "Pratonton"
+
+msgid "Problem"
+msgstr "Masalah"
 
 msgid "Problems"
 msgstr "Masalah"
@@ -1932,6 +2006,15 @@ msgid "Saved. %(num)s photo will follow the new policy shortly."
 msgid_plural "Saved. %(num)s photos will follow the new policy shortly."
 msgstr[0] "Disimpan. %(num)s gambar akan mengikut dasar baharu sebentar lagi."
 
+msgid "Saved. New photos from this folder follow the new settings."
+msgstr "Disimpan. Gambar baharu dari folder ini mengikut tetapan baharu."
+
+msgid "Scan now"
+msgstr "Imbas sekarang"
+
+msgid "Scan queued. New photos appear once they are processed."
+msgstr "Imbasan dalam baris gilir. Gambar baharu muncul selepas diproses."
+
 msgid "Scope"
 msgstr "Skop"
 
@@ -2099,6 +2182,13 @@ msgstr "Segi empat sama"
 msgid "Status"
 msgstr "Status"
 
+msgid "Stop watching"
+msgstr "Henti pantau"
+
+#, python-format
+msgid "Stop watching %(path)s? Photos already imported stay, and the folder is not touched."
+msgstr "Henti memantau %(path)s? Gambar yang sudah diimport kekal, dan folder itu tidak disentuh."
+
 msgid "Storage"
 msgstr "Storan"
 
@@ -2184,6 +2274,12 @@ msgstr "E-mel itu sudah didaftarkan."
 msgid "That file is not a picture this archive can read."
 msgstr "Fail itu bukan gambar yang boleh dibaca oleh arkib ini."
 
+msgid "That folder does not exist on the server."
+msgstr "Folder itu tidak wujud pada pelayan."
+
+msgid "That folder is already watched."
+msgstr "Folder itu sudah dipantau."
+
 msgid "That picture is too large to search with (30 MB at most)."
 msgstr "Gambar itu terlalu besar untuk carian (maksimum 30 MB)."
 
@@ -2208,6 +2304,9 @@ msgid ""
 msgstr ""
 "Modul wajah dimatikan. Admin boleh menghidupkannya dengan menambah \"faces\" pada "
 "PIXELARCHIVE_ANALYSIS__MODULES, kemudian jalankan AI re-index untuk modul faces."
+
+msgid "The folder must be inside one of these server folders (ingest.watch_roots):"
+msgstr "Folder mesti berada di dalam salah satu folder pelayan ini (ingest.watch_roots):"
 
 msgid "The language model account has no credit left."
 msgstr "Akaun model bahasa sudah kehabisan kredit."
@@ -2247,6 +2346,9 @@ msgstr "Had kualiti ialah skor dari 0 hingga 100."
 
 msgid "The selected photos already have that tag."
 msgstr "Gambar yang dipilih sudah mempunyai tag itu."
+
+msgid "The server cannot read that folder."
+msgstr "Pelayan tidak dapat membaca folder itu."
 
 msgid "The threshold must be between 0.05 and 0.99."
 msgstr "Ambang mesti antara 0.05 dan 0.99."
@@ -2400,6 +2502,9 @@ msgstr "Fail yang dimuat naik disenaraikan di sini. Lakaran kecil dan pemampatan
 msgid "Use at least 10 characters."
 msgstr "Gunakan sekurang-kurangnya 10 aksara."
 
+msgid "Use the full path, starting with /."
+msgstr "Gunakan laluan penuh, bermula dengan /."
+
 msgid "Users"
 msgstr "Pengguna"
 
@@ -2431,6 +2536,28 @@ msgstr "Salinan tontonan"
 
 msgid "Visibility"
 msgstr "Keterlihatan"
+
+msgid "Watch a folder"
+msgstr "Pantau folder"
+
+msgid "Watch folder"
+msgstr "Pantau folder"
+
+msgid "Watch folders"
+msgstr "Folder pantauan"
+
+msgid "Watch folders must be inside a folder set in ingest.watch_roots."
+msgstr "Folder pantauan mesti berada di dalam folder yang ditetapkan dalam ingest.watch_roots."
+
+msgid "Watching"
+msgstr "Dipantau"
+
+#, python-format
+msgid "Watching %(path)s. The first scan starts shortly."
+msgstr "Memantau %(path)s. Imbasan pertama bermula sebentar lagi."
+
+msgid "Watching again."
+msgstr "Dipantau semula."
 
 msgid "Webhook created"
 msgstr "Webhook dicipta"
@@ -2593,6 +2720,13 @@ msgstr "cth. matahari terbenam di pantai, kenduri, Kuala Lumpur"
 
 msgid "faces blurred"
 msgstr "wajah dikaburkan"
+
+#, python-format
+msgid "last looked %(time)s"
+msgstr "semakan terakhir %(time)s"
+
+msgid "not scanned yet"
+msgstr "belum diimbas"
 
 msgid "only the owner, admins and the people below"
 msgstr "hanya pemilik, admin dan orang di bawah"

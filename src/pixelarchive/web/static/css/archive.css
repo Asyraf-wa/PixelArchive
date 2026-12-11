@@ -584,3 +584,13 @@
     align-items: center;
     justify-content: space-between;
 }
+
+.pa-watch-form {
+    display: grid;
+    gap: 8px;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    align-items: end;
+}
+.pa-watch-form .field:first-of-type:has(#w-path) {
+    grid-column: 1 / -1;
+}

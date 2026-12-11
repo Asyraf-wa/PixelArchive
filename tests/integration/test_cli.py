@@ -89,3 +89,34 @@ def test_keys_create_list_revoke() -> None:
     assert runner.invoke(app, ["mcp", "--key", secret]).exit_code == 1  # revoked
     nokey = runner.invoke(app, ["mcp", "--key", "pa_wrong"])
     assert nokey.exit_code == 1
+
+
+def test_watch_add_scan_list_remove(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    import os
+    import time
+
+    from tests.fixtures.images import jpeg
+
+    monkeypatch.setenv("PIXELARCHIVE_ANALYSIS__ENABLED", "false")  # no models in this test
+    monkeypatch.setenv("COLUMNS", "300")  # long tmp paths stay on one line in the table
+    assert runner.invoke(app, ["init", "lib"]).exit_code == 0
+    get_settings.cache_clear()
+    (tmp_path / "lib" / "import" / "scanner").mkdir(parents=True)
+    photo = jpeg(tmp_path / "lib" / "import" / "scanner" / "a.jpg", width=400, height=300)
+    old = time.time() - 120  # finished writing
+    os.utime(photo, (old, old))
+    outside = runner.invoke(app, ["watch", "add", str(tmp_path)])
+    assert outside.exit_code == 1
+    assert "watch_roots" in outside.output
+    r = runner.invoke(app, ["watch", "add", "lib/import/scanner", "--every", "15"])
+    assert r.exit_code == 0, r.output
+    r = runner.invoke(app, ["watch", "scan", "--process"])
+    assert r.exit_code == 0, r.output
+    r = runner.invoke(app, ["status"])
+    assert "ready 1" in r.stdout
+    r = runner.invoke(app, ["watch", "list"])
+    assert r.exit_code == 0, r.output
+    assert "scanner" in r.output
+    r = runner.invoke(app, ["watch", "remove", "lib/import/scanner"])
+    assert r.exit_code == 0, r.output
+    assert photo.exists()

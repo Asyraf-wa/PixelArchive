@@ -18,6 +18,7 @@ from sqlalchemy import (
     LargeBinary,
     String,
     Text,
+    UniqueConstraint,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -103,6 +104,49 @@ class Collection(TimestampMixin, Base):
     # (ADR 0014); lossy modes delete pixels, so the UI asks before turning this on for them.
     remove_originals: Mapped[bool] = mapped_column(Boolean, default=True)
     quality_threshold: Mapped[float | None] = mapped_column(Float)
+
+
+class WatchFolder(TimestampMixin, Base):
+    """A server folder imported automatically (ADR 0016). Its files are only read: never
+    moved, changed or deleted."""
+
+    __tablename__ = "watch_folders"
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid7)
+    path: Mapped[str] = mapped_column(String(1024), unique=True)
+    collection_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("collections.id", ondelete="SET NULL")
+    )
+    album_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("albums.id", ondelete="SET NULL"))
+    recursive: Mapped[bool] = mapped_column(Boolean, default=True)
+    enabled: Mapped[bool] = mapped_column(Boolean, default=True)
+    interval_minutes: Mapped[int] = mapped_column(Integer, default=5)
+    created_by: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL")
+    )
+    last_scan_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    last_error: Mapped[str | None] = mapped_column(Text)
+    imported: Mapped[int] = mapped_column(Integer, default=0)  # new photos, all scans
+
+
+class WatchFile(Base):
+    """A file a watch folder has seen, so later scans skip it unless its size or time
+    changes (no need to hash every file again)."""
+
+    __tablename__ = "watch_files"
+    __table_args__ = (UniqueConstraint("folder_id", "rel_path"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid7)
+    folder_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("watch_folders.id", ondelete="CASCADE"), index=True
+    )
+    rel_path: Mapped[str] = mapped_column(String(2048))
+    size: Mapped[int] = mapped_column(BigInteger)
+    mtime_ns: Mapped[int] = mapped_column(BigInteger)
+    status: Mapped[str] = mapped_column(String(16))  # new, duplicate, skipped
+    asset_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("assets.id", ondelete="SET NULL"))
+    reason: Mapped[str | None] = mapped_column(Text)
+    seen_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
 
 
 class Asset(TimestampMixin, Base):

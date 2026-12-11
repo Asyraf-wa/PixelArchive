@@ -13,6 +13,7 @@ HANDLER_MODULES = (
     "pixelarchive.services.exports",
     "pixelarchive.services.concepts",
     "pixelarchive.services.people",
+    "pixelarchive.services.watch",
 )
 
 

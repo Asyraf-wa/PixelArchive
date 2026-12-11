@@ -1,5 +1,5 @@
 """Scheduled housekeeping: fixity sweep and trash purge, enqueued once per day by any worker
-that serves the `io` queue (dedupe keys make extra ticks harmless)."""
+that serves the `io` queue (dedupe keys make extra ticks harmless), and watch-folder scans."""
 
 from typing import Any
 
@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from pixelarchive.db.engine import session_scope
 from pixelarchive.jobs import JobContext, enqueue, handler
 from pixelarchive.services import assets as assets_service
-from pixelarchive.services import exports, fixity, resources, trash
+from pixelarchive.services import exports, fixity, resources, trash, watch
 from pixelarchive.timeutil import utcnow
 
 
@@ -17,6 +17,7 @@ def schedule(session_factory: sessionmaker[Session]) -> None:
     with session_scope(session_factory) as s:
         enqueue(s, "maintenance.fixity", {}, dedupe_key=f"maintenance:fixity:{day}")
         enqueue(s, "maintenance.purge_trash", {}, dedupe_key=f"maintenance:purge:{day}")
+    watch.schedule(session_factory)  # every tick: each folder has its own interval
 
 
 @handler("maintenance.fixity", queue="io")

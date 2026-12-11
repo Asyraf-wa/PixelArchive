@@ -33,7 +33,7 @@ Split in two: **1a** media pipeline + CLI (merged), **1b** web UI. 1b landed in 
 - [x] P0 `pixelarchive ingest <path>`: SHA-256, exact-duplicate skip, store original (`--process` runs jobs inline)
 - [x] P0 Format support: JPEG, PNG, HEIC/HEIF, TIFF, WebP, AVIF, JXL, GIF, BMP; RAW stored as is (thumbnails from the embedded preview). HEIC decode not covered by tests yet (no HEVC encoder in the image to make a fixture)
 - [x] P0 Decompression-bomb guard (pixel and size limits)
-- [ ] P1 Watch folders
+- [x] P1 Watch folders (web and `pixelarchive watch`; files only read; ADR 0016)
 - [x] P0 Collections with compression policy (CLI). Albums: `pixelarchive albums list/create`, `ingest --album`, web page
 
 **Metadata**

@@ -1,0 +1,89 @@
+{% extends "layout.html" %}
+{% from "_macros.html" import page_header, empty_state %}
+{% macro choices(name, id, options, chosen, none_label) -%}
+<select class="input" id="{{ id }}" name="{{ name }}">
+    <option value="">{{ none_label }}</option>
+    {% for key, label in options.items() %}<option value="{{ key }}" {% if chosen and key|string == chosen|string %}selected{% endif %}>{{ label }}</option>{% endfor %}
+</select>
+{%- endmacro %}
+{% macro interval_label(m) -%}
+{%- if m < 60 %}{{ _("Every %(num)s minutes", num=m) }}{% elif m < 1440 %}{{ ngettext("Every hour", "Every %(num)s hours", m // 60) }}{% else %}{{ _("Once a day") }}{% endif -%}
+{%- endmacro %}
+{% block title %}{{ _("Watch folders") }}{% endblock %}
+{% set crumbs = [(_("System"), None), (_("Watch folders"), None)] %}
+{% block content %}
+{{ page_header(_("Watch folders"), _("Folders on the server whose new photos are imported automatically, for example a scanner's output or a shared folder. Their files are only read: never moved, changed or deleted.")) }}
+
+{% if folders %}
+<div class="stack">
+{% for f in folders %}
+<section class="card" aria-labelledby="watch-{{ f.id }}">
+    <div class="card-header">
+        <div>
+            <h2 class="card-title pa-mono" id="watch-{{ f.id }}">{{ f.path }}</h2>
+            <p class="card-description">
+                {% if f.last_error %}<span class="badge badge-danger">{{ icon("alert-triangle") }} {{ _("Problem") }}</span>
+                {% elif f.enabled %}<span class="badge badge-success">{{ icon("eye") }} {{ _("Watching") }}</span>
+                {% else %}<span class="badge badge-secondary">{{ icon("lock") }} {{ _("Paused") }}</span>{% endif %}
+                {{ interval_label(f.interval_minutes) }} ·
+                {{ ngettext("%(num)s photo imported", "%(num)s photos imported", f.imported) }} ·
+                {% if f.last_scan_at %}{{ _("last looked %(time)s", time=f.last_scan_at|localtime) }}{% else %}{{ _("not scanned yet") }}{% endif %}
+            </p>
+        </div>
+        <div class="row pa-inline-form">
+            <form method="post" action="/watch/{{ f.id }}/scan">
+                <input type="hidden" name="csrf_token" value="{{ csrf }}">
+                <button class="btn btn-outline btn-sm" type="submit" {% if not f.enabled %}disabled{% endif %}>{{ icon("refresh") }} {{ _("Scan now") }}</button>
+            </form>
+            <form method="post" action="/watch/{{ f.id }}/enabled">
+                <input type="hidden" name="csrf_token" value="{{ csrf }}">
+                {% if f.enabled %}
+                <button class="btn btn-outline btn-sm" type="submit">{{ _("Pause") }}</button>
+                {% else %}
+                <input type="hidden" name="enabled" value="true">
+                <button class="btn btn-outline btn-sm" type="submit">{{ _("Turn on") }}</button>
+                {% endif %}
+            </form>
+            <form method="post" action="/watch/{{ f.id }}/delete">
+                <input type="hidden" name="csrf_token" value="{{ csrf }}">
+                <button class="btn btn-ghost btn-sm" type="submit" data-confirm="{{ _('Stop watching %(path)s? Photos already imported stay, and the folder is not touched.', path=f.path) }}">{{ icon("trash") }} {{ _("Stop watching") }}</button>
+            </form>
+        </div>
+    </div>
+    {% if f.last_error %}
+    <div class="card-body"><div class="alert alert-danger" role="alert">{{ icon("alert-triangle") }}<div>{{ _(f.last_error) }}</div></div></div>
+    {% endif %}
+    <form class="card-body pa-watch-form" method="post" action="/watch/{{ f.id }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+        <div class="field"><label class="label" for="w-{{ f.id }}-c">{{ _("Collection") }}</label>{{ choices("collection_id", "w-" ~ f.id ~ "-c", collections, f.collection_id, _("No collection")) }}</div>
+        <div class="field"><label class="label" for="w-{{ f.id }}-a">{{ _("Album") }}</label>{{ choices("album_id", "w-" ~ f.id ~ "-a", albums, f.album_id, _("No album")) }}</div>
+        <div class="field"><label class="label" for="w-{{ f.id }}-i">{{ _("How often") }}</label>
+            <select class="input" id="w-{{ f.id }}-i" name="interval_minutes">{% for m in intervals %}<option value="{{ m }}" {% if m == f.interval_minutes %}selected{% endif %}>{{ interval_label(m) }}</option>{% endfor %}</select></div>
+        <label class="check"><input type="checkbox" name="recursive" value="true" {% if f.recursive %}checked{% endif %}> {{ _("Include sub-folders") }}</label>
+        <div><button class="btn btn-secondary btn-sm" type="submit">{{ icon("check") }} {{ _("Save") }}</button></div>
+    </form>
+</section>
+{% endfor %}
+</div>
+{% else %}
+{{ empty_state("eye", _("No watch folders yet"), _("Add a folder below; its photos are imported within minutes.")) }}
+{% endif %}
+
+<section class="card" aria-labelledby="watch-new">
+    <div class="card-header"><div><h2 class="card-title" id="watch-new">{{ _("Watch a folder") }}</h2>
+        <p class="card-description">{{ _("The folder must be inside one of these server folders (ingest.watch_roots):") }} {% for r in roots %}<code>{{ r }}</code>{% if not loop.last %}, {% endif %}{% endfor %}.
+        {{ _("A file is imported once it has not changed for %(num)s seconds, so copies still in progress are left for the next scan. Files already in the archive are skipped.", num=settle) }}</p></div></div>
+    {% if error %}<div class="card-body"><div class="alert alert-danger" role="alert">{{ icon("x-circle") }}<div>{{ error }}</div></div></div>{% endif %}
+    <form class="card-body pa-watch-form" method="post" action="/watch">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+        <div class="field"><label class="label" for="w-path">{{ _("Folder on the server") }}</label>
+            <input class="input pa-mono" id="w-path" name="path" required maxlength="1024" value="{{ form.path if form else (roots[0] ~ '/') }}" autocomplete="off" spellcheck="false"></div>
+        <div class="field"><label class="label" for="w-c">{{ _("Collection") }}</label>{{ choices("collection_id", "w-c", collections, form.collection_id if form else None, _("No collection")) }}</div>
+        <div class="field"><label class="label" for="w-a">{{ _("Album") }}</label>{{ choices("album_id", "w-a", albums, form.album_id if form else None, _("No album")) }}</div>
+        <div class="field"><label class="label" for="w-i">{{ _("How often") }}</label>
+            <select class="input" id="w-i" name="interval_minutes">{% for m in intervals %}<option value="{{ m }}" {% if form and m == form.interval_minutes %}selected{% endif %}>{{ interval_label(m) }}</option>{% endfor %}</select></div>
+        <label class="check"><input type="checkbox" name="recursive" value="true" {% if not form or form.recursive %}checked{% endif %}> {{ _("Include sub-folders") }}</label>
+        <div><button class="btn btn-primary" type="submit">{{ icon("plus") }} {{ _("Watch folder") }}</button></div>
+    </form>
+</section>
+{% endblock %}

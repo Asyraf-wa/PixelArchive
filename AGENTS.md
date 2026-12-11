@@ -32,6 +32,7 @@ docker compose run --rm app pytest         # tests on SQLite and PostgreSQL
 docker compose run --rm app ruff check . && docker compose run --rm app mypy
 docker compose exec app pixelarchive doctor
 docker compose exec app pixelarchive ingest /data/import --process   # files must be inside the container
+docker compose exec app pixelarchive watch add /data/import/scanner   # imported every 5 min by the worker
 docker compose exec app pixelarchive status
 docker compose exec app pixelarchive geocode          # place names for photos with GPS
 docker compose exec app pixelarchive renditions       # rebuild previews after changing media.access*

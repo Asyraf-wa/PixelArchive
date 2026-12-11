@@ -6,6 +6,11 @@ versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: minor versi
 ## [Unreleased]
 
 ### Added
+- **Watch folders** (System → Watch folders, `pixelarchive watch add|list|scan|remove`):
+  new photos in a server folder, such as a scanner's output or a shared folder, are imported
+  every 5 minutes to once a day, into a chosen collection and album. Files are only read,
+  never moved or deleted; files still being copied wait for the next scan; folders must be
+  inside `ingest.watch_roots` (default `<library>/import`) (ADR 0016).
 - Real-model face test (`pytest -m slow`): a public-domain NASA crew photo checks that
   YuNet + SFace and InsightFace find all seven faces, keep different people apart and match
   the same people at another size.

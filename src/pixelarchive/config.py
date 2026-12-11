@@ -80,6 +80,17 @@ class CompressionSettings(BaseModel):
     )
 
 
+class IngestSettings(BaseModel):
+    watch_roots: list[Path] = Field(
+        default_factory=list,
+        description="Folders that watch folders must sit in. Empty: <library_path>/import",
+    )
+    watch_settle_seconds: int = Field(
+        30, ge=0, description="A file must be unchanged this long before it is imported"
+    )
+    watch_batch: int = Field(200, gt=0, description="Files imported per scan job")
+
+
 class FixitySettings(BaseModel):
     interval_days: int = Field(7, ge=1, description="Re-check each file at least this often")
     batch_size: int = Field(500, ge=1)
@@ -206,6 +217,7 @@ class Settings(BaseSettings):
     worker: WorkerSettings = WorkerSettings()
     media: MediaSettings = MediaSettings()
     compression: CompressionSettings = CompressionSettings()
+    ingest: IngestSettings = IngestSettings()
     fixity: FixitySettings = FixitySettings()
     map: MapSettings = MapSettings()
     analysis: AnalysisSettings = AnalysisSettings()
@@ -234,6 +246,11 @@ class Settings(BaseSettings):
         if self.database_url:
             return self.database_url
         return f"sqlite:///{(self.library_path / 'pixelarchive.db').resolve()}"
+
+    @property
+    def resolved_watch_roots(self) -> list[Path]:
+        roots = self.ingest.watch_roots or [self.library_path / "import"]
+        return [r.resolve() for r in roots]
 
     @property
     def resolved_storage_path(self) -> Path:

@@ -55,6 +55,7 @@ NAV: list[tuple[str, list[tuple[str, str, str, Role]]]] = [
         "System",
         [
             ("Storage", "/storage", "hard-drive", Role.VIEWER),
+            ("Watch folders", "/watch", "eye", Role.ADMIN),
             ("Jobs", "/jobs", "activity", Role.VIEWER),
             ("Users", "/users", "users", Role.ADMIN),
             ("Webhooks", "/webhooks", "bell", Role.ADMIN),

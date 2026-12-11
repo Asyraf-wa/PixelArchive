@@ -208,6 +208,7 @@ from pixelarchive.cli import integrations as _integrations  # noqa: E402, F401
 from pixelarchive.cli import people as _people  # noqa: E402, F401
 from pixelarchive.cli import search as _search  # noqa: E402, F401
 from pixelarchive.cli import users as _users  # noqa: E402, F401
+from pixelarchive.cli import watch as _watch  # noqa: E402, F401
 
 if __name__ == "__main__":  # pragma: no cover
     app()

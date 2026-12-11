@@ -47,6 +47,28 @@ docker compose exec app pixelarchive status               # the worker processes
 docker compose exec app pixelarchive duplicates
 ```
 
+### Watch a folder
+
+A scanner's output folder or a shared folder can be imported automatically. Mount it under
+`/data/import` with a `docker-compose.override.yml`:
+
+```yaml
+services:
+  app:
+    volumes: ["/srv/scans:/data/import/scans:ro"]
+  worker:
+    volumes: ["/srv/scans:/data/import/scans:ro"]
+```
+
+then add it under System → Watch folders, or:
+
+```bash
+docker compose exec app pixelarchive watch add /data/import/scans -c events-2024
+```
+
+The worker looks every 5 minutes (configurable per folder). Files are only read, so the mount
+can be read-only. Folders must be inside `ingest.watch_roots` (default `/data/import`; ADR 0016).
+
 Every JPEG is transcoded to JPEG XL losslessly (about 20% smaller, rebuildable byte for byte). Once the JPEG XL is verified to rebuild the original exactly, the original goes to trash for 30 days and is then purged (`pixelarchive trash list|restore|purge`), so a photo costs about its original size, not twice. Each collection can keep originals instead, or use a smaller lossy mode (Storage page, ADR 0014). Keep backups.
 
 ## Quick start (local, lite mode)
