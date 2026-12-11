@@ -34,6 +34,7 @@ docker compose exec app pixelarchive doctor
 docker compose exec app pixelarchive ingest /data/import --process   # files must be inside the container
 docker compose exec app pixelarchive status
 docker compose exec app pixelarchive geocode          # place names for photos with GPS
+docker compose exec app pixelarchive renditions       # rebuild previews after changing media.access*
 docker compose exec app pixelarchive albums list
 docker compose exec app pixelarchive people list     # faces module is opt-in: add "faces" to analysis modules
 docker compose exec app pixelarchive people purge    # delete all face data (asks first)

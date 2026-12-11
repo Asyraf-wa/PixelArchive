@@ -3,6 +3,27 @@
 All notable changes to PixelArchive. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: minor versions may break things).
 
+## [Unreleased]
+
+### Added
+- **Storage projections** on a collection's policy page: what it would cost with originals
+  kept, removed, balanced or aggressive (measured where possible, "~" for estimates). The
+  Storage table shows how much each collection can free with nothing lost (ADR 0015).
+- **Rebuild previews** (Storage page, `pixelarchive renditions`): thumbnails and viewing
+  copies made with other settings are rebuilt, from the archival copy when the original
+  was removed.
+
+### Changed
+- Viewing copies are 2048 px at AVIF Q55 by default (was 2560 px, Q60): about 38% smaller.
+  Existing ones stay until rebuilt.
+- Changing a collection to a lossy mode after its originals were removed first brings the
+  original back (from trash, or rebuilt byte for byte), so it gets the trash period again.
+
+### Fixed
+- The "New collection" form on the Storage page was rendered into the page title.
+- The compression mode descriptions on the policy page showed "15{}maller" instead of
+  "15% smaller".
+
 ## [0.7.0] - 2026-12-11
 
 Storage that does not fill up twice as fast: originals go once the archival copy is proven to

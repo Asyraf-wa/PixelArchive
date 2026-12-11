@@ -18,3 +18,4 @@ Short notes on decisions that are expensive to reverse. Copy `0000-template.md`,
 | [0012](0012-faces-and-people.md) | Faces and people: opt-in, local, changeable grouping | Accepted |
 | [0013](0013-sensitive-data-and-redaction.md) | Sensitive data: IC and card numbers masked over MCP, blacked out in exports | Accepted |
 | [0014](0014-remove-exact-originals-by-default.md) | Remove originals the archival copy rebuilds exactly, by default; collection policy in the UI | Accepted |
+| [0015](0015-smaller-previews-and-storage-projection.md) | Smaller viewing copies, storage projections, restoring originals before a lossy switch | Accepted |

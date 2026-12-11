@@ -833,7 +833,14 @@ def storage(request: Request, s: SessionDep, state: StateDep, user: UserDep) -> 
     st = archive_stats(
         s, with_collections=True, remove_default=state.settings.compression.remove_originals
     )
-    ctx = {"st": st, "modes": [m.value for m in CompressionMode]}
+    from pixelarchive.services import renditions
+
+    ctx = {
+        "st": st,
+        "modes": [m.value for m in CompressionMode],
+        "stale": renditions.stale(s, state.settings.media),
+        "media": state.settings.media,
+    }
     return render(request, "system/storage.html", ctx, s=s, user=user)
 
 

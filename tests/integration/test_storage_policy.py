@@ -16,15 +16,17 @@ from pixelarchive.app_state import AppState
 from pixelarchive.db.engine import session_scope
 from pixelarchive.db.models import (
     Asset,
+    AuditLog,
     Collection,
     CompressionMode,
+    File,
     FileRole,
     Job,
     OriginalState,
     Role,
 )
 from pixelarchive.jobs import Worker
-from pixelarchive.services import collections, users
+from pixelarchive.services import collections, renditions, stats, users
 from pixelarchive.services.ingest import Ingestor
 from pixelarchive.storage import LocalStorage
 from tests.fixtures.images import jpeg
@@ -47,11 +49,12 @@ def _ingest(
     name: str,
     collection_id: uuid.UUID | None = None,
     seed: float = 0.0,
+    tags: dict[str, str] | None = None,
 ) -> uuid.UUID:
     settings = app_state.settings
     ingestor = Ingestor(sf, LocalStorage(settings.resolved_storage_path), settings)
     asset_id = ingestor.ingest_file(
-        jpeg(tmp_path / name, seed=seed), collection_id=collection_id
+        jpeg(tmp_path / name, seed=seed, tags=tags), collection_id=collection_id
     ).asset_id
     assert asset_id is not None
     _work(sf, app_state)
@@ -221,7 +224,125 @@ def test_policy_pages(
     assert r.headers["location"] == f"/storage/collections/{made.id}"
     storage = client.get("/storage").text
     assert f"/storage/collections/{cid}" in storage
+    title = storage.split("</title>")[0]
+    assert "New collection" not in title  # the form sits in the page, not the tab title
+    assert 'action="/storage/collections"' in storage.split("</title>")[1]
+    policy = client.get(f"/storage/collections/{cid}").text
+    assert "Storage for these 0 photos" in policy
+    assert 'aria-current="true"' in policy
+    assert "about 15% smaller" in policy
+    assert "{}maller" not in policy  # a bare % in a translated string
     r = client.post("/storage/default/apply", data={"csrf_token": token[1]}, follow_redirects=False)
     assert r.status_code == 303
     with session_scope(session_factory) as s:
         assert s.scalar(select(func.count()).select_from(Job)) == 0  # no photos, nothing queued
+
+
+def test_projection_measures_now_and_estimates_the_rest(
+    tmp_path: Path, session_factory: sessionmaker[Session], app_state: AppState
+) -> None:
+    with session_scope(session_factory) as s:
+        cid = collections.create_collection(s, "Simpan", actor="t", remove_originals=False).id
+    asset_id = _ingest(tmp_path, session_factory, app_state, "a.jpg", cid)
+    with session_scope(session_factory) as s:
+        a = s.get(Asset, asset_id)
+        assert a is not None
+        archival = a.file(FileRole.ARCHIVAL)
+        assert archival is not None
+        stored = sum(f.bytes for f in a.files if f.trashed_at is None)
+        options = stats.projections(s, cid, mode="archival", remove_originals=False)
+        usage = next(u for u in stats.collection_usage(s) if u.id == cid)
+    by = {(p.mode, p.remove_originals): p for p in options}
+    now = by[("archival", False)]
+    assert now.current
+    assert not now.estimated
+    assert now.bytes == stored
+    exact = by[("archival", True)]
+    assert not exact.estimated  # the lossless copy exists: measured
+    assert now.bytes - exact.bytes == a.bytes_original
+    assert usage.lossless_saving == a.bytes_original
+    assert by[("balanced", True)].estimated
+    assert by[("aggressive", True)].bytes < by[("balanced", True)].bytes < exact.bytes
+
+
+def test_previews_rebuilt_from_the_archival_copy(
+    tmp_path: Path, session_factory: sessionmaker[Session], app_state: AppState
+) -> None:
+    media = app_state.settings.media
+    rotated = {"Orientation#": "6"}
+    asset_id = _ingest(tmp_path, session_factory, app_state, "a.jpg", tags=rotated)
+    assert _state(session_factory, asset_id) == OriginalState.TRASH  # only the JXL is left
+    with session_scope(session_factory) as s:
+        assert renditions.stale(s, media)[0] == 0
+        old_keys = {f.storage_key for f in s.scalars(select(File).where(File.role == "access"))}
+    media.access, media.access_quality = 640, 40
+    with session_scope(session_factory) as s:
+        n, _ = renditions.stale(s, media)
+        assert n == 1
+        assert renditions.refresh(s, media, actor="t") == 1
+    _work(session_factory, app_state)
+    storage = LocalStorage(app_state.settings.resolved_storage_path)
+    with session_scope(session_factory) as s:
+        assert renditions.stale(s, media)[0] == 0
+        a = s.get(Asset, asset_id)
+        assert a is not None
+        access = a.file(FileRole.ACCESS)
+        assert access is not None
+        assert access.storage_key.endswith(".access-640q40.avif")
+        assert (access.width, access.height) == (480, 640)  # EXIF orientation applied
+        assert storage.exists(access.storage_key)
+        assert all(not storage.exists(k) for k in old_keys)
+        assert s.scalar(
+            select(func.count()).select_from(AuditLog).where(AuditLog.action == "asset.renditions")
+        )
+    # Asking again changes nothing.
+    with session_scope(session_factory) as s:
+        assert renditions.refresh(s, media, actor="t") == 0
+
+
+def test_mode_change_after_removal_restores_the_original_first(
+    tmp_path: Path, session_factory: sessionmaker[Session], app_state: AppState
+) -> None:
+    with session_scope(session_factory) as s:
+        cid = collections.create_collection(s, "Majlis", actor="t").id
+    asset_id = _ingest(tmp_path, session_factory, app_state, "a.jpg", cid)
+    assert _state(session_factory, asset_id) == OriginalState.TRASH
+    with session_scope(session_factory) as s:
+        a = s.get(Asset, asset_id)
+        assert a is not None
+        for f in a.files:  # as if the trash had been purged: only the JXL rebuilds it
+            if f.role == FileRole.ORIGINAL:
+                s.delete(f)
+        a.original_state = OriginalState.RECONSTRUCTIBLE
+        c = s.get(Collection, cid)
+        assert c is not None
+        collections.update_policy(
+            s,
+            c,
+            name="Majlis",
+            description=None,
+            mode="balanced",
+            remove_originals=True,
+            quality_threshold=10.0,  # the test picture is noise: let any encode pass
+            confirmed=True,
+            actor="t",
+        )
+        collections.apply_policy(s, c, actor="t")
+    _work(session_factory, app_state)
+    with session_scope(session_factory) as s:
+        a = s.get(Asset, asset_id)
+        assert a is not None
+        archival = a.file(FileRole.ARCHIVAL)
+        assert archival is not None
+        assert archival.exactness == "visual"
+        # The rebuilt original is back, in trash: restorable for the trash period.
+        trashed = [f for f in a.files if f.role == FileRole.ORIGINAL and f.trashed_at]
+        assert len(trashed) == 1
+        assert trashed[0].sha256 == a.sha256_original
+        actions = list(
+            s.scalars(
+                select(AuditLog.action).where(AuditLog.entity_id == str(a.id)).order_by(AuditLog.id)
+            )
+        )
+    last_trash = len(actions) - 1 - actions[::-1].index("original.trash")
+    assert actions.index("original.restore") < last_trash  # restored, then trashed again

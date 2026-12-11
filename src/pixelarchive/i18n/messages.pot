@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-11 09:49+0000\n"
+"POT-Creation-Date: 2026-12-11 11:51+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -110,6 +110,18 @@ msgstr[0] ""
 msgstr[1] ""
 
 #, python-format
+msgid ""
+"%(num)s photo has previews made with older settings (%(size)s). "
+"Rebuilding them at %(edge)s px, quality %(q)s makes them smaller; the "
+"archival copies are not touched."
+msgid_plural ""
+"%(num)s photos have previews made with older settings (%(size)s). "
+"Rebuilding them at %(edge)s px, quality %(q)s makes them smaller; the "
+"archival copies are not touched."
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
 msgid "%(num)s photo in the trash"
 msgid_plural "%(num)s photos in the trash"
 msgstr[0] ""
@@ -192,6 +204,12 @@ msgstr[0] ""
 msgstr[1] ""
 
 #, python-format
+msgid "%(num)s photo's previews will be rebuilt shortly."
+msgid_plural "%(num)s photos' previews will be rebuilt shortly."
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
 msgid "%(num)s photo, newest first"
 msgid_plural "%(num)s photos, newest first"
 msgstr[0] ""
@@ -215,6 +233,10 @@ msgstr[1] ""
 
 #, python-format
 msgid "%(pct)s smaller than the originals"
+msgstr ""
+
+#, python-format
+msgid "%(size)s can go with nothing lost"
 msgstr ""
 
 msgid "1 selected"
@@ -342,6 +364,9 @@ msgid "Admin"
 msgstr ""
 
 msgid "After"
+msgstr ""
+
+msgid "Against now"
 msgstr ""
 
 msgid "Aggressive"
@@ -1241,12 +1266,12 @@ msgstr ""
 #, python-format
 msgid ""
 "Looks the same to the eye (quality score at least 85; otherwise the "
-"original stays). About 40% smaller than a phone JPEG."
+"original stays). About 40%% smaller than a phone JPEG."
 msgstr ""
 
 #, python-format
 msgid ""
-"Lossless JPEG XL. The original can be rebuilt byte for byte (about 15% "
+"Lossless JPEG XL. The original can be rebuilt byte for byte (about 15%% "
 "smaller for JPEG, much more for TIFF and PNG). For records and heritage."
 msgstr ""
 
@@ -1568,6 +1593,9 @@ msgstr ""
 msgid "Nothing to show"
 msgstr ""
 
+msgid "Now"
+msgstr ""
+
 msgid "Older entries"
 msgstr ""
 
@@ -1575,6 +1603,13 @@ msgid "Older photo"
 msgstr ""
 
 msgid "On"
+msgstr ""
+
+#, python-format
+msgid ""
+"Once the trash is emptied; previews included. ~ marks an estimate from "
+"typical JPEG photos (balanced about 42%%, aggressive about 67%% smaller "
+"than the original); the others are measured from the files stored now."
 msgstr ""
 
 msgid "Only me, admins and people I share it with"
@@ -1770,6 +1805,9 @@ msgid "Read by OCR (%(model)s). It can be wrong; search uses it too."
 msgstr ""
 
 msgid "Ready"
+msgstr ""
+
+msgid "Rebuild previews"
 msgstr ""
 
 msgid "Rebuilds the original byte for byte"
@@ -2068,7 +2106,7 @@ msgstr ""
 #, python-format
 msgid ""
 "Small losses may show, long edge at most 3840 px (score at least 70). "
-"About 65% smaller. For everyday photos."
+"About 65%% smaller. For everyday photos."
 msgstr ""
 
 msgid "Smart"
@@ -2099,6 +2137,10 @@ msgid "Storage"
 msgstr ""
 
 msgid "Storage by collection"
+msgstr ""
+
+#, python-format
+msgid "Storage for these %(num)s photos"
 msgstr ""
 
 msgid "Stored"
@@ -2609,6 +2651,9 @@ msgid "originals removed when rebuilt exactly"
 msgstr ""
 
 msgid "removes originals"
+msgstr ""
+
+msgid "same"
 msgstr ""
 
 msgid "search and view photos and albums"

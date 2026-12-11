@@ -276,6 +276,27 @@ def compress(
     )
 
 
+@app.command("renditions")
+def renditions_cmd(
+    dry_run: Annotated[bool, typer.Option(help="Only report what would be rebuilt")] = False,
+) -> None:
+    """Rebuild thumbnails and viewing copies made with other size or quality settings."""
+    from pixelarchive.services import renditions
+
+    state = _state()
+    media = state.settings.media
+    with session_scope(state.session_factory) as s:
+        n, size = renditions.stale(s, media)
+        if dry_run or not n:
+            console.print(
+                f"{n} photos have renditions made with other settings ({_human(size)}); "
+                f"now: viewing copies {media.access} px at Q{media.access_quality}."
+            )
+            return
+        queued = renditions.refresh(s, media, actor="cli")
+    console.print(f"queued {queued} photos ({_human(size)} of renditions) for the worker")
+
+
 @app.command()
 def fixity(
     check_all: Annotated[

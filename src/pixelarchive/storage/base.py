@@ -27,7 +27,7 @@ def sha256_file(path: Path) -> str:
 def cas_key(sha256: str, suffix: str = "") -> str:
     """'ab/cd/abcd…<suffix>'. The two-level fan-out keeps directories small on local disks.
 
-    `suffix` names a rendition, e.g. '.jxl' or '.thumb_s.avif'.
+    `suffix` names a rendition, e.g. '.jxl' or '.thumb_s-384q50.avif'.
     """
     sha256 = sha256.lower()
     if not _SHA256_RE.match(sha256):

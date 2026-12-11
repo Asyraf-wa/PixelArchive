@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PixelArchive VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-11 09:49+0000\n"
+"POT-Creation-Date: 2026-12-11 11:51+0000\n"
 "PO-Revision-Date: 2026-12-09 06:04+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ms\n"
@@ -96,6 +96,17 @@ msgid_plural "%(num)s photos could not be processed."
 msgstr[0] "%(num)s gambar tidak dapat diproses."
 
 #, python-format
+msgid ""
+"%(num)s photo has previews made with older settings (%(size)s). Rebuilding them at %(edge)s px, "
+"quality %(q)s makes them smaller; the archival copies are not touched."
+msgid_plural ""
+"%(num)s photos have previews made with older settings (%(size)s). Rebuilding them at %(edge)s px,"
+" quality %(q)s makes them smaller; the archival copies are not touched."
+msgstr[0] ""
+"%(num)s gambar mempunyai pratonton yang dibuat dengan tetapan lama (%(size)s). Membina semula "
+"pada %(edge)s px, kualiti %(q)s menjadikannya lebih kecil; salinan arkib tidak disentuh."
+
+#, python-format
 msgid "%(num)s photo in the trash"
 msgid_plural "%(num)s photos in the trash"
 msgstr[0] "%(num)s gambar dalam tong sampah"
@@ -161,6 +172,11 @@ msgid_plural "%(num)s photos would be tagged"
 msgstr[0] "%(num)s gambar akan ditag"
 
 #, python-format
+msgid "%(num)s photo's previews will be rebuilt shortly."
+msgid_plural "%(num)s photos' previews will be rebuilt shortly."
+msgstr[0] "Pratonton %(num)s gambar akan dibina semula sebentar lagi."
+
+#, python-format
 msgid "%(num)s photo, newest first"
 msgid_plural "%(num)s photos, newest first"
 msgstr[0] "%(num)s gambar, terbaharu dahulu"
@@ -182,6 +198,10 @@ msgstr[0] "%(num)s gambar yang serupa"
 #, python-format
 msgid "%(pct)s smaller than the originals"
 msgstr "%(pct)s lebih kecil daripada fail asal"
+
+#, python-format
+msgid "%(size)s can go with nothing lost"
+msgstr "%(size)s boleh dibuang tanpa kehilangan apa-apa"
 
 msgid "1 selected"
 msgstr "1 dipilih"
@@ -308,6 +328,9 @@ msgstr "Pentadbir"
 
 msgid "After"
 msgstr "Selepas"
+
+msgid "Against now"
+msgstr "Berbanding sekarang"
 
 msgid "Aggressive"
 msgstr "Agresif"
@@ -1212,19 +1235,19 @@ msgstr "Kelihatan seperti “%(q)s”"
 
 #, python-format
 msgid ""
-"Looks the same to the eye (quality score at least 85; otherwise the original stays). About 40% "
+"Looks the same to the eye (quality score at least 85; otherwise the original stays). About 40%% "
 "smaller than a phone JPEG."
 msgstr ""
 "Kelihatan sama pada mata (skor kualiti sekurang-kurangnya 85; jika tidak, fail asal kekal). Kira-"
-"kira 40% lebih kecil daripada JPEG telefon."
+"kira 40%% lebih kecil daripada JPEG telefon."
 
 #, python-format
 msgid ""
-"Lossless JPEG XL. The original can be rebuilt byte for byte (about 15% smaller for JPEG, much "
+"Lossless JPEG XL. The original can be rebuilt byte for byte (about 15%% smaller for JPEG, much "
 "more for TIFF and PNG). For records and heritage."
 msgstr ""
-"JPEG XL tanpa kehilangan. Fail asal boleh dibina semula bait demi bait (kira-kira 15% lebih kecil"
-" untuk JPEG, jauh lebih banyak untuk TIFF dan PNG). Untuk rekod dan warisan."
+"JPEG XL tanpa kehilangan. Fail asal boleh dibina semula bait demi bait (kira-kira 15%% lebih "
+"kecil untuk JPEG, jauh lebih banyak untuk TIFF dan PNG). Untuk rekod dan warisan."
 
 msgid ""
 "Lossy modes only: the lowest SSIMULACRA2 score a copy may have. Empty: 85 for balanced, 70 for "
@@ -1538,6 +1561,9 @@ msgstr "Tiada apa perlu dibuat: semua gambar dalam skop sudah terkini."
 msgid "Nothing to show"
 msgstr "Tiada apa untuk dipaparkan"
 
+msgid "Now"
+msgstr "Sekarang"
+
 msgid "Older entries"
 msgstr "Catatan lebih lama"
 
@@ -1546,6 +1572,16 @@ msgstr "Gambar lebih lama"
 
 msgid "On"
 msgstr "Hidup"
+
+#, python-format
+msgid ""
+"Once the trash is emptied; previews included. ~ marks an estimate from typical JPEG photos "
+"(balanced about 42%%, aggressive about 67%% smaller than the original); the others are measured "
+"from the files stored now."
+msgstr ""
+"Selepas tong sampah dikosongkan; termasuk pratonton. ~ menandakan anggaran daripada gambar JPEG "
+"biasa (seimbang kira-kira 42%%, agresif kira-kira 67%% lebih kecil daripada fail asal); yang lain"
+" diukur daripada fail yang disimpan sekarang."
 
 msgid "Only me, admins and people I share it with"
 msgstr "Hanya saya, admin dan orang yang saya kongsikan"
@@ -1739,6 +1775,9 @@ msgstr "Dibaca oleh OCR (%(model)s). Ia mungkin silap; carian turut menggunakann
 
 msgid "Ready"
 msgstr "Sedia"
+
+msgid "Rebuild previews"
+msgstr "Bina semula pratonton"
 
 msgid "Rebuilds the original byte for byte"
 msgstr "Membina semula fail asal bait demi bait"
@@ -2030,11 +2069,11 @@ msgstr "Dilangkau"
 
 #, python-format
 msgid ""
-"Small losses may show, long edge at most 3840 px (score at least 70). About 65% smaller. For "
+"Small losses may show, long edge at most 3840 px (score at least 70). About 65%% smaller. For "
 "everyday photos."
 msgstr ""
 "Kehilangan kecil mungkin kelihatan, sisi terpanjang paling banyak 3840 px (skor sekurang-"
-"kurangnya 70). Kira-kira 65% lebih kecil. Untuk gambar harian."
+"kurangnya 70). Kira-kira 65%% lebih kecil. Untuk gambar harian."
 
 msgid "Smart"
 msgstr "Pintar"
@@ -2065,6 +2104,10 @@ msgstr "Storan"
 
 msgid "Storage by collection"
 msgstr "Storan mengikut koleksi"
+
+#, python-format
+msgid "Storage for these %(num)s photos"
+msgstr "Storan untuk %(num)s gambar ini"
 
 msgid "Stored"
 msgstr "Disimpan"
@@ -2577,6 +2620,9 @@ msgstr "fail asal dibuang apabila boleh dibina semula dengan tepat"
 
 msgid "removes originals"
 msgstr "buang fail asal"
+
+msgid "same"
+msgstr "sama"
 
 msgid "search and view photos and albums"
 msgstr "cari dan lihat gambar serta album"

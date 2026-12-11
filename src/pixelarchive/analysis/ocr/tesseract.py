@@ -34,7 +34,7 @@ class TesseractOCR:
     provider = "tesseract"
     model_version = "1"
     requires: tuple[str, ...] = ()
-    sources = ("access", "thumb_m")  # text needs pixels: the 2560 px access copy first
+    sources = ("access", "thumb_m")  # text needs pixels: the access copy (2048 px) first
 
     def __init__(self, model: str = "msa+eng", min_confidence: float = 0.6, **_: object) -> None:
         binary = shutil.which("tesseract")

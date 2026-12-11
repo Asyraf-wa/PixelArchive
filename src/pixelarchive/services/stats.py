@@ -19,6 +19,22 @@ class CollectionUsage:
     assets: int
     original_bytes: int
     stored_bytes: int  # what this collection costs now (archival + kept originals + renditions)
+    lossless_saving: int = 0  # removing originals the archival copy rebuilds exactly would free
+
+
+# What each mode keeps of a typical phone or camera JPEG, measured on real photos
+# (ADR 0015): lossless JPEG XL about 85%, balanced 56-61%, aggressive 29-36%.
+SIZE_RATIO = {"archival": 0.85, "balanced": 0.58, "aggressive": 0.33}
+LOSSLESS = ("bytes", "pixels")
+
+
+@dataclass(frozen=True)
+class Projection:
+    mode: str
+    remove_originals: bool
+    bytes: int  # estimated storage once the trash is purged
+    current: bool
+    estimated: bool  # False: measured from the files stored now
 
 
 @dataclass
@@ -137,9 +153,120 @@ def collection_usage(s: Session, remove_default: bool = True) -> list[Collection
                 assets=n,
                 original_bytes=int(orig or 0),
                 stored_bytes=int(stored.get(cid) or 0),
+                lossless_saving=_lossless_saving(s, cid),
             )
         )
     return sorted(out, key=lambda u: -u.original_bytes)
+
+
+@dataclass
+class _Parts:
+    compressible: int = 0  # originals of photos with an archival copy
+    lossless_archival: int = 0
+    lossless_originals: int = 0  # originals of photos whose archival copy is lossless
+    lossy_archival: int = 0
+    kept_originals: int = 0  # of photos with an archival copy
+    uncompressed: int = 0  # originals with no archival copy (kept whatever the policy)
+    renditions: int = 0  # thumbnails, viewing copies, sidecars
+
+
+def _parts(s: Session, collection_id: uuid.UUID | None) -> _Parts:
+    in_collection = (
+        Asset.collection_id.is_(None)
+        if collection_id is None
+        else Asset.collection_id == collection_id
+    )
+    live = File.trashed_at.is_(None)
+    p = _Parts()
+    archived = select(File.asset_id).where(File.role == FileRole.ARCHIVAL, live)
+    for exactness, n_orig, n_arch in s.execute(
+        select(File.exactness, func.sum(Asset.bytes_original), func.sum(File.bytes))
+        .join(Asset, Asset.id == File.asset_id)
+        .where(in_collection, File.role == FileRole.ARCHIVAL, live)
+        .group_by(File.exactness)
+    ):
+        p.compressible += int(n_orig or 0)
+        if exactness in LOSSLESS:
+            p.lossless_archival += int(n_arch or 0)
+            p.lossless_originals += int(n_orig or 0)
+        else:
+            p.lossy_archival += int(n_arch or 0)
+    for role, compressed, n in s.execute(
+        select(File.role, Asset.id.in_(archived), func.sum(File.bytes))
+        .join(Asset, Asset.id == File.asset_id)
+        .where(in_collection, live, File.role != FileRole.ARCHIVAL)
+        .group_by(File.role, Asset.id.in_(archived))
+    ):
+        if role != FileRole.ORIGINAL:
+            p.renditions += int(n or 0)
+        elif compressed:
+            p.kept_originals += int(n or 0)
+        else:
+            p.uncompressed += int(n or 0)
+    return p
+
+
+def _lossless_saving(s: Session, collection_id: uuid.UUID | None) -> int:
+    """Bytes of kept originals whose archival copy rebuilds them exactly: removing them
+    loses nothing."""
+    in_collection = (
+        Asset.collection_id.is_(None)
+        if collection_id is None
+        else Asset.collection_id == collection_id
+    )
+    exact = select(File.asset_id).where(
+        File.role == FileRole.ARCHIVAL, File.trashed_at.is_(None), File.exactness.in_(LOSSLESS)
+    )
+    return int(
+        s.scalar(
+            select(func.sum(File.bytes))
+            .join(Asset, Asset.id == File.asset_id)
+            .where(
+                in_collection,
+                File.role == FileRole.ORIGINAL,
+                File.trashed_at.is_(None),
+                File.asset_id.in_(exact),
+            )
+        )
+        or 0
+    )
+
+
+def projections(
+    s: Session, collection_id: uuid.UUID | None, *, mode: str, remove_originals: bool
+) -> list[Projection]:
+    """Storage for this collection under each policy, once the trash is purged. The current
+    policy is measured from the files stored now; the others are estimates from SIZE_RATIO,
+    except lossless archival, which is measured where photos already have it."""
+    p = _parts(s, collection_id)
+    base = p.uncompressed + p.renditions
+    out = []
+    for option_mode, option_remove in (
+        ("archival", False),
+        ("archival", True),
+        ("balanced", True),
+        ("aggressive", True),
+    ):
+        current = option_mode == mode and option_remove == remove_originals
+        kept = p.compressible if not option_remove else 0
+        estimated = False
+        if current:
+            total = base + p.lossless_archival + p.lossy_archival + p.kept_originals
+        elif option_mode == mode:  # same archival copies, other choice for originals
+            total = base + p.lossless_archival + p.lossy_archival + kept
+        elif option_mode == "archival":
+            lossy_originals = p.compressible - p.lossless_originals
+            archival = p.lossless_archival + int(lossy_originals * SIZE_RATIO["archival"])
+            total, estimated = base + archival + kept, lossy_originals > 0
+        else:
+            # Scale from the lossless copy where it exists: scans and PNGs shrink far more
+            # than JPEGs, and their lossless size already shows it.
+            ratio = SIZE_RATIO[option_mode]
+            lossy_originals = p.compressible - p.lossless_originals
+            lossy = p.lossless_archival * ratio / SIZE_RATIO["archival"] + lossy_originals * ratio
+            total, estimated = base + int(lossy), True
+        out.append(Projection(option_mode, option_remove, total, current, estimated))
+    return out
 
 
 def human_bytes(n: float) -> str:

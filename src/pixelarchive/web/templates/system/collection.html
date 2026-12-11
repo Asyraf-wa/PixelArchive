@@ -16,12 +16,33 @@
         <fieldset class="field">
             <legend class="label">{{ _("Compression") }}</legend>
             <label class="check"><input type="radio" name="mode" value="archival" {% if c.compression_mode == "archival" %}checked{% endif %}>
-                <span><strong>{{ mode_label("archival") }}</strong> · {{ _("Lossless JPEG XL. The original can be rebuilt byte for byte (about 15% smaller for JPEG, much more for TIFF and PNG). For records and heritage.") }}</span></label>
+                <span><strong>{{ mode_label("archival") }}</strong> · {{ _("Lossless JPEG XL. The original can be rebuilt byte for byte (about 15%% smaller for JPEG, much more for TIFF and PNG). For records and heritage.") }}</span></label>
             <label class="check"><input type="radio" name="mode" value="balanced" {% if c.compression_mode == "balanced" %}checked{% endif %}>
-                <span><strong>{{ mode_label("balanced") }}</strong> · {{ _("Looks the same to the eye (quality score at least 85; otherwise the original stays). About 40% smaller than a phone JPEG.") }}</span></label>
+                <span><strong>{{ mode_label("balanced") }}</strong> · {{ _("Looks the same to the eye (quality score at least 85; otherwise the original stays). About 40%% smaller than a phone JPEG.") }}</span></label>
             <label class="check"><input type="radio" name="mode" value="aggressive" {% if c.compression_mode == "aggressive" %}checked{% endif %}>
-                <span><strong>{{ mode_label("aggressive") }}</strong> · {{ _("Small losses may show, long edge at most 3840 px (score at least 70). About 65% smaller. For everyday photos.") }}</span></label>
+                <span><strong>{{ mode_label("aggressive") }}</strong> · {{ _("Small losses may show, long edge at most 3840 px (score at least 70). About 65%% smaller. For everyday photos.") }}</span></label>
         </fieldset>
+
+        <div class="field">
+            <h3 class="label" id="proj-title">{{ _("Storage for these %(num)s photos", num=photos) }}</h3>
+            <div class="table-wrap">
+                <table class="table" aria-labelledby="proj-title">
+                    <thead><tr><th>{{ _("Policy") }}</th><th class="num">{{ _("Storage") }}</th><th class="num">{{ _("Against now") }}</th></tr></thead>
+                    <tbody>
+                    {% set now = (projections|selectattr("current")|first).bytes %}
+                    {% for p in projections %}
+                        <tr{% if p.current %} aria-current="true"{% endif %}>
+                            <td>{{ mode_label(p.mode) }} · {{ _("originals removed") if p.remove_originals else _("originals kept") }}
+                                {% if p.current %}<span class="badge badge-primary">{{ icon("check", "icon icon-inline") }} {{ _("Now") }}</span>{% endif %}</td>
+                            <td class="num">{% if p.estimated %}~{% endif %}{{ human_bytes(p.bytes) }}</td>
+                            <td class="num">{% if p.current %}—{% elif p.bytes < now %}{{ icon("trending-down", "icon icon-inline") }} −{{ human_bytes(now - p.bytes) }}{% elif p.bytes > now %}{{ icon("trending-up", "icon icon-inline") }} +{{ human_bytes(p.bytes - now) }}{% else %}{{ _("same") }}{% endif %}</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <p class="small muted">{{ _("Once the trash is emptied; previews included. ~ marks an estimate from typical JPEG photos (balanced about 42%%, aggressive about 67%% smaller than the original); the others are measured from the files stored now.") }}</p>
+        </div>
 
         <div class="field">
             <label class="check"><input type="checkbox" name="remove_originals" value="1" {% if c.remove_originals %}checked{% endif %}>

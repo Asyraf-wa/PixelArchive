@@ -6,12 +6,14 @@ from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import HTMLResponse, Response
+from sqlalchemy import func, select
 
 from pixelarchive.api.deps import SessionDep, StateDep
-from pixelarchive.db.models import Collection, CompressionMode, Role, User
+from pixelarchive.db.models import Asset, Collection, CompressionMode, Role, User
 from pixelarchive.i18n import gettext as _
 from pixelarchive.i18n import ngettext
 from pixelarchive.services import collections as collections_service
+from pixelarchive.services import renditions, stats
 from pixelarchive.web import auth
 from pixelarchive.web.auth import verify_csrf
 from pixelarchive.web.render import render
@@ -56,7 +58,15 @@ def collection_page(
     request: Request, s: SessionDep, state: StateDep, user: Admin, collection_id: uuid.UUID
 ) -> Response:
     c = _collection(s, collection_id)
-    ctx = {"c": c, "modes": MODES, "trash_days": state.settings.compression.trash_days}
+    ctx = {
+        "c": c,
+        "modes": MODES,
+        "trash_days": state.settings.compression.trash_days,
+        "photos": s.scalar(select(func.count()).where(Asset.collection_id == c.id)) or 0,
+        "projections": stats.projections(
+            s, c.id, mode=c.compression_mode, remove_originals=c.remove_originals
+        ),
+    }
     return render(request, "system/collection.html", ctx, s=s, user=user)
 
 
@@ -141,4 +151,21 @@ async def default_apply(request: Request, s: SessionDep, user: Admin) -> Respons
     n = collections_service.apply_policy(s, None, actor=auth.actor(user))
     s.commit()
     _applied(request, n)
+    return _redirect("/storage", request)
+
+
+@router.post("/storage/renditions", dependencies=[Csrf])
+async def renditions_refresh(
+    request: Request, s: SessionDep, state: StateDep, user: Admin
+) -> Response:
+    n = renditions.refresh(s, state.settings.media, actor=auth.actor(user))
+    s.commit()
+    auth.flash(
+        request,
+        ngettext(
+            "%(num)s photo's previews will be rebuilt shortly.",
+            "%(num)s photos' previews will be rebuilt shortly.",
+            n,
+        ),
+    )
     return _redirect("/storage", request)

@@ -152,6 +152,7 @@ Split in two: **1a** media pipeline + CLI (merged), **1b** web UI. 1b landed in 
 - [ ] P2 Sensitive data: number plates, minors (need models)
 - [x] P1 Redaction on export (ID lines blacked out by default, faces pixelated on request); shares are user-to-user only
 - [x] P1 Storage policy: exact originals removed by default; collection policy (mode, originals) in the UI (ADR 0014)
+- [x] P1 Storage projections per policy; smaller viewing copies (2048 px, Q55) with a rebuild (ADR 0015)
 - [ ] P1 Storage tiering: originals to cold S3 bucket (deferred: no third-party storage yet)
 - [x] P0 `v0.4.0`
 

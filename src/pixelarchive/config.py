@@ -50,9 +50,12 @@ class MediaSettings(BaseModel):
     max_file_bytes: int = Field(2_000_000_000, gt=0)
     thumb_s: int = Field(384, gt=0, description="Long edge in px")
     thumb_m: int = Field(1024, gt=0)
-    access: int = Field(2560, gt=0)
+    # Viewing copies: 2048 px at Q55 is about 38% smaller than 2560 px at Q60 and looks the
+    # same on screen; full detail stays in the archival copy (ADR 0015). After changing
+    # these, `pixelarchive renditions` rebuilds the copies already made.
+    access: int = Field(2048, gt=0)
     thumb_quality: int = Field(50, ge=1, le=100, description="AVIF Q for thumbnails")
-    access_quality: int = Field(60, ge=1, le=100, description="AVIF Q for access copies")
+    access_quality: int = Field(55, ge=1, le=100, description="AVIF Q for access copies")
     default_timezone: str = Field(
         "UTC", description="Used for EXIF dates without an offset, e.g. Asia/Kuala_Lumpur"
     )

@@ -32,7 +32,7 @@ from pixelarchive.media.metadata import extract_preview, to_metadata, write_xmp_
 from pixelarchive.media.probe import probe
 from pixelarchive.media.renditions import make_renditions
 from pixelarchive.media.tools import MediaError
-from pixelarchive.services import analysis, audit, resources, webhooks
+from pixelarchive.services import analysis, audit, renditions, resources, trash, webhooks
 from pixelarchive.services.places import place_fields
 from pixelarchive.services.search import docs as search_docs
 from pixelarchive.storage import cas_key, materialize, sha256_file
@@ -115,7 +115,7 @@ def process_asset(ctx: JobContext, payload: dict[str, Any]) -> dict[str, Any]:
             hashes = ph.phash(medium), ph.dhash(medium)
             stored = []
             for r in rends:
-                rkey = cas_key(sha, f".{r.role}.avif")
+                rkey = cas_key(sha, renditions.suffix(media, r.role))
                 store.put_file(rkey, r.path)
                 stored.append((r, rkey, sha256_file(r.path)))
             places = place_fields(md.gps_lat, md.gps_lon)
@@ -233,7 +233,18 @@ def compress_asset(ctx: JobContext, payload: dict[str, Any]) -> dict[str, Any]:
                 return {"skipped": "already compressed in this mode", "original": "trashed"}
             return {"skipped": "already compressed in this mode"}
         if original is None:
-            return {"skipped": "original not available (trashed or purged)"}
+            # The mode changed after the original was removed: bring it back first (from
+            # trash, or rebuilt byte for byte), so the archival copy it is replaced with
+            # never becomes the only copy without the trash period (ADR 0015).
+            try:
+                trash.restore(s, store, ctx.settings, asset.id, actor="system")
+            except (ValueError, MediaError):
+                return {"skipped": "original not available (purged, cannot be rebuilt exactly)"}
+            s.flush()
+            s.refresh(asset)
+            original = asset.file(FileRole.ORIGINAL)
+            if original is None:
+                return {"skipped": "original not available"}
         key, suffix = original.storage_key, Path(original.storage_key).suffix
 
     with _workdir(ctx) as work:

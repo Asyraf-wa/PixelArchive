@@ -576,3 +576,11 @@
 .pa-export-one p { flex-basis: 100%; margin: 0; }
 .pa-policy, .pa-collection-new { display: grid; gap: 1rem; max-width: 46rem; }
 .pa-policy .check, .pa-collection-new .check { align-items: flex-start; }
+
+.pa-renditions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+}
