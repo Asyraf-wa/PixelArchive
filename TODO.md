@@ -136,7 +136,7 @@ Split in two: **1a** media pipeline + CLI (merged), **1b** web UI. 1b landed in 
 - [ ] P1 Event detection + AI summaries; Events page
 - [ ] P1 Share links (expiry, password, watermark)
 - [ ] P1 OIDC SSO
-- [ ] P0 `v0.3.0`
+- [x] P0 `v0.3.0`
 
 ## Phase 4: Faces & privacy
 

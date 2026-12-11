@@ -3,6 +3,39 @@
 All notable changes to PixelArchive. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: minor versions may break things).
 
+## [0.3.0] - 2026-12-11
+
+Organisation features (Phase 3): an API for other systems, curator tools, permissions, text in
+photos and chat. Photos, faces and their details still never leave the machine.
+
+### Added
+- **REST API** `/api/v1` with OpenAPI docs and **API keys** with scopes (read, write, admin).
+- **Webhooks**: HMAC-signed, with retries and a delivery log.
+- **MCP server** (`/mcp` over HTTP, `pixelarchive mcp` on stdio): search, get and tag photos,
+  similar photos, albums and exports from Claude Desktop or any MCP client.
+- **Curator tools**: audit log page (filters, CSV export), bulk bar (tag, album, re-run AI,
+  delete, export), exports with XMP sidecars, CSV manifest, Dublin Core and BagIt (zip, kept
+  7 days), and **AI re-index** by module, outdated or all, with a dry run and time estimate.
+- **Custom concepts**: teach a label from a few example photos (logistic regression on the
+  stored embeddings), preview it, apply it to the library (ADR 0009).
+- **Album permissions**: restricted albums shared per person to view or edit; hidden albums
+  answer 404 everywhere (ADR 0010).
+- **OCR** with Tesseract (`msa+eng`, Apache-2.0, in the Docker image): text lines with boxes,
+  a "Text in the photo" panel and overlay (T key), a has-text filter, and OCR text in search.
+- **Chat with the archive** ("Ask" page, `POST /api/v1/chat`): a question in Malay or English
+  becomes search words and filters, with follow-ups and editable filter chips. Any
+  OpenAI-compatible model (DeepSeek, Ollama, LM Studio, …); off by default. Only the question
+  is sent, never photo data (ADR 0011).
+
+### Changed
+- Analyzers may ask for the rendition they read (OCR uses the 2560 px access copy).
+- The default AI modules include `ocr`; it turns itself off when Tesseract is missing.
+
+### Notes
+- Migrations 0008 to 0012 run on upgrade (`alembic upgrade head`, automatic in Docker).
+- Existing photos get OCR through **AI re-index** (module `ocr`, "only photos without results").
+- Chat needs `PIXELARCHIVE_CHAT__ENABLED=true` and an API key (or a local model URL) in `.env`.
+
 ## [0.2.0] - 2026-12-09
 
 AI search and understanding (Phase 2). Everything runs on the machine; no photo leaves it.
@@ -46,4 +79,5 @@ compression with a quality gate, web UI (grid, viewer, timeline, map, filters, a
 duplicate review, trash), users and roles, background jobs, audit log, Docker and lite (SQLite)
 mode.
 
+[0.3.0]: https://github.com/Asyraf-wa/PixelArchive/releases/tag/v0.3.0
 [0.2.0]: https://github.com/Asyraf-wa/PixelArchive/releases/tag/v0.2.0
