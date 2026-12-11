@@ -20,6 +20,7 @@ from sqlalchemy.orm import Session
 from pixelarchive import __version__
 from pixelarchive.db.models import Role, User
 from pixelarchive.i18n import LOCALES, current_locale, gettext, ngettext
+from pixelarchive.services import chat
 from pixelarchive.services.stats import archive_stats, human_bytes
 from pixelarchive.web import auth
 from pixelarchive.web.icons import icon
@@ -32,6 +33,7 @@ NAV: list[tuple[str, list[tuple[str, str, str, Role]]]] = [
         "Library",
         [
             ("Search", "/search", "search", Role.VIEWER),
+            ("Ask", "/chat", "message-circle", Role.VIEWER),
             ("Photos", "/photos", "images", Role.VIEWER),
             ("Timeline", "/timeline", "calendar", Role.VIEWER),
             ("Map", "/map", "map-pin", Role.VIEWER),
@@ -119,15 +121,26 @@ def set_display_timezone(name: str) -> None:
         env.globals["display_tz"] = ZoneInfo("UTC")
 
 
-def nav_for(user: User | None) -> list[tuple[str, list[tuple[str, str, str]]]]:
+def nav_for(
+    user: User | None, *, chat: bool = False
+) -> list[tuple[str, list[tuple[str, str, str]]]]:
     if user is None:
         return []
     out = []
     for group, items in NAV:
-        visible = [(t, h, i) for t, h, i, role in items if auth.has_role(user, role)]
+        visible = [
+            (t, h, i)
+            for t, h, i, role in items
+            if auth.has_role(user, role) and (chat or h != "/chat")
+        ]
         if visible:
             out.append((group, visible))
     return out
+
+
+def _chat_on(request: Request) -> bool:
+    state = getattr(request.app.state, "pixelarchive", None)
+    return state is not None and chat.enabled(state.settings)
 
 
 def render(
@@ -143,7 +156,7 @@ def render(
         "user": user,
         "csrf": auth.csrf_token(request),
         "locale": current_locale.get(),
-        "nav": nav_for(user),
+        "nav": nav_for(user, chat=_chat_on(request)),
         # An album is shown in the photo grid; mark Albums, not Photos, in the menu.
         "path": "/albums"
         if request.query_params.get("album") or request.query_params.get("smart")

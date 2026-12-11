@@ -41,7 +41,7 @@ curl -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" \
 |---|---|
 | Account | `GET /me`, `GET /keys`, `DELETE /keys/{id}` |
 | Photos | `GET /assets` (filters as in the web UI, e.g. `text=true` for photos with text read in them; cursor paging), `GET /assets/{id}` (with `text`: lines read by OCR), `GET /assets/{id}/media/{role}`, `POST/DELETE …/tags`, `PUT …/caption`, `POST /assets/trash`, `POST /assets/{id}/restore` |
-| Search | `GET /search?q=`, `GET /assets/{id}/similar` |
+| Search | `GET /search?q=`, `GET /assets/{id}/similar`, `POST /chat` (a question in plain words; needs `chat.enabled`, ADR 0011) |
 | Albums | `GET/POST /albums` (`visibility`: `library` or `restricted`), `POST /albums/smart`, `GET /albums/{id}`, `POST /albums/{id}/assets`, `POST /albums/{id}/assets/remove`; owner or admin: `GET /albums/{id}/sharing`, `PUT /albums/{id}/visibility`, `POST /albums/{id}/shares` (`email`, `level` view or edit), `DELETE /albums/{id}/shares/{user_id}`. A restricted album you cannot see answers 404 everywhere, including `?album=` filters (ADR 0010). |
 | Exports | `POST /exports` (asset ids or an album; 202, built in the background), `GET /exports`, `GET /exports/{id}`, `GET /exports/{id}/download` |
 | Concepts | `GET /concepts`, `GET /concepts/{id}` (with a preview once trained), `POST /concepts`, `POST /concepts/{id}/examples`, `POST /concepts/{id}/train`, `POST /concepts/{id}/apply` (202), `DELETE /concepts/{id}`; changes need a Curator key with `write` |

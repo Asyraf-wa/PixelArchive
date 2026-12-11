@@ -1,0 +1,68 @@
+{% extends "layout.html" %}
+{% from "_macros.html" import page_header, empty_state %}
+{% from "photos/_filters.html" import chips %}
+{% block title %}{{ _("Ask the archive") }}{% endblock %}
+{% block content_class %} content-wide{% endblock %}
+{% set crumbs = [(_("Library"), "/photos"), (_("Ask"), None)] %}
+{% block content %}
+{{ page_header(_("Ask the archive"), _("Ask in your own words, in Malay or English. Follow-up questions refine the last search.")) }}
+
+<p class="small muted pa-chat-privacy" role="note">
+    {% if sends_out %}{{ icon("globe") }} {{ _("Your questions are sent to %(host)s (%(model)s) to be understood. Photos and their details stay on this server.", host=host, model=model) }}
+    {% else %}{{ icon("lock") }} {{ _("Questions are understood by %(model)s on your own network. Nothing leaves it.", model=model) }}{% endif %}
+</p>
+
+<div class="pa-chat" aria-live="polite">
+    {% for a in answers %}
+    {% set it = a.interpretation %}
+    <section class="pa-chat-turn" aria-label="{{ _('Question %(num)s', num=loop.index) }}">
+        <p class="pa-chat-question">{{ icon("user") }} <span>{{ a.question }}</span></p>
+        <div class="pa-chat-answer card">
+            <div class="card-body">
+                {% if it.explanation %}<p class="pa-chat-explanation">{{ icon("sparkles") }} {{ it.explanation }}</p>{% endif %}
+                <div class="row pa-chat-search">
+                    {% if it.query %}<span class="badge badge-secondary">{{ icon("search") }} {{ it.query }}</span>{% endif %}
+                    {{ chips(it.filters, "/search", extra={"q": it.query}) }}
+                </div>
+                {% if it.unmatched %}
+                <p class="small muted">{{ icon("info") }} {{ _("Not a place or camera in this library, searched as words: %(names)s", names=it.unmatched|join(", ")) }}</p>
+                {% endif %}
+                {% if a.assets %}
+                <p class="small muted">{{ ngettext("%(num)s photo", "%(num)s photos", a.total) }}</p>
+                <ul class="pa-chat-strip" role="list">
+                    {% for p in a.assets[:12] %}
+                    {% set why = a.reasons.get(p.id, []) %}
+                    <li>
+                        <a href="/photos/{{ p.id }}"{% if why %} title="{{ why[0].detail or why[0].kind }}"{% endif %}>
+                            {% if p.file("thumb_s") %}<img src="/media/{{ p.id }}/thumb_s" alt="{{ p.original_filename }}" width="120" height="120" loading="lazy">{% else %}{{ icon("image") }}<span class="sr-only">{{ p.original_filename }}</span>{% endif %}
+                        </a>
+                    </li>
+                    {% endfor %}
+                </ul>
+                <a class="btn btn-outline btn-sm" href="{{ it.link }}">{{ icon("search") }} {{ _("Open all in search") if it.query else _("Open all in Photos") }}</a>
+                {% else %}
+                <p class="muted">{{ icon("search") }} {{ _("No photos found. Try other words or ask more broadly.") }}</p>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+    {% else %}
+    {% call empty_state("message-circle", _("Ask about your photos"), _("For example: “gambar pantai waktu senja tahun lepas”, “posters with text in Kuala Lumpur”, “portrait photos from my iPhone in 2023”.")) %}{% endcall %}
+    {% endfor %}
+</div>
+
+{% if error %}<div class="alert alert-warning" role="alert">{{ icon("alert-triangle") }}<div>{{ error }}</div></div>{% endif %}
+
+<form class="pa-chat-form" method="post" action="/chat" data-chat-form>
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <input type="hidden" name="history" value="{{ history }}">
+    <label class="sr-only" for="chat-question">{{ _("Your question") }}</label>
+    <div class="input-group pa-search-input">
+        {{ icon("message-circle") }}
+        <input class="input" id="chat-question" name="question" maxlength="500" required autocomplete="off" autofocus
+               value="{{ question }}" placeholder="{{ _('Ask a follow-up…') if answers else _('What are you looking for?') }}">
+    </div>
+    <button class="btn btn-primary" type="submit" data-chat-send data-busy-text="{{ _('Thinking…') }}">{{ icon("send") }} {{ _("Ask") }}</button>
+    {% if answers %}<button class="btn btn-ghost" type="submit" name="reset" value="1" formnovalidate>{{ icon("rotate-ccw") }} {{ _("New conversation") }}</button>{% endif %}
+</form>
+{% endblock %}

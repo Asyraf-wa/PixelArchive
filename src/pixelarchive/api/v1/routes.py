@@ -15,6 +15,7 @@ from pixelarchive.services import (
     annotations,
     api_keys,
     audit_log,
+    chat,
     concepts,
     exports,
     library,
@@ -270,6 +271,37 @@ def search(
     res = hybrid.search(s, state.settings, q, f, offset=offset, limit=limit)
     return out.SearchOut(
         items=[out.HitOut.of(h) for h in res.hits], total=res.total, visual=res.visual
+    )
+
+
+@router.post(
+    "/chat",
+    response_model=out.ChatOut,
+    tags=["search"],
+    responses={404: {"description": "Chat is not set up"}, 502: {"description": "Model error"}},
+)
+def chat_ask(s: SessionDep, state: StateDep, caller: Reader, body: out.ChatIn) -> out.ChatOut:
+    """Ask in plain words (ADR 0011). A language model turns the question into search words
+    and filters; the search runs here. Only the question leaves the server."""
+    if not chat.enabled(state.settings):
+        raise HTTPException(404, "Chat is not set up on this server.")
+    turns = [chat.Turn(t.question, t.arguments) for t in body.history]
+    try:
+        a = chat.answer(s, state.settings, body.question, turns)
+    except ValueError as e:
+        raise HTTPException(400, str(e)) from e
+    except chat.ChatError as e:
+        raise HTTPException(502, str(e)) from e
+    it = a.interpretation
+    return out.ChatOut(
+        explanation=it.explanation,
+        query=it.query,
+        filters=it.filters.to_query(),
+        unmatched=it.unmatched,
+        arguments=it.arguments,
+        link=it.link,
+        items=[out.AssetOut.of(x) for x in a.assets],
+        total=a.total,
     )
 
 

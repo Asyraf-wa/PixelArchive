@@ -128,7 +128,7 @@ Split in two: **1a** media pipeline + CLI (merged), **1b** web UI. 1b landed in 
 - [ ] P1 Re-index scope by date or search result
 - [ ] P1 Compare old vs new AI results before switching models
 - [x] P0 Audit log page (filter by user, action, date; export CSV)
-- [ ] P0 **Chat with the archive** (LLM tool calling → search; local or Claude provider)
+- [x] P0 **Chat with the archive** (LLM tool calling → search; any OpenAI-compatible API: DeepSeek, Ollama, …; only the question leaves the server, ADR 0011)
 - [x] P0 **MCP server** (`search_assets`, `get_asset`, `similar_assets`, `list_albums`, `add_tags`, `create_album`; HTTP at `/mcp` and stdio)
 - [x] P0 MCP `start_export` and REST `/exports`
 - [x] P0 **Custom concepts** (few-shot trainer UI, logistic regression on embeddings, preview, apply; REST `/concepts`)

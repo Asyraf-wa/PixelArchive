@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PixelArchive VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-11 00:12+0000\n"
+"POT-Creation-Date: 2026-12-11 01:10+0000\n"
 "PO-Revision-Date: 2026-12-09 06:04+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ms\n"
@@ -357,6 +357,23 @@ msgstr "Salinan arkib"
 msgid "Artist"
 msgstr "Jurugambar"
 
+msgid "Ask"
+msgstr "Tanya"
+
+msgid "Ask a follow-up…"
+msgstr "Tanya soalan susulan…"
+
+msgid "Ask about your photos"
+msgstr "Tanya tentang gambar anda"
+
+msgid "Ask in your own words, in Malay or English. Follow-up questions refine the last search."
+msgstr ""
+"Tanya dengan ayat sendiri, dalam bahasa Melayu atau Inggeris. Soalan susulan memperhalus carian "
+"terakhir."
+
+msgid "Ask the archive"
+msgstr "Tanya arkib"
+
 msgid "At least 10 characters."
 msgstr "Sekurang-kurangnya 10 aksara."
 
@@ -425,6 +442,9 @@ msgstr "Ubah atau kosongkan penapis."
 
 msgid "Change password"
 msgstr "Tukar kata laluan"
+
+msgid "Chat is not set up on this server."
+msgstr "Chat belum disediakan pada pelayan ini."
 
 msgid "Checked visually"
 msgstr "Disemak secara visual"
@@ -785,6 +805,13 @@ msgstr "Kaki halaman"
 msgid "For example: Claude, backup script"
 msgstr "Contohnya: Claude, skrip sandaran"
 
+msgid ""
+"For example: “gambar pantai waktu senja tahun lepas”, “posters with text in Kuala Lumpur”, "
+"“portrait photos from my iPhone in 2023”."
+msgstr ""
+"Contohnya: “gambar pantai waktu senja tahun lepas”, “poster yang ada teks di Kuala Lumpur”, "
+"“gambar potret dari iPhone saya pada 2023”."
+
 msgid "Forgot your password? An admin can reset it with"
 msgstr "Lupa kata laluan? Pentadbir boleh menetapkannya semula dengan"
 
@@ -1083,6 +1110,9 @@ msgstr "Album baharu…"
 msgid "New concept"
 msgstr "Konsep baharu"
 
+msgid "New conversation"
+msgstr "Perbualan baharu"
+
 msgid "New key"
 msgstr "Kunci baharu"
 
@@ -1152,6 +1182,9 @@ msgstr "Tiada gambar lain yang mencapai ambang ini."
 msgid "No photos found"
 msgstr "Tiada gambar dijumpai"
 
+msgid "No photos found. Try other words or ask more broadly."
+msgstr "Tiada gambar ditemui. Cuba perkataan lain atau tanya dengan lebih umum."
+
 msgid "No photos match these filters"
 msgstr "Tiada gambar yang sepadan dengan penapis ini"
 
@@ -1185,6 +1218,10 @@ msgstr "Tiada (simpan fail asal, pemampatan arkib)"
 
 msgid "None of those photos are in the library."
 msgstr "Tiada satu pun gambar itu dalam perpustakaan."
+
+#, python-format
+msgid "Not a place or camera in this library, searched as words: %(names)s"
+msgstr "Bukan tempat atau kamera dalam pustaka ini, dicari sebagai perkataan: %(names)s"
 
 msgid "Not allowed"
 msgstr "Tidak dibenarkan"
@@ -1237,6 +1274,12 @@ msgstr "Hanya gambar tanpa hasil daripada model dan versi ini"
 
 msgid "Only you, admins and the people below can see this album now."
 msgstr "Kini hanya anda, admin dan orang di bawah boleh melihat album ini."
+
+msgid "Open all in Photos"
+msgstr "Buka semua dalam Gambar"
+
+msgid "Open all in search"
+msgstr "Buka semua dalam carian"
 
 msgid "Open photo"
 msgstr "Buka gambar"
@@ -1368,6 +1411,14 @@ msgstr "Masalah"
 
 msgid "Quality"
 msgstr "Kualiti"
+
+#, python-format
+msgid "Question %(num)s"
+msgstr "Soalan %(num)s"
+
+#, python-format
+msgid "Questions are understood by %(model)s on your own network. Nothing leaves it."
+msgstr "Soalan difahami oleh %(model)s dalam rangkaian anda sendiri. Tiada apa-apa yang keluar."
 
 msgid "Queued"
 msgstr "Dalam baris gilir"
@@ -1753,6 +1804,24 @@ msgstr "Koleksi menentukan cara gambar dimampatkan dan sama ada fail asal dihant
 msgid "The embedding model changed since this concept was trained. Train it again before applying."
 msgstr "Model embedding telah bertukar sejak konsep ini dilatih. Latih semula sebelum digunakan."
 
+msgid "The language model account has no credit left."
+msgstr "Akaun model bahasa sudah kehabisan kredit."
+
+msgid "The language model cannot be reached right now."
+msgstr "Model bahasa tidak dapat dihubungi sekarang."
+
+msgid "The language model gave an answer that could not be read."
+msgstr "Model bahasa memberi jawapan yang tidak dapat dibaca."
+
+msgid "The language model refused the API key. Check the chat settings."
+msgstr "Model bahasa menolak kunci API. Semak tetapan chat."
+
+msgid "The language model returned an error. Try again later."
+msgstr "Model bahasa memulangkan ralat. Cuba lagi nanti."
+
+msgid "The language model took too long to answer. Try again."
+msgstr "Model bahasa terlalu lama menjawab. Cuba lagi."
+
 msgid "The new passwords do not match."
 msgstr "Kata laluan baharu tidak sepadan."
 
@@ -1788,6 +1857,9 @@ msgstr "Ini berkuat kuasa apabila album ditetapkan sebagai terhad."
 
 msgid "They need an account here. Viewers can only view, whatever is chosen."
 msgstr "Mereka perlu ada akaun di sini. Viewer hanya boleh melihat, walau apa pun yang dipilih."
+
+msgid "Thinking…"
+msgstr "Sedang berfikir…"
 
 msgid "This group has changed. Reload the page and try again."
 msgstr "Kumpulan ini sudah berubah. Muat semula halaman dan cuba lagi."
@@ -1861,6 +1933,9 @@ msgstr "Cuba perkataan lain, kurangkan penapis, atau huraikan isi gambar."
 
 msgid "Turn on"
 msgstr "Hidupkan"
+
+msgid "Type a question."
+msgstr "Taip soalan."
 
 msgid "Type a tag."
 msgstr "Taip satu tag."
@@ -1962,6 +2037,9 @@ msgstr "Selamat kembali, %(name)s!"
 msgid "What"
 msgstr "Apa"
 
+msgid "What are you looking for?"
+msgstr "Apa yang anda cari?"
+
 msgid "What is in this photo"
 msgstr "Apa yang ada dalam gambar ini"
 
@@ -2036,6 +2114,17 @@ msgstr "Nama anda"
 
 msgid "Your photos are being processed"
 msgstr "Gambar anda sedang diproses"
+
+msgid "Your question"
+msgstr "Soalan anda"
+
+#, python-format
+msgid ""
+"Your questions are sent to %(host)s (%(model)s) to be understood. Photos and their details stay "
+"on this server."
+msgstr ""
+"Soalan anda dihantar ke %(host)s (%(model)s) untuk difahami. Gambar dan butirannya kekal pada "
+"pelayan ini."
 
 msgid "Your role does not allow that scope."
 msgstr "Peranan anda tidak membenarkan skop itu."

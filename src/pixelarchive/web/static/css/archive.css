@@ -518,3 +518,17 @@
 .pa-text-boxes .pa-box { border-color: var(--warning); border-style: dashed; }
 .pa-ocr-text { max-height: 240px; overflow: auto; padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--radius-md); font-size: 14px; }
 .pa-ocr-text p { margin: 0 0 4px; overflow-wrap: anywhere; }
+
+/* ---- Ask the archive (chat) ---- */
+.pa-chat { display: flex; flex-direction: column; gap: 18px; margin-bottom: 18px; }
+.pa-chat-privacy { margin: -6px 0 16px; }
+.pa-chat-question { display: flex; gap: 8px; align-items: center; justify-content: flex-end; margin: 0 0 8px; font-weight: 600; }
+.pa-chat-question span { padding: 6px 12px; border-radius: var(--radius-md); background: var(--muted); }
+.pa-chat-explanation { margin: 0 0 8px; }
+.pa-chat-search { flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.pa-chat-search .pa-chips { margin: 0; }
+.pa-chat-strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; list-style: none; margin: 6px 0 12px; padding: 0; }
+.pa-chat-strip a { display: grid; place-items: center; aspect-ratio: 1; overflow: hidden; border-radius: var(--radius-sm); background: var(--muted); }
+.pa-chat-strip img { width: 100%; height: 100%; object-fit: cover; }
+.pa-chat-form { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 0; background: var(--background); }
+.pa-chat-form .pa-search-input { flex: 1 1 320px; }

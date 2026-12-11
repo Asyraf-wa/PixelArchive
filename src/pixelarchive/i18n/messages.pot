@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-11 00:12+0000\n"
+"POT-Creation-Date: 2026-12-11 01:10+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -391,6 +391,23 @@ msgstr ""
 msgid "Artist"
 msgstr ""
 
+msgid "Ask"
+msgstr ""
+
+msgid "Ask a follow-up…"
+msgstr ""
+
+msgid "Ask about your photos"
+msgstr ""
+
+msgid ""
+"Ask in your own words, in Malay or English. Follow-up questions refine "
+"the last search."
+msgstr ""
+
+msgid "Ask the archive"
+msgstr ""
+
 msgid "At least 10 characters."
 msgstr ""
 
@@ -460,6 +477,9 @@ msgid "Change or clear the filters."
 msgstr ""
 
 msgid "Change password"
+msgstr ""
+
+msgid "Chat is not set up on this server."
 msgstr ""
 
 msgid "Checked visually"
@@ -833,6 +853,11 @@ msgstr ""
 msgid "For example: Claude, backup script"
 msgstr ""
 
+msgid ""
+"For example: “gambar pantai waktu senja tahun lepas”, “posters with text "
+"in Kuala Lumpur”, “portrait photos from my iPhone in 2023”."
+msgstr ""
+
 msgid "Forgot your password? An admin can reset it with"
 msgstr ""
 
@@ -1130,6 +1155,9 @@ msgstr ""
 msgid "New concept"
 msgstr ""
 
+msgid "New conversation"
+msgstr ""
+
 msgid "New key"
 msgstr ""
 
@@ -1199,6 +1227,9 @@ msgstr ""
 msgid "No photos found"
 msgstr ""
 
+msgid "No photos found. Try other words or ask more broadly."
+msgstr ""
+
 msgid "No photos match these filters"
 msgstr ""
 
@@ -1231,6 +1262,10 @@ msgid "None (keep originals, archival compression)"
 msgstr ""
 
 msgid "None of those photos are in the library."
+msgstr ""
+
+#, python-format
+msgid "Not a place or camera in this library, searched as words: %(names)s"
 msgstr ""
 
 msgid "Not allowed"
@@ -1283,6 +1318,12 @@ msgid "Only photos without a result from this model and version"
 msgstr ""
 
 msgid "Only you, admins and the people below can see this album now."
+msgstr ""
+
+msgid "Open all in Photos"
+msgstr ""
+
+msgid "Open all in search"
 msgstr ""
 
 msgid "Open photo"
@@ -1414,6 +1455,16 @@ msgid "Problems"
 msgstr ""
 
 msgid "Quality"
+msgstr ""
+
+#, python-format
+msgid "Question %(num)s"
+msgstr ""
+
+#, python-format
+msgid ""
+"Questions are understood by %(model)s on your own network. Nothing leaves"
+" it."
 msgstr ""
 
 msgid "Queued"
@@ -1802,6 +1853,24 @@ msgid ""
 "again before applying."
 msgstr ""
 
+msgid "The language model account has no credit left."
+msgstr ""
+
+msgid "The language model cannot be reached right now."
+msgstr ""
+
+msgid "The language model gave an answer that could not be read."
+msgstr ""
+
+msgid "The language model refused the API key. Check the chat settings."
+msgstr ""
+
+msgid "The language model returned an error. Try again later."
+msgstr ""
+
+msgid "The language model took too long to answer. Try again."
+msgstr ""
+
 msgid "The new passwords do not match."
 msgstr ""
 
@@ -1836,6 +1905,9 @@ msgid "These take effect when the album is restricted."
 msgstr ""
 
 msgid "They need an account here. Viewers can only view, whatever is chosen."
+msgstr ""
+
+msgid "Thinking…"
 msgstr ""
 
 msgid "This group has changed. Reload the page and try again."
@@ -1911,6 +1983,9 @@ msgid "Try other words, fewer filters, or a description of what is in the photo.
 msgstr ""
 
 msgid "Turn on"
+msgstr ""
+
+msgid "Type a question."
 msgstr ""
 
 msgid "Type a tag."
@@ -2015,6 +2090,9 @@ msgstr ""
 msgid "What"
 msgstr ""
 
+msgid "What are you looking for?"
+msgstr ""
+
 msgid "What is in this photo"
 msgstr ""
 
@@ -2086,6 +2164,15 @@ msgid "Your name"
 msgstr ""
 
 msgid "Your photos are being processed"
+msgstr ""
+
+msgid "Your question"
+msgstr ""
+
+#, python-format
+msgid ""
+"Your questions are sent to %(host)s (%(model)s) to be understood. Photos "
+"and their details stay on this server."
 msgstr ""
 
 msgid "Your role does not allow that scope."

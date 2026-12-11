@@ -212,7 +212,7 @@ query text ──┬─▶ text embedding ─▶ vector kNN (top 500)      ─�
 - Filters are SQL `WHERE` clauses applied before ranking where cheap (date, album, camera) and after for expensive ones.
 - Confidence floor: tags/detections below the threshold are excluded from matching.
 - Each result carries `match_reasons` (caption, ocr, tag, object, similarity score) for the UI.
-- **Chat with the archive:** the LLM gets a tool `search_assets(query, filters)` and returns photo IDs with a short explanation. Provider is configurable (local or Claude).
+- **Chat with the archive** (ADR 0011): any OpenAI-compatible LLM (DeepSeek, Ollama, …) gets one tool, `search_photos(query, filters)`, and only the question; the search runs here and photo data never goes to the model.
 
 ## 10. Duplicates, similarity, events, concepts
 

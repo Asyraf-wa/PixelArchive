@@ -136,6 +136,20 @@ class SearchSettings(BaseModel):
     )
 
 
+class ChatSettings(BaseModel):
+    """Chat with the archive (ADR 0011): an LLM turns a question into search words and filters.
+    Any OpenAI-compatible endpoint: DeepSeek, OpenAI, OpenRouter, or a local Ollama/LM Studio."""
+
+    enabled: bool = Field(False, description="Show the chat page (needs base_url and model)")
+    base_url: str = Field(
+        "https://api.deepseek.com",
+        description="OpenAI-compatible API root, e.g. http://localhost:11434/v1 for Ollama",
+    )
+    api_key: SecretStr | None = Field(None, description="Bearer key; empty for local servers")
+    model: str = Field("deepseek-chat", description="Model name at that endpoint, e.g. qwen3:4b")
+    timeout: float = Field(30.0, gt=0, le=300, description="Seconds to wait for an answer")
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_prefix="PIXELARCHIVE_",
@@ -163,6 +177,7 @@ class Settings(BaseSettings):
     map: MapSettings = MapSettings()
     analysis: AnalysisSettings = AnalysisSettings()
     search: SearchSettings = SearchSettings()
+    chat: ChatSettings = ChatSettings()
 
     @classmethod
     def settings_customise_sources(

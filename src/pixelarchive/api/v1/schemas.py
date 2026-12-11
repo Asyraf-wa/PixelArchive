@@ -223,6 +223,29 @@ class SearchOut(BaseModel):
     visual: bool = Field(description="Visual (embedding) search took part")
 
 
+class ChatTurn(BaseModel):
+    question: str = Field(max_length=500)
+    arguments: dict[str, Any] = Field(description="`arguments` from that turn's answer")
+
+
+class ChatIn(BaseModel):
+    question: str = Field(min_length=1, max_length=500)
+    history: list[ChatTurn] = Field(
+        default_factory=list, max_length=6, description="Earlier turns, for follow-ups"
+    )
+
+
+class ChatOut(BaseModel):
+    explanation: str
+    query: str = Field(description="Words searched for (empty: filters only)")
+    filters: dict[str, str] = Field(description="Filters applied, as query parameters")
+    unmatched: list[str] = Field(description="Names not in this library, searched as words")
+    arguments: dict[str, Any] = Field(description="Send back in `history` for a follow-up")
+    link: str = Field(description="The same search in the web UI")
+    items: list[AssetOut]
+    total: int
+
+
 class AlbumOut(BaseModel):
     id: uuid.UUID
     name: str

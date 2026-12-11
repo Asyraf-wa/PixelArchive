@@ -474,6 +474,19 @@
     });
 })();
 
+/* ---- Ask the archive: the model can take a few seconds; say so and block double sends ---- */
+(function () {
+    var form = document.querySelector('[data-chat-form]');
+    if (!form) return;
+    var btn = form.querySelector('[data-chat-send]');
+    form.addEventListener('submit', function (ev) {
+        if (ev.submitter && ev.submitter !== btn) return;
+        btn.disabled = true;
+        btn.setAttribute('aria-busy', 'true');
+        btn.lastChild.textContent = ' ' + btn.dataset.busyText;
+    });
+})();
+
 /* ---- Upload from a phone: the camera button fills a second file input ---- */
 (function () {
     var form = document.querySelector('[data-upload-form]');
