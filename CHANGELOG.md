@@ -3,7 +3,9 @@
 All notable changes to PixelArchive. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: minor versions may break things).
 
-## [Unreleased]
+## [0.5.0] - 2026-12-11
+
+Sensitive data in photos (Phase 4, P1). Detection is rule-based and runs for everyone.
 
 ### Added
 - **Sensitive data**: Malaysian IC numbers and payment card numbers in OCR text are found
@@ -12,6 +14,7 @@ versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: minor versi
 - Exports black out lines holding an ID number (a JPEG copy without metadata; `redacted`
   column in the manifest). A photo of an ID or bank card is pixelated whole. "Blur faces in
   the export" pixelates faces too.
+- Export one photo straight from the viewer (Files section).
 
 ### Changed
 - MCP masks IC and card digits in read text and in search reasons.
@@ -143,6 +146,7 @@ compression with a quality gate, web UI (grid, viewer, timeline, map, filters, a
 duplicate review, trash), users and roles, background jobs, audit log, Docker and lite (SQLite)
 mode.
 
+[0.5.0]: https://github.com/Asyraf-wa/PixelArchive/releases/tag/v0.5.0
 [0.4.1]: https://github.com/Asyraf-wa/PixelArchive/releases/tag/v0.4.1
 [0.4.0]: https://github.com/Asyraf-wa/PixelArchive/releases/tag/v0.4.0
 [0.3.0]: https://github.com/Asyraf-wa/PixelArchive/releases/tag/v0.3.0

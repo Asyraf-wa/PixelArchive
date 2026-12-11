@@ -1,6 +1,6 @@
 [project]
 name = "pixelarchive"
-version = "0.4.1"
+version = "0.5.0"
 description = "Self-hosted digital image archive: safe compression, AI search, OCR, faces and audit."
 readme = "README.md"
 license = "MIT"
