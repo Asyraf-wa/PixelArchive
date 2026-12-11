@@ -3,7 +3,10 @@
 All notable changes to PixelArchive. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: minor versions may break things).
 
-## [Unreleased]
+## [0.7.0] - 2026-12-11
+
+Storage that does not fill up twice as fast: originals go once the archival copy is proven to
+rebuild them, and each collection sets its own policy from the Storage page.
 
 ### Changed
 - **Originals the archival copy rebuilds exactly are removed by default** (via 30 days in
@@ -18,6 +21,14 @@ versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: minor versi
 - An original that was removed is rebuilt byte for byte from the archival JPEG XL (checked
   against its checksum) when downloaded, served over REST, or exported; the viewer lists it
   as "Not stored: rebuilt … when you download it".
+
+### Notes
+- **Upgrade:** new uploads with no collection (and new collections) now move the original to
+  trash once the archival JPEG XL rebuilds it exactly; it is purged after 30 days
+  (`compression.trash_days`). To keep originals, set `PIXELARCHIVE_COMPRESSION__REMOVE_ORIGINALS=false`.
+  Existing collections keep their setting. Photos already in the archive are left as they
+  are until an admin presses Apply (Storage page). Keep backups: the archival copy is now the
+  only copy on the server.
 
 ## [0.6.0] - 2026-12-11
 
@@ -187,6 +198,7 @@ compression with a quality gate, web UI (grid, viewer, timeline, map, filters, a
 duplicate review, trash), users and roles, background jobs, audit log, Docker and lite (SQLite)
 mode.
 
+[0.7.0]: https://github.com/Asyraf-wa/PixelArchive/releases/tag/v0.7.0
 [0.6.0]: https://github.com/Asyraf-wa/PixelArchive/releases/tag/v0.6.0
 [0.5.0]: https://github.com/Asyraf-wa/PixelArchive/releases/tag/v0.5.0
 [0.4.1]: https://github.com/Asyraf-wa/PixelArchive/releases/tag/v0.4.1
