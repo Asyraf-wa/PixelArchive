@@ -19,6 +19,17 @@ PG_URL = os.environ.get("PIXELARCHIVE_TEST_DATABASE_URL")
 BACKENDS = ["sqlite", *(["postgres"] if PG_URL else [])]
 
 
+@pytest.fixture(autouse=True)
+def _no_local_config(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Tests never read the developer's own settings: not `.env` (docker compose also loads
+    it into the container's environment) and not PIXELARCHIVE_* variables, which may turn on
+    modules such as faces or hold real API keys."""
+    for name in list(os.environ):
+        if name.startswith("PIXELARCHIVE_") and not name.startswith("PIXELARCHIVE_TEST_"):
+            monkeypatch.delenv(name)
+    monkeypatch.setitem(Settings.model_config, "env_file", None)
+
+
 def _reset_postgres(url: str) -> None:
     engine = make_engine(url)
     with engine.begin() as conn:

@@ -172,8 +172,33 @@ def photos(request: Request, s: SessionDep, user: UserDep, cursor: str | None = 
         failed=st.assets_by_status.get("failed", 0),
         facets=facets,
         collection_names={str(cid): name for cid, name, _ in facets.collections},
+        person_name=_person_name(s, f),
     )
     return render(request, "photos/index.html", ctx, s=s, user=user)
+
+
+def _viewer_faces(s: SessionDep, asset_id: uuid.UUID) -> list[dict[str, Any]]:
+    """Faces in the photo for the viewer: box in %, and who it is if anyone knows."""
+    from pixelarchive.services import people
+
+    out = []
+    for face, person in people.faces_in(s, asset_id):
+        x, y, w, h = (round(v * 100, 2) for v in face.bbox)
+        out.append({"face": face, "person": person, "x": x, "y": y, "w": w, "h": h})
+    return out
+
+
+def _people_names(s: SessionDep) -> list[str]:
+    from pixelarchive.services import filters as filters_service
+
+    return [name for _, name, _ in filters_service.named_people(s)]
+
+
+def _person_name(s: SessionDep, f: Filters) -> str | None:
+    from pixelarchive.services import people
+
+    p = people.get(s, f.person) if f.person else None
+    return p.name if p is not None else None
 
 
 def _by_month(assets: list[Asset]) -> list[tuple[str, list[Asset]]]:
@@ -209,6 +234,8 @@ def viewer(request: Request, s: SessionDep, user: UserDep, asset_id: uuid.UUID) 
         "in_albums": albums_service.albums_of(s, asset.id, user),
         "albums": _manual_albums(s, user),
         "notes": annotations.for_asset(s, asset.id, current_locale.get()),
+        "faces": (faces := _viewer_faces(s, asset.id)),
+        "people_names": _people_names(s) if faces else [],
         "quality": (q := quality_service.current(s, [asset.id]).get(asset.id)),
         "quality_level": quality_service.label(q.score) if q else None,
     }
@@ -611,6 +638,7 @@ def _search_ctx(
         "q": request.query_params.get("q", "").strip(),
         "res": res,
         "next_url": next_url,
+        "person_name": None,
         **extra,
     }
 
@@ -643,6 +671,7 @@ def search_page(
         f,
         res,
         offset,
+        person_name=_person_name(s, f),
         like=like_asset,
         not_ready=not_ready,
         smart=(smart := _smart_album(s, request, user)),

@@ -56,7 +56,11 @@ def _hit(h: hybrid.Hit) -> dict[str, Any]:
         "filename": a.original_filename,
         "taken_at": a.taken_at.isoformat() if a.taken_at else None,
         "score": round(h.score, 4),
-        "why": [r.kind + (f": {r.detail}" if r.detail else "") for r in h.reasons],
+        # People's names stay on the server: the assistant behind MCP may be a hosted model
+        # (AGENTS.md rule 8, ADR 0012). The photo still matches; only the reason is left out.
+        "why": [
+            r.kind + (f": {r.detail}" if r.detail else "") for r in h.reasons if r.kind != "people"
+        ],
         "thumbnail_url": out.AssetOut.of(a).thumbnail_url,
     }
 
@@ -115,7 +119,8 @@ def build_server(state: AppState, *, key: str | None = None) -> MCPServer:
     @server.tool(annotations=READ)
     def get_asset(asset_id: str, lang: str = "en", ctx: Context | None = None) -> dict[str, Any]:
         """One photo: date, camera, place, captions, tags, objects, albums, quality and file
-        links. `lang` is "en" or "ms" for tag names and captions."""
+        links. `lang` is "en" or "ms" for tag names and captions. Faces and people are not
+        shared over MCP."""
         with state.session_factory() as s:
             c = caller(s, ctx, "read")
             a = asset_or_error(s, asset_id)

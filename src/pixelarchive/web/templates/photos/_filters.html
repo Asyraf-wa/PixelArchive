@@ -90,6 +90,15 @@
                 {% for q in ("good", "low") %}<option value="{{ q }}" {% if f.quality == q %}selected{% endif %}>{{ quality_label(q) }}</option>{% endfor %}
             </select>
         </div>
+        {% if facets.people %}
+        <div class="field">
+            <label class="label" for="flt-person">{{ _("Person") }}</label>
+            <select class="input" id="flt-person" name="person">
+                <option value="">{{ _("Anyone") }}</option>
+                {% for pid, name, n in facets.people %}<option value="{{ pid }}" {% if f.person == pid %}selected{% endif %}>{{ name }} ({{ n }})</option>{% endfor %}
+            </select>
+        </div>
+        {% endif %}
         <div class="field">
             <label class="label" for="flt-text">{{ _("Text in the photo") }}</label>
             <select class="input" id="flt-text" name="text">

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-11 02:01+0000\n"
+"POT-Creation-Date: 2026-12-11 02:29+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -36,6 +36,12 @@ msgstr ""
 #, python-format
 msgid "%(num)s example removed."
 msgid_plural "%(num)s examples removed."
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(num)s face moved."
+msgid_plural "%(num)s faces moved."
 msgstr[0] ""
 msgstr[1] ""
 
@@ -527,13 +533,22 @@ msgstr ""
 msgid "Choose at least one scope."
 msgstr ""
 
+msgid "Choose faces that are someone else, then say where they go."
+msgstr ""
+
 msgid "Choose files"
+msgstr ""
+
+msgid "Choose one or more faces first."
 msgstr ""
 
 msgid "Choose originals or access copies."
 msgstr ""
 
 msgid "Choose positive or negative."
+msgstr ""
+
+msgid "Choose the faces to move to a new person."
 msgstr ""
 
 msgid "Choose the groups that are also this person. Their faces move here."
@@ -783,6 +798,9 @@ msgid ""
 "or removed."
 msgstr ""
 
+msgid "Every face found is in a group or was skipped."
+msgstr ""
+
 msgid "Every file the archive keeps, by kind."
 msgstr ""
 
@@ -839,10 +857,20 @@ msgstr ""
 msgid "Exposure"
 msgstr ""
 
+#, python-format
+msgid "Face in %(file)s"
+msgstr ""
+
 msgid ""
 "Faces found in your photos, grouped by who they are. Give people names, "
 "merge groups that are the same person, and hide those you do not need. "
 "Face data never leaves this server."
+msgstr ""
+
+msgid ""
+"Faces not in any group yet, biggest first. Type a name to start a person "
+"or add to one; pick a suggestion if it is right; or skip faces you do not"
+" need to name."
 msgstr ""
 
 msgid "Failed"
@@ -890,6 +918,12 @@ msgstr ""
 msgid "Fit to screen"
 msgstr ""
 
+#, python-format
+msgid "Fix this group (%(num)s face)"
+msgid_plural "Fix this group (%(num)s faces)"
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "Footer"
 msgstr ""
 
@@ -908,6 +942,9 @@ msgid "Found by AI"
 msgstr ""
 
 msgid "Found by a custom concept"
+msgstr ""
+
+msgid "Found by the faces module. Face data stays on this server."
 msgstr ""
 
 msgid "From"
@@ -1118,6 +1155,9 @@ msgstr ""
 msgid "Main navigation"
 msgstr ""
 
+msgid "Make a new person"
+msgstr ""
+
 msgid "Make one below to connect a script or an AI assistant."
 msgstr ""
 
@@ -1180,6 +1220,9 @@ msgstr ""
 msgid "More results"
 msgstr ""
 
+msgid "Move"
+msgstr ""
+
 msgid ""
 "Move the photos that are not ticked to the trash? You can restore them "
 "from the trash."
@@ -1190,10 +1233,25 @@ msgid ""
 "trash."
 msgstr ""
 
+msgid "Move to"
+msgstr ""
+
 msgid "Move to trash"
 msgstr ""
 
+msgid "Move to…"
+msgstr ""
+
+msgid "Moved to a new person."
+msgstr ""
+
 msgid "Name"
+msgstr ""
+
+msgid "Name (optional)"
+msgstr ""
+
+msgid "Name for the new person"
 msgstr ""
 
 #, python-format
@@ -1325,6 +1383,9 @@ msgstr ""
 msgid "No text"
 msgstr ""
 
+msgid "No unknown faces"
+msgstr ""
+
 msgid "No webhooks yet"
 msgstr ""
 
@@ -1348,7 +1409,13 @@ msgstr ""
 msgid "Not in any album."
 msgstr ""
 
+msgid "Not known yet"
+msgstr ""
+
 msgid "Not this concept"
+msgstr ""
+
+msgid "Not this person"
 msgstr ""
 
 msgid "Not trained"
@@ -1471,6 +1538,9 @@ msgstr ""
 msgid ""
 "People appear once the faces module has found the same face in at least "
 "two photos."
+msgstr ""
+
+msgid "People in this photo"
 msgstr ""
 
 msgid "Person"
@@ -1698,6 +1768,10 @@ msgstr ""
 msgid "Saved"
 msgstr ""
 
+#, python-format
+msgid "Saved as %(name)s."
+msgstr ""
+
 msgid "Saved by compression"
 msgstr ""
 
@@ -1790,6 +1864,12 @@ msgid "Show"
 msgstr ""
 
 #, python-format
+msgid "Show %(num)s face"
+msgid_plural "Show %(num)s faces"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
 msgid "Show %(num)s line"
 msgid_plural "Show %(num)s lines"
 msgstr[0] ""
@@ -1823,6 +1903,9 @@ msgid "Similar photos appear once the AI worker has processed it."
 msgstr ""
 
 msgid "Size"
+msgstr ""
+
+msgid "Skip"
 msgstr ""
 
 msgid "Skip to content"
@@ -2094,10 +2177,16 @@ msgstr ""
 msgid "Turn on"
 msgstr ""
 
+msgid "Type a name."
+msgstr ""
+
 msgid "Type a question."
 msgstr ""
 
 msgid "Type a tag."
+msgstr ""
+
+msgid "Type the name of another person."
 msgstr ""
 
 msgid "Unknown"

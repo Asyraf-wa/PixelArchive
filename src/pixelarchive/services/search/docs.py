@@ -1,7 +1,7 @@
 """Build `search_docs`: the words that describe each asset, for full-text search.
 
 Rebuilt by the `search.refresh` job whenever its sources change (processing, place names,
-albums, collections). Captions, tags, OCR and people join in later phases.
+albums, collections), captions, tags, OCR text and the names of people in the photo.
 """
 
 import re
@@ -58,6 +58,11 @@ def build_fields(s: Session, asset: Asset) -> dict[str, str]:
     from pixelarchive.services import annotations  # annotations queues refreshes from here
 
     fields.update(annotations.search_fields(s, asset))
+    from pixelarchive.services import people
+
+    names = people.names_in(s, asset.id)
+    if names:
+        fields["people"] = " · ".join(names)
     if asset.taken_at:
         months = {format_date(asset.taken_at, "LLLL", locale=loc) for loc in LOCALES}
         fields["date"] = " ".join([*sorted(months), str(asset.taken_at.year)])

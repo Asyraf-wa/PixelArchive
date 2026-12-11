@@ -1,0 +1,48 @@
+{% extends "layout.html" %}
+{% from "_macros.html" import page_header, empty_state %}
+{% block title %}{{ _("Who is this?") }}{% endblock %}
+{% block content_class %} content-wide{% endblock %}
+{% set crumbs = [(_("Library"), "/photos"), (_("People"), "/people"), (_("Who is this?"), None)] %}
+{% block content %}
+{{ page_header(_("Who is this?"), _("Faces not in any group yet, biggest first. Type a name to start a person or add to one; pick a suggestion if it is right; or skip faces you do not need to name.")) }}
+
+{% if items %}
+{% if names %}<datalist id="people-names">{% for n in names %}<option value="{{ n }}">{% endfor %}</datalist>{% endif %}
+<ul class="pa-unknown" role="list">
+    {% for it in items %}
+    {% set fid = it.face.id %}
+    <li class="card pa-unknown-item">
+        <a href="/photos/{{ it.asset.id }}#people" title="{{ it.asset.original_filename }}"><img src="/people/faces/{{ fid }}.jpg" alt="{{ _('Face in %(file)s', file=it.asset.original_filename) }}" width="144" height="144" loading="lazy"></a>
+        {% if can("contributor") %}
+        {% if it.suggestions %}
+        <div class="pa-suggest">
+            {% for p in it.suggestions %}
+            <form method="post" action="/people/faces/{{ fid }}/name">
+                <input type="hidden" name="csrf_token" value="{{ csrf }}">
+                <input type="hidden" name="next" value="/people/unknown">
+                <input type="hidden" name="name" value="{{ p.name or '' }}">
+                {% if p.name %}<button class="btn btn-outline btn-sm" type="submit">{{ icon("check") }} {{ p.name }}?</button>{% endif %}
+            </form>
+            {% endfor %}
+        </div>
+        {% endif %}
+        <form class="stack" method="post" action="/people/faces/{{ fid }}/name">
+            <input type="hidden" name="csrf_token" value="{{ csrf }}">
+            <input type="hidden" name="next" value="/people/unknown">
+            <label class="sr-only" for="who-{{ fid }}">{{ _("Name") }}</label>
+            <input class="input" id="who-{{ fid }}" name="name" maxlength="200" required placeholder="{{ _('Name') }}" list="people-names">
+            <button class="btn btn-primary btn-sm" type="submit">{{ _("Save") }}</button>
+        </form>
+        <form method="post" action="/people/faces/{{ fid }}/dismiss">
+            <input type="hidden" name="csrf_token" value="{{ csrf }}">
+            <input type="hidden" name="next" value="/people/unknown">
+            <button class="btn btn-ghost btn-sm" type="submit">{{ _("Skip") }}</button>
+        </form>
+        {% endif %}
+    </li>
+    {% endfor %}
+</ul>
+{% else %}
+{{ empty_state("users", _("No unknown faces"), _("Every face found is in a group or was skipped.")) }}
+{% endif %}
+{% endblock %}

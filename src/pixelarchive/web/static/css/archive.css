@@ -552,3 +552,21 @@
 .pa-merge-item:hover { background: var(--muted); }
 .pa-merge-item img { border-radius: 50%; object-fit: cover; }
 .pa-person-photos { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+.pa-face-boxes .pa-box { border-color: var(--info); border-radius: 50%; }
+.pa-face-boxes .pa-box-label { left: 50%; transform: translateX(-50%); }
+.pa-photo-people { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.pa-photo-people li { gap: 8px; align-items: center; }
+.pa-photo-people img { border-radius: 50%; object-fit: cover; flex: none; }
+.pa-who { gap: 6px; flex-wrap: nowrap; }
+.pa-who .input { min-width: 0; width: 160px; }
+.pa-unknown { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; list-style: none; margin: 16px 0; padding: 0; }
+.pa-unknown-item { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px; }
+.pa-unknown-item img { border-radius: 50%; object-fit: cover; }
+.pa-unknown-item form { width: 100%; }
+.pa-suggest { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.pa-person-faces { margin-bottom: 18px; }
+.pa-person-faces > summary { list-style: none; width: fit-content; }
+.pa-person-faces > summary::-webkit-details-marker { display: none; }
+.pa-face-pick { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
+.pa-face-pick img { border-radius: 50%; }
+.pa-face-actions { flex-wrap: wrap; gap: 10px; }

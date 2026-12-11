@@ -43,6 +43,7 @@ from pixelarchive.storage import Storage
 
 log = structlog.get_logger(__name__)
 MIN_CLUSTER = 2  # a face seen once is not a person yet
+SUGGEST = 0.3  # "Who is this?" offers people at least this alike (below the match bar)
 CLUSTER = "cluster"
 HUMAN = "human"
 MAX_NAME = 200
@@ -112,10 +113,10 @@ def cluster(s: Session, settings: Settings) -> ClusterReport:
     owned: dict[uuid.UUID, list[Face]] = defaultdict(list)
     loose: list[Face] = []
     for f in faces:
-        if f.person_id is None:
-            loose.append(f)
-        else:
+        if f.person_id is not None:
             owned[f.person_id].append(f)
+        elif f.assigned_by != HUMAN:  # someone said "not this person": leave it alone
+            loose.append(f)
 
     # 1. Known people first: the centre of each person's faces.
     if loose and owned:
@@ -152,6 +153,9 @@ def cluster(s: Session, settings: Settings) -> ClusterReport:
         report.unknown = sum(1 for f in loose if f.person_id is None)
 
     report.people_removed = _tidy(s)
+    changed = {f.asset_id for f in faces if f.person_id is not None and f.assigned_by == CLUSTER}
+    if report.matched or report.clustered:
+        _refresh(s, changed)
     if report.matched or report.people_created or report.people_removed:
         audit.record(
             s,
@@ -263,7 +267,7 @@ class Stats:
 def stats(s: Session) -> Stats:
     faces = int(s.scalar(select(func.count()).select_from(Face)) or 0)
     people = int(s.scalar(select(func.count()).select_from(Person)) or 0)
-    unknown = sum(1 for f in current_faces(s) if f.person_id is None)
+    unknown = sum(1 for f in current_faces(s) if f.person_id is None and f.assigned_by != HUMAN)
     return Stats(faces, people, unknown)
 
 
@@ -280,6 +284,7 @@ def rename(s: Session, person: Person, name: str, *, actor: str) -> Person:
         return person
     before = {"name": person.name}
     person.name = clean
+    _refresh(s, _assets_of(s, person.id))
     audit.record(
         s,
         actor=actor,
@@ -296,6 +301,7 @@ def set_hidden(s: Session, person: Person, hidden: bool, *, actor: str) -> Perso
     if person.hidden == hidden:
         return person
     person.hidden = hidden
+    _refresh(s, _assets_of(s, person.id))
     audit.record(
         s,
         actor=actor,
@@ -345,7 +351,161 @@ def merge(s: Session, target: Person, others: list[Person], *, actor: str) -> in
         s.delete(p)
     s.flush()
     s.expire_all()
+    _refresh(s, _assets_of(s, target.id))
     return moved
+
+
+def _refresh(s: Session, asset_ids: set[uuid.UUID]) -> None:
+    """People's names are in the search text; rebuild it for photos whose people changed."""
+    from pixelarchive.services.search import docs as search_docs  # docs reads people from here
+
+    if asset_ids:
+        s.flush()
+        search_docs.enqueue_refresh(s, sorted(asset_ids))
+
+
+def _assets_of(s: Session, person_id: uuid.UUID) -> set[uuid.UUID]:
+    return set(s.scalars(select(Face.asset_id).where(Face.person_id == person_id)))
+
+
+def by_name(s: Session, name: str) -> Person | None:
+    clean = " ".join(name.split()).lower()
+    if not clean:
+        return None
+    return s.scalar(select(Person).where(func.lower(Person.name) == clean).limit(1))
+
+
+def move_faces(s: Session, faces: list[Face], target: Person | None, *, actor: str) -> int:
+    """Put faces with `target`, or with nobody ("not this person"). A person's decision:
+    clustering leaves these faces alone afterwards (AGENTS.md rule 4)."""
+    before = {f.id: f.person_id for f in faces}
+    for f in faces:
+        f.person_id = target.id if target else None
+        f.assigned_by = HUMAN
+    if target is not None and target.cover_face_id is None and faces:
+        target.cover_face_id = max(faces, key=lambda f: f.confidence).id
+    audit.record(
+        s,
+        actor=actor,
+        action="faces.moved",
+        entity="person" if target else "faces",
+        entity_id=target.id if target else None,
+        before={str(k): str(v) if v else None for k, v in before.items()},
+        after={"person": str(target.id) if target else None, "faces": len(faces)},
+    )
+    _tidy(s)
+    _refresh(s, {f.asset_id for f in faces})
+    return len(faces)
+
+
+def split(s: Session, person: Person, faces: list[Face], *, actor: str, name: str = "") -> Person:
+    """Move some of a person's faces to a new person (named or not)."""
+    own = [f for f in faces if f.person_id == person.id]
+    if not own:
+        raise ValueError(N_("Choose the faces to move to a new person."))
+    new = Person(name=" ".join(name.split())[:MAX_NAME] or None, created_by=actor)
+    s.add(new)
+    s.flush()
+    audit.record(
+        s,
+        actor=actor,
+        action="person.split",
+        entity="person",
+        entity_id=person.id,
+        after={"new_person": str(new.id), "faces": len(own), "name": new.name},
+    )
+    move_faces(s, own, new, actor=actor)
+    return new
+
+
+def name_face(s: Session, face: Face, name: str, *, actor: str) -> Person:
+    """ "Who is this?": give an unknown face a name. Joins the person with that name, or
+    starts one."""
+    clean = " ".join(name.split())[:MAX_NAME]
+    if not clean:
+        raise ValueError(N_("Type a name."))
+    person = by_name(s, clean)
+    if person is None:
+        person = Person(name=clean, created_by=actor)
+        s.add(person)
+        s.flush()
+        audit.record(
+            s,
+            actor=actor,
+            action="person.created",
+            entity="person",
+            entity_id=person.id,
+            after={"name": clean},
+        )
+    move_faces(s, [face], person, actor=actor)
+    return person
+
+
+@dataclass
+class UnknownFace:
+    face: Face
+    asset: Asset
+    suggestions: list[Person]
+
+
+def unknown_faces(s: Session, *, limit: int = 60) -> list[UnknownFace]:
+    """Faces in nobody's group that no one has dismissed, biggest first, each with up to three
+    people it looks like."""
+    faces = current_faces(s)
+    owned: dict[uuid.UUID, list[Face]] = defaultdict(list)
+    loose = []
+    for f in faces:
+        if f.person_id is not None:
+            owned[f.person_id].append(f)
+        elif f.assigned_by != HUMAN:
+            loose.append(f)
+    loose.sort(key=lambda f: -(f.bbox[2] * f.bbox[3]))
+    loose = loose[:limit]
+    people_by_id = {p.id: p for p in s.scalars(select(Person).where(Person.hidden.is_(False)))}
+    ids = [p for p in owned if p in people_by_id]
+    centres = _unit(np.stack([_vectors(owned[p]).mean(axis=0) for p in ids])) if ids else None
+    out = []
+    for f in loose:
+        picks: list[Person] = []
+        if centres is not None:
+            sims = centres @ np.frombuffer(f.embedding, dtype=np.float32)
+            for i in np.argsort(-sims)[:3]:
+                if float(sims[i]) >= SUGGEST:
+                    picks.append(people_by_id[ids[int(i)]])
+        asset = s.get(Asset, f.asset_id)
+        if asset is not None:
+            out.append(UnknownFace(f, asset, picks))
+    return out
+
+
+def faces_in(s: Session, asset_id: uuid.UUID) -> list[tuple[Face, Person | None]]:
+    """Current faces in one photo, left to right, with their person."""
+    rows = s.execute(
+        select(Face, Person)
+        .join(Analysis, (Analysis.id == Face.analysis_id) & Analysis.is_current)
+        .outerjoin(Person, Person.id == Face.person_id)
+        .where(Face.asset_id == asset_id)
+    ).all()
+    return sorted(((f, p) for f, p in rows), key=lambda r: r[0].bbox[0])
+
+
+def person_faces(s: Session, person_id: uuid.UUID, *, limit: int = 200) -> list[Face]:
+    q = (
+        select(Face)
+        .join(Analysis, (Analysis.id == Face.analysis_id) & Analysis.is_current)
+        .where(Face.person_id == person_id)
+        .order_by(Face.confidence.desc())
+        .limit(limit)
+    )
+    return list(s.scalars(q))
+
+
+def names_in(s: Session, asset_id: uuid.UUID) -> list[str]:
+    """Names of the people shown in a photo, for the search text. Hidden people are left
+    out: hiding someone should also keep them out of search."""
+    return sorted(
+        {p.name for _, p in faces_in(s, asset_id) if p is not None and p.name and not p.hidden}
+    )
 
 
 def purge_all(s: Session, *, actor: str) -> dict[str, int]:
@@ -356,6 +516,7 @@ def purge_all(s: Session, *, actor: str) -> dict[str, int]:
     runs = int(
         s.scalar(select(func.count()).select_from(Analysis).where(Analysis.module == "faces")) or 0
     )
+    named = set(s.scalars(select(Face.asset_id).where(Face.person_id.is_not(None))))
     s.execute(delete(Face))
     s.execute(delete(Person))
     s.execute(delete(Analysis).where(Analysis.module == "faces"))
@@ -363,6 +524,7 @@ def purge_all(s: Session, *, actor: str) -> dict[str, int]:
     s.execute(delete(Job).where(Job.kind == "people.cluster", Job.status == JobStatus.QUEUED))
     out = {"faces": faces, "people": people, "runs": runs}
     audit.record(s, actor=actor, action="faces.purged", entity="faces", after=out)
+    _refresh(s, named)  # names leave the search text too
     return out
 
 

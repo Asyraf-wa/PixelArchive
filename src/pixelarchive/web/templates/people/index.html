@@ -34,7 +34,7 @@
     {% elif hidden_count %}
     <a class="btn btn-ghost btn-sm" href="/people?hidden=1">{{ ngettext("%(num)s hidden person", "%(num)s hidden people", hidden_count) }}</a>
     {% endif %}
-    {% if stats.unknown %}<span class="small muted">{{ ngettext("%(num)s face not in any group yet", "%(num)s faces not in any group yet", stats.unknown) }}</span>{% endif %}
+    {% if stats.unknown %}<a class="btn btn-outline btn-sm" href="/people/unknown">{{ icon("help") }} {{ _("Who is this?") }} ({{ ngettext("%(num)s face not in any group yet", "%(num)s faces not in any group yet", stats.unknown) }})</a>{% endif %}
 </div>
 
 {% if rows %}

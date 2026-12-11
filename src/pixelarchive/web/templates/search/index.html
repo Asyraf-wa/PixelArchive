@@ -11,7 +11,7 @@
 {%- if kind == "filename" %}{{ _("File name") }}{% elif kind == "title" %}{{ _("Title") }}{% elif kind == "description" %}{{ _("Description") }}
 {%- elif kind == "keywords" %}{{ _("Keywords") }}{% elif kind == "camera" %}{{ _("Camera") }}{% elif kind == "place" %}{{ _("Place") }}
 {%- elif kind == "collection" %}{{ _("Collection") }}{% elif kind == "albums" %}{{ _("Albums") }}{% elif kind == "date" %}{{ _("Date") }}
-{%- elif kind == "artist" %}{{ _("Artist") }}{% elif kind == "caption" %}{{ _("Caption") }}{% elif kind == "tags" %}{{ _("Tags") }}{% elif kind == "text" %}{{ _("Text in the photo") }}{% else %}{{ kind }}{% endif -%}
+{%- elif kind == "artist" %}{{ _("Artist") }}{% elif kind == "caption" %}{{ _("Caption") }}{% elif kind == "tags" %}{{ _("Tags") }}{% elif kind == "text" %}{{ _("Text in the photo") }}{% elif kind == "people" %}{{ _("People") }}{% else %}{{ kind }}{% endif -%}
 {%- endmacro %}
 {% block title %}{{ _("Search") }}{% if q %}: {{ q }}{% endif %}{% endblock %}
 {% block content_class %} content-wide{% endblock %}
@@ -42,7 +42,7 @@
     </form>
 </details>
 
-{% if f.active %}<div class="pa-toolbar">{{ chips(f, "/search", extra={"q": q, "like": (like.id|string) if like else ""}) }}</div>{% endif %}
+{% if f.active %}<div class="pa-toolbar">{{ chips(f, "/search", extra={"q": q, "like": (like.id|string) if like else ""}, person_name=person_name) }}</div>{% endif %}
 {% if q and not like and not smart %}<div class="pa-toolbar">{{ save_smart(q, f, request.url.path ~ "?" ~ request.url.query) }}</div>{% endif %}
 
 {% if error %}

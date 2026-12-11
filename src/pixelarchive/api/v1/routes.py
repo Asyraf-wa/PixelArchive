@@ -9,7 +9,7 @@ from fastapi.responses import FileResponse
 from pixelarchive.api.deps import SessionDep, StateDep
 from pixelarchive.api.v1 import schemas as out
 from pixelarchive.api.v1.auth import AdminKey, CuratorKey, Reader, Writer
-from pixelarchive.db.models import Album, Asset, AssetStatus, Concept, Export, Role, Webhook
+from pixelarchive.db.models import Album, Asset, AssetStatus, Concept, Export, Person, Role, Webhook
 from pixelarchive.services import albums as albums_service
 from pixelarchive.services import (
     annotations,
@@ -19,6 +19,7 @@ from pixelarchive.services import (
     concepts,
     exports,
     library,
+    people,
     reindex,
     webhooks,
 )
@@ -56,6 +57,9 @@ def filters(
     bbox: Annotated[str | None, Query(description="south,west,north,east")] = None,
     quality: Annotated[str | None, Query(pattern="^(good|low)$")] = None,
     text: Annotated[bool | None, Query(description="Only photos with (or without) text")] = None,
+    person: Annotated[
+        uuid.UUID | None, Query(description="Only photos showing this person")
+    ] = None,
     trash: Annotated[bool, Query(description="The trash instead of the library (Curator)")] = False,
 ) -> Filters:
     if trash and not caller.at_least(Role.CURATOR):
@@ -77,6 +81,7 @@ def filters(
         "bbox": bbox,
         "quality": quality,
         "text": None if text is None else ("1" if text else "0"),
+        "person": str(person) if person else None,
         "trash": "1" if trash else None,
     }
     f = Filters.from_query({k: str(v) for k, v in raw.items() if v is not None})
@@ -158,11 +163,20 @@ def get_asset(
     """A photo with its metadata, files, captions, tags, objects, albums and quality."""
     a = _asset(s, asset_id, caller)
     q = quality_service.current(s, [a.id]).get(a.id)
+    faces = [
+        out.FaceRef(
+            box=tuple(round(v * 100, 2) for v in f.bbox),
+            person_id=p.id if p else None,
+            name=p.name if p else None,
+        )
+        for f, p in people.faces_in(s, a.id)
+    ]
     return out.AssetDetail.build(
         a,
         annotations.for_asset(s, a.id, lang),
         albums_service.albums_of(s, a.id, caller.user),
         round(q.score, 3) if q else None,
+        faces,
     )
 
 
@@ -303,6 +317,80 @@ def chat_ask(s: SessionDep, state: StateDep, caller: Reader, body: out.ChatIn) -
         items=[out.AssetOut.of(x) for x in a.assets],
         total=a.total,
     )
+
+
+# ---------- people (ADR 0012: names and boxes only; no face vectors or crops) ----------
+
+
+def _person(s: SessionDep, person_id: uuid.UUID) -> Person:
+    p = people.get(s, person_id)
+    if p is None:
+        raise HTTPException(404, "Person not found.")
+    return p
+
+
+def _person_out(s: SessionDep, p: Person) -> out.PersonOut:
+    rows = {r.person.id: r for r in people.list_people(s, hidden=p.hidden)}
+    r = rows.get(p.id)
+    return out.PersonOut(
+        id=p.id,
+        name=p.name,
+        hidden=p.hidden,
+        photos=r.photos if r else 0,
+        faces=r.faces if r else 0,
+    )
+
+
+@router.get("/people", response_model=list[out.PersonOut], tags=["people"])
+def list_people(
+    s: SessionDep, caller: Reader, hidden: Annotated[bool, Query()] = False
+) -> list[out.PersonOut]:
+    """People found by the faces module, named first. Photos of one person:
+    `GET /assets?person={id}`."""
+    return [
+        out.PersonOut(
+            id=r.person.id,
+            name=r.person.name,
+            hidden=r.person.hidden,
+            photos=r.photos,
+            faces=r.faces,
+        )
+        for r in people.list_people(s, hidden=hidden)
+    ]
+
+
+@router.get("/people/{person_id}", response_model=out.PersonOut, tags=["people"])
+def get_person(s: SessionDep, caller: Reader, person_id: uuid.UUID) -> out.PersonOut:
+    return _person_out(s, _person(s, person_id))
+
+
+@router.patch("/people/{person_id}", response_model=out.PersonOut, tags=["people"])
+def update_person(
+    s: SessionDep, caller: Writer, person_id: uuid.UUID, body: out.PersonIn
+) -> out.PersonOut:
+    """Name a person (empty string clears it) or hide them from People and search."""
+    p = _person(s, person_id)
+    if body.name is not None:
+        people.rename(s, p, body.name, actor=caller.actor)
+    if body.hidden is not None:
+        people.set_hidden(s, p, body.hidden, actor=caller.actor)
+    s.commit()
+    return _person_out(s, p)
+
+
+@router.post("/people/{person_id}/merge", response_model=out.PersonOut, tags=["people"])
+def merge_people(
+    s: SessionDep, caller: Writer, person_id: uuid.UUID, body: out.MergeIn
+) -> out.PersonOut:
+    """Move every face of `people` into this person and remove them."""
+    p = _person(s, person_id)
+    others = [o for pid in body.people if (o := people.get(s, pid)) is not None]
+    try:
+        people.merge(s, p, others, actor=caller.actor)
+    except ValueError as e:
+        raise HTTPException(400, str(e)) from e
+    s.commit()
+    return _person_out(s, p)
 
 
 # ---------- albums ----------

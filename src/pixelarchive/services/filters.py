@@ -5,7 +5,7 @@ Unknown or malformed values are dropped rather than rejected: a bad bookmark sti
 
 import uuid
 from collections.abc import Mapping
-from dataclasses import asdict, dataclass, replace
+from dataclasses import asdict, dataclass, field, replace
 from datetime import UTC, date, datetime, timedelta
 from typing import Any, Literal
 from urllib.parse import urlencode
@@ -22,6 +22,7 @@ from pixelarchive.db.models import (
     Collection,
     Face,
     OcrBlock,
+    Person,
     QualityScore,
 )
 from pixelarchive.db.sql import year_month
@@ -292,6 +293,7 @@ class Facets:
     trashed: int
     countries: list[tuple[str, int]]
     cities: list[tuple[str, int]]
+    people: list[tuple[uuid.UUID, str, int]] = field(default_factory=list)  # named, shown
 
 
 def facets(s: Session) -> Facets:
@@ -352,4 +354,19 @@ def facets(s: Session) -> Facets:
         trashed=int(trashed or 0),
         countries=places(AssetMetadata.country),
         cities=places(AssetMetadata.city),
+        people=named_people(s),
     )
+
+
+def named_people(s: Session) -> list[tuple[uuid.UUID, str, int]]:
+    """Named people who are not hidden, with how many photos show them (for the filter)."""
+    rows = s.execute(
+        select(Person.id, Person.name, func.count(func.distinct(Face.asset_id)))
+        .join(Face, Face.person_id == Person.id)
+        .join(Analysis, (Analysis.id == Face.analysis_id) & Analysis.is_current)
+        .join(Asset, (Asset.id == Face.asset_id) & (Asset.status == AssetStatus.READY))
+        .where(Person.name.is_not(None), Person.hidden.is_(False))
+        .group_by(Person.id, Person.name)
+        .order_by(Person.name)
+    ).all()
+    return [(pid, str(name), int(n)) for pid, name, n in rows]

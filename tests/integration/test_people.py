@@ -209,3 +209,137 @@ def test_people_pages(
     assert "Delete all face data" not in client.get("/people").text  # not an admin
     with session_scope(session_factory) as s:
         assert s.scalar(select(func.count()).select_from(Face)) == 5
+
+
+# ---------- slice 2: fixing groups, "Who is this?", search, viewer, REST, MCP ----------
+
+
+def _face_of(s: Session, asset_id: uuid.UUID) -> Face:
+    face = s.scalar(
+        select(Face)
+        .join(Analysis, (Analysis.id == Face.analysis_id) & Analysis.is_current)
+        .where(Face.asset_id == asset_id)
+    )
+    assert face is not None
+    return face
+
+
+def test_fix_groups_and_who_is_this(
+    tmp_path: Path,
+    session_factory: sessionmaker[Session],
+    app_state: AppState,
+    lib: dict[str, list[uuid.UUID]],
+) -> None:
+    green = _add(tmp_path, session_factory, app_state, "green", (30, 200, 40))
+    _work(session_factory, app_state)
+    with session_scope(session_factory) as s:
+        # A face seen once is unknown, and offered on "Who is this?".
+        unknown = people.unknown_faces(s)
+        assert [u.asset.id for u in unknown] == [green]
+        p = people.name_face(s, unknown[0].face, "Pak Mat", actor="user:1")
+        assert p.name == "Pak Mat"
+        assert people.unknown_faces(s) == []
+        # Naming another face with the same name joins the same person.
+        red = s.get(Person, _person_of(s, lib["red"][0]))
+        assert red is not None
+        one = _face_of(s, lib["red"][0])
+        assert people.name_face(s, one, "pak  mat", actor="user:1").id == p.id
+
+        # "Not this person": out of the group and left alone by clustering.
+        two = _face_of(s, lib["red"][1])
+        people.move_faces(s, [two], None, actor="user:1")
+        people.cluster(s, app_state.settings)
+        assert two.person_id is None
+        assert two.assigned_by == "human"
+        assert people.unknown_faces(s) == []  # dismissed faces are not asked about again
+
+        # Split: the rest of the red group becomes a new, named person.
+        three = _face_of(s, lib["red"][2])
+        new = people.split(s, red, [three], actor="user:1", name="Mak Long")
+        assert three.person_id == new.id
+        assert new.name == "Mak Long"
+        with pytest.raises(ValueError, match="Choose the faces"):
+            people.split(s, red, [three], actor="user:1")
+        actions = set(s.scalars(select(AuditLog.action)))
+        assert {"faces.moved", "person.split", "person.created"} <= actions
+
+
+def test_names_are_searchable_unless_hidden(
+    session_factory: sessionmaker[Session], app_state: AppState, lib: dict[str, list[uuid.UUID]]
+) -> None:
+    from pixelarchive.services.search import hybrid
+
+    with session_scope(session_factory) as s:
+        blue = s.get(Person, _person_of(s, lib["blue"][0]))
+        assert blue is not None
+        people.rename(s, blue, "Siti Aminah", actor="user:1")
+    _work(session_factory, app_state)  # search docs refresh
+    with session_scope(session_factory) as s:
+        hits = hybrid.search(s, app_state.settings, "aminah", emb=None).hits
+        assert {h.asset.id for h in hits} == set(lib["blue"])
+        assert any(r.kind == "people" for r in hits[0].reasons)
+        from pixelarchive.mcp.server import _hit
+
+        assert not any(w.startswith("people") for w in _hit(hits[0])["why"])  # not over MCP
+        blue = s.get(Person, blue.id)
+        assert blue is not None
+        people.set_hidden(s, blue, True, actor="user:1")
+    _work(session_factory, app_state)
+    with session_scope(session_factory) as s:
+        assert hybrid.search(s, app_state.settings, "aminah", emb=None).hits == []
+
+
+def test_viewer_rest_and_filter(
+    client: TestClient,
+    session_factory: sessionmaker[Session],
+    app_state: AppState,
+    lib: dict[str, list[uuid.UUID]],
+) -> None:
+    from pixelarchive.services import api_keys
+
+    with session_scope(session_factory) as s:
+        token = _login(client, s, "w@example.org", Role.CONTRIBUTOR)
+        from pixelarchive.db.models import User
+
+        u = s.scalar(select(User).where(User.email == "w@example.org"))
+        assert u is not None
+        _, secret = api_keys.create_key(s, u, "k", ["read", "write"], actor="t")
+        red = _person_of(s, lib["red"][0])
+        blue = _person_of(s, lib["blue"][0])
+    page = client.get(f"/photos/{lib['red'][0]}").text
+    assert 'data-boxes="faces"' in page
+    assert f'href="/people/{red}"' in page
+    assert 'data-boxes="faces"' not in client.get(f"/photos/{lib['grey'][0]}").text
+
+    h = {"Authorization": f"Bearer {secret}"}
+    r = client.patch(f"/api/v1/people/{red}", headers=h, json={"name": "Ali"})
+    assert r.json()["name"] == "Ali"
+    assert r.json()["photos"] == 3
+    listed = client.get("/api/v1/people", headers=h).json()
+    assert [p["name"] for p in listed] == ["Ali", None]
+    detail = client.get(f"/api/v1/assets/{lib['red'][0]}", headers=h).json()
+    assert detail["people"][0]["name"] == "Ali"
+    assert "embedding" not in str(detail["people"])
+    photos = client.get("/api/v1/assets", headers=h, params={"person": str(red)}).json()
+    assert {a["id"] for a in photos["items"]} == {str(x) for x in lib["red"]}
+    merged = client.post(f"/api/v1/people/{red}/merge", headers=h, json={"people": [str(blue)]})
+    assert merged.json()["photos"] == 5
+    assert client.get(f"/api/v1/people/{blue}", headers=h).status_code == 404
+
+    # The filter panel offers named people; the chip shows the name.
+    grid = client.get("/photos", params={"person": str(red)}).text
+    assert 'id="flt-person"' in grid
+    assert "Ali" in grid
+    # Fix the group from the person page.
+    with session_scope(session_factory) as s:
+        face = _face_of(s, lib["blue"][0])
+    r = client.post(
+        f"/people/{red}/faces",
+        data={"face": str(face.id), "action": "split", "new_name": "Siti", "csrf_token": token},
+        follow_redirects=False,
+    )
+    assert r.status_code == 303
+    with session_scope(session_factory) as s:
+        moved = s.get(Face, face.id)
+        assert moved is not None
+        assert moved.person_id != red

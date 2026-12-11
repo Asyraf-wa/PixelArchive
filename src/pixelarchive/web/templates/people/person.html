@@ -52,6 +52,39 @@
 </div>
 {% endif %}
 
+{% if faces and can("contributor") %}
+<details class="pa-person-faces" id="faces">
+    <summary class="btn btn-outline">{{ icon("users") }} {{ ngettext("Fix this group (%(num)s face)", "Fix this group (%(num)s faces)", faces|length) }}</summary>
+    <form class="card-body stack" method="post" action="/people/{{ person.id }}/faces">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+        <fieldset>
+            <legend class="small muted">{{ _("Choose faces that are someone else, then say where they go.") }}</legend>
+            <ul class="pa-merge-list pa-face-pick" role="list">
+                {% for fc in faces %}
+                <li><label class="pa-merge-item"><input type="checkbox" name="face" value="{{ fc.id }}"><img src="/people/faces/{{ fc.id }}.jpg" alt="" width="64" height="64" loading="lazy"></label></li>
+                {% endfor %}
+            </ul>
+        </fieldset>
+        <div class="row pa-face-actions">
+            <button class="btn btn-outline btn-sm" type="submit" name="action" value="remove">{{ icon("x") }} {{ _("Not this person") }}</button>
+            <span class="row">
+                <label class="sr-only" for="new-name">{{ _("Name for the new person") }}</label>
+                <input class="input" id="new-name" name="new_name" maxlength="200" placeholder="{{ _('Name (optional)') }}">
+                <button class="btn btn-outline btn-sm" type="submit" name="action" value="split">{{ icon("plus") }} {{ _("Make a new person") }}</button>
+            </span>
+            {% if names %}
+            <span class="row">
+                <label class="sr-only" for="move-to">{{ _("Move to") }}</label>
+                <input class="input" id="move-to" name="target" maxlength="200" list="people-names" placeholder="{{ _('Move to…') }}">
+                <datalist id="people-names">{% for n in names %}<option value="{{ n }}">{% endfor %}</datalist>
+                <button class="btn btn-outline btn-sm" type="submit" name="action" value="move">{{ icon("arrow-left", "icon") }} {{ _("Move") }}</button>
+            </span>
+            {% endif %}
+        </div>
+    </form>
+</details>
+{% endif %}
+
 {% if assets %}
 <ul class="pa-chat-strip pa-person-photos" role="list" aria-label="{{ _('Photos') }}">
     {% for a in assets %}

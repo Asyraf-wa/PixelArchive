@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PixelArchive VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-11 02:01+0000\n"
+"POT-Creation-Date: 2026-12-11 02:29+0000\n"
 "PO-Revision-Date: 2026-12-09 06:04+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ms\n"
@@ -39,6 +39,11 @@ msgstr "%(n)s minit"
 msgid "%(num)s example removed."
 msgid_plural "%(num)s examples removed."
 msgstr[0] "%(num)s contoh dibuang."
+
+#, python-format
+msgid "%(num)s face moved."
+msgid_plural "%(num)s faces moved."
+msgstr[0] "%(num)s wajah dipindahkan."
 
 #, python-format
 msgid "%(num)s face not in any group yet"
@@ -489,14 +494,23 @@ msgstr "Pilih sekurang-kurangnya satu gambar."
 msgid "Choose at least one scope."
 msgstr "Pilih sekurang-kurangnya satu skop."
 
+msgid "Choose faces that are someone else, then say where they go."
+msgstr "Pilih wajah yang sebenarnya orang lain, kemudian nyatakan ke mana ia patut pergi."
+
 msgid "Choose files"
 msgstr "Pilih fail"
+
+msgid "Choose one or more faces first."
+msgstr "Pilih satu atau lebih wajah dahulu."
 
 msgid "Choose originals or access copies."
 msgstr "Pilih fail asal atau salinan akses."
 
 msgid "Choose positive or negative."
 msgstr "Pilih positif atau negatif."
+
+msgid "Choose the faces to move to a new person."
+msgstr "Pilih wajah yang hendak dipindahkan ke orang baharu."
 
 msgid "Choose the groups that are also this person. Their faces move here."
 msgstr "Pilih kumpulan yang juga orang ini. Wajah mereka akan dipindahkan ke sini."
@@ -736,6 +750,9 @@ msgstr "Peristiwa"
 msgid "Every change to the archive, by whom and when. Entries are never edited or removed."
 msgstr "Setiap perubahan pada arkib, oleh siapa dan bila. Catatan tidak pernah diubah atau dibuang."
 
+msgid "Every face found is in a group or was skipped."
+msgstr "Setiap wajah yang ditemui sudah dalam kumpulan atau telah dilangkau."
+
 msgid "Every file the archive keeps, by kind."
 msgstr "Setiap fail yang disimpan arkib, mengikut jenis."
 
@@ -791,6 +808,10 @@ msgstr "Eksport, terbaharu dahulu"
 msgid "Exposure"
 msgstr "Dedahan"
 
+#, python-format
+msgid "Face in %(file)s"
+msgstr "Wajah dalam %(file)s"
+
 msgid ""
 "Faces found in your photos, grouped by who they are. Give people names, merge groups that are the"
 " same person, and hide those you do not need. Face data never leaves this server."
@@ -798,6 +819,14 @@ msgstr ""
 "Wajah yang ditemui dalam gambar anda, dikumpulkan mengikut siapa mereka. Beri nama, gabungkan "
 "kumpulan yang sebenarnya orang yang sama, dan sembunyikan yang tidak diperlukan. Data wajah tidak"
 " pernah keluar dari pelayan ini."
+
+msgid ""
+"Faces not in any group yet, biggest first. Type a name to start a person or add to one; pick a "
+"suggestion if it is right; or skip faces you do not need to name."
+msgstr ""
+"Wajah yang belum dalam mana-mana kumpulan, yang terbesar dahulu. Taip nama untuk memulakan orang "
+"baharu atau menambah kepada yang sedia ada; pilih cadangan jika betul; atau langkau wajah yang "
+"tidak perlu dinamakan."
 
 msgid "Failed"
 msgstr "Gagal"
@@ -844,6 +873,11 @@ msgstr "Kata laluan pertama"
 msgid "Fit to screen"
 msgstr "Muat skrin"
 
+#, python-format
+msgid "Fix this group (%(num)s face)"
+msgid_plural "Fix this group (%(num)s faces)"
+msgstr[0] "Betulkan kumpulan ini (%(num)s wajah)"
+
 msgid "Footer"
 msgstr "Kaki halaman"
 
@@ -865,6 +899,9 @@ msgstr "Dikesan oleh AI"
 
 msgid "Found by a custom concept"
 msgstr "Ditemui oleh konsep tersuai"
+
+msgid "Found by the faces module. Face data stays on this server."
+msgstr "Ditemui oleh modul wajah. Data wajah kekal pada pelayan ini."
 
 msgid "From"
 msgstr "Dari"
@@ -1081,6 +1118,9 @@ msgstr "Terjemahan mesin"
 msgid "Main navigation"
 msgstr "Navigasi utama"
 
+msgid "Make a new person"
+msgstr "Jadikan orang baharu"
+
 msgid "Make one below to connect a script or an AI assistant."
 msgstr "Buat satu di bawah untuk menyambungkan skrip atau pembantu AI."
 
@@ -1142,17 +1182,35 @@ msgstr "Lagi seperti ini"
 msgid "More results"
 msgstr "Lebih banyak hasil"
 
+msgid "Move"
+msgstr "Pindah"
+
 msgid "Move the photos that are not ticked to the trash? You can restore them from the trash."
 msgstr "Pindahkan gambar yang tidak ditanda ke tong sampah? Anda boleh memulihkannya dari tong sampah."
 
 msgid "Move the selected photos to the trash? You can restore them from the trash."
 msgstr "Pindahkan gambar yang dipilih ke tong sampah? Anda boleh memulihkannya dari tong sampah."
 
+msgid "Move to"
+msgstr "Pindah ke"
+
 msgid "Move to trash"
 msgstr "Pindah ke tong sampah"
 
+msgid "Move to…"
+msgstr "Pindah ke…"
+
+msgid "Moved to a new person."
+msgstr "Dipindahkan ke orang baharu."
+
 msgid "Name"
 msgstr "Nama"
+
+msgid "Name (optional)"
+msgstr "Nama (pilihan)"
+
+msgid "Name for the new person"
+msgstr "Nama untuk orang baharu"
 
 #, python-format
 msgid "Needs at least %(num)s example photo."
@@ -1282,6 +1340,9 @@ msgstr "Belum ada tag."
 msgid "No text"
 msgstr "Tiada teks"
 
+msgid "No unknown faces"
+msgstr "Tiada wajah yang belum dikenali"
+
 msgid "No webhooks yet"
 msgstr "Belum ada webhook"
 
@@ -1305,8 +1366,14 @@ msgstr "Tidak dibenarkan"
 msgid "Not in any album."
 msgstr "Tiada dalam mana-mana album."
 
+msgid "Not known yet"
+msgstr "Belum dikenali"
+
 msgid "Not this concept"
 msgstr "Bukan konsep ini"
+
+msgid "Not this person"
+msgstr "Bukan orang ini"
 
 msgid "Not trained"
 msgstr "Belum dilatih"
@@ -1425,6 +1492,9 @@ msgstr "Orang"
 
 msgid "People appear once the faces module has found the same face in at least two photos."
 msgstr "Orang akan muncul selepas modul wajah menemui wajah yang sama dalam sekurang-kurangnya dua gambar."
+
+msgid "People in this photo"
+msgstr "Orang dalam gambar ini"
 
 msgid "Person"
 msgstr "Manusia"
@@ -1654,6 +1724,10 @@ msgstr "Simpan nama"
 msgid "Saved"
 msgstr "Dijimatkan"
 
+#, python-format
+msgid "Saved as %(name)s."
+msgstr "Disimpan sebagai %(name)s."
+
 msgid "Saved by compression"
 msgstr "Dijimatkan oleh pemampatan"
 
@@ -1742,6 +1816,11 @@ msgid "Show"
 msgstr "Tunjuk"
 
 #, python-format
+msgid "Show %(num)s face"
+msgid_plural "Show %(num)s faces"
+msgstr[0] "Tunjuk %(num)s wajah"
+
+#, python-format
 msgid "Show %(num)s line"
 msgid_plural "Show %(num)s lines"
 msgstr[0] "Tunjuk %(num)s baris"
@@ -1774,6 +1853,9 @@ msgstr "Gambar serupa akan muncul selepas worker AI memprosesnya."
 
 msgid "Size"
 msgstr "Saiz"
+
+msgid "Skip"
+msgstr "Langkau"
 
 msgid "Skip to content"
 msgstr "Langkau ke kandungan"
@@ -2044,11 +2126,17 @@ msgstr "Cuba perkataan lain, kurangkan penapis, atau huraikan isi gambar."
 msgid "Turn on"
 msgstr "Hidupkan"
 
+msgid "Type a name."
+msgstr "Taip nama."
+
 msgid "Type a question."
 msgstr "Taip soalan."
 
 msgid "Type a tag."
 msgstr "Taip satu tag."
+
+msgid "Type the name of another person."
+msgstr "Taip nama orang lain."
 
 msgid "Unknown"
 msgstr "Tidak diketahui"

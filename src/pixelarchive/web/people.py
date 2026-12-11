@@ -8,14 +8,16 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import HTMLResponse, Response
 
 from pixelarchive.api.deps import SessionDep, StateDep
-from pixelarchive.db.models import Asset, Person, Role, User
+from pixelarchive.db.models import Asset, Face, Person, Role, User
 from pixelarchive.i18n import gettext as _
+from pixelarchive.i18n import ngettext
+from pixelarchive.services import filters as filters_service
 from pixelarchive.services import library, people
 from pixelarchive.services.filters import Filters
 from pixelarchive.web import auth
 from pixelarchive.web.auth import verify_csrf
 from pixelarchive.web.render import render
-from pixelarchive.web.routes import _redirect
+from pixelarchive.web.routes import _back, _redirect
 
 router = APIRouter(include_in_schema=False)
 Csrf = Depends(verify_csrf)
@@ -58,12 +60,57 @@ def face_image(s: SessionDep, state: StateDep, user: Viewer, face_id: uuid.UUID)
     return Response(data, media_type="image/jpeg", headers=headers)
 
 
+@router.get("/people/unknown", response_class=HTMLResponse)
+def unknown_page(request: Request, s: SessionDep, user: Viewer) -> Response:
+    ctx = {
+        "items": people.unknown_faces(s),
+        "names": [name for _, name, _ in filters_service.named_people(s)],
+    }
+    return render(request, "people/unknown.html", ctx, s=s, user=user)
+
+
+def _face(s: SessionDep, face_id: uuid.UUID) -> Face:
+    face = s.get(Face, face_id)
+    if face is None:
+        raise HTTPException(404, "Face not found")
+    return face
+
+
+@router.post("/people/faces/{face_id}/name", dependencies=[Csrf])
+async def face_name(
+    request: Request, s: SessionDep, user: Contributor, face_id: uuid.UUID
+) -> Response:
+    face = _face(s, face_id)
+    form = await request.form()
+    try:
+        p = people.name_face(s, face, str(form.get("name") or ""), actor=auth.actor(user))
+    except ValueError as e:
+        auth.flash(request, _(str(e)), "warning")
+    else:
+        s.commit()
+        auth.flash(request, _("Saved as %(name)s.", name=p.name or ""))
+    return _redirect(_back(form, "/people/unknown"), request)
+
+
+@router.post("/people/faces/{face_id}/dismiss", dependencies=[Csrf])
+async def face_dismiss(
+    request: Request, s: SessionDep, user: Contributor, face_id: uuid.UUID
+) -> Response:
+    face = _face(s, face_id)
+    form = await request.form()
+    people.move_faces(s, [face], None, actor=auth.actor(user))
+    s.commit()
+    return _redirect(_back(form, "/people/unknown"), request)
+
+
 @router.get("/people/{person_id}", response_class=HTMLResponse)
 def person_page(request: Request, s: SessionDep, user: Viewer, person_id: uuid.UUID) -> Response:
     p = _person(s, person_id)
     f = Filters(person=p.id)
     ctx = {
         "person": p,
+        "faces": people.person_faces(s, p.id),
+        "names": [n for pid, n, _ in filters_service.named_people(s) if pid != p.id],
         "assets": library.page(s, None, f, size=PHOTOS).assets,
         "total": library.count(s, f),
         "others": [r for r in people.list_people(s) if r.person.id != p.id]
@@ -118,6 +165,45 @@ async def person_merge(
     else:
         s.commit()
         auth.flash(request, _("Merged: %(num)s faces moved.", num=moved))
+    return _redirect(f"/people/{p.id}", request)
+
+
+@router.post("/people/{person_id}/faces", dependencies=[Csrf])
+async def person_faces(
+    request: Request, s: SessionDep, user: Contributor, person_id: uuid.UUID
+) -> Response:
+    """Fix a group: take faces out, split them into a new person, or move them to another."""
+    p = _person(s, person_id)
+    form = await request.form()
+    faces = []
+    for raw in form.getlist("face"):
+        try:
+            face = s.get(Face, uuid.UUID(str(raw)))
+        except ValueError:
+            continue
+        if face is not None and face.person_id == p.id:
+            faces.append(face)
+    if not faces:
+        auth.flash(request, _("Choose one or more faces first."), "warning")
+        return _redirect(f"/people/{p.id}#faces", request)
+    action = str(form.get("action") or "")
+    actor = auth.actor(user)
+    if action == "split":
+        new = people.split(s, p, faces, actor=actor, name=str(form.get("new_name") or ""))
+        s.commit()
+        auth.flash(request, _("Moved to a new person."))
+        return _redirect(f"/people/{new.id}", request)
+    if action == "move":
+        target = people.by_name(s, str(form.get("target") or ""))
+        if target is None or target.id == p.id:
+            auth.flash(request, _("Type the name of another person."), "warning")
+            return _redirect(f"/people/{p.id}#faces", request)
+        people.move_faces(s, faces, target, actor=actor)
+    else:
+        people.move_faces(s, faces, None, actor=actor)
+    s.commit()
+    n = len(faces)
+    auth.flash(request, ngettext("%(num)s face moved.", "%(num)s faces moved.", n))
     return _redirect(f"/people/{p.id}", request)
 
 

@@ -429,7 +429,7 @@
     // data-boxes-toggle="objects" (key O), data-boxes="text" (key T).
     var img = document.querySelector('[data-zoom-img]');
     if (!img) return;
-    var keys = { objects: 'o', text: 't' };
+    var keys = { objects: 'o', text: 't', faces: 'p' };
     var layers = {};
     document.querySelectorAll('[data-boxes]').forEach(function (layer) {
         var name = layer.dataset.boxes || 'objects';

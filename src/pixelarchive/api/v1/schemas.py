@@ -102,6 +102,31 @@ class TextLineOut(BaseModel):
     confidence: float
 
 
+class FaceRef(BaseModel):
+    """A face in a photo: where, and who if anyone knows. No vectors or crops."""
+
+    box: tuple[float, float, float, float] = Field(description="x, y, w, h in % of the image")
+    person_id: uuid.UUID | None
+    name: str | None
+
+
+class PersonOut(BaseModel):
+    id: uuid.UUID
+    name: str | None
+    hidden: bool
+    photos: int
+    faces: int
+
+
+class PersonIn(BaseModel):
+    name: str | None = Field(None, max_length=200, description="Empty string clears the name")
+    hidden: bool | None = None
+
+
+class MergeIn(BaseModel):
+    people: list[uuid.UUID] = Field(min_length=1, max_length=100)
+
+
 class AlbumRef(BaseModel):
     id: uuid.UUID
     name: str
@@ -118,6 +143,9 @@ class AssetDetail(AssetOut):
     tags: list[TagOut]
     objects: list[ObjectOut]
     text: list[TextLineOut] = Field(description="Lines read by OCR, top to bottom")
+    people: list[FaceRef] = Field(
+        default_factory=list, description="Faces, left to right (REST only, not over MCP)"
+    )
     albums: list[AlbumRef]
     quality: float | None
 
@@ -128,6 +156,7 @@ class AssetDetail(AssetOut):
         notes: Annotations,
         albums: list[Album],
         quality: float | None,
+        faces: list[FaceRef] | None = None,
     ) -> "AssetDetail":
         m = a.meta
         base = AssetOut.of(a).model_dump()
@@ -188,6 +217,7 @@ class AssetDetail(AssetOut):
             ],
             albums=[AlbumRef(id=al.id, name=al.name) for al in albums],
             quality=quality,
+            people=faces or [],
         )
 
 

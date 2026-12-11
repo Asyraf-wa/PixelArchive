@@ -28,8 +28,16 @@ ArcFace weights) are non-commercial, which rule 2 forbids as a default.
   (`assigned_by = "human"`) so clustering never regroups them (rule 4). Unnamed people left
   without faces are removed; named ones stay.
 - Face data never leaves the machine (rule 8): no external provider, no faces in chat, face
-  crops served with a private, one-hour cache. REST and MCP access comes with the people API
-  in the next slice and stays on the server.
+  crops served with a private, one-hour cache. The REST API (the archive's own clients)
+  gets names, boxes and the `person` filter, never vectors or crops. **MCP shares no faces
+  or names**: the assistant behind it may be a hosted model, so `get_asset` leaves people
+  out and search hides "people" match reasons (a photo found by a name the assistant typed
+  still matches).
+- People fix groups by hand: "not this person" (the face is left alone by clustering from
+  then on), split faces into a new person, move faces to a named person, and "Who is this?"
+  for faces seen once, with up to three look-alike suggestions (cosine 0.3 and up).
+- Names of people who are not hidden join the search text (`people` field); hiding someone
+  also takes them out of search.
 - **Turning the module off offers deletion**: the People page (admin) and
   `pixelarchive people purge` delete every face, person, name and face analysis run in one
   audited transaction. Photos and other analyses stay.

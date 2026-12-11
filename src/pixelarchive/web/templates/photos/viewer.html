@@ -41,6 +41,11 @@
                 {% for b in notes.boxes %}<span class="pa-box" style="left: {{ b.x }}%; top: {{ b.y }}%; width: {{ b.w }}%; height: {{ b.h }}%"><span class="pa-box-label">{{ b.label }} {{ (b.confidence * 100)|round|int }}%</span></span>{% endfor %}
             </div>
             {% endif %}
+            {% if faces %}
+            <div class="pa-boxes pa-face-boxes" data-boxes="faces" hidden>
+                {% for it in faces %}<span class="pa-box" style="left: {{ it.x }}%; top: {{ it.y }}%; width: {{ it.w }}%; height: {{ it.h }}%"><span class="pa-box-label">{% if it.person and it.person.name %}{{ it.person.name }}{% else %}?{% endif %}</span></span>{% endfor %}
+            </div>
+            {% endif %}
             {% if notes.text %}
             <div class="pa-boxes pa-text-boxes" data-boxes="text" hidden>
                 {% for b in notes.text %}<span class="pa-box" style="left: {{ b.x }}%; top: {{ b.y }}%; width: {{ b.w }}%; height: {{ b.h }}%" title="{{ b.label }}"></span>{% endfor %}
@@ -183,6 +188,37 @@
             {% if notes.boxes and has_access %}
             <button class="btn btn-outline btn-sm pa-boxes-toggle" type="button" data-boxes-toggle="objects" aria-pressed="false" aria-keyshortcuts="O">{{ icon("scan") }} {{ ngettext("Show %(num)s object", "Show %(num)s objects", notes.boxes|length) }}</button>
             {% endif %}
+        </div>
+        {% endif %}
+
+        {% if faces %}
+        <div class="card-body pa-info-section" id="people">
+            <h2 class="pa-info-title">{{ _("People in this photo") }}</h2>
+            <ul class="pa-photo-people" role="list">
+                {% for it in faces %}
+                <li class="row">
+                    <img src="/people/faces/{{ it.face.id }}.jpg" alt="" width="40" height="40" loading="lazy">
+                    {% if it.person %}
+                    <a href="/people/{{ it.person.id }}">{{ it.person.name or _("Unnamed") }}</a>
+                    {% elif can("contributor") and asset.status == "ready" %}
+                    <form class="row pa-who" method="post" action="/people/faces/{{ it.face.id }}/name">
+                        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+                        <input type="hidden" name="next" value="/photos/{{ asset.id }}{{ f.qs() }}#people">
+                        <label class="sr-only" for="who-{{ it.face.id }}">{{ _("Who is this?") }}</label>
+                        <input class="input" id="who-{{ it.face.id }}" name="name" maxlength="200" required placeholder="{{ _('Who is this?') }}" list="people-names">
+                        <button class="btn btn-outline btn-sm" type="submit">{{ _("Save") }}</button>
+                    </form>
+                    {% else %}
+                    <span class="muted">{{ _("Not known yet") }}</span>
+                    {% endif %}
+                </li>
+                {% endfor %}
+            </ul>
+            {% if people_names %}<datalist id="people-names">{% for n in people_names %}<option value="{{ n }}">{% endfor %}</datalist>{% endif %}
+            {% if has_access %}
+            <button class="btn btn-outline btn-sm pa-boxes-toggle" type="button" data-boxes-toggle="faces" aria-pressed="false" aria-keyshortcuts="P">{{ icon("users") }} {{ ngettext("Show %(num)s face", "Show %(num)s faces", faces|length) }}</button>
+            {% endif %}
+            <p class="small muted">{{ icon("lock", "icon icon-inline") }} {{ _("Found by the faces module. Face data stays on this server.") }}</p>
         </div>
         {% endif %}
 
