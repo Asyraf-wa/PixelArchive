@@ -3,7 +3,9 @@
 All notable changes to PixelArchive. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: minor versions may break things).
 
-## [Unreleased]
+## [0.6.0] - 2026-12-11
+
+More accurate faces with an optional provider, and a fix for names coming back wrong.
 
 ### Added
 - **InsightFace** as an optional face provider (`analysis.faces_provider = "insightface"`,
@@ -20,6 +22,11 @@ versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: minor versi
 ### Fixed
 - Re-running faces could give a face the person of an older run (fixed by hand since)
   when its box overlapped a little better; only the run people last saw is used now.
+
+### Notes
+- To switch to InsightFace: install the `insightface` extra (the Docker image has it), set
+  `PIXELARCHIVE_ANALYSIS__FACES_PROVIDER=insightface`, then run AI re-index for the faces
+  module. Names and corrections carry over. Personal, non-commercial use only.
 
 ## [0.5.0] - 2026-12-11
 
@@ -164,6 +171,7 @@ compression with a quality gate, web UI (grid, viewer, timeline, map, filters, a
 duplicate review, trash), users and roles, background jobs, audit log, Docker and lite (SQLite)
 mode.
 
+[0.6.0]: https://github.com/Asyraf-wa/PixelArchive/releases/tag/v0.6.0
 [0.5.0]: https://github.com/Asyraf-wa/PixelArchive/releases/tag/v0.5.0
 [0.4.1]: https://github.com/Asyraf-wa/PixelArchive/releases/tag/v0.4.1
 [0.4.0]: https://github.com/Asyraf-wa/PixelArchive/releases/tag/v0.4.0
