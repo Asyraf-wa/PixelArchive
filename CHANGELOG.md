@@ -3,7 +3,9 @@
 All notable changes to PixelArchive. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: minor versions may break things).
 
-## [Unreleased]
+## [0.4.1] - 2026-12-11
+
+Face accuracy fixes from a real family library.
 
 ### Fixed
 - Faces close to the camera were missed: face detection now runs at two scales.
@@ -11,6 +13,13 @@ versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: minor versi
   `faces_match` 0.65).
 - Re-running the faces module kept names on the person but lost which faces were theirs;
   new faces now take the person and "not this person" decisions of the same face before.
+
+### Added
+- Remove a face from a person straight from the photo ("Not <name>" button in the viewer).
+
+### Notes
+- Run **AI re-index** for the `faces` module ("outdated") to find faces close to the camera
+  in photos analysed before. Names and corrections carry over.
 
 ## [0.4.0] - 2026-12-11
 
@@ -118,6 +127,7 @@ compression with a quality gate, web UI (grid, viewer, timeline, map, filters, a
 duplicate review, trash), users and roles, background jobs, audit log, Docker and lite (SQLite)
 mode.
 
+[0.4.1]: https://github.com/Asyraf-wa/PixelArchive/releases/tag/v0.4.1
 [0.4.0]: https://github.com/Asyraf-wa/PixelArchive/releases/tag/v0.4.0
 [0.3.0]: https://github.com/Asyraf-wa/PixelArchive/releases/tag/v0.3.0
 [0.2.0]: https://github.com/Asyraf-wa/PixelArchive/releases/tag/v0.2.0
