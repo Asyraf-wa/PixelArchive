@@ -199,7 +199,15 @@
                 <li class="row">
                     <img src="/people/faces/{{ it.face.id }}.jpg" alt="" width="40" height="40" loading="lazy">
                     {% if it.person %}
-                    <a href="/people/{{ it.person.id }}">{{ it.person.name or _("Unnamed") }}</a>
+                    {% set who = it.person.name or _("Unnamed") %}
+                    <a href="/people/{{ it.person.id }}">{{ who }}</a>
+                    {% if can("contributor") and asset.status == "ready" %}
+                    <form class="pa-untag" method="post" action="/people/faces/{{ it.face.id }}/dismiss">
+                        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+                        <input type="hidden" name="next" value="/photos/{{ asset.id }}{{ f.qs() }}#people">
+                        <button class="btn btn-ghost btn-icon btn-sm" type="submit" title="{{ _('Not %(name)s', name=who) }}" aria-label="{{ _('Not %(name)s: remove this face from the person', name=who) }}">{{ icon("x") }}</button>
+                    </form>
+                    {% endif %}
                     {% elif can("contributor") and asset.status == "ready" %}
                     <form class="row pa-who" method="post" action="/people/faces/{{ it.face.id }}/name">
                         <input type="hidden" name="csrf_token" value="{{ csrf }}">

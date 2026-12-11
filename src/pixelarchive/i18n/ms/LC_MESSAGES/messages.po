@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PixelArchive VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-11 02:29+0000\n"
+"POT-Creation-Date: 2026-12-11 03:36+0000\n"
 "PO-Revision-Date: 2026-12-09 06:04+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ms\n"
@@ -1355,6 +1355,14 @@ msgstr "Tiada (simpan fail asal, pemampatan arkib)"
 
 msgid "None of those photos are in the library."
 msgstr "Tiada satu pun gambar itu dalam perpustakaan."
+
+#, python-format
+msgid "Not %(name)s"
+msgstr "Bukan %(name)s"
+
+#, python-format
+msgid "Not %(name)s: remove this face from the person"
+msgstr "Bukan %(name)s: keluarkan wajah ini daripada orang tersebut"
 
 #, python-format
 msgid "Not a place or camera in this library, searched as words: %(names)s"

@@ -52,3 +52,17 @@ ArcFace weights) are non-commercial, which rule 2 forbids as a default.
 - Clustering reads every new, unmatched face into memory and compares them pairwise: fine
   for thousands of faces at a time (step 1 removes most faces of known people first); a very
   large first run may need batching later.
+
+## Update 2026-12-11: accuracy on a real family library
+- **Two-scale detection.** YuNet finds faces of about 10-300 px in its input; one pass at
+  1920 px missed a face close to the camera (42% of the width, 0.71 confidence). The
+  analyzer now runs at 1920 px and 960 px and keeps the most confident box where they
+  overlap (IoU > 0.4). Model version 2, so AI re-index ("outdated") picks it up.
+- **Stricter grouping.** Two family members scored 0.45-0.55 in SFace and were grouped as
+  one person, while true pairs scored 0.64-0.70. `faces_cluster` is now 0.6 and
+  `faces_match` 0.65: a wrong merge is harder to notice than a split, which "Merge" fixes.
+- **Groups survive re-runs.** A re-run makes new face rows; each new face now takes the
+  person and any "not this person" decision of the face at the same place (IoU >= 0.5) in
+  the newest earlier run. Names and corrections are kept; only faces new to that photo are
+  grouped again with the current thresholds.
+

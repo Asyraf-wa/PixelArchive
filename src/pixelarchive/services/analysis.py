@@ -233,6 +233,10 @@ def run_batch(
         for item, result in zip(inputs, results, strict=True):
             run_id = runs[item.asset_id]
             _store(s, item.asset_id, run_id, result, getattr(a, "languages", ""))
+            if result.faces:
+                from pixelarchive.services import people
+
+                people.carry_over(s, item.asset_id, run_id)
             if result.quality is not None:
                 _store_quality(ctx, s, item.asset_id, run_id, result, toward)
             if result.embedding is not None:

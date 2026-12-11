@@ -310,20 +310,35 @@ def test_viewer_rest_and_filter(
     assert 'data-boxes="faces"' in page
     assert f'href="/people/{red}"' in page
     assert 'data-boxes="faces"' not in client.get(f"/photos/{lib['grey'][0]}").text
+    # Untag from the photo itself: the face leaves the person and stays out of the group.
+    with session_scope(session_factory) as s:
+        tagged = _face_of(s, lib["red"][1])
+    assert f"/people/faces/{tagged.id}/dismiss" in client.get(f"/photos/{lib['red'][1]}").text
+    r = client.post(
+        f"/people/faces/{tagged.id}/dismiss",
+        data={"csrf_token": token, "next": f"/photos/{lib['red'][1]}#people"},
+        follow_redirects=False,
+    )
+    assert r.headers["location"] == f"/photos/{lib['red'][1]}#people"
+    with session_scope(session_factory) as s:
+        untagged = s.get(Face, tagged.id)
+        assert untagged is not None
+        assert untagged.person_id is None
+        assert untagged.assigned_by == "human"
 
     h = {"Authorization": f"Bearer {secret}"}
     r = client.patch(f"/api/v1/people/{red}", headers=h, json={"name": "Ali"})
     assert r.json()["name"] == "Ali"
-    assert r.json()["photos"] == 3
+    assert r.json()["photos"] == 2  # one red face was untagged above
     listed = client.get("/api/v1/people", headers=h).json()
     assert [p["name"] for p in listed] == ["Ali", None]
     detail = client.get(f"/api/v1/assets/{lib['red'][0]}", headers=h).json()
     assert detail["people"][0]["name"] == "Ali"
     assert "embedding" not in str(detail["people"])
     photos = client.get("/api/v1/assets", headers=h, params={"person": str(red)}).json()
-    assert {a["id"] for a in photos["items"]} == {str(x) for x in lib["red"]}
+    assert {a["id"] for a in photos["items"]} == {str(lib["red"][0]), str(lib["red"][2])}
     merged = client.post(f"/api/v1/people/{red}/merge", headers=h, json={"people": [str(blue)]})
-    assert merged.json()["photos"] == 5
+    assert merged.json()["photos"] == 4
     assert client.get(f"/api/v1/people/{blue}", headers=h).status_code == 404
 
     # The filter panel offers named people; the chip shows the name.
@@ -343,3 +358,37 @@ def test_viewer_rest_and_filter(
         moved = s.get(Face, face.id)
         assert moved is not None
         assert moved.person_id != red
+
+
+def test_names_and_corrections_survive_a_re_run(
+    session_factory: sessionmaker[Session], app_state: AppState, lib: dict[str, list[uuid.UUID]]
+) -> None:
+    from pixelarchive.services import analysis
+
+    with session_scope(session_factory) as s:
+        red = s.get(Person, _person_of(s, lib["red"][0]))
+        assert red is not None
+        people.rename(s, red, "Mikael", actor="user:1")
+        wrong = _face_of(s, lib["red"][2])
+        people.move_faces(s, [wrong], None, actor="user:1")  # "not this person"
+        red_id = red.id
+        all_ids = [a for ids in lib.values() for a in ids]
+        analysis.enqueue_analysis(s, app_state.settings, all_ids, module="faces", force=True)
+    _work(session_factory, app_state)
+    with session_scope(session_factory) as s:
+        runs = s.scalar(
+            select(func.count()).select_from(Analysis).where(Analysis.module == "faces")
+        )
+        assert runs == 12  # every photo analysed twice; the old faces stay (append-only)
+        assert _person_of(s, lib["red"][0]) == red_id
+        assert _person_of(s, lib["red"][1]) == red_id
+        again = _face_of(s, lib["red"][2])
+        assert again.person_id is None
+        assert again.assigned_by == "human"
+        p = s.get(Person, red_id)
+        assert p is not None
+        assert p.name == "Mikael"
+        cover = s.get(Face, p.cover_face_id)
+        assert cover is not None
+        assert people._is_current(s, cover)
+        assert s.scalar(select(func.count()).select_from(Person)) == 2

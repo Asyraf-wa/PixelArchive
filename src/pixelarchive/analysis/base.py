@@ -124,6 +124,15 @@ class TextEmbedder(Protocol):
     def embed_text(self, texts: list[str]) -> list[Vector]: ...
 
 
+def iou(a: tuple[float, ...] | list[float], b: tuple[float, ...] | list[float]) -> float:
+    """Overlap of two x, y, w, h boxes: intersection over union, 0-1."""
+    ix = max(0.0, min(a[0] + a[2], b[0] + b[2]) - max(a[0], b[0]))
+    iy = max(0.0, min(a[1] + a[3], b[1] + b[3]) - max(a[1], b[1]))
+    inter = ix * iy
+    union = a[2] * a[3] + b[2] * b[3] - inter
+    return inter / union if union > 0 else 0.0
+
+
 def normalize(v: npt.ArrayLike) -> Vector:
     arr = np.asarray(v, dtype=np.float32)
     norm = float(np.linalg.norm(arr))

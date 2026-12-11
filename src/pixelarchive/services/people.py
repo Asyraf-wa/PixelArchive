@@ -206,6 +206,39 @@ def _is_current(s: Session, face: Face) -> bool:
     return bool(s.scalar(select(Analysis.is_current).where(Analysis.id == face.analysis_id)))
 
 
+SAME_FACE = 0.5  # boxes overlapping this much (IoU) in two runs on one photo are one face
+
+
+def carry_over(s: Session, asset_id: uuid.UUID, run_id: uuid.UUID) -> int:
+    """After a re-run on a photo: give each new face the person (and the "not this person"
+    decision) of the face at the same place in the newest earlier run. Names and people's
+    corrections survive model upgrades; only new faces are grouped again."""
+    from pixelarchive.analysis.base import iou  # light: no model imports
+
+    s.flush()
+    new = list(s.scalars(select(Face).where(Face.analysis_id == run_id)))
+    old = list(
+        s.scalars(
+            select(Face)
+            .where(
+                Face.asset_id == asset_id,
+                Face.analysis_id != run_id,
+                Face.person_id.is_not(None) | (Face.assigned_by == HUMAN),
+            )
+            .order_by(Face.analysis_id.desc())  # UUIDv7: newest run first
+        )
+    )
+    carried = 0
+    for f in new:
+        best = max(old, key=lambda o: iou(f.bbox, o.bbox), default=None)
+        if best is None or iou(f.bbox, best.bbox) < SAME_FACE:
+            continue
+        f.person_id, f.assigned_by = best.person_id, best.assigned_by
+        old.remove(best)
+        carried += 1
+    return carried
+
+
 def enqueue_cluster(s: Session) -> uuid.UUID:
     # Not deduplicated: a finished job with the same key would swallow later requests, and
     # clustering is idempotent and quick when nothing is new.

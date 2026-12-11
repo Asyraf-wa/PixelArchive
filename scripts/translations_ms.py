@@ -732,6 +732,8 @@ MS: dict[str, str] = {
     "Skip": "Langkau",
     "Type a name.": "Taip nama.",
     "Type the name of another person.": "Taip nama orang lain.",
+    "Not %(name)s": "Bukan %(name)s",
+    "Not %(name)s: remove this face from the person": "Bukan %(name)s: keluarkan wajah ini daripada orang tersebut",
 }
 
 

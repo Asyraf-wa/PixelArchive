@@ -3,6 +3,15 @@
 All notable changes to PixelArchive. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: minor versions may break things).
 
+## [Unreleased]
+
+### Fixed
+- Faces close to the camera were missed: face detection now runs at two scales.
+- Family members were grouped as one person: stricter grouping (`faces_cluster` 0.6,
+  `faces_match` 0.65).
+- Re-running the faces module kept names on the person but lost which faces were theirs;
+  new faces now take the person and "not this person" decisions of the same face before.
+
 ## [0.4.0] - 2026-12-11
 
 Faces and people (Phase 4). The faces module is opt-in, runs on the CPU, and face data never
