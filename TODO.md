@@ -151,7 +151,7 @@ Split in two: **1a** media pipeline + CLI (merged), **1b** web UI. 1b landed in 
 - [ ] P1 Sensitive data detection: Malaysian IC regex on OCR, number plates, minors (opt-in)
 - [ ] P1 Redaction on export / share (auto-blur)
 - [ ] P1 Storage tiering: originals to cold S3 bucket
-- [ ] P0 `v0.4.0`
+- [x] P0 `v0.4.0`
 
 ## Phase 5: Extras
 

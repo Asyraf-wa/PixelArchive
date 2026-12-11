@@ -3,6 +3,36 @@
 All notable changes to PixelArchive. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: minor versions may break things).
 
+## [0.4.0] - 2026-12-11
+
+Faces and people (Phase 4). The faces module is opt-in, runs on the CPU, and face data never
+leaves the machine: no external provider, not over MCP, not in chat.
+
+### Added
+- **Faces module** (opt-in: add `faces` to `analysis.modules`): YuNet (MIT) finds faces and
+  landmarks on the access copy, SFace (Apache-2.0) gives each face a 128-d identity vector,
+  through OpenCV (`faces` extra; about 37 MB of weights downloaded once) (ADR 0012).
+- **People**: faces are grouped into people. New faces join a known person close to their
+  centre; the rest are grouped by average-linkage clustering into unnamed people.
+- **People page**: name, hide, merge; fix a group ("not this person", split into a new
+  person, move to another); **"Who is this?"** for faces seen once, with suggestions.
+- Viewer: "People in this photo", naming a face in place, and face boxes (P key).
+- Search: names of people who are not hidden are searchable; person filter in the panel.
+- REST: `/people` (list, get, name/hide, merge), `?person=` on `/assets`, faces in asset
+  detail (boxes and names only).
+- **Deleting all face data** when the module is turned off: People page (admin) and
+  `pixelarchive people purge`; also `people list` and `people cluster`.
+
+### Changed
+- MCP leaves people out of `get_asset` and hides "people" match reasons in search.
+- Tests ignore the developer's `.env` and `PIXELARCHIVE_*` variables.
+
+### Notes
+- Migration 0013 runs on upgrade. Existing photos get faces through **AI re-index** (module
+  `faces`) once the module is on.
+- SFace is less accurate than non-commercial ArcFace-class models, especially for children
+  and profiles: expect to merge some groups by hand.
+
 ## [0.3.0] - 2026-12-11
 
 Organisation features (Phase 3): an API for other systems, curator tools, permissions, text in
@@ -79,5 +109,6 @@ compression with a quality gate, web UI (grid, viewer, timeline, map, filters, a
 duplicate review, trash), users and roles, background jobs, audit log, Docker and lite (SQLite)
 mode.
 
+[0.4.0]: https://github.com/Asyraf-wa/PixelArchive/releases/tag/v0.4.0
 [0.3.0]: https://github.com/Asyraf-wa/PixelArchive/releases/tag/v0.3.0
 [0.2.0]: https://github.com/Asyraf-wa/PixelArchive/releases/tag/v0.2.0
