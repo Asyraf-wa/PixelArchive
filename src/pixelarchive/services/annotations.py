@@ -52,6 +52,7 @@ class ShownBox:
     w: float
     h: float
     confidence: float
+    sensitive: str = ""  # OCR lines: the kind of ID number in it (services/sensitive.py)
 
 
 @dataclass
@@ -154,7 +155,7 @@ def for_asset(s: Session, asset_id: uuid.UUID, lang: str) -> Annotations:
         )
     for block in _text_blocks(s, asset_id, runs):
         x, y, w, h = (round(v * 100, 2) for v in block.bbox)
-        out.text.append(ShownBox(block.text, x, y, w, h, block.confidence))
+        out.text.append(ShownBox(block.text, x, y, w, h, block.confidence, block.sensitive))
     return out
 
 

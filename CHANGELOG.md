@@ -3,6 +3,22 @@
 All notable changes to PixelArchive. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: minor versions may break things).
 
+## [Unreleased]
+
+### Added
+- **Sensitive data**: Malaysian IC numbers and payment card numbers in OCR text are found
+  (date, place code and Luhn checks; no model) and marked in the viewer. "Sensitive data"
+  filter (ADR 0013).
+- Exports black out lines holding an ID number (a JPEG copy without metadata; `redacted`
+  column in the manifest). A photo of an ID or bank card is pixelated whole. "Blur faces in
+  the export" pixelates faces too.
+
+### Changed
+- MCP masks IC and card digits in read text and in search reasons.
+
+### Notes
+- Migration 0014 checks text read before this release once.
+
 ## [0.4.1] - 2026-12-11
 
 Face accuracy fixes from a real family library.

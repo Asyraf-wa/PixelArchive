@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PixelArchive VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-11 03:36+0000\n"
+"POT-Creation-Date: 2026-12-11 04:19+0000\n"
 "PO-Revision-Date: 2026-12-09 06:04+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ms\n"
@@ -425,6 +425,9 @@ msgstr "Terbaik"
 msgid "Best matches"
 msgstr "Padanan terbaik"
 
+msgid "Blur faces in the export"
+msgstr "Kaburkan wajah dalam eksport"
+
 msgid "Blurry or poorly exposed"
 msgstr "Kabur atau pencahayaan lemah"
 
@@ -457,6 +460,9 @@ msgstr "Kapsyen disimpan."
 
 msgid "Captions can be at most 2000 characters."
 msgstr "Kapsyen tidak boleh melebihi 2000 aksara."
+
+msgid "Card number"
+msgstr "Nombor kad"
 
 msgid "Change or clear the filters."
 msgstr "Ubah atau kosongkan penapis."
@@ -981,11 +987,25 @@ msgstr "Resolusi tertinggi"
 msgid "History"
 msgstr "Sejarah"
 
+msgid "Holds an ID number. It is shown here, but masked over MCP and blacked out in exports."
+msgstr ""
+"Mengandungi nombor pengenalan. Ia dipaparkan di sini, tetapi ditutup melalui MCP dan dihitamkan "
+"dalam eksport."
+
 msgid "How sure before tagging"
 msgstr "Tahap keyakinan sebelum ditag"
 
 msgid "How to use it"
 msgstr "Cara menggunakannya"
+
+msgid "IC number"
+msgstr "Nombor IC"
+
+msgid "ID numbers hidden"
+msgstr "nombor pengenalan disembunyikan"
+
+msgid "ID numbers read in photos are always blacked out in exports."
+msgstr "Nombor pengenalan yang dibaca daripada gambar sentiasa dihitamkan dalam eksport."
 
 #, python-format
 msgid ""
@@ -1104,6 +1124,13 @@ msgstr "Log keluar"
 #, python-format
 msgid "Looks %(pct)s%% similar"
 msgstr "%(pct)s%% serupa"
+
+msgid ""
+"Looks like an ID or bank card. It is shown here, but exports blur the whole photo and MCP masks "
+"the number."
+msgstr ""
+"Kelihatan seperti kad pengenalan atau kad bank. Ia dipaparkan di sini, tetapi eksport mengaburkan"
+" seluruh gambar dan MCP menutup nombornya."
 
 #, python-format
 msgid "Looks like “%(q)s”"
@@ -1791,6 +1818,12 @@ msgstr "Arkib imej hos sendiri"
 msgid "Send test"
 msgstr "Hantar ujian"
 
+msgid "Sensitive data"
+msgstr "Data sensitif"
+
+msgid "Sensitive data (IC or card number)"
+msgstr "Data sensitif (nombor IC atau kad)"
+
 msgid "Set a first password and give it to them in person. They can change it under Account."
 msgstr "Tetapkan kata laluan pertama dan berikan secara bersemuka. Mereka boleh menukarnya di bawah Akaun."
 
@@ -2377,6 +2410,9 @@ msgstr "juga urus webhook dan baca log audit"
 msgid "e.g. sunset at the beach, kenduri, Kuala Lumpur"
 msgstr "cth. matahari terbenam di pantai, kenduri, Kuala Lumpur"
 
+msgid "faces blurred"
+msgstr "wajah dikaburkan"
+
 msgid "only the owner, admins and the people below"
 msgstr "hanya pemilik, admin dan orang di bawah"
 
@@ -2407,4 +2443,10 @@ msgstr "zon waktu diandaikan"
 
 msgid "under a minute"
 msgstr "kurang dari seminit"
+
+#~ msgid ""
+#~ "Holds an ID number. Only you see it here: "
+#~ "it is masked over MCP, and blacked out in "
+#~ "exports unless you choose otherwise."
+#~ msgstr ""
 

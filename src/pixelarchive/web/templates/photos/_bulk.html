@@ -22,6 +22,7 @@
         <input class="input" id="bulk-tag" name="tag" maxlength="100" placeholder="{{ _('Tag') }}" autocomplete="off">
         <button class="btn btn-outline" type="submit" formaction="/photos/tags/bulk">{{ icon("tag") }} {{ _("Add tag") }}</button>
         <button class="btn btn-outline" type="submit" formaction="/exports">{{ icon("download") }} {{ _("Export") }}</button>
+        {% if faces_on %}<label class="check small" title="{{ _('ID numbers read in photos are always blacked out in exports.') }}"><input type="checkbox" name="blur_faces" value="1"> {{ _("Blur faces in the export") }}</label>{% endif %}
         {% if can("curator") and ai_modules %}
         <label class="sr-only" for="bulk-module">{{ _("AI module") }}</label>
         <select class="input" id="bulk-module" name="module">

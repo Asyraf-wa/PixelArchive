@@ -22,7 +22,15 @@ from pixelarchive.i18n import N_, current_locale, ngettext
 from pixelarchive.i18n import gettext as _
 from pixelarchive.media.pixels import thumbnail_pixels
 from pixelarchive.services import albums as albums_service
-from pixelarchive.services import analysis, annotations, duplicates, job_admin, library, users
+from pixelarchive.services import (
+    analysis,
+    annotations,
+    duplicates,
+    job_admin,
+    library,
+    sensitive,
+    users,
+)
 from pixelarchive.services import assets as assets_service
 from pixelarchive.services import concepts as concepts_service
 from pixelarchive.services import filters as filters_service
@@ -233,9 +241,11 @@ def viewer(request: Request, s: SessionDep, user: UserDep, asset_id: uuid.UUID) 
         "has_access": asset.file(FileRole.ACCESS) is not None,
         "in_albums": albums_service.albums_of(s, asset.id, user),
         "albums": _manual_albums(s, user),
-        "notes": annotations.for_asset(s, asset.id, current_locale.get()),
+        "notes": (notes := annotations.for_asset(s, asset.id, current_locale.get())),
         "faces": (faces := _viewer_faces(s, asset.id)),
         "people_names": _people_names(s) if faces else [],
+        "sensitive_labels": sensitive.LABELS,
+        "id_card": sensitive.is_card([b.label for b in notes.text]),
         "quality": (q := quality_service.current(s, [asset.id]).get(asset.id)),
         "quality_level": quality_service.label(q.score) if q else None,
     }

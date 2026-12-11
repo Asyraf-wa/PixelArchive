@@ -234,7 +234,13 @@
         <div class="card-body pa-info-section" id="text">
             <h2 class="pa-info-title">{{ _("Text in the photo") }}</h2>
             <p class="small muted">{{ icon("sparkles", "icon icon-inline") }} {{ _("Read by OCR (%(model)s). It can be wrong; search uses it too.", model=notes.models.get("ocr", "")) }}</p>
-            <div class="pa-ocr-text">{% for b in notes.text %}<p>{{ b.label }}</p>{% endfor %}</div>
+            {% set marked = notes.text|selectattr("sensitive")|list %}
+            {% if id_card %}
+            <p class="small pa-sensitive">{{ icon("lock", "icon icon-inline") }} {{ _("Looks like an ID or bank card. It is shown here, but exports blur the whole photo and MCP masks the number.") }}</p>
+            {% elif marked %}
+            <p class="small pa-sensitive">{{ icon("lock", "icon icon-inline") }} {{ _("Holds an ID number. It is shown here, but masked over MCP and blacked out in exports.") }}</p>
+            {% endif %}
+            <div class="pa-ocr-text">{% for b in notes.text %}<p>{{ b.label }}{% if b.sensitive %} <span class="badge badge-warning">{{ icon("lock", "icon icon-inline") }} {{ _(sensitive_labels[b.sensitive]) }}</span>{% endif %}</p>{% endfor %}</div>
             {% if has_access %}
             <button class="btn btn-outline btn-sm pa-boxes-toggle" type="button" data-boxes-toggle="text" aria-pressed="false" aria-keyshortcuts="T">{{ icon("file-text") }} {{ ngettext("Show %(num)s line", "Show %(num)s lines", notes.text|length) }}</button>
             {% endif %}

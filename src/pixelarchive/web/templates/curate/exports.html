@@ -20,7 +20,7 @@
         <tbody>
         {% for e in exports %}
         <tr>
-            <td><div class="strong">{{ e.name }}</div><div class="small muted">{{ e.created_at|localtime }} · {% if e.options.files == "access" %}{{ _("access copies") }}{% else %}{{ _("originals") }}{% endif %}{% if e.options.bagit %} · BagIt{% endif %}</div></td>
+            <td><div class="strong">{{ e.name }}</div><div class="small muted">{{ e.created_at|localtime }} · {% if e.options.files == "access" %}{{ _("access copies") }}{% else %}{{ _("originals") }}{% endif %}{% if e.options.bagit %} · BagIt{% endif %}{% if e.options.hide_ids %} · {{ _("ID numbers hidden") }}{% endif %}{% if e.options.blur_faces %} · {{ _("faces blurred") }}{% endif %}</div></td>
             <td>{{ e.count }}</td>
             <td class="small">{{ human_bytes(e.bytes) if e.bytes else "" }}</td>
             <td>{{ status_badge(e) }}{% if e.status == "ready" and e.expires_at %}<div class="small muted">{{ _("Until %(date)s", date=e.expires_at|localtime) }}</div>{% endif %}{% if e.error %}<div class="small muted">{{ e.error[:160] }}</div>{% endif %}</td>

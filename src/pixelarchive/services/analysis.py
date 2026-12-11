@@ -45,7 +45,7 @@ from pixelarchive.db.models import (
 )
 from pixelarchive.jobs import JobContext, PermanentError, enqueue, handler
 from pixelarchive.media.pixels import rgb_pixels
-from pixelarchive.services import audit, quality, resources, webhooks
+from pixelarchive.services import audit, quality, resources, sensitive, webhooks
 from pixelarchive.services.search import docs as search_docs
 from pixelarchive.services.search import vectors
 from pixelarchive.timeutil import utcnow
@@ -413,6 +413,7 @@ def _store(
                 bbox=[round(float(x), 5) for x in line.bbox],
                 lang=lang,
                 confidence=float(line.confidence),
+                sensitive=sensitive.kind_of(line.text),
             )
         )
     for face in result.faces:

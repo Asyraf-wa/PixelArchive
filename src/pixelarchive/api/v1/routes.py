@@ -566,6 +566,8 @@ def create_export(
             files=body.files,
             xmp=body.xmp,
             bagit=body.bagit,
+            hide_ids=body.hide_ids,
+            blur_faces=body.blur_faces,
             actor=caller.actor,
             user=caller.user,
         )

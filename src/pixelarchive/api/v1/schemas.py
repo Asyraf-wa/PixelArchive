@@ -94,6 +94,9 @@ class ObjectOut(BaseModel):
     label: str
     box: tuple[float, float, float, float] = Field(description="x, y, w, h in % of the image")
     confidence: float
+    sensitive: str = Field(
+        "", description='Kind of ID number in the line: "my_ic", "card" or "" (none)'
+    )
 
 
 class TextLineOut(BaseModel):
@@ -212,7 +215,12 @@ class AssetDetail(AssetOut):
                 for b in notes.boxes
             ],
             text=[
-                TextLineOut(text=b.label, box=(b.x, b.y, b.w, b.h), confidence=b.confidence)
+                TextLineOut(
+                    text=b.label,
+                    box=(b.x, b.y, b.w, b.h),
+                    confidence=b.confidence,
+                    sensitive=b.sensitive,
+                )
                 for b in notes.text
             ],
             albums=[AlbumRef(id=al.id, name=al.name) for al in albums],
@@ -456,6 +464,10 @@ class ExportIn(BaseModel):
     files: Literal["original", "access"] = "original"
     xmp: bool = Field(True, description="An XMP sidecar per photo")
     bagit: bool = Field(True, description="Pack as a BagIt bag with checksums")
+    hide_ids: bool = Field(
+        True, description="Black out lines holding an IC or card number (a JPEG copy is sent)"
+    )
+    blur_faces: bool = Field(False, description="Pixelate every face found")
 
 
 class ExportOut(BaseModel):

@@ -144,6 +144,11 @@ def _chat_on(request: Request) -> bool:
     return state is not None and chat.enabled(state.settings)
 
 
+def _faces_on(request: Request) -> bool:
+    state = getattr(request.app.state, "pixelarchive", None)
+    return state is not None and "faces" in state.settings.analysis.modules
+
+
 def render(
     request: Request,
     name: str,
@@ -164,6 +169,7 @@ def render(
         else request.url.path,
         "flashes": auth.pull_flashes(request),
         "can": (lambda role: user is not None and auth.has_role(user, Role(role))),
+        "faces_on": _faces_on(request),
     }
     if s is not None and user is not None and not request.headers.get("hx-request"):
         context["meter"] = archive_stats(s)

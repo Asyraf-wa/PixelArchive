@@ -117,7 +117,7 @@ jobs   webhooks ──< webhook_deliveries   api_keys   settings   album_access 
 | `analyses` | `id`, `asset_id`, `module`, `provider`, `model`, `model_version`, `params` (JSON), `status`, `created_at`, `is_current` |
 | `tags` | `asset_id`, `analysis_id` (null for human), `name`, `lang`, `confidence`, `source` (ai/human/concept/import), `locked`, `rejected` (a human row that hides the AI tag of the same name) |
 | `captions` | `asset_id`, `analysis_id`, `lang`, `kind` (short/detailed), `text`, `source`, `locked` |
-| `ocr_blocks` | `asset_id`, `analysis_id`, `text`, `bbox`, `lang`, `confidence` |
+| `ocr_blocks` | `asset_id`, `analysis_id`, `text`, `bbox`, `lang`, `confidence`, `sensitive` (IC/card number kind, ADR 0013) |
 | `detections` | `asset_id`, `analysis_id`, `label`, `bbox`, `confidence` |
 | `embeddings` | `asset_id`, `analysis_id`, `model`, `dim`, `vector` (pgvector with a partial HNSW index per model / float32 bytes + numpy on SQLite, ADR 0007) |
 | `faces` / `people` | face bbox + embedding + `person_id`; people have name, cover face, `hidden` |

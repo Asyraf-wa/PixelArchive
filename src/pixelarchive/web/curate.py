@@ -148,6 +148,8 @@ async def exports_create(
             files=str(form.get("files") or "original"),
             xmp=form.get("xmp") == "1" if full else True,
             bagit=form.get("bagit") == "1" if full else True,
+            hide_ids=form.get("hide_ids") == "1" if full else True,
+            blur_faces=form.get("blur_faces") == "1",
             actor=auth.actor(user),
             user=user,
         )

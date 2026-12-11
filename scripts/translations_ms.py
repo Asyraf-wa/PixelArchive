@@ -734,6 +734,16 @@ MS: dict[str, str] = {
     "Type the name of another person.": "Taip nama orang lain.",
     "Not %(name)s": "Bukan %(name)s",
     "Not %(name)s: remove this face from the person": "Bukan %(name)s: keluarkan wajah ini daripada orang tersebut",
+    "Blur faces in the export": "Kaburkan wajah dalam eksport",
+    "Card number": "Nombor kad",
+    "Holds an ID number. It is shown here, but masked over MCP and blacked out in exports.": "Mengandungi nombor pengenalan. Ia dipaparkan di sini, tetapi ditutup melalui MCP dan dihitamkan dalam eksport.",
+    "IC number": "Nombor IC",
+    "ID numbers hidden": "nombor pengenalan disembunyikan",
+    "ID numbers read in photos are always blacked out in exports.": "Nombor pengenalan yang dibaca daripada gambar sentiasa dihitamkan dalam eksport.",
+    "Sensitive data": "Data sensitif",
+    "Sensitive data (IC or card number)": "Data sensitif (nombor IC atau kad)",
+    "faces blurred": "wajah dikaburkan",
+    "Looks like an ID or bank card. It is shown here, but exports blur the whole photo and MCP masks the number.": "Kelihatan seperti kad pengenalan atau kad bank. Ia dipaparkan di sini, tetapi eksport mengaburkan seluruh gambar dan MCP menutup nombornya.",
 }
 
 

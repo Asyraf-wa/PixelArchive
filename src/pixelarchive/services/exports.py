@@ -7,6 +7,10 @@ Layout (with `bagit`, everything below sits under `data/` and the BagIt tag file
     manifest.csv            one row per photo: identifiers, checksums, descriptive metadata
     dublin_core.xml         the same records as simple Dublin Core
 
+Photos holding an ID number (read by OCR) go out as a JPEG copy with those lines blacked out,
+unless the export asks for them as they are; faces can be pixelated too (ADR 0013). Such a
+copy has no metadata and the manifest's `redacted` column says what was hidden.
+
 Exports are copies: nothing in the library changes. The zip is written to a temporary name
 and renamed when complete, so a crash never leaves a half file behind as "ready". Built by
 the `export.build` job (idempotent: a ready export is not built again).
@@ -17,6 +21,7 @@ import hashlib
 import io
 import re
 import shutil
+import tempfile
 import uuid
 import zipfile
 from collections.abc import Iterable, Iterator
@@ -33,11 +38,14 @@ from sqlalchemy.orm import Session, selectinload
 from pixelarchive import __version__
 from pixelarchive.config import Settings
 from pixelarchive.db.engine import session_scope
-from pixelarchive.db.models import Asset, AssetStatus, Export, FileRole, User
+from pixelarchive.db.models import Asset, AssetStatus, Export, File, FileRole, User
 from pixelarchive.i18n import N_
 from pixelarchive.jobs import JobContext, PermanentError, enqueue, handler
-from pixelarchive.services import annotations, audit, resources, webhooks
+from pixelarchive.media import redact
+from pixelarchive.media.tools import MediaError
+from pixelarchive.services import annotations, audit, resources, sensitive, webhooks
 from pixelarchive.services.csvutil import cell
+from pixelarchive.storage.base import Storage, materialize, sha256_file
 from pixelarchive.timeutil import utcnow
 
 log = structlog.get_logger(__name__)
@@ -67,7 +75,9 @@ MANIFEST_COLUMNS = (
     "latitude",
     "longitude",
     "camera",
+    "redacted",
 )
+REDACTED = {"id": "ID numbers", "card": "whole photo (ID or bank card)", "face": "faces"}
 
 
 def export_dir(settings: Settings) -> Path:
@@ -93,6 +103,8 @@ def create_export(
     files: str = "original",
     xmp: bool = True,
     bagit: bool = True,
+    hide_ids: bool = True,
+    blur_faces: bool = False,
     actor: str,
     user: User | None = None,
 ) -> Export:
@@ -113,7 +125,13 @@ def create_export(
     export = Export(
         name=_clean_name(name),
         asset_ids=[str(i) for i in ids],
-        options={"files": files, "xmp": xmp, "bagit": bagit},
+        options={
+            "files": files,
+            "xmp": xmp,
+            "bagit": bagit,
+            "hide_ids": hide_ids,
+            "blur_faces": blur_faces,
+        },
         created_by=user.id if user else None,
         actor=actor,
         count=len(ids),
@@ -187,6 +205,7 @@ class Record:
     lat: float | None = None
     lon: float | None = None
     camera: str = ""
+    redacted: list[str] = field(default_factory=list)  # what was hidden: "id", "face"
 
     @property
     def date(self) -> str:
@@ -311,6 +330,7 @@ def manifest_csv(records: list[Record]) -> bytes:
             "" if r.lat is None else f"{r.lat:.6f}",
             "" if r.lon is None else f"{r.lon:.6f}",
             r.camera,
+            "; ".join(REDACTED[k] for k in r.redacted),
         )
         w.writerow([cell(v) for v in row])
     return buf.getvalue().encode("utf-8-sig")  # BOM: spreadsheets then read UTF-8 correctly
@@ -389,8 +409,8 @@ def _info(arcname: str, *, deflate: bool) -> zipfile.ZipInfo:
     return info
 
 
-def _put(z: zipfile.ZipFile, arcname: str, data: bytes) -> tuple[str, int]:
-    w = _Hashing(z, arcname, deflate=True)
+def _put(z: zipfile.ZipFile, arcname: str, data: bytes, *, deflate: bool = True) -> tuple[str, int]:
+    w = _Hashing(z, arcname, deflate=deflate)
     w.write(data)
     return w.close()
 
@@ -403,6 +423,19 @@ def _copy(z: zipfile.ZipFile, arcname: str, src: BinaryIO) -> tuple[str, int]:
     finally:
         src.close()
     return w.close()
+
+
+def _redacted(store: Storage, f: File, hide: list[redact.Region]) -> bytes:
+    """A JPEG of the photo with `hide` covered. The source is checked against its record
+    first, like a plain copy."""
+    with tempfile.TemporaryDirectory(prefix="pa-redact-") as tmp:
+        src = materialize(store, f.storage_key, Path(tmp), "source")
+        if sha256_file(src) != f.sha256:
+            raise PermanentError(f"checksum mismatch: {f.asset_id} {f.role}")
+        try:
+            return redact.redacted_jpeg(src, hide)
+        except MediaError as e:
+            raise PermanentError(f"cannot hide sensitive parts of {f.asset_id}: {e}") from e
 
 
 def _batches(ids: list[str], size: int = 200) -> Iterator[list[uuid.UUID]]:
@@ -479,16 +512,31 @@ def _write(
                     f = f or a.file(FileRole.ORIGINAL) or a.file(FileRole.ARCHIVAL)
                     if f is None:
                         continue
+                    hide = sensitive.regions(
+                        s,
+                        a.id,
+                        ids=bool(opts.get("hide_ids")),
+                        faces=bool(opts.get("blur_faces")),
+                    )
                     fname = a.original_filename
-                    if f.role != FileRole.ORIGINAL:
+                    if hide:
+                        fname = fname.rsplit(".", 1)[0] + ".jpg"
+                    elif f.role != FileRole.ORIGINAL:
                         fname = fname.rsplit(".", 1)[0] + "." + f.storage_key.rsplit(".", 1)[-1]
                     rel = (payload / "photos" / _unique(fname, taken)).as_posix()
-                    digest, size = _copy(z, f"{root}/{rel}", store.open(f.storage_key))
-                    if digest != f.sha256:  # never ship a file that no longer matches its record
-                        raise PermanentError(f"checksum mismatch: {a.id} {f.role}")
+                    if hide:
+                        data = _redacted(store, f, hide)
+                        digest, size = _put(z, f"{root}/{rel}", data, deflate=False)
+                    else:
+                        digest, size = _copy(z, f"{root}/{rel}", store.open(f.storage_key))
+                        if digest != f.sha256:  # never ship a file that no longer matches
+                            raise PermanentError(f"checksum mismatch: {a.id} {f.role}")
                     sums.append((digest, rel))
                     payload_bytes += size
                     rec = _record(s, a, rel, f)
+                    if hide:
+                        rec.sha256, rec.bytes, rec.format = digest, size, "jpeg"
+                        rec.redacted = sorted({r.kind for r in hide}, key=list(REDACTED).index)
                     records.append(rec)
                     if opts.get("xmp", True):
                         side = f"{rel}.xmp"

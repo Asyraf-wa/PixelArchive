@@ -571,3 +571,4 @@
 .pa-face-pick img { border-radius: 50%; }
 .pa-face-actions { flex-wrap: wrap; gap: 10px; }
 .pa-untag { margin-left: auto; }
+.pa-sensitive { color: var(--warning); }

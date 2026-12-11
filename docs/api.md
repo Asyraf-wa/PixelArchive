@@ -107,7 +107,8 @@ With Docker: `"command": "docker", "args": ["compose", "-f", "/path/to/docker-co
 "exec", "-T", "-e", "PIXELARCHIVE_API_KEY=pa_...", "app", "pixelarchive", "mcp"]`.
 
 Photos are described to the assistant (file names, captions, tags, places) and thumbnails
-are linked, not sent. Face data is never exposed through MCP (AGENTS.md rule 8). Give an
+are linked, not sent. Face data is never exposed through MCP, and IC or card numbers in read
+text come masked (`••••••-••-••••`) (AGENTS.md rule 8, ADR 0013). Give an
 assistant a `read` key unless you want it to change things.
 
 ## Exports
@@ -126,3 +127,9 @@ An export is a zip, built in the background and kept for 7 days:
 Make one from the bulk bar (Export), an album page (Export album), `POST /api/v1/exports` or
 the MCP tool `start_export`. When a photo's original was replaced by its lossless JPEG XL,
 the JPEG XL is exported (djxl rebuilds the JPEG byte for byte).
+
+A photo with an IC or card number read in it goes out as a JPEG copy with that line blacked
+out (no metadata; the manifest's `redacted` column says what was hidden). REST can turn this
+off with `"hide_ids": false`. A photo of an ID or bank card (an ID number plus words such as
+"KAD PENGENALAN" or "VALID THRU") is pixelated whole. `"blur_faces": true` (or the bulk bar's "Blur faces in the
+export", or MCP `blur_faces`) pixelates every face found as well.

@@ -25,7 +25,7 @@ from pixelarchive.api.v1 import schemas as out
 from pixelarchive.app_state import AppState
 from pixelarchive.db.models import Asset, AssetStatus, Role
 from pixelarchive.services import albums as albums_service
-from pixelarchive.services import annotations, api_keys, exports
+from pixelarchive.services import annotations, api_keys, exports, sensitive
 from pixelarchive.services import quality as quality_service
 from pixelarchive.services.api_keys import Caller
 from pixelarchive.services.filters import Filters
@@ -56,10 +56,13 @@ def _hit(h: hybrid.Hit) -> dict[str, Any]:
         "filename": a.original_filename,
         "taken_at": a.taken_at.isoformat() if a.taken_at else None,
         "score": round(h.score, 4),
-        # People's names stay on the server: the assistant behind MCP may be a hosted model
-        # (AGENTS.md rule 8, ADR 0012). The photo still matches; only the reason is left out.
+        # People's names and ID numbers stay on the server: the assistant behind MCP may be a
+        # hosted model (AGENTS.md rule 8, ADRs 0012 and 0013). The photo still matches; names
+        # are left out of the reasons and IC or card digits in read text are masked.
         "why": [
-            r.kind + (f": {r.detail}" if r.detail else "") for r in h.reasons if r.kind != "people"
+            r.kind + (f": {sensitive.mask(r.detail)}" if r.detail else "")
+            for r in h.reasons
+            if r.kind != "people"
         ],
         "thumbnail_url": out.AssetOut.of(a).thumbnail_url,
     }
@@ -120,7 +123,7 @@ def build_server(state: AppState, *, key: str | None = None) -> MCPServer:
     def get_asset(asset_id: str, lang: str = "en", ctx: Context | None = None) -> dict[str, Any]:
         """One photo: date, camera, place, captions, tags, objects, albums, quality and file
         links. `lang` is "en" or "ms" for tag names and captions. Faces and people are not
-        shared over MCP."""
+        shared over MCP, and IC or card numbers in read text come masked (•)."""
         with state.session_factory() as s:
             c = caller(s, ctx, "read")
             a = asset_or_error(s, asset_id)
@@ -131,6 +134,8 @@ def build_server(state: AppState, *, key: str | None = None) -> MCPServer:
                 albums_service.albums_of(s, a.id, c.user),
                 round(q.score, 3) if q else None,
             )
+            for line in detail.text:
+                line.text = sensitive.mask(line.text)
             return detail.model_dump(mode="json")
 
     @server.tool(annotations=READ)
@@ -210,11 +215,13 @@ def build_server(state: AppState, *, key: str | None = None) -> MCPServer:
         asset_ids: list[str] | None = None,
         album_id: str | None = None,
         files: str = "original",
+        blur_faces: bool = False,
         ctx: Context | None = None,
     ) -> dict[str, Any]:
         """Start a zip export of photos (by id, or a whole album) with XMP sidecars, a CSV
         manifest and Dublin Core, packed as a BagIt bag. Needs the write scope. It builds in
-        the background; the result has the REST URL to check and download it."""
+        the background; the result has the REST URL to check and download it. Lines holding
+        an IC or card number are always blacked out; `blur_faces` pixelates faces too."""
         with state.session_factory() as s:
             c = caller(s, ctx, "write", Role.CONTRIBUTOR)
             try:
@@ -228,7 +235,13 @@ def build_server(state: AppState, *, key: str | None = None) -> MCPServer:
                 else:
                     ids = [uuid.UUID(x) for x in asset_ids or []]
                 e = exports.create_export(
-                    s, ids, name=name, files=files, actor=c.actor, user=c.user
+                    s,
+                    ids,
+                    name=name,
+                    files=files,
+                    blur_faces=blur_faces,
+                    actor=c.actor,
+                    user=c.user,
                 )
             except ValueError as err:
                 s.rollback()

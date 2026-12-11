@@ -20,6 +20,7 @@
 {% if f.quality %}{% set _x = items.append(("sparkles", quality_label(f.quality), "quality")) %}{% endif %}
 {% if f.text is true %}{% set _x = items.append(("file-text", _("Has text"), "text")) %}{% endif %}
 {% if f.text is false %}{% set _x = items.append(("", _("No text"), "text")) %}{% endif %}
+{% if f.sensitive %}{% set _x = items.append(("lock", _("Sensitive data"), "sensitive")) %}{% endif %}
 {% if f.min_mp %}{% set _x = items.append(("", "≥ " ~ ('%g'|format(f.min_mp)) ~ " MP", "min_mp")) %}{% endif %}
 {% if f.format %}{% set _x = items.append(("file", f.format|upper, "format")) %}{% endif %}
 {% if f.collection %}{% set _x = items.append(("folder", collection_names.get(f.collection|string, _("Collection")), "collection")) %}{% endif %}
@@ -106,6 +107,9 @@
                 <option value="1" {% if f.text is true %}selected{% endif %}>{{ _("Has text") }}</option>
                 <option value="0" {% if f.text is false %}selected{% endif %}>{{ _("No text") }}</option>
             </select>
+        </div>
+        <div class="field">
+            <label class="check"><input type="checkbox" id="flt-sensitive" name="sensitive" value="1" {% if f.sensitive %}checked{% endif %}> {{ icon("lock", "icon icon-inline") }} {{ _("Sensitive data (IC or card number)") }}</label>
         </div>
         <div class="field">
             <label class="label" for="flt-mp">{{ _("Minimum resolution") }}</label>

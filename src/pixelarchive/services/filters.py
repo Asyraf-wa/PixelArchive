@@ -56,6 +56,7 @@ class Filters:
     bbox: tuple[float, float, float, float] | None = None  # south, west, north, east
     quality: QualityLevel | None = None
     text: bool | None = None  # text was read in the photo (OCR)
+    sensitive: bool = False  # an IC or card number was read in the photo
     person: uuid.UUID | None = None  # a face of this person is in the photo
     trash: bool = False
 
@@ -80,6 +81,7 @@ class Filters:
             bbox=_bbox(q.get("bbox")),
             quality=_choice(q.get("quality"), QUALITY_LEVELS),
             text={"1": True, "0": False}.get(q.get("text") or ""),
+            sensitive=q.get("sensitive") == "1",
             person=_uuid(q.get("person")),
             trash=q.get("trash") == "1",
         )
@@ -118,6 +120,8 @@ class Filters:
             out["quality"] = self.quality
         if self.text is not None:
             out["text"] = "1" if self.text else "0"
+        if self.sensitive:
+            out["sensitive"] = "1"
         if self.person:
             out["person"] = str(self.person)
         if self.trash:
@@ -191,6 +195,13 @@ class Filters:
                 Analysis, (Analysis.id == OcrBlock.analysis_id) & Analysis.is_current
             )
             q = q.where(Asset.id.in_(read) if self.text else ~Asset.id.in_(read))
+        if self.sensitive:
+            marked = (
+                select(OcrBlock.asset_id)
+                .join(Analysis, (Analysis.id == OcrBlock.analysis_id) & Analysis.is_current)
+                .where(OcrBlock.sensitive != "")
+            )
+            q = q.where(Asset.id.in_(marked))
         if self.person:
             seen = (
                 select(Face.asset_id)

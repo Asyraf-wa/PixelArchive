@@ -148,8 +148,9 @@ Split in two: **1a** media pipeline + CLI (merged), **1b** web UI. 1b landed in 
 - [x] P0 People in REST (`/people`, `person` filter, faces in asset detail); names in the search text; MCP shares no faces or names
 - [ ] P1 Real-model face test with a CC0 fixture photo
 - [ ] P1 InsightFace as optional provider with non-commercial licence warning
-- [ ] P1 Sensitive data detection: Malaysian IC regex on OCR, number plates, minors (opt-in)
-- [ ] P1 Redaction on export / share (auto-blur)
+- [x] P1 Sensitive data detection: Malaysian IC and card numbers in OCR text (ADR 0013)
+- [ ] P2 Sensitive data: number plates, minors (need models)
+- [x] P1 Redaction on export (ID lines blacked out by default, faces pixelated on request); shares are user-to-user only
 - [ ] P1 Storage tiering: originals to cold S3 bucket
 - [x] P0 `v0.4.0`
 

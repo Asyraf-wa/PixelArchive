@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-11 03:36+0000\n"
+"POT-Creation-Date: 2026-12-11 04:19+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -464,6 +464,9 @@ msgstr ""
 msgid "Best matches"
 msgstr ""
 
+msgid "Blur faces in the export"
+msgstr ""
+
 msgid "Blurry or poorly exposed"
 msgstr ""
 
@@ -495,6 +498,9 @@ msgid "Caption saved."
 msgstr ""
 
 msgid "Captions can be at most 2000 characters."
+msgstr ""
+
+msgid "Card number"
 msgstr ""
 
 msgid "Change or clear the filters."
@@ -1021,10 +1027,24 @@ msgstr ""
 msgid "History"
 msgstr ""
 
+msgid ""
+"Holds an ID number. It is shown here, but masked over MCP and blacked out"
+" in exports."
+msgstr ""
+
 msgid "How sure before tagging"
 msgstr ""
 
 msgid "How to use it"
+msgstr ""
+
+msgid "IC number"
+msgstr ""
+
+msgid "ID numbers hidden"
+msgstr ""
+
+msgid "ID numbers read in photos are always blacked out in exports."
 msgstr ""
 
 #, python-format
@@ -1140,6 +1160,11 @@ msgstr ""
 
 #, python-format
 msgid "Looks %(pct)s%% similar"
+msgstr ""
+
+msgid ""
+"Looks like an ID or bank card. It is shown here, but exports blur the "
+"whole photo and MCP masks the number."
 msgstr ""
 
 #, python-format
@@ -1837,6 +1862,12 @@ msgstr ""
 msgid "Send test"
 msgstr ""
 
+msgid "Sensitive data"
+msgstr ""
+
+msgid "Sensitive data (IC or card number)"
+msgstr ""
+
 msgid ""
 "Set a first password and give it to them in person. They can change it "
 "under Account."
@@ -2424,6 +2455,9 @@ msgid "also manage webhooks and read the audit log"
 msgstr ""
 
 msgid "e.g. sunset at the beach, kenduri, Kuala Lumpur"
+msgstr ""
+
+msgid "faces blurred"
 msgstr ""
 
 msgid "only the owner, admins and the people below"

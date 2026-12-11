@@ -451,6 +451,8 @@ class OcrBlock(Base):
     bbox: Mapped[list[float]] = mapped_column(JSONType)
     lang: Mapped[str] = mapped_column(String(16), default="")  # the languages tried, e.g. msa+eng
     confidence: Mapped[float] = mapped_column(Float)
+    # Kind of sensitive data in the line ("my_ic", "card") or "" (services/sensitive.py).
+    sensitive: Mapped[str] = mapped_column(String(16), default="", server_default="")
 
 
 class Person(Base):
