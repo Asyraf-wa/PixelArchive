@@ -3,7 +3,9 @@
 All notable changes to PixelArchive. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: minor versions may break things).
 
-## [Unreleased]
+## [0.8.0] - 2026-12-11
+
+Know what each storage policy costs before choosing it, and smaller previews.
 
 ### Added
 - **Storage projections** on a collection's policy page: what it would cost with originals
@@ -23,6 +25,12 @@ versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: minor versi
 - The "New collection" form on the Storage page was rendered into the page title.
 - The compression mode descriptions on the policy page showed "15{}maller" instead of
   "15% smaller".
+
+### Notes
+- **Upgrade:** new photos get 2048 px viewing copies. Existing previews stay as they were:
+  the Storage page says how many were made with older settings; press "Rebuild previews"
+  or run `pixelarchive renditions`. To keep the old size, set
+  `PIXELARCHIVE_MEDIA__ACCESS=2560` and `PIXELARCHIVE_MEDIA__ACCESS_QUALITY=60`.
 
 ## [0.7.0] - 2026-12-11
 
@@ -219,6 +227,7 @@ compression with a quality gate, web UI (grid, viewer, timeline, map, filters, a
 duplicate review, trash), users and roles, background jobs, audit log, Docker and lite (SQLite)
 mode.
 
+[0.8.0]: https://github.com/Asyraf-wa/PixelArchive/releases/tag/v0.8.0
 [0.7.0]: https://github.com/Asyraf-wa/PixelArchive/releases/tag/v0.7.0
 [0.6.0]: https://github.com/Asyraf-wa/PixelArchive/releases/tag/v0.6.0
 [0.5.0]: https://github.com/Asyraf-wa/PixelArchive/releases/tag/v0.5.0
