@@ -196,7 +196,7 @@ Providers register through entry points (`pixelarchive.analyzers`), so third par
 | Detection | RT-DETR / D-FINE (Apache-2.0) | OWLv2 / Grounding DINO for open vocabulary (Apache-2.0). **Not Ultralytics YOLO (AGPL).** |
 | OCR | Tesseract `msa+eng` (Apache-2.0), CLI with TSV output, on the access copy | PaddleOCR (Apache-2.0, own extra), VLM OCR |
 | Quality | Laplacian blur, histogram exposure, aesthetic from SigLIP 2 prompt directions (the LAION head expects CLIP ViT-L/14, not SigLIP) | LAION aesthetic head with a CLIP embedder |
-| Faces | YuNet detector + SFace embedding, OpenCV Zoo (Apache-2.0/MIT); HDBSCAN clustering | InsightFace (**non-commercial weights**, opt-in with warning) |
+| Faces | YuNet detector + SFace embedding, OpenCV Zoo (MIT/Apache-2.0), via OpenCV on CPU; average-linkage clustering (scikit-learn) at cosine 0.4; opt-in (ADR 0012) | InsightFace (**non-commercial weights**, opt-in with warning) |
 | Concepts | Logistic regression on stored embeddings (numpy, ADR 0009) | |
 
 Malay captions: generate in English and Malay directly when the model supports it; otherwise translate with the same LLM. Both are stored with `lang`.

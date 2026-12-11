@@ -532,3 +532,23 @@
 .pa-chat-strip img { width: 100%; height: 100%; object-fit: cover; }
 .pa-chat-form { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 0; background: var(--background); }
 .pa-chat-form .pa-search-input { flex: 1 1 320px; }
+
+/* ---- People ---- */
+.pa-people { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px; list-style: none; margin: 16px 0; padding: 0; }
+.pa-person { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px; border-radius: var(--radius-md); color: inherit; text-decoration: none; text-align: center; }
+.pa-person:hover, .pa-person:focus-visible { background: var(--muted); }
+.pa-person img, .pa-person-blank { width: 128px; height: 128px; border-radius: 50%; object-fit: cover; background: var(--muted); }
+.pa-person-blank { display: grid; place-items: center; }
+.pa-person-name { font-weight: 600; overflow-wrap: anywhere; }
+.pa-person-head { gap: 16px; align-items: center; margin-bottom: 16px; }
+.pa-person-cover { border-radius: 50%; object-fit: cover; }
+.pa-person-tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-start; margin-bottom: 18px; }
+.pa-person-tools .input { min-width: 240px; }
+.pa-merge > summary { list-style: none; }
+.pa-merge > summary::-webkit-details-marker { display: none; }
+.pa-merge[open] { flex-basis: 100%; }
+.pa-merge-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px; list-style: none; margin: 6px 0; padding: 0; }
+.pa-merge-item { display: flex; align-items: center; gap: 8px; padding: 6px; border-radius: var(--radius-sm); cursor: pointer; }
+.pa-merge-item:hover { background: var(--muted); }
+.pa-merge-item img { border-radius: 50%; object-fit: cover; }
+.pa-person-photos { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }

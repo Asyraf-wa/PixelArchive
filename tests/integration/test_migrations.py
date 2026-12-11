@@ -33,4 +33,6 @@ def test_core_tables_exist(engine: Engine) -> None:
         "concepts",
         "album_access",
         "ocr_blocks",
+        "faces",
+        "people",
     } <= tables

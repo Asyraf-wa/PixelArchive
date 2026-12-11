@@ -10,6 +10,7 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from typing import Any, cast
 
+import numpy as np
 import structlog
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session
@@ -35,6 +36,7 @@ from pixelarchive.db.models import (
     Caption,
     Detection,
     Embedding,
+    Face,
     FileRole,
     OcrBlock,
     QualityScore,
@@ -49,7 +51,7 @@ from pixelarchive.services.search import vectors
 from pixelarchive.timeutil import utcnow
 
 log = structlog.get_logger()
-MODULES = ("embed", "detect", "caption", "quality", "ocr")
+MODULES = ("embed", "detect", "caption", "quality", "ocr", "faces")
 # Modules whose results feed the search text, so a finished run refreshes it.
 SEARCHABLE = ("detect", "caption", "ocr")
 # Renditions to analyse, best first: 1024 px is plenty for 224-512 px models.
@@ -74,6 +76,9 @@ def make_analyzer(settings: Settings, module: str) -> Analyzer:
         options["min_confidence"] = cfg.detect_min_confidence
     if module == "ocr":
         options["min_confidence"] = cfg.ocr_min_confidence
+    if module == "faces":
+        options["min_confidence"] = cfg.faces_min_confidence
+        options["min_size"] = cfg.faces_min_size
     if module == "quality":
         options.pop("model")
     return registry.create(provider_name(settings, module), **options)
@@ -272,6 +277,10 @@ def run_batch(
         done = [i.asset_id for i in inputs]
         if a.module in SEARCHABLE and report.done:
             search_docs.enqueue_refresh(s, done)
+        if a.module == "faces" and report.done:
+            from pixelarchive.services import people
+
+            people.enqueue_cluster(s)
         if a.module == "embed" and report.done:
             from pixelarchive.services import concepts  # concepts reads embed settings from here
 
@@ -400,6 +409,17 @@ def _store(
                 bbox=[round(float(x), 5) for x in line.bbox],
                 lang=lang,
                 confidence=float(line.confidence),
+            )
+        )
+    for face in result.faces:
+        s.add(
+            Face(
+                asset_id=asset_id,
+                analysis_id=run_id,
+                bbox=[round(float(x), 5) for x in face.bbox],
+                landmarks=[round(float(x), 5) for x in face.landmarks],
+                confidence=float(face.confidence),
+                embedding=np.asarray(face.embedding, dtype=np.float32).tobytes(),
             )
         )
     for tag in result.tags:

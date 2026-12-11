@@ -15,6 +15,7 @@ from sqlalchemy import (
     ForeignKey,
     Index,
     Integer,
+    LargeBinary,
     String,
     Text,
 )
@@ -452,6 +453,45 @@ class OcrBlock(Base):
     confidence: Mapped[float] = mapped_column(Float)
 
 
+class Person(Base):
+    """Someone whose face appears in the library: a group of faces, named or not.
+    Face data never leaves the machine (AGENTS.md rule 8); see ADR 0012."""
+
+    __tablename__ = "people"
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid7)
+    name: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    hidden: Mapped[bool] = mapped_column(Boolean, default=False)
+    # No foreign key: faces point at people, and a cover that goes away is simply re-picked.
+    cover_face_id: Mapped[uuid.UUID | None] = mapped_column(nullable=True)
+    created_by: Mapped[str] = mapped_column(String(200), default="system")
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow, onupdate=utcnow)
+
+
+class Face(Base):
+    """A face found by the faces module. Detection is append-only like all AI output (one set
+    per analysis run); `person_id` is the grouping, which clustering may change unless a
+    person set it (`assigned_by = "human"`, AGENTS.md rule 4)."""
+
+    __tablename__ = "faces"
+    __table_args__ = (Index("ix_faces_asset", "asset_id"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid7)
+    asset_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("assets.id", ondelete="CASCADE"))
+    analysis_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("analyses.id", ondelete="CASCADE"), index=True
+    )
+    bbox: Mapped[list[float]] = mapped_column(JSONType)  # x, y, w, h as fractions
+    landmarks: Mapped[list[float]] = mapped_column(JSONType)  # 5 points, x/y fractions
+    confidence: Mapped[float] = mapped_column(Float)
+    embedding: Mapped[bytes] = mapped_column(LargeBinary)  # unit-length float32
+    person_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("people.id", ondelete="SET NULL"), nullable=True, index=True
+    )
+    assigned_by: Mapped[str | None] = mapped_column(String(16), nullable=True)  # cluster|human
+
+
 class QualityScore(Base):
     """How technically good a photo is, all values 0-1 (higher is better). `aesthetic` comes
     from the image embedding and is None when there is none yet."""
@@ -624,12 +664,14 @@ __all__ = [
     "Detection",
     "Embedding",
     "Export",
+    "Face",
     "File",
     "FileRole",
     "Job",
     "JobStatus",
     "OcrBlock",
     "OriginalState",
+    "Person",
     "QualityScore",
     "Role",
     "SearchDoc",

@@ -45,6 +45,16 @@ class TextOut:
 
 
 @dataclass(frozen=True)
+class FaceOut:
+    """A face: where it is and a unit-length identity vector (never leaves the machine)."""
+
+    bbox: tuple[float, float, float, float]  # x, y, width, height as fractions of the image
+    landmarks: tuple[float, ...]  # eyes, nose, mouth corners: 5 x/y pairs as fractions
+    confidence: float
+    embedding: Vector
+
+
+@dataclass(frozen=True)
 class TagOut:
     name: str  # lower case; English for model labels (translated for display and search)
     confidence: float
@@ -70,6 +80,7 @@ class AnalysisResult:
     tags: list[TagOut] = field(default_factory=list)
     quality: QualityOut | None = None
     texts: list[TextOut] = field(default_factory=list)
+    faces: list[FaceOut] = field(default_factory=list)
     extra: dict[str, object] = field(default_factory=dict)
 
 

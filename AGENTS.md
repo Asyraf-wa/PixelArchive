@@ -35,6 +35,8 @@ docker compose exec app pixelarchive ingest /data/import --process   # files mus
 docker compose exec app pixelarchive status
 docker compose exec app pixelarchive geocode          # place names for photos with GPS
 docker compose exec app pixelarchive albums list
+docker compose exec app pixelarchive people list     # faces module is opt-in: add "faces" to analysis modules
+docker compose exec app pixelarchive people purge    # delete all face data (asks first)
 docker compose exec app pixelarchive analyze --now   # embed, detect, caption for photos missing them
 docker compose exec app pixelarchive search "pantai waktu senja"
 docker compose exec app pixelarchive search-index    # rebuild full-text docs

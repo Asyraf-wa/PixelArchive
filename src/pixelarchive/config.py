@@ -88,9 +88,9 @@ class AnalysisSettings(BaseModel):
     enabled: bool = Field(
         True, description="Analyse new photos after processing (needs the `ai` extra)"
     )
-    modules: list[Literal["embed", "detect", "caption", "quality", "ocr"]] = Field(
+    modules: list[Literal["embed", "detect", "caption", "quality", "ocr", "faces"]] = Field(
         ["embed", "detect", "caption", "quality", "ocr"],
-        description="Analysis modules run on new photos",
+        description='Analysis modules run on new photos; add "faces" to find people (opt-in)',
     )
     embed_provider: str = Field("siglip2", description="Embedding analyzer: siglip2 or fake")
     embed_model: str = Field(
@@ -120,6 +120,25 @@ class AnalysisSettings(BaseModel):
     )
     ocr_min_confidence: float = Field(
         0.6, ge=0, le=1, description="Lines read with less confidence are not kept"
+    )
+    # Faces are opt-in (not in the default modules) and never leave the machine (ADR 0012).
+    faces_provider: str = Field("sface", description="Face finder: sface or fake")
+    faces_model: str = Field("yunet-2023mar+sface-2021dec", description="Label for the models")
+    faces_min_confidence: float = Field(
+        0.8, ge=0, le=1, description="Faces found with less confidence are not kept"
+    )
+    faces_min_size: int = Field(24, ge=8, le=512, description="Smallest face kept, in pixels")
+    faces_match: float = Field(
+        0.5,
+        ge=0,
+        le=1,
+        description="Cosine similarity a new face needs to join a known person automatically",
+    )
+    faces_cluster: float = Field(
+        0.4,
+        ge=0,
+        le=1,
+        description="Average cosine similarity for unknown faces to form a new person",
     )
     device: Literal["auto", "cpu", "cuda"] = "auto"
     batch_size: int = Field(16, ge=1, le=256)

@@ -20,6 +20,7 @@ from pixelarchive.db.models import (
     AssetMetadata,
     AssetStatus,
     Collection,
+    Face,
     OcrBlock,
     QualityScore,
 )
@@ -54,6 +55,7 @@ class Filters:
     bbox: tuple[float, float, float, float] | None = None  # south, west, north, east
     quality: QualityLevel | None = None
     text: bool | None = None  # text was read in the photo (OCR)
+    person: uuid.UUID | None = None  # a face of this person is in the photo
     trash: bool = False
 
     # ---------- query string ----------
@@ -77,6 +79,7 @@ class Filters:
             bbox=_bbox(q.get("bbox")),
             quality=_choice(q.get("quality"), QUALITY_LEVELS),
             text={"1": True, "0": False}.get(q.get("text") or ""),
+            person=_uuid(q.get("person")),
             trash=q.get("trash") == "1",
         )
 
@@ -114,6 +117,8 @@ class Filters:
             out["quality"] = self.quality
         if self.text is not None:
             out["text"] = "1" if self.text else "0"
+        if self.person:
+            out["person"] = str(self.person)
         if self.trash:
             out["trash"] = "1"
         return out
@@ -185,6 +190,13 @@ class Filters:
                 Analysis, (Analysis.id == OcrBlock.analysis_id) & Analysis.is_current
             )
             q = q.where(Asset.id.in_(read) if self.text else ~Asset.id.in_(read))
+        if self.person:
+            seen = (
+                select(Face.asset_id)
+                .join(Analysis, (Analysis.id == Face.analysis_id) & Analysis.is_current)
+                .where(Face.person_id == self.person)
+            )
+            q = q.where(Asset.id.in_(seen))
         return q
 
 

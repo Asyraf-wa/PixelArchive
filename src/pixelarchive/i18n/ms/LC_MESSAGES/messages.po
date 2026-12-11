@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PixelArchive VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-11 01:10+0000\n"
+"POT-Creation-Date: 2026-12-11 02:01+0000\n"
 "PO-Revision-Date: 2026-12-09 06:04+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ms\n"
@@ -41,6 +41,11 @@ msgid_plural "%(num)s examples removed."
 msgstr[0] "%(num)s contoh dibuang."
 
 #, python-format
+msgid "%(num)s face not in any group yet"
+msgid_plural "%(num)s faces not in any group yet"
+msgstr[0] "%(num)s wajah belum dalam mana-mana kumpulan"
+
+#, python-format
 msgid "%(num)s file failed its checksum. Restore it from a backup."
 msgid_plural "%(num)s files failed their checksum. Restore them from a backup."
 msgstr[0] "%(num)s fail gagal semakan checksum. Pulihkan daripada sandaran."
@@ -49,6 +54,11 @@ msgstr[0] "%(num)s fail gagal semakan checksum. Pulihkan daripada sandaran."
 msgid "%(num)s group to review."
 msgid_plural "%(num)s groups to review."
 msgstr[0] "%(num)s kumpulan untuk disemak."
+
+#, python-format
+msgid "%(num)s hidden person"
+msgid_plural "%(num)s hidden people"
+msgstr[0] "%(num)s orang disembunyikan"
 
 #, python-format
 msgid "%(num)s job gave up after several attempts. It will be queued again from the start."
@@ -321,6 +331,9 @@ msgstr ""
 "Juga tag yang diberi kepada gambar yang sepadan. Gambar yang sudah ditag dengan nama ini oleh "
 "orang dikira sebagai contoh."
 
+msgid "An admin can delete it here."
+msgstr "Admin boleh memadamnya di sini."
+
 msgid "An export can hold at most 10,000 photos."
 msgstr "Satu eksport boleh memuatkan paling banyak 10,000 gambar."
 
@@ -385,6 +398,9 @@ msgstr "Catatan audit, terbaharu dahulu"
 
 msgid "Audit log"
 msgstr "Log audit"
+
+msgid "Back to people"
+msgstr "Kembali ke senarai orang"
 
 msgid "Back to photos"
 msgstr "Kembali ke gambar"
@@ -464,6 +480,9 @@ msgstr "Pilih album…"
 msgid "Choose at least one event."
 msgstr "Pilih sekurang-kurangnya satu peristiwa."
 
+msgid "Choose at least one other person to merge."
+msgstr "Pilih sekurang-kurangnya seorang lagi untuk digabungkan."
+
 msgid "Choose at least one photo."
 msgstr "Pilih sekurang-kurangnya satu gambar."
 
@@ -478,6 +497,9 @@ msgstr "Pilih fail asal atau salinan akses."
 
 msgid "Choose positive or negative."
 msgstr "Pilih positif atau negatif."
+
+msgid "Choose the groups that are also this person. Their faces move here."
+msgstr "Pilih kumpulan yang juga orang ini. Wajah mereka akan dipindahkan ke sini."
 
 msgid "Choose view or edit."
 msgstr "Pilih lihat atau sunting."
@@ -609,6 +631,17 @@ msgstr "Padam"
 msgid "Delete album"
 msgstr "Padam album"
 
+#, python-format
+msgid ""
+"Delete all %(faces)s faces and %(people)s people, with their names? Photos are not touched. This "
+"cannot be undone."
+msgstr ""
+"Padam kesemua %(faces)s wajah dan %(people)s orang, bersama nama mereka? Gambar tidak disentuh. "
+"Tindakan ini tidak boleh dibatalkan."
+
+msgid "Delete all face data"
+msgstr "Padam semua data wajah"
+
 msgid "Delete concept"
 msgstr "Padam konsep"
 
@@ -634,6 +667,10 @@ msgstr "Padam album pintar %(name)s? Tiada gambar akan dibuang."
 #, python-format
 msgid "Delete the webhook for %(url)s? Its delivery log is deleted too."
 msgstr "Padam webhook untuk %(url)s? Log penghantarannya juga dipadam."
+
+#, python-format
+msgid "Deleted %(faces)s faces and %(people)s people."
+msgstr "%(faces)s wajah dan %(people)s orang telah dipadam."
 
 msgid "Delivered"
 msgstr "Dihantar"
@@ -753,6 +790,14 @@ msgstr "Eksport, terbaharu dahulu"
 
 msgid "Exposure"
 msgstr "Dedahan"
+
+msgid ""
+"Faces found in your photos, grouped by who they are. Give people names, merge groups that are the"
+" same person, and hide those you do not need. Face data never leaves this server."
+msgstr ""
+"Wajah yang ditemui dalam gambar anda, dikumpulkan mengikut siapa mereka. Beri nama, gabungkan "
+"kumpulan yang sebenarnya orang yang sama, dan sembunyikan yang tidak diperlukan. Data wajah tidak"
+" pernah keluar dari pelayan ini."
 
 msgid "Failed"
 msgstr "Gagal"
@@ -878,6 +923,15 @@ msgstr "Ada lokasi"
 
 msgid "Has text"
 msgstr "Ada teks"
+
+msgid "Hidden"
+msgstr "Disembunyikan"
+
+msgid "Hidden from People."
+msgstr "Disembunyikan daripada Orang."
+
+msgid "Hide from People"
+msgstr "Sembunyikan daripada Orang"
 
 msgid "Higher: fewer photos, fewer mistakes. Lower: more photos, more to check."
 msgstr ""
@@ -1060,6 +1114,19 @@ msgstr "Dipadankan melalui hash sahaja"
 msgid "Matching words only. Install the AI module to also search by what is in the photos."
 msgstr "Padanan perkataan sahaja. Pasang modul AI untuk turut mencari mengikut isi gambar."
 
+msgid "Merge"
+msgstr "Gabung"
+
+msgid "Merge the chosen groups into this person? This cannot be undone here."
+msgstr "Gabungkan kumpulan yang dipilih ke dalam orang ini? Tindakan ini tidak boleh dibatalkan di sini."
+
+msgid "Merge with…"
+msgstr "Gabung dengan…"
+
+#, python-format
+msgid "Merged: %(num)s faces moved."
+msgstr "Digabungkan: %(num)s wajah dipindahkan."
+
 msgid "Minimum resolution"
 msgstr "Resolusi minimum"
 
@@ -1170,6 +1237,9 @@ msgstr "Tiada kerja gagal untuk dicuba semula."
 msgid "No failed jobs."
 msgstr "Tiada kerja yang gagal."
 
+msgid "No hidden people"
+msgstr "Tiada orang yang disembunyikan"
+
 msgid "No jobs yet"
 msgstr "Belum ada kerja"
 
@@ -1178,6 +1248,12 @@ msgstr "Tiada lokasi"
 
 msgid "No other photo reaches this threshold."
 msgstr "Tiada gambar lain yang mencapai ambang ini."
+
+msgid "No people yet"
+msgstr "Belum ada orang"
+
+msgid "No photos"
+msgstr "Tiada gambar"
 
 msgid "No photos found"
 msgstr "Tiada gambar dijumpai"
@@ -1346,6 +1422,9 @@ msgstr "Menunggu"
 
 msgid "People"
 msgstr "Orang"
+
+msgid "People appear once the faces module has found the same face in at least two photos."
+msgstr "Orang akan muncul selepas modul wajah menemui wajah yang sama dalam sekurang-kurangnya dua gambar."
 
 msgid "Person"
 msgstr "Manusia"
@@ -1569,11 +1648,17 @@ msgstr "Simpan"
 msgid "Save as smart album"
 msgstr "Simpan sebagai album pintar"
 
+msgid "Save name"
+msgstr "Simpan nama"
+
 msgid "Saved"
 msgstr "Dijimatkan"
 
 msgid "Saved by compression"
 msgstr "Dijimatkan oleh pemampatan"
+
+msgid "Saved."
+msgstr "Disimpan."
 
 msgid "Scope"
 msgstr "Skop"
@@ -1601,6 +1686,9 @@ msgstr "Cari menggunakan gambar"
 
 msgid "Searching with a picture needs the AI module (the ai extra)."
 msgstr "Carian menggunakan gambar memerlukan modul AI (extra ai)."
+
+msgid "See all in Photos"
+msgstr "Lihat semua dalam Gambar"
 
 msgid "See jobs"
 msgstr "Lihat kerja"
@@ -1666,11 +1754,17 @@ msgstr[0] "Tunjuk %(num)s objek"
 msgid "Show all photos"
 msgstr "Papar semua gambar"
 
+msgid "Show in People"
+msgstr "Tunjuk dalam Orang"
+
 msgid "Show photos in this area"
 msgstr "Papar gambar di kawasan ini"
 
 msgid "Show tagged photos"
 msgstr "Tunjuk gambar yang ditag"
+
+msgid "Shown in People."
+msgstr "Ditunjukkan dalam Orang."
 
 msgid "Signing secret"
 msgstr "Rahsia tandatangan"
@@ -1804,6 +1898,19 @@ msgstr "Koleksi menentukan cara gambar dimampatkan dan sama ada fail asal dihant
 msgid "The embedding model changed since this concept was trained. Train it again before applying."
 msgstr "Model embedding telah bertukar sejak konsep ini dilatih. Latih semula sebelum digunakan."
 
+#, python-format
+msgid "The faces module is off, but %(faces)s faces and %(people)s people from earlier are still stored."
+msgstr ""
+"Modul wajah dimatikan, tetapi %(faces)s wajah dan %(people)s orang dari sebelum ini masih "
+"disimpan."
+
+msgid ""
+"The faces module is off. An admin can turn it on by adding \"faces\" to "
+"PIXELARCHIVE_ANALYSIS__MODULES; then run AI re-index for the faces module."
+msgstr ""
+"Modul wajah dimatikan. Admin boleh menghidupkannya dengan menambah \"faces\" pada "
+"PIXELARCHIVE_ANALYSIS__MODULES, kemudian jalankan AI re-index untuk modul faces."
+
 msgid "The language model account has no credit left."
 msgstr "Akaun model bahasa sudah kehabisan kredit."
 
@@ -1870,6 +1977,9 @@ msgstr "Ini rahsia tandatangannya. Salin sekarang; ia tidak akan ditunjukkan lag
 #, python-format
 msgid "This is “%(name)s”"
 msgstr "Ini “%(name)s”"
+
+msgid "This person's faces are no longer in any photo."
+msgstr "Wajah orang ini tiada lagi dalam mana-mana gambar."
 
 msgid "This photo has not been analysed yet"
 msgstr "Gambar ini belum dianalisis"
@@ -1948,6 +2058,9 @@ msgstr "Modul AI tidak dikenali."
 
 msgid "Unknown caption kind."
 msgstr "Jenis kapsyen tidak dikenali."
+
+msgid "Unnamed"
+msgstr "Tanpa nama"
 
 msgid "Unsure"
 msgstr "Tidak pasti"
@@ -2061,6 +2174,9 @@ msgstr "Siapa boleh melihat album"
 #, python-format
 msgid "Who can see “%(name)s”"
 msgstr "Siapa boleh melihat “%(name)s”"
+
+msgid "Who is this?"
+msgstr "Siapa ini?"
 
 msgid "Why this result"
 msgstr "Sebab hasil ini"

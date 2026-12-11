@@ -7,7 +7,7 @@
 {%- if q == "good" %}{{ _("Good quality") }}{% else %}{{ _("Blurry or poorly exposed") }}{% endif -%}
 {%- endmacro %}
 
-{% macro chips(f, base, collection_names={}, album_name=none, extra={}) -%}
+{% macro chips(f, base, collection_names={}, album_name=none, extra={}, person_name=none) -%}
 {#- (icon or "", text, field). Text is escaped: camera and collection names come from users and EXIF. -#}
 {% set items = [] %}
 {% if f.trash %}{% set _x = items.append(("trash", _("Trash"), "trash")) %}{% endif %}
@@ -24,6 +24,7 @@
 {% if f.format %}{% set _x = items.append(("file", f.format|upper, "format")) %}{% endif %}
 {% if f.collection %}{% set _x = items.append(("folder", collection_names.get(f.collection|string, _("Collection")), "collection")) %}{% endif %}
 {% if f.album %}{% set _x = items.append(("images", album_name or _("Album"), "album")) %}{% endif %}
+{% if f.person %}{% set _x = items.append(("user", person_name or _("Person"), "person")) %}{% endif %}
 {% if f.gps is true %}{% set _x = items.append(("map-pin", _("Has location"), "gps")) %}{% endif %}
 {% if f.gps is false %}{% set _x = items.append(("", _("No location"), "gps")) %}{% endif %}
 {% if f.country %}{% set _x = items.append(("globe", f.country, "country")) %}{% endif %}

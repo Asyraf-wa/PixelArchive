@@ -20,6 +20,8 @@ BUILTIN = {
     "caption.florence2": "pixelarchive.analysis.caption.florence2:Florence2Captioner",
     "ocr.fake": "pixelarchive.analysis.ocr.fake:FakeOCR",
     "ocr.tesseract": "pixelarchive.analysis.ocr.tesseract:TesseractOCR",
+    "faces.fake": "pixelarchive.analysis.faces.fake:FakeFaces",
+    "faces.sface": "pixelarchive.analysis.faces.sface:SFaceFaces",
     "quality.basic": "pixelarchive.analysis.quality.basic:BasicQuality",
     "translate.fake": "pixelarchive.analysis.translate.fake:FakeTranslator",
     "translate.opus": "pixelarchive.analysis.translate.opus:OpusTranslator",

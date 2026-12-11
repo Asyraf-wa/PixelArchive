@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-11 01:10+0000\n"
+"POT-Creation-Date: 2026-12-11 02:01+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -40,6 +40,12 @@ msgstr[0] ""
 msgstr[1] ""
 
 #, python-format
+msgid "%(num)s face not in any group yet"
+msgid_plural "%(num)s faces not in any group yet"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
 msgid "%(num)s file failed its checksum. Restore it from a backup."
 msgid_plural "%(num)s files failed their checksum. Restore them from a backup."
 msgstr[0] ""
@@ -48,6 +54,12 @@ msgstr[1] ""
 #, python-format
 msgid "%(num)s group to review."
 msgid_plural "%(num)s groups to review."
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(num)s hidden person"
+msgid_plural "%(num)s hidden people"
 msgstr[0] ""
 msgstr[1] ""
 
@@ -355,6 +367,9 @@ msgid ""
 "it count as examples."
 msgstr ""
 
+msgid "An admin can delete it here."
+msgstr ""
+
 msgid "An export can hold at most 10,000 photos."
 msgstr ""
 
@@ -418,6 +433,9 @@ msgid "Audit entries, newest first"
 msgstr ""
 
 msgid "Audit log"
+msgstr ""
+
+msgid "Back to people"
 msgstr ""
 
 msgid "Back to photos"
@@ -500,6 +518,9 @@ msgstr ""
 msgid "Choose at least one event."
 msgstr ""
 
+msgid "Choose at least one other person to merge."
+msgstr ""
+
 msgid "Choose at least one photo."
 msgstr ""
 
@@ -513,6 +534,9 @@ msgid "Choose originals or access copies."
 msgstr ""
 
 msgid "Choose positive or negative."
+msgstr ""
+
+msgid "Choose the groups that are also this person. Their faces move here."
 msgstr ""
 
 msgid "Choose view or edit."
@@ -651,6 +675,15 @@ msgstr ""
 msgid "Delete album"
 msgstr ""
 
+#, python-format
+msgid ""
+"Delete all %(faces)s faces and %(people)s people, with their names? "
+"Photos are not touched. This cannot be undone."
+msgstr ""
+
+msgid "Delete all face data"
+msgstr ""
+
 msgid "Delete concept"
 msgstr ""
 
@@ -677,6 +710,10 @@ msgstr ""
 
 #, python-format
 msgid "Delete the webhook for %(url)s? Its delivery log is deleted too."
+msgstr ""
+
+#, python-format
+msgid "Deleted %(faces)s faces and %(people)s people."
 msgstr ""
 
 msgid "Delivered"
@@ -802,6 +839,12 @@ msgstr ""
 msgid "Exposure"
 msgstr ""
 
+msgid ""
+"Faces found in your photos, grouped by who they are. Give people names, "
+"merge groups that are the same person, and hide those you do not need. "
+"Face data never leaves this server."
+msgstr ""
+
 msgid "Failed"
 msgstr ""
 
@@ -921,6 +964,15 @@ msgid "Has location"
 msgstr ""
 
 msgid "Has text"
+msgstr ""
+
+msgid "Hidden"
+msgstr ""
+
+msgid "Hidden from People."
+msgstr ""
+
+msgid "Hide from People"
 msgstr ""
 
 msgid "Higher: fewer photos, fewer mistakes. Lower: more photos, more to check."
@@ -1100,6 +1152,19 @@ msgid ""
 "the photos."
 msgstr ""
 
+msgid "Merge"
+msgstr ""
+
+msgid "Merge the chosen groups into this person? This cannot be undone here."
+msgstr ""
+
+msgid "Merge with…"
+msgstr ""
+
+#, python-format
+msgid "Merged: %(num)s faces moved."
+msgstr ""
+
 msgid "Minimum resolution"
 msgstr ""
 
@@ -1215,6 +1280,9 @@ msgstr ""
 msgid "No failed jobs."
 msgstr ""
 
+msgid "No hidden people"
+msgstr ""
+
 msgid "No jobs yet"
 msgstr ""
 
@@ -1222,6 +1290,12 @@ msgid "No location"
 msgstr ""
 
 msgid "No other photo reaches this threshold."
+msgstr ""
+
+msgid "No people yet"
+msgstr ""
+
+msgid "No photos"
 msgstr ""
 
 msgid "No photos found"
@@ -1392,6 +1466,11 @@ msgid "Pending"
 msgstr ""
 
 msgid "People"
+msgstr ""
+
+msgid ""
+"People appear once the faces module has found the same face in at least "
+"two photos."
 msgstr ""
 
 msgid "Person"
@@ -1613,10 +1692,16 @@ msgstr ""
 msgid "Save as smart album"
 msgstr ""
 
+msgid "Save name"
+msgstr ""
+
 msgid "Saved"
 msgstr ""
 
 msgid "Saved by compression"
+msgstr ""
+
+msgid "Saved."
 msgstr ""
 
 msgid "Scope"
@@ -1644,6 +1729,9 @@ msgid "Search with a picture"
 msgstr ""
 
 msgid "Searching with a picture needs the AI module (the ai extra)."
+msgstr ""
+
+msgid "See all in Photos"
 msgstr ""
 
 msgid "See jobs"
@@ -1716,10 +1804,16 @@ msgstr[1] ""
 msgid "Show all photos"
 msgstr ""
 
+msgid "Show in People"
+msgstr ""
+
 msgid "Show photos in this area"
 msgstr ""
 
 msgid "Show tagged photos"
+msgstr ""
+
+msgid "Shown in People."
 msgstr ""
 
 msgid "Signing secret"
@@ -1853,6 +1947,18 @@ msgid ""
 "again before applying."
 msgstr ""
 
+#, python-format
+msgid ""
+"The faces module is off, but %(faces)s faces and %(people)s people from "
+"earlier are still stored."
+msgstr ""
+
+msgid ""
+"The faces module is off. An admin can turn it on by adding \"faces\" to "
+"PIXELARCHIVE_ANALYSIS__MODULES; then run AI re-index for the faces "
+"module."
+msgstr ""
+
 msgid "The language model account has no credit left."
 msgstr ""
 
@@ -1918,6 +2024,9 @@ msgstr ""
 
 #, python-format
 msgid "This is “%(name)s”"
+msgstr ""
+
+msgid "This person's faces are no longer in any photo."
 msgstr ""
 
 msgid "This photo has not been analysed yet"
@@ -1998,6 +2107,9 @@ msgid "Unknown AI module."
 msgstr ""
 
 msgid "Unknown caption kind."
+msgstr ""
+
+msgid "Unnamed"
 msgstr ""
 
 msgid "Unsure"
@@ -2113,6 +2225,9 @@ msgstr ""
 
 #, python-format
 msgid "Who can see “%(name)s”"
+msgstr ""
+
+msgid "Who is this?"
 msgstr ""
 
 msgid "Why this result"

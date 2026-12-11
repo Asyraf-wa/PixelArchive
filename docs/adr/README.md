@@ -15,3 +15,4 @@ Short notes on decisions that are expensive to reverse. Copy `0000-template.md`,
 | [0009](0009-custom-concepts.md) | Custom concepts: logistic regression on stored embeddings | Accepted |
 | [0010](0010-album-permissions.md) | Album permissions: restricted albums shared per person | Accepted |
 | [0011](0011-chat-with-the-archive.md) | Chat with the archive: an LLM picks search words and filters | Accepted |
+| [0012](0012-faces-and-people.md) | Faces and people: opt-in, local, changeable grouping | Accepted |

@@ -25,6 +25,7 @@ from pixelarchive.web import concepts as web_concepts
 from pixelarchive.web import curate as web_curate
 from pixelarchive.web import integrations as web_integrations
 from pixelarchive.web import media as web_media
+from pixelarchive.web import people as web_people
 from pixelarchive.web import routes as web_routes
 from pixelarchive.web.auth import LoginRequired
 from pixelarchive.web.render import render, set_display_timezone
@@ -141,6 +142,7 @@ def create_app(state: AppState | None = None) -> FastAPI:
     app.include_router(web_curate.router)
     app.include_router(web_concepts.router)
     app.include_router(web_chat.router)
+    app.include_router(web_people.router)
     if mcp is not None:
         app.router.routes.append(Route(MCP_PATH, endpoint=mcp, methods=["GET", "POST", "DELETE"]))
     app.include_router(web_routes.router)

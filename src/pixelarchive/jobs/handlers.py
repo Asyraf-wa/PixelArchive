@@ -11,6 +11,7 @@ HANDLER_MODULES = (
     "pixelarchive.services.webhooks",
     "pixelarchive.services.exports",
     "pixelarchive.services.concepts",
+    "pixelarchive.services.people",
 )
 
 

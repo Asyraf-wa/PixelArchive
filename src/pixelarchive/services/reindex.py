@@ -24,7 +24,14 @@ from pixelarchive.services.filters import Filters
 
 Which = Literal["outdated", "all"]
 # Seconds per photo on a CPU when there is no history yet (measured on a 4-core laptop).
-DEFAULT_SECONDS = {"embed": 0.5, "detect": 0.8, "caption": 4.0, "quality": 0.2, "ocr": 1.5}
+DEFAULT_SECONDS = {
+    "embed": 0.5,
+    "detect": 0.8,
+    "caption": 4.0,
+    "quality": 0.2,
+    "ocr": 1.5,
+    "faces": 0.8,
+}
 HISTORY = 50  # recent jobs used for the estimate
 
 

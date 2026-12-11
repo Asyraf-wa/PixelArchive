@@ -1,0 +1,58 @@
+{% extends "layout.html" %}
+{% from "_macros.html" import page_header, empty_state %}
+{% block title %}{{ _("People") }}{% endblock %}
+{% block content_class %} content-wide{% endblock %}
+{% set crumbs = [(_("Library"), "/photos"), (_("People"), None)] %}
+{% block content %}
+{{ page_header(_("People"), _("Faces found in your photos, grouped by who they are. Give people names, merge groups that are the same person, and hide those you do not need. Face data never leaves this server.")) }}
+
+{% if not module_on %}
+<div class="alert {{ 'alert-warning' if stats.faces else 'alert-info' }}" role="status">
+    {{ icon("lock") }}
+    <div>
+        {% if stats.faces %}
+        <p>{{ _("The faces module is off, but %(faces)s faces and %(people)s people from earlier are still stored.", faces=stats.faces, people=stats.people) }}</p>
+        {% if can("admin") %}
+        <form method="post" action="/people/purge">
+            <input type="hidden" name="csrf_token" value="{{ csrf }}">
+            <button class="btn btn-outline btn-sm" type="submit" data-confirm-ok="{{ _('Delete') }}"
+                    data-confirm="{{ _('Delete all %(faces)s faces and %(people)s people, with their names? Photos are not touched. This cannot be undone.', faces=stats.faces, people=stats.people) }}">{{ icon("trash") }} {{ _("Delete all face data") }}</button>
+        </form>
+        {% else %}
+        <p class="small">{{ _("An admin can delete it here.") }}</p>
+        {% endif %}
+        {% else %}
+        {{ _("The faces module is off. An admin can turn it on by adding \"faces\" to PIXELARCHIVE_ANALYSIS__MODULES; then run AI re-index for the faces module.") }}
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+
+<div class="pa-toolbar row">
+    {% if show_hidden %}
+    <a class="btn btn-ghost btn-sm" href="/people">{{ icon("arrow-left") }} {{ _("Back to people") }}</a>
+    {% elif hidden_count %}
+    <a class="btn btn-ghost btn-sm" href="/people?hidden=1">{{ ngettext("%(num)s hidden person", "%(num)s hidden people", hidden_count) }}</a>
+    {% endif %}
+    {% if stats.unknown %}<span class="small muted">{{ ngettext("%(num)s face not in any group yet", "%(num)s faces not in any group yet", stats.unknown) }}</span>{% endif %}
+</div>
+
+{% if rows %}
+<ul class="pa-people" role="list">
+    {% for r in rows %}
+    {% set p = r.person %}
+    <li>
+        <a class="pa-person" href="/people/{{ p.id }}">
+            {% if p.cover_face_id %}<img src="/people/faces/{{ p.cover_face_id }}.jpg" alt="" width="160" height="160" loading="lazy">{% else %}<span class="pa-person-blank">{{ icon("user") }}</span>{% endif %}
+            <span class="pa-person-name">{% if p.name %}{{ p.name }}{% else %}<span class="muted">{{ _("Unnamed") }}</span>{% endif %}</span>
+            <span class="small muted">{{ ngettext("%(num)s photo", "%(num)s photos", r.photos) }}</span>
+        </a>
+    </li>
+    {% endfor %}
+</ul>
+{% elif show_hidden %}
+{{ empty_state("users", _("No hidden people")) }}
+{% else %}
+{{ empty_state("users", _("No people yet"), _("People appear once the faces module has found the same face in at least two photos.")) }}
+{% endif %}
+{% endblock %}

@@ -49,7 +49,10 @@ ai = ["torch>=2.5", "transformers>=4.50", "sentencepiece>=0.2"]
 # mcp: the MCP server for AI assistants (official SDK, MIT). Phase 3.
 mcp = ["mcp>=2.3"]
 # ocr: Tesseract needs no extra, only the system package (see deploy/Dockerfile); a
-# PaddleOCR provider may come later as its own extra. · faces: YuNet + SFace (Phase 4)
+# PaddleOCR provider may come later as its own extra.
+# faces: YuNet (MIT) + SFace (Apache-2.0) through OpenCV's face API, clustering from scikit-learn.
+# The module is opt-in (analysis.modules); weights (~37 MB) download on first use.
+faces = ["opencv-python-headless>=4.10", "scikit-learn>=1.5", "huggingface-hub>=0.26"]
 
 [project.urls]
 Homepage = "https://github.com/Asyraf-wa/PixelArchive"
@@ -69,6 +72,8 @@ pxa = "pixelarchive.cli.main:app"  # short alias
 "caption.florence2" = "pixelarchive.analysis.caption.florence2:Florence2Captioner"
 "ocr.fake" = "pixelarchive.analysis.ocr.fake:FakeOCR"
 "ocr.tesseract" = "pixelarchive.analysis.ocr.tesseract:TesseractOCR"
+"faces.fake" = "pixelarchive.analysis.faces.fake:FakeFaces"
+"faces.sface" = "pixelarchive.analysis.faces.sface:SFaceFaces"
 "quality.basic" = "pixelarchive.analysis.quality.basic:BasicQuality"
 "translate.fake" = "pixelarchive.analysis.translate.fake:FakeTranslator"
 "translate.opus" = "pixelarchive.analysis.translate.opus:OpusTranslator"
@@ -126,7 +131,7 @@ packages = ["pixelarchive"]
 plugins = ["pydantic.mypy"]
 
 [[tool.mypy.overrides]]
-module = ["boto3.*", "botocore.*", "pyvips.*", "ssimulacra2.*"]
+module = ["boto3.*", "botocore.*", "pyvips.*", "ssimulacra2.*", "sklearn.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

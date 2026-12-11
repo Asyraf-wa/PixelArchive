@@ -1,0 +1,65 @@
+{% extends "layout.html" %}
+{% from "_macros.html" import page_header, empty_state %}
+{% set title = person.name or _("Unnamed") %}
+{% block title %}{{ title }}{% endblock %}
+{% block content_class %} content-wide{% endblock %}
+{% set crumbs = [(_("Library"), "/photos"), (_("People"), "/people"), (title, None)] %}
+{% block content %}
+<div class="pa-person-head row">
+    {% if person.cover_face_id %}<img class="pa-person-cover" src="/people/faces/{{ person.cover_face_id }}.jpg" alt="" width="96" height="96">{% endif %}
+    <div>
+        <h1 class="page-title">{{ title }}</h1>
+        <p class="muted">{{ ngettext("%(num)s photo", "%(num)s photos", total) }}{% if person.hidden %} · {{ icon("lock", "icon icon-inline") }} {{ _("Hidden") }}{% endif %}</p>
+    </div>
+</div>
+
+{% if can("contributor") %}
+<div class="pa-person-tools">
+    <form class="row" method="post" action="/people/{{ person.id }}/name">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+        <label class="sr-only" for="person-name">{{ _("Name") }}</label>
+        <input class="input" id="person-name" name="name" maxlength="200" value="{{ person.name or '' }}" placeholder="{{ _('Who is this?') }}">
+        <button class="btn btn-primary" type="submit">{{ icon("pencil") }} {{ _("Save name") }}</button>
+    </form>
+
+    <form method="post" action="/people/{{ person.id }}/hide">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+        <input type="hidden" name="hidden" value="{{ '0' if person.hidden else '1' }}">
+        <button class="btn btn-outline" type="submit">{{ icon("lock") }} {{ _("Show in People") if person.hidden else _("Hide from People") }}</button>
+    </form>
+
+    {% if others %}
+    <details class="pa-merge">
+        <summary class="btn btn-outline">{{ icon("layers") }} {{ _("Merge with…") }}</summary>
+        <form class="card-body stack" method="post" action="/people/{{ person.id }}/merge">
+            <input type="hidden" name="csrf_token" value="{{ csrf }}">
+            <fieldset>
+                <legend class="small muted">{{ _("Choose the groups that are also this person. Their faces move here.") }}</legend>
+                <ul class="pa-merge-list" role="list">
+                    {% for r in others %}
+                    <li><label class="pa-merge-item">
+                        <input type="checkbox" name="other" value="{{ r.person.id }}">
+                        {% if r.person.cover_face_id %}<img src="/people/faces/{{ r.person.cover_face_id }}.jpg" alt="" width="48" height="48" loading="lazy">{% endif %}
+                        <span>{{ r.person.name or _("Unnamed") }} <span class="small muted">({{ ngettext("%(num)s photo", "%(num)s photos", r.photos) }})</span></span>
+                    </label></li>
+                    {% endfor %}
+                </ul>
+            </fieldset>
+            <div><button class="btn btn-primary" type="submit" data-confirm="{{ _('Merge the chosen groups into this person? This cannot be undone here.') }}">{{ _("Merge") }}</button></div>
+        </form>
+    </details>
+    {% endif %}
+</div>
+{% endif %}
+
+{% if assets %}
+<ul class="pa-chat-strip pa-person-photos" role="list" aria-label="{{ _('Photos') }}">
+    {% for a in assets %}
+    <li><a href="/photos/{{ a.id }}?person={{ person.id }}">{% if a.file("thumb_s") %}<img src="/media/{{ a.id }}/thumb_s" alt="{{ a.original_filename }}" width="120" height="120" loading="lazy">{% else %}{{ icon("image") }}<span class="sr-only">{{ a.original_filename }}</span>{% endif %}</a></li>
+    {% endfor %}
+</ul>
+{% if total > assets|length %}<a class="btn btn-outline" href="/photos?person={{ person.id }}">{{ _("See all in Photos") }}</a>{% endif %}
+{% else %}
+{{ empty_state("image", _("No photos"), _("This person's faces are no longer in any photo.")) }}
+{% endif %}
+{% endblock %}

@@ -140,10 +140,13 @@ Split in two: **1a** media pipeline + CLI (merged), **1b** web UI. 1b landed in 
 
 ## Phase 4: Faces & privacy
 
-- [ ] P0 Face module (opt-in): YuNet + SFace, HDBSCAN clustering
-- [ ] P0 People page: name, merge, split, hide, "Who is this?"
+- [x] P0 Face module (opt-in): YuNet + SFace, clustering into people (ADR 0012; average linkage, not HDBSCAN)
+- [x] P0 People page: name, merge, hide
+- [ ] P0 People: split a group, move one face, "Who is this?" for unknown faces
 - [ ] P0 Face filter in search; face overlays in viewer
-- [ ] P0 Turning the module off offers full face-data deletion
+- [x] P0 Turning the module off offers full face-data deletion (People page, `pixelarchive people purge`)
+- [ ] P0 People in REST and MCP (stays on the server); names in the search text
+- [ ] P1 Real-model face test with a CC0 fixture photo
 - [ ] P1 InsightFace as optional provider with non-commercial licence warning
 - [ ] P1 Sensitive data detection: Malaysian IC regex on OCR, number plates, minors (opt-in)
 - [ ] P1 Redaction on export / share (auto-blur)
