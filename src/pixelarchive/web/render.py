@@ -19,7 +19,7 @@ from sqlalchemy.orm import Session
 
 from pixelarchive import __version__
 from pixelarchive.db.models import Role, User
-from pixelarchive.i18n import LOCALES, current_locale, gettext, ngettext
+from pixelarchive.i18n import LOCALES, N_, current_locale, gettext, ngettext
 from pixelarchive.services import chat
 from pixelarchive.services.stats import archive_stats, human_bytes
 from pixelarchive.web import auth
@@ -109,7 +109,19 @@ def _month_label(key: str) -> str:
         return key
 
 
-env.globals.update(static=_static)
+_MODE_LABELS = {
+    "archival": N_("Archival (lossless)"),
+    "balanced": N_("Balanced"),
+    "aggressive": N_("Aggressive"),
+}
+
+
+def _mode_label(mode: str) -> str:
+    """A compression mode in the reader's language."""
+    return gettext(_MODE_LABELS[mode]) if mode in _MODE_LABELS else mode
+
+
+env.globals.update(static=_static, mode_label=_mode_label)
 env.filters.update(
     initials=_initials, localtime=_localtime, tojson_attr=_tojson_attr, month_label=_month_label
 )

@@ -162,7 +162,7 @@ original ─▶ encode (mode) ─▶ decode ─▶ SSIMULACRA2 ≥ threshold? �
                                               ▼
                        store archival file, sha256, audit("compressed")
                                               │
-               policy.remove_originals? ─no─▶ done (original kept)
+               policy.remove_originals? ─no─▶ done (original kept)   (default yes, ADR 0014)
                                               │yes
                                               ▼
                      original → trash (audit) ─ 30 days ─▶ purge (audit)

@@ -5,6 +5,8 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from pixelarchive.db.models import Collection, CompressionMode
+from pixelarchive.i18n import N_
+from pixelarchive.ids import uuid7
 from pixelarchive.services import audit
 
 
@@ -20,7 +22,7 @@ def create_collection(
     actor: str,
     slug: str | None = None,
     mode: CompressionMode = CompressionMode.ARCHIVAL,
-    remove_originals: bool = False,
+    remove_originals: bool = True,
     quality_threshold: float | None = None,
     description: str | None = None,
 ) -> Collection:
@@ -58,3 +60,99 @@ def get_collection(session: Session, slug: str) -> Collection:
     if c is None:
         raise LookupError(f"no collection {slug!r}")
     return c
+
+
+# ---------- policy ----------
+
+LOSSY = (CompressionMode.BALANCED, CompressionMode.AGGRESSIVE)
+
+
+def deletes_pixels(mode: str, remove_originals: bool) -> bool:
+    """A lossy mode that also removes originals: the photo's original pixels are gone for good
+    once the trash is purged. People must confirm this choice."""
+    return remove_originals and CompressionMode(mode) in LOSSY
+
+
+def update_policy(
+    s: Session,
+    c: Collection,
+    *,
+    name: str,
+    description: str | None,
+    mode: str,
+    remove_originals: bool,
+    quality_threshold: float | None,
+    confirmed: bool,
+    actor: str,
+) -> bool:
+    """Change a collection's name and compression policy. Returns whether the policy (mode,
+    originals, threshold) changed, so callers can offer to apply it to photos already here."""
+    clean = " ".join(name.split())[:200]
+    if not clean:
+        raise ValueError(N_("Give the collection a name."))
+    try:
+        new_mode = CompressionMode(mode)
+    except ValueError as e:
+        raise ValueError(N_("Choose a compression mode.")) from e
+    if quality_threshold is not None and not 0 <= quality_threshold <= 100:
+        raise ValueError(N_("The quality bar is a score from 0 to 100."))
+    newly_lossy = deletes_pixels(new_mode, remove_originals) and not deletes_pixels(
+        c.compression_mode, c.remove_originals
+    )
+    if newly_lossy and not confirmed:
+        raise ValueError(N_("Confirm that originals in this collection may be deleted for good."))
+    before = _policy(c)
+    c.name, c.description = clean, (description or "").strip()[:2000] or None
+    c.compression_mode, c.remove_originals = new_mode, remove_originals
+    c.quality_threshold = quality_threshold if new_mode in LOSSY else None
+    after = _policy(c)
+    audit.record(
+        s,
+        actor=actor,
+        action="collection.update",
+        entity="collection",
+        entity_id=c.id,
+        before=before,
+        after=after,
+    )
+    return {k: v for k, v in before.items() if k != "name"} != {
+        k: v for k, v in after.items() if k != "name"
+    }
+
+
+def _policy(c: Collection) -> dict[str, object]:
+    return {
+        "name": c.name,
+        "mode": str(c.compression_mode),
+        "remove_originals": c.remove_originals,
+        "quality_threshold": c.quality_threshold,
+    }
+
+
+def apply_policy(s: Session, c: Collection | None, *, actor: str) -> int:
+    """Queue compression for every photo in the collection (None: photos in no collection) so
+    they follow its policy now: recompressed if the mode changed, and originals the policy
+    lets go moved to trash. Jobs skip photos already in line. Returns the number queued."""
+    from pixelarchive.db.models import Asset, AssetStatus
+    from pixelarchive.jobs import enqueue
+
+    q = select(Asset.id).where(Asset.status == AssetStatus.READY)
+    q = q.where(Asset.collection_id.is_(None) if c is None else Asset.collection_id == c.id)
+    ids = list(s.scalars(q))
+    run = uuid7()  # one key per request: an earlier, finished request must not swallow it
+    for asset_id in ids:
+        enqueue(
+            s,
+            "asset.compress",
+            {"asset_id": str(asset_id)},
+            dedupe_key=f"{asset_id}:policy:{run}",
+        )
+    audit.record(
+        s,
+        actor=actor,
+        action="collection.apply",
+        entity="collection",
+        entity_id=c.id if c else None,
+        after={"photos": len(ids)},
+    )
+    return len(ids)

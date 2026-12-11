@@ -180,8 +180,12 @@ def collections_create(
         CompressionMode, typer.Option(help="Compression mode")
     ] = CompressionMode.ARCHIVAL,
     remove_originals: Annotated[
-        bool, typer.Option(help="Move originals to trash once a verified archival file exists")
-    ] = False,
+        bool,
+        typer.Option(
+            help="Move originals to trash once a verified archival file exists (in archival "
+            "mode only when it rebuilds them exactly)"
+        ),
+    ] = True,
     quality_threshold: Annotated[
         float | None,
         typer.Option(min=0, max=100, help="Minimum SSIMULACRA2 for lossy modes (default per mode)"),

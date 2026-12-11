@@ -1,0 +1,49 @@
+{% extends "layout.html" %}
+{% from "_macros.html" import page_header %}
+{% block title %}{{ c.name }}{% endblock %}
+{% set crumbs = [(_("System"), None), (_("Storage"), "/storage"), (c.name, None)] %}
+{% block content %}
+{{ page_header(c.name, _("How this collection is compressed, and whether originals are kept.")) }}
+
+<form class="card" method="post" action="/storage/collections/{{ c.id }}" data-policy-form>
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <div class="card-body pa-policy">
+        <div class="field"><label class="label" for="col-name">{{ _("Name") }}</label>
+            <input class="input" id="col-name" name="name" maxlength="200" required value="{{ c.name }}"></div>
+        <div class="field"><label class="label" for="col-desc">{{ _("Description") }}</label>
+            <textarea class="textarea" id="col-desc" name="description" rows="2" maxlength="2000">{{ c.description or "" }}</textarea></div>
+
+        <fieldset class="field">
+            <legend class="label">{{ _("Compression") }}</legend>
+            <label class="check"><input type="radio" name="mode" value="archival" {% if c.compression_mode == "archival" %}checked{% endif %}>
+                <span><strong>{{ mode_label("archival") }}</strong> · {{ _("Lossless JPEG XL. The original can be rebuilt byte for byte (about 15% smaller for JPEG, much more for TIFF and PNG). For records and heritage.") }}</span></label>
+            <label class="check"><input type="radio" name="mode" value="balanced" {% if c.compression_mode == "balanced" %}checked{% endif %}>
+                <span><strong>{{ mode_label("balanced") }}</strong> · {{ _("Looks the same to the eye (quality score at least 85; otherwise the original stays). About 40% smaller than a phone JPEG.") }}</span></label>
+            <label class="check"><input type="radio" name="mode" value="aggressive" {% if c.compression_mode == "aggressive" %}checked{% endif %}>
+                <span><strong>{{ mode_label("aggressive") }}</strong> · {{ _("Small losses may show, long edge at most 3840 px (score at least 70). About 65% smaller. For everyday photos.") }}</span></label>
+        </fieldset>
+
+        <div class="field">
+            <label class="check"><input type="checkbox" name="remove_originals" value="1" {% if c.remove_originals %}checked{% endif %}>
+                <span><strong>{{ _("Remove originals once a verified archival copy exists") }}</strong></span></label>
+            <p class="small muted">{{ _("Archival: only originals the archival copy rebuilds exactly (or with the same pixels and metadata) go; nothing is lost. Balanced and aggressive: the original pixels are gone for good. Removed originals wait %(days)s days in the trash and can be restored until then. Keep backups either way.", days=trash_days) }}</p>
+        </div>
+
+        <div class="field">
+            <label class="label" for="col-q">{{ _("Quality bar (optional)") }}</label>
+            <input class="input" id="col-q" name="quality_threshold" type="number" min="0" max="100" step="1" value="{{ c.quality_threshold|int if c.quality_threshold is not none else '' }}" aria-describedby="col-q-hint">
+            <p class="small muted" id="col-q-hint">{{ _("Lossy modes only: the lowest SSIMULACRA2 score a copy may have. Empty: 85 for balanced, 70 for aggressive.") }}</p>
+        </div>
+
+        <div class="alert alert-warning" role="note">{{ icon("alert-triangle") }}
+            <label class="check"><input type="checkbox" name="confirm" value="1"> {{ _("I understand: with balanced or aggressive and originals removed, the original photos cannot be rebuilt once the trash is purged.") }}</label>
+        </div>
+
+        <label class="check"><input type="checkbox" name="apply" value="1" checked> {{ _("Apply to the photos already in this collection (recompress and remove originals as the policy says)") }}</label>
+    </div>
+    <div class="card-footer row">
+        <button class="btn btn-primary" type="submit">{{ icon("check") }} {{ _("Save") }}</button>
+        <a class="btn btn-ghost" href="/storage">{{ _("Cancel") }}</a>
+    </div>
+</form>
+{% endblock %}

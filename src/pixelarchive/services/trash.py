@@ -39,6 +39,31 @@ def trashed_originals(session: Session, *, due_before: datetime | None = None) -
     return list(session.scalars(q.order_by(File.trashed_at)))
 
 
+def rebuildable(asset: Asset) -> File | None:
+    """The archival JPEG XL that rebuilds this photo's original byte for byte, if the original
+    itself is not kept."""
+    if asset.file(FileRole.ORIGINAL) is not None:
+        return None
+    archival = asset.file(FileRole.ARCHIVAL)
+    if archival is None or archival.exactness != "bytes" or archival.format != "jxl":
+        return None
+    return archival
+
+
+def rebuild_into(storage: Storage, settings: Settings, asset: Asset, work: Path) -> Path:
+    """The original JPEG rebuilt from the archival JXL into `work`, checked against the
+    original's checksum. Raises ValueError when it cannot be rebuilt exactly."""
+    archival = rebuildable(asset)
+    if archival is None:
+        raise ValueError("original cannot be rebuilt exactly")
+    jxl = materialize(storage, archival.storage_key, work, "archival.jxl")
+    rebuilt = work / "original.jpg"
+    run([settings.media.djxl, jxl, rebuilt])
+    if sha256_file(rebuilt) != asset.sha256_original:
+        raise MediaError("rebuilt file does not match the original checksum")
+    return rebuilt
+
+
 def restore(
     session: Session, storage: Storage, settings: Settings, asset_id: uuid.UUID, *, actor: str
 ) -> str:
@@ -61,16 +86,10 @@ def restore(
         return "restored from trash"
     if asset.file(FileRole.ORIGINAL) is not None:
         return "original is already present"
-    archival = asset.file(FileRole.ARCHIVAL)
-    if asset.original_state != OriginalState.RECONSTRUCTIBLE or archival is None:
+    if rebuildable(asset) is None:
         raise ValueError("original was purged and cannot be rebuilt exactly")
     with tempfile.TemporaryDirectory(prefix="pxa-rebuild-") as d:
-        work = Path(d)
-        jxl = materialize(storage, archival.storage_key, work, "archival.jxl")
-        rebuilt = work / "original.jpg"
-        run([settings.media.djxl, jxl, rebuilt])
-        if sha256_file(rebuilt) != asset.sha256_original:
-            raise MediaError("rebuilt file does not match the original checksum")
+        rebuilt = rebuild_into(storage, settings, asset, Path(d))
         from pixelarchive.storage import cas_key
 
         key = cas_key(asset.sha256_original, ".jpg")

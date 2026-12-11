@@ -32,7 +32,7 @@
                 <select class="input" id="collection" name="collection" aria-describedby="collection-hint">
                     <option value="">{{ _("None (keep originals, archival compression)") }}</option>
                     {% for c in collections %}
-                        <option value="{{ c.id }}">{{ c.name }} · {{ c.compression_mode }}{% if c.remove_originals %} · {{ _("removes originals") }}{% endif %}</option>
+                        <option value="{{ c.id }}">{{ c.name }} · {{ mode_label(c.compression_mode) }}{% if c.remove_originals %} · {{ _("removes originals") }}{% endif %}</option>
                     {% endfor %}
                 </select>
                 <p class="hint" id="collection-hint">{{ _("The collection decides how photos are compressed and whether originals go to trash.") }}</p>

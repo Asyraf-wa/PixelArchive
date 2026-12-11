@@ -98,7 +98,7 @@ def test_exports_black_out_ids_and_can_blur_faces(
     assert card["redacted"] == "ID numbers"
     assert card["format"] == "jpeg"
     assert red["redacted"] == ""  # faces are kept unless asked
-    assert red["path"] == "data/photos/merah.png"
+    assert red["path"] == "data/photos/merah.jxl"  # PNG original removed: its lossless JXL
     data = z.read(f"{root}/data/photos/kad.jpg")
     assert card["sha256"] == hashlib.sha256(data).hexdigest()
     bag = z.read(f"{root}/manifest-sha256.txt").decode()

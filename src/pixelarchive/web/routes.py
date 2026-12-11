@@ -17,7 +17,15 @@ from sqlalchemy import select
 
 from pixelarchive.api.deps import SessionDep, StateDep
 from pixelarchive.db.engine import session_scope
-from pixelarchive.db.models import Asset, AssetStatus, Collection, FileRole, Role, User
+from pixelarchive.db.models import (
+    Asset,
+    AssetStatus,
+    Collection,
+    CompressionMode,
+    FileRole,
+    Role,
+    User,
+)
 from pixelarchive.i18n import N_, current_locale, ngettext
 from pixelarchive.i18n import gettext as _
 from pixelarchive.media.pixels import thumbnail_pixels
@@ -35,6 +43,7 @@ from pixelarchive.services import assets as assets_service
 from pixelarchive.services import concepts as concepts_service
 from pixelarchive.services import filters as filters_service
 from pixelarchive.services import quality as quality_service
+from pixelarchive.services import trash as trash_service
 from pixelarchive.services.filters import Filters
 from pixelarchive.services.ingest import Ingestor, IngestResult
 from pixelarchive.services.search import hybrid
@@ -233,6 +242,7 @@ def viewer(request: Request, s: SessionDep, user: UserDep, asset_id: uuid.UUID) 
         "asset": asset,
         "meta": asset.meta,
         "files": files,
+        "original_rebuilt": trash_service.rebuildable(asset) is not None,
         "newer": newer,
         "older": older,
         "f": f,
@@ -819,9 +829,12 @@ def _ingest_upload(
 
 
 @router.get("/storage", response_class=HTMLResponse)
-def storage(request: Request, s: SessionDep, user: UserDep) -> Response:
-    st = archive_stats(s, with_collections=True)
-    return render(request, "system/storage.html", {"st": st}, s=s, user=user)
+def storage(request: Request, s: SessionDep, state: StateDep, user: UserDep) -> Response:
+    st = archive_stats(
+        s, with_collections=True, remove_default=state.settings.compression.remove_originals
+    )
+    ctx = {"st": st, "modes": [m.value for m in CompressionMode]}
+    return render(request, "system/storage.html", ctx, s=s, user=user)
 
 
 @router.get("/jobs", response_class=HTMLResponse)

@@ -69,6 +69,12 @@ class CompressionSettings(BaseModel):
     aggressive_max_edge: int = Field(3840, gt=0)
     effort: int = Field(7, ge=1, le=10, description="cjxl -e")
     trash_days: int = Field(30, ge=0, description="Days an original stays in trash before purge")
+    # Photos in no collection are compressed in archival mode, where an original only goes to
+    # trash when it can be rebuilt byte for byte (or has the same pixels and metadata):
+    # keeping it too would store the same picture twice (ADR 0014).
+    remove_originals: bool = Field(
+        True, description="Photos in no collection: trash originals the archival file rebuilds"
+    )
 
 
 class FixitySettings(BaseModel):

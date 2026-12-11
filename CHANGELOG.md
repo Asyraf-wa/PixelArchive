@@ -3,6 +3,22 @@
 All notable changes to PixelArchive. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: minor versions may break things).
 
+## [Unreleased]
+
+### Changed
+- **Originals the archival copy rebuilds exactly are removed by default** (via 30 days in
+  trash), for new collections and photos in no collection (`compression.remove_originals`).
+  A JPEG library now costs about its original size instead of twice (ADR 0014).
+  Existing collections keep their setting until an admin applies a new policy.
+
+### Added
+- **Collection policy on the Storage page** (admins): create collections, choose the mode
+  and whether originals are kept, and apply a changed policy to photos already there.
+  Removing originals in a lossy mode must be confirmed.
+- An original that was removed is rebuilt byte for byte from the archival JPEG XL (checked
+  against its checksum) when downloaded, served over REST, or exported; the viewer lists it
+  as "Not stored: rebuilt … when you download it".
+
 ## [0.6.0] - 2026-12-11
 
 More accurate faces with an optional provider, and a fix for names coming back wrong.

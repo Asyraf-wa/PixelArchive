@@ -295,6 +295,16 @@
                     {% endif %}
                 </li>
                 {% endfor %}
+                {% if original_rebuilt %}
+                <li>
+                    <div>
+                        <span class="strong">{{ file_role_label("original") }}</span>
+                        <span class="small muted">{{ (asset.format or "")|upper }} · {{ human_bytes(asset.bytes_original) }}</span>
+                        <span class="small">{{ icon("shield-check", "icon icon-inline") }} {{ _("Not stored: rebuilt byte for byte from the archival copy when you download it") }}</span>
+                    </div>
+                    <a class="btn btn-subtle btn-icon btn-sm" href="/media/{{ asset.id }}/original?download=1" aria-label="{{ _('Download') }} {{ file_role_label('original') }}" data-tooltip="{{ _('Download') }}">{{ icon("download") }}</a>
+                </li>
+                {% endif %}
             </ul>
             {% if can("contributor") and asset.status == "ready" %}
             <form class="pa-export-one" method="post" action="/exports">

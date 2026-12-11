@@ -82,7 +82,7 @@ Requirements:
 
 - **Quality gate:** after encoding, decode again and measure SSIMULACRA 2 (or Butteraugli). Reject below the collection's threshold and keep the original.
 - **Metadata preserved:** EXIF, GPS, XMP, IPTC and ICC profile are copied and checked field by field.
-- **Removing originals is opt-in** per collection, and goes through: verify → move to **trash (default 30 days)** → purge. Every step is written to the audit log.
+- **Originals the archival copy rebuilds exactly are removed by default** (ADR 0014); removing originals in a lossy mode is opt-in per collection and must be confirmed. Either way it goes through: verify → move to **trash (default 30 days)** → purge. Every step is written to the audit log.
 - Access copies for browsers (AVIF/WebP) and thumbnails are generated separately from the archival file.
 - **Storage dashboard:** bytes before and after, saved per collection, projected savings for pending items.
 

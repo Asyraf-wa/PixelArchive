@@ -118,12 +118,14 @@ def test_export_is_a_valid_bag(
         digest, rel = line.split("  ", 1)
         assert hashlib.sha256(z.read(f"{root}/{rel}")).hexdigest() == digest
 
-    # Originals byte for byte, unique names.
+    # Unique names. The originals were removed after compression (ADR 0014): the JPEG comes
+    # back byte for byte, rebuilt from its JPEG XL; the PNGs had a same-pixels proof, so their
+    # lossless JPEG XL goes out.
     photos = sorted(n for n in payload if n.startswith("data/photos/") and not n.endswith(".xmp"))
-    assert photos == ["data/photos/_cmd.jpg", "data/photos/same-2.png", "data/photos/same.png"]
+    assert photos == ["data/photos/_cmd.jpg", "data/photos/same-2.jxl", "data/photos/same.jxl"]
     with session_scope(session_factory) as s:
-        shas = set(s.scalars(select(Asset.sha256_original)))
-    assert {hashlib.sha256(z.read(f"{root}/{p}")).hexdigest() for p in photos} == shas
+        jpeg_sha = s.scalar(select(Asset.sha256_original).where(Asset.id == lib["photo"]))
+    assert hashlib.sha256(z.read(f"{root}/data/photos/_cmd.jpg")).hexdigest() == jpeg_sha
 
     # CSV: one row per photo, formulas neutralised, tags and captions included.
     rows = list(

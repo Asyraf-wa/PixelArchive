@@ -43,7 +43,7 @@ from pixelarchive.i18n import N_
 from pixelarchive.jobs import JobContext, PermanentError, enqueue, handler
 from pixelarchive.media import redact
 from pixelarchive.media.tools import MediaError
-from pixelarchive.services import annotations, audit, resources, sensitive, webhooks
+from pixelarchive.services import annotations, audit, resources, sensitive, trash, webhooks
 from pixelarchive.services.csvutil import cell
 from pixelarchive.storage.base import Storage, materialize, sha256_file
 from pixelarchive.timeutil import utcnow
@@ -438,6 +438,18 @@ def _redacted(store: Storage, f: File, hide: list[redact.Region]) -> bytes:
             raise PermanentError(f"cannot hide sensitive parts of {f.asset_id}: {e}") from e
 
 
+def _rebuilt(
+    ctx: JobContext, store: Storage, a: Asset, z: zipfile.ZipFile, arcname: str
+) -> tuple[str, int]:
+    """The original rebuilt from the archival JPEG XL, written into the zip and checked."""
+    with tempfile.TemporaryDirectory(prefix="pa-export-") as tmp:
+        try:
+            path = trash.rebuild_into(store, ctx.settings, a, Path(tmp))
+        except (ValueError, MediaError) as e:
+            raise PermanentError(f"cannot rebuild the original of {a.id}: {e}") from e
+        return _copy(z, arcname, path.open("rb"))
+
+
 def _batches(ids: list[str], size: int = 200) -> Iterator[list[uuid.UUID]]:
     for i in range(0, len(ids), size):
         yield [uuid.UUID(x) for x in ids[i : i + size]]
@@ -507,8 +519,10 @@ def _write(
                     f = None
                     if opts.get("files") == "access":
                         f = a.file(FileRole.ACCESS)
-                    # After safe compression the original may be gone: the archival JPEG XL
-                    # then stands in (lossless; djxl rebuilds the JPEG byte for byte).
+                    # After safe compression the original may be gone. When the archival JPEG
+                    # XL rebuilds it byte for byte, the rebuilt JPEG goes out (other tools
+                    # read JPEG); otherwise the archival file stands in.
+                    rebuild = f is None and trash.rebuildable(a) is not None
                     f = f or a.file(FileRole.ORIGINAL) or a.file(FileRole.ARCHIVAL)
                     if f is None:
                         continue
@@ -521,12 +535,16 @@ def _write(
                     fname = a.original_filename
                     if hide:
                         fname = fname.rsplit(".", 1)[0] + ".jpg"
+                    elif rebuild:
+                        pass  # the original's own name and bytes
                     elif f.role != FileRole.ORIGINAL:
                         fname = fname.rsplit(".", 1)[0] + "." + f.storage_key.rsplit(".", 1)[-1]
                     rel = (payload / "photos" / _unique(fname, taken)).as_posix()
                     if hide:
                         data = _redacted(store, f, hide)
                         digest, size = _put(z, f"{root}/{rel}", data, deflate=False)
+                    elif rebuild:
+                        digest, size = _rebuilt(ctx, store, a, z, f"{root}/{rel}")
                     else:
                         digest, size = _copy(z, f"{root}/{rel}", store.open(f.storage_key))
                         if digest != f.sha256:  # never ship a file that no longer matches
@@ -534,6 +552,8 @@ def _write(
                     sums.append((digest, rel))
                     payload_bytes += size
                     rec = _record(s, a, rel, f)
+                    if rebuild and not hide:
+                        rec.sha256, rec.bytes, rec.format = digest, size, a.format or "jpeg"
                     if hide:
                         rec.sha256, rec.bytes, rec.format = digest, size, "jpeg"
                         rec.redacted = sorted({r.kind for r in hide}, key=list(REDACTED).index)

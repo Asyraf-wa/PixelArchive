@@ -99,7 +99,9 @@ class Collection(TimestampMixin, Base):
     slug: Mapped[str] = mapped_column(String(200), unique=True)
     description: Mapped[str | None] = mapped_column(Text)
     compression_mode: Mapped[str] = mapped_column(String(20), default=CompressionMode.ARCHIVAL)
-    remove_originals: Mapped[bool] = mapped_column(Boolean, default=False)
+    # On by default: in archival mode only originals the archival file rebuilds exactly go
+    # (ADR 0014); lossy modes delete pixels, so the UI asks before turning this on for them.
+    remove_originals: Mapped[bool] = mapped_column(Boolean, default=True)
     quality_threshold: Mapped[float | None] = mapped_column(Float)
 
 

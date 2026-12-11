@@ -125,8 +125,9 @@ An export is a zip, built in the background and kept for 7 days:
 ```
 
 Make one from the bulk bar (Export), an album page (Export album), `POST /api/v1/exports` or
-the MCP tool `start_export`. When a photo's original was replaced by its lossless JPEG XL,
-the JPEG XL is exported (djxl rebuilds the JPEG byte for byte).
+the MCP tool `start_export`. When a photo's original was removed because its lossless JPEG XL
+rebuilds it byte for byte (the default, ADR 0014), the export holds the rebuilt original,
+checked against its checksum; `GET /media/{id}/original` serves it the same way.
 
 A photo with an IC or card number read in it goes out as a JPEG copy with that line blacked
 out (no metadata; the manifest's `redacted` column says what was hidden). REST can turn this

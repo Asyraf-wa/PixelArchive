@@ -47,7 +47,7 @@ docker compose exec app pixelarchive status               # the worker processes
 docker compose exec app pixelarchive duplicates
 ```
 
-Every JPEG is transcoded to JPEG XL losslessly (about 20% smaller, rebuildable byte for byte). Originals are kept unless the collection was created with `--remove-originals`, and even then they sit in trash for 30 days first (`pixelarchive trash list|restore|purge`).
+Every JPEG is transcoded to JPEG XL losslessly (about 20% smaller, rebuildable byte for byte). Once the JPEG XL is verified to rebuild the original exactly, the original goes to trash for 30 days and is then purged (`pixelarchive trash list|restore|purge`), so a photo costs about its original size, not twice. Each collection can keep originals instead, or use a smaller lossy mode (Storage page, ADR 0014). Keep backups.
 
 ## Quick start (local, lite mode)
 

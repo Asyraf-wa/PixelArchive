@@ -29,6 +29,26 @@ class FileOut(BaseModel):
     url: str
 
 
+def _rebuilt_original(a: Asset) -> list[FileOut]:
+    """A removed original the archival JPEG XL rebuilds byte for byte: still listed, served
+    rebuilt from the same URL (ADR 0014)."""
+    from pixelarchive.services import trash  # avoids an import cycle at module load
+
+    if trash.rebuildable(a) is None:
+        return []
+    return [
+        FileOut(
+            role="original",
+            format=a.format or "jpeg",
+            bytes=a.bytes_original,
+            width=a.width,
+            height=a.height,
+            sha256=a.sha256_original,
+            url=media_url(a.id, "original"),
+        )
+    ]
+
+
 class AssetOut(BaseModel):
     id: uuid.UUID
     filename: str
@@ -194,7 +214,8 @@ class AssetDetail(AssetOut):
                 )
                 for f in sorted(a.files, key=lambda f: f.role)
                 if f.trashed_at is None
-            ],
+            ]
+            + _rebuilt_original(a),
             captions=[
                 CaptionOut(
                     kind=c.kind,

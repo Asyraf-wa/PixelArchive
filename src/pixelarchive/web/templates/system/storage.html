@@ -1,6 +1,20 @@
 {% extends "layout.html" %}
 {% from "_macros.html" import page_header, stat, empty_state %}
-{% block title %}{{ _("Storage") }}{% endblock %}
+{% block title %}{{ _("Storage") }}{% if can("admin") %}
+<section class="card">
+    <div class="card-header"><div><h2 class="card-title">{{ _("New collection") }}</h2><p class="card-description">{{ _("A collection decides how its photos are compressed and whether originals are kept. Choose it when you upload.") }}</p></div></div>
+    <form class="card-body pa-collection-new" method="post" action="/storage/collections">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+        <div class="field"><label class="label" for="col-name">{{ _("Name") }}</label><input class="input" id="col-name" name="name" maxlength="200" required placeholder="{{ _('e.g. Official records, Events 2026') }}"></div>
+        <div class="field"><label class="label" for="col-mode">{{ _("Compression") }}</label>
+            <select class="input" id="col-mode" name="mode">{% for m in modes %}<option value="{{ m }}">{{ mode_label(m) }}</option>{% endfor %}</select></div>
+        <label class="check"><input type="checkbox" name="remove_originals" value="1" checked> {{ _("Remove originals once a verified archival copy exists") }}</label>
+        <label class="check"><input type="checkbox" name="confirm" value="1"> {{ _("I understand: with balanced or aggressive, removed originals cannot be rebuilt") }}</label>
+        <div><button class="btn btn-primary" type="submit">{{ icon("plus") }} {{ _("Create collection") }}</button></div>
+    </form>
+</section>
+{% endif %}
+{% endblock %}
 {% set crumbs = [(_("System"), None), (_("Storage"), None)] %}
 {% block content %}
 {{ page_header(_("Storage"), _("What the archive keeps on disk and what compression saved.")) }}
@@ -29,15 +43,21 @@
                     <th class="num" aria-sort="none"><button class="sort-btn" type="button">{{ _("Photos") }}</button></th>
                     <th class="num" aria-sort="none"><button class="sort-btn" type="button">{{ _("Originals") }}</button></th>
                     <th class="num" aria-sort="none"><button class="sort-btn" type="button">{{ _("Stored") }}</button></th>
+                    {% if can("admin") %}<th><span class="sr-only">{{ _("Policy") }}</span></th>{% endif %}
                 </tr></thead>
                 <tbody>
                 {% for c in st.collections %}
                     <tr>
                         <td data-sort="{{ c.name }}">{{ c.name or _("No collection") }}</td>
-                        <td class="hidden-mobile"><span class="badge badge-secondary">{{ c.mode }}</span></td>
+                        <td class="hidden-mobile"><span class="badge badge-secondary">{{ mode_label(c.mode) }}</span>
+                            <div class="small muted">{% if c.remove_originals %}{{ icon("archive", "icon icon-inline") }} {{ _("originals removed") if c.mode != "archival" else _("originals removed when rebuilt exactly") }}{% else %}{{ icon("images", "icon icon-inline") }} {{ _("originals kept") }}{% endif %}</div></td>
                         <td class="num" data-sort="{{ c.assets }}">{{ c.assets }}</td>
                         <td class="num" data-sort="{{ c.original_bytes }}">{{ human_bytes(c.original_bytes) }}</td>
                         <td class="num" data-sort="{{ c.stored_bytes }}">{{ human_bytes(c.stored_bytes) }}</td>
+                        {% if can("admin") %}<td>
+                            {% if c.id %}<a class="btn btn-ghost btn-sm" href="/storage/collections/{{ c.id }}">{{ icon("settings") }} {{ _("Policy") }}</a>
+                            {% else %}<form method="post" action="/storage/default/apply"><input type="hidden" name="csrf_token" value="{{ csrf }}"><button class="btn btn-ghost btn-sm" type="submit" title="{{ _('Photos in no collection follow the library default: archival, originals removed when rebuilt exactly (compression.remove_originals).') }}">{{ icon("refresh") }} {{ _("Apply default") }}</button></form>{% endif %}
+                        </td>{% endif %}
                     </tr>
                 {% endfor %}
                 </tbody>

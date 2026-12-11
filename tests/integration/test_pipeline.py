@@ -96,7 +96,9 @@ def test_ingest_process_compress(
     assert archival is not None
     assert archival.exactness == "bytes"
     assert archival.bytes < a.bytes_original
-    assert a.original_state == OriginalState.KEPT  # no collection → originals are kept
+    # No collection: the library default removes originals the archival file rebuilds exactly
+    # (ADR 0014); they wait in trash first.
+    assert a.original_state == OriginalState.TRASH
     for f in a.files:
         assert storage.exists(f.storage_key)
         assert sha256_file(storage.local_path(f.storage_key)) == f.sha256

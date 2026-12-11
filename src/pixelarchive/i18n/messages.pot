@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-11 04:28+0000\n"
+"POT-Creation-Date: 2026-12-11 09:49+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -220,6 +220,11 @@ msgstr ""
 msgid "1 selected"
 msgstr ""
 
+msgid ""
+"A collection decides how its photos are compressed and whether originals "
+"are kept. Choose it when you upload."
+msgstr ""
+
 msgid "A concept can have at most 500 example photos."
 msgstr ""
 
@@ -339,6 +344,9 @@ msgstr ""
 msgid "After"
 msgstr ""
 
+msgid "Aggressive"
+msgstr ""
+
 msgid "Album"
 msgstr ""
 
@@ -402,7 +410,18 @@ msgstr ""
 msgid "Apply"
 msgstr ""
 
+msgid "Apply default"
+msgstr ""
+
 msgid "Apply to the library"
+msgstr ""
+
+msgid ""
+"Apply to the photos already in this collection (recompress and remove "
+"originals as the policy says)"
+msgstr ""
+
+msgid "Archival (lossless)"
 msgstr ""
 
 msgid "Archival copies (JPEG XL)"
@@ -412,6 +431,15 @@ msgid "Archival copies, kept originals, trash and previews"
 msgstr ""
 
 msgid "Archival copy"
+msgstr ""
+
+#, python-format
+msgid ""
+"Archival: only originals the archival copy rebuilds exactly (or with the "
+"same pixels and metadata) go; nothing is lost. Balanced and aggressive: "
+"the original pixels are gone for good. Removed originals wait %(days)s "
+"days in the trash and can be restored until then. Keep backups either "
+"way."
 msgstr ""
 
 msgid "Artist"
@@ -458,6 +486,9 @@ msgstr ""
 msgid ""
 "Background work: processing, compression, checksums. Updates every 5 "
 "seconds."
+msgstr ""
+
+msgid "Balanced"
 msgstr ""
 
 msgid "Before"
@@ -521,6 +552,9 @@ msgid "Checked visually"
 msgstr ""
 
 msgid "Checksum failed"
+msgstr ""
+
+msgid "Choose a compression mode."
 msgstr ""
 
 msgid "Choose a concept."
@@ -594,10 +628,16 @@ msgstr ""
 msgid "Collection"
 msgstr ""
 
+msgid "Collection created: choose it when you upload."
+msgstr ""
+
 msgid "Collections appear here once they hold photos."
 msgstr ""
 
 msgid "Command line"
+msgstr ""
+
+msgid "Compression"
 msgstr ""
 
 msgid "Concept"
@@ -620,6 +660,9 @@ msgid "Concepts need the embed module. Install the ai extra."
 msgstr ""
 
 msgid "Concepts, by name"
+msgstr ""
+
+msgid "Confirm that originals in this collection may be deleted for good."
 msgstr ""
 
 msgid "Contributor"
@@ -646,6 +689,9 @@ msgid "Create album"
 msgstr ""
 
 msgid "Create an album, then select photos in the grid and choose Add to album."
+msgstr ""
+
+msgid "Create collection"
 msgstr ""
 
 msgid "Create key"
@@ -973,6 +1019,9 @@ msgstr ""
 msgid "Give the album a name."
 msgstr ""
 
+msgid "Give the collection a name."
+msgstr ""
+
 msgid "Give the concept a name."
 msgstr ""
 
@@ -1040,7 +1089,20 @@ msgstr ""
 msgid "How sure before tagging"
 msgstr ""
 
+msgid "How this collection is compressed, and whether originals are kept."
+msgstr ""
+
 msgid "How to use it"
+msgstr ""
+
+msgid ""
+"I understand: with balanced or aggressive and originals removed, the "
+"original photos cannot be rebuilt once the trash is purged."
+msgstr ""
+
+msgid ""
+"I understand: with balanced or aggressive, removed originals cannot be "
+"rebuilt"
 msgstr ""
 
 msgid "IC number"
@@ -1176,6 +1238,23 @@ msgstr ""
 msgid "Looks like “%(q)s”"
 msgstr ""
 
+#, python-format
+msgid ""
+"Looks the same to the eye (quality score at least 85; otherwise the "
+"original stays). About 40% smaller than a phone JPEG."
+msgstr ""
+
+#, python-format
+msgid ""
+"Lossless JPEG XL. The original can be rebuilt byte for byte (about 15% "
+"smaller for JPEG, much more for TIFF and PNG). For records and heritage."
+msgstr ""
+
+msgid ""
+"Lossy modes only: the lowest SSIMULACRA2 score a copy may have. Empty: 85"
+" for balanced, 70 for aggressive."
+msgstr ""
+
 msgid "Low"
 msgstr ""
 
@@ -1303,6 +1382,9 @@ msgid "New album name"
 msgstr ""
 
 msgid "New album…"
+msgstr ""
+
+msgid "New collection"
 msgstr ""
 
 msgid "New concept"
@@ -1448,6 +1530,11 @@ msgid "Not in any album."
 msgstr ""
 
 msgid "Not known yet"
+msgstr ""
+
+msgid ""
+"Not stored: rebuilt byte for byte from the archival copy when you "
+"download it"
 msgstr ""
 
 msgid "Not this concept"
@@ -1603,6 +1690,11 @@ msgstr ""
 msgid "Photos appear on the map when their EXIF has GPS coordinates."
 msgstr ""
 
+msgid ""
+"Photos in no collection follow the library default: archival, originals "
+"removed when rebuilt exactly (compression.remove_originals)."
+msgstr ""
+
 msgid "Photos in scope"
 msgstr ""
 
@@ -1629,6 +1721,9 @@ msgstr ""
 msgid "Place"
 msgstr ""
 
+msgid "Policy"
+msgstr ""
+
 msgid "Portrait"
 msgstr ""
 
@@ -1642,6 +1737,9 @@ msgid "Problems"
 msgstr ""
 
 msgid "Quality"
+msgstr ""
+
+msgid "Quality bar (optional)"
 msgstr ""
 
 #, python-format
@@ -1706,6 +1804,9 @@ msgid "Remove filter"
 msgstr ""
 
 msgid "Remove from album"
+msgstr ""
+
+msgid "Remove originals once a verified archival copy exists"
 msgstr ""
 
 #, python-format
@@ -1815,6 +1916,12 @@ msgstr ""
 
 msgid "Saved."
 msgstr ""
+
+#, python-format
+msgid "Saved. %(num)s photo will follow the new policy shortly."
+msgid_plural "Saved. %(num)s photos will follow the new policy shortly."
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "Scope"
 msgstr ""
@@ -1956,6 +2063,12 @@ msgid "Skip to content"
 msgstr ""
 
 msgid "Skipped"
+msgstr ""
+
+#, python-format
+msgid ""
+"Small losses may show, long edge at most 3840 px (score at least 70). "
+"About 65% smaller. For everyday photos."
 msgstr ""
 
 msgid "Smart"
@@ -2117,6 +2230,9 @@ msgid "The photo already has that tag."
 msgstr ""
 
 msgid "The picture is only used for this search and is not saved."
+msgstr ""
+
+msgid "The quality bar is a score from 0 to 100."
 msgstr ""
 
 msgid "The selected photos already have that tag."
@@ -2459,6 +2575,9 @@ msgstr ""
 msgid "also manage webhooks and read the audit log"
 msgstr ""
 
+msgid "e.g. Official records, Events 2026"
+msgstr ""
+
 msgid "e.g. sunset at the beach, kenduri, Kuala Lumpur"
 msgstr ""
 
@@ -2478,6 +2597,15 @@ msgid "or drag them here"
 msgstr ""
 
 msgid "originals"
+msgstr ""
+
+msgid "originals kept"
+msgstr ""
+
+msgid "originals removed"
+msgstr ""
+
+msgid "originals removed when rebuilt exactly"
 msgstr ""
 
 msgid "removes originals"

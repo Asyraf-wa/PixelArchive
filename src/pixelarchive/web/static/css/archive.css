@@ -574,3 +574,5 @@
 .pa-sensitive { color: var(--warning); }
 .pa-export-one { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 0.75rem; }
 .pa-export-one p { flex-basis: 100%; margin: 0; }
+.pa-policy, .pa-collection-new { display: grid; gap: 1rem; max-width: 46rem; }
+.pa-policy .check, .pa-collection-new .check { align-items: flex-start; }

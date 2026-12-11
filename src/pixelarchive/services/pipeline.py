@@ -13,6 +13,7 @@ import structlog
 from sqlalchemy import delete
 from sqlalchemy.orm import Session, selectinload
 
+from pixelarchive.config import Settings
 from pixelarchive.db.engine import session_scope
 from pixelarchive.db.models import (
     Asset,
@@ -220,11 +221,16 @@ def compress_asset(ctx: JobContext, payload: dict[str, Any]) -> dict[str, Any]:
         asset = _load(s, asset_id)
         mode = _mode(s, asset)
         collection = s.get(Collection, asset.collection_id) if asset.collection_id else None
-        remove = bool(collection and collection.remove_originals)
+        remove = removes_originals(ctx.settings, collection)
         threshold = collection.quality_threshold if collection else None
         original = asset.file(FileRole.ORIGINAL)
         current = asset.file(FileRole.ARCHIVAL)
         if current is not None and (current.details or {}).get("mode") == mode:
+            # Compressed before; the policy may have changed since ("Apply to photos already
+            # here"): an original kept then can go to trash now if the proof allows it.
+            if remove and original is not None and current.exactness in REMOVABLE[mode]:
+                _trash_original(ctx, s, asset, original, current.exactness or "")
+                return {"skipped": "already compressed in this mode", "original": "trashed"}
             return {"skipped": "already compressed in this mode"}
         if original is None:
             return {"skipped": "original not available (trashed or purged)"}
@@ -284,18 +290,33 @@ def compress_asset(ctx: JobContext, payload: dict[str, Any]) -> dict[str, Any]:
             and result.outcome is Outcome.COMPRESSED
             and result.exactness in REMOVABLE[mode]
         ):
-            original.trashed_at = utcnow()
-            asset.original_state = OriginalState.TRASH
-            audit.record(
-                s,
-                actor=audit.SYSTEM,
-                action="original.trash",
-                entity="asset",
-                entity_id=asset.id,
-                after={
-                    "storage_key": original.storage_key,
-                    "exactness": result.exactness,
-                    "purge_after_days": ctx.settings.compression.trash_days,
-                },
-            )
+            _trash_original(ctx, s, asset, original, result.exactness)
     return details
+
+
+def removes_originals(settings: Settings, collection: Collection | None) -> bool:
+    """Whether originals go to trash once a verified archival file exists: the collection's
+    choice, or the library default for photos in no collection."""
+    if collection is None:
+        return settings.compression.remove_originals
+    return collection.remove_originals
+
+
+def _trash_original(
+    ctx: JobContext, s: Session, asset: Asset, original: File, exactness: str
+) -> None:
+    """Move the original to trash (purged after `trash_days`; restorable until then)."""
+    original.trashed_at = utcnow()
+    asset.original_state = OriginalState.TRASH
+    audit.record(
+        s,
+        actor=audit.SYSTEM,
+        action="original.trash",
+        entity="asset",
+        entity_id=asset.id,
+        after={
+            "storage_key": original.storage_key,
+            "exactness": exactness,
+            "purge_after_days": ctx.settings.compression.trash_days,
+        },
+    )

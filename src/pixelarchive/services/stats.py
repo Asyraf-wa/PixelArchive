@@ -1,5 +1,6 @@
 """Archive totals for the CLI `status` command, the storage page and the sidebar meter."""
 
+import uuid
 from dataclasses import dataclass, field
 
 from sqlalchemy import func, select
@@ -10,9 +11,11 @@ from pixelarchive.db.models import Asset, Collection, File, FileRole, Job
 
 @dataclass
 class CollectionUsage:
+    id: uuid.UUID | None  # None: photos in no collection
     name: str
     slug: str | None
     mode: str
+    remove_originals: bool
     assets: int
     original_bytes: int
     stored_bytes: int  # what this collection costs now (archival + kept originals + renditions)
@@ -57,7 +60,9 @@ class ArchiveStats:
         )
 
 
-def archive_stats(s: Session, *, with_collections: bool = False) -> ArchiveStats:
+def archive_stats(
+    s: Session, *, with_collections: bool = False, remove_default: bool = True
+) -> ArchiveStats:
     st = ArchiveStats()
     st.assets_by_status = dict(
         s.execute(select(Asset.status, func.count()).group_by(Asset.status)).all()
@@ -97,11 +102,11 @@ def archive_stats(s: Session, *, with_collections: bool = False) -> ArchiveStats
         s.scalar(select(func.count()).where(File.fixity_failed_at.is_not(None))) or 0
     )
     if with_collections:
-        st.collections = collection_usage(s)
+        st.collections = collection_usage(s, remove_default)
     return st
 
 
-def collection_usage(s: Session) -> list[CollectionUsage]:
+def collection_usage(s: Session, remove_default: bool = True) -> list[CollectionUsage]:
     rows = s.execute(
         select(Asset.collection_id, func.count(), func.sum(Asset.bytes_original)).group_by(
             Asset.collection_id
@@ -115,14 +120,20 @@ def collection_usage(s: Session) -> list[CollectionUsage]:
         ).all()
     )
     names = {c.id: c for c in s.scalars(select(Collection))}
+    # Empty collections too: a new one must show up to have its policy set.
+    counted: list[tuple[uuid.UUID | None, int, int]] = [(r[0], r[1], r[2]) for r in rows]
+    seen = {r[0] for r in counted}
+    counted += [(cid, 0, 0) for cid in names if cid not in seen]
     out = []
-    for cid, n, orig in rows:
+    for cid, n, orig in counted:
         c = names.get(cid) if cid else None
         out.append(
             CollectionUsage(
+                id=c.id if c else None,
                 name=c.name if c else "",
                 slug=c.slug if c else None,
                 mode=c.compression_mode if c else "archival",
+                remove_originals=c.remove_originals if c else remove_default,
                 assets=n,
                 original_bytes=int(orig or 0),
                 stored_bytes=int(stored.get(cid) or 0),

@@ -181,7 +181,9 @@ def test_read_endpoints(
     red = str(lib["red"])
     detail = client.get(f"/api/v1/assets/{red}", headers=h).json()
     assert detail["filename"] == "red.png"
-    assert {f["role"] for f in detail["files"]} >= {"original", "thumb_m"}
+    # The PNG original was removed with a same-pixels proof (ADR 0014): the archival copy
+    # stands for it.
+    assert {f["role"] for f in detail["files"]} >= {"archival", "thumb_m"}
     assert detail["captions"]
     assert detail["tags"]
     assert detail["quality"] is not None

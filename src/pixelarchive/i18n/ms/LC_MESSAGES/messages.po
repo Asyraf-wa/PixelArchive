@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PixelArchive VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-11 04:28+0000\n"
+"POT-Creation-Date: 2026-12-11 09:49+0000\n"
 "PO-Revision-Date: 2026-12-09 06:04+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ms\n"
@@ -186,6 +186,13 @@ msgstr "%(pct)s lebih kecil daripada fail asal"
 msgid "1 selected"
 msgstr "1 dipilih"
 
+msgid ""
+"A collection decides how its photos are compressed and whether originals are kept. Choose it when"
+" you upload."
+msgstr ""
+"Koleksi menentukan cara gambarnya dimampatkan dan sama ada fail asal disimpan. Pilih koleksi "
+"semasa memuat naik."
+
 msgid "A concept can have at most 500 example photos."
 msgstr "Satu konsep boleh mempunyai paling banyak 500 gambar contoh."
 
@@ -302,6 +309,9 @@ msgstr "Pentadbir"
 msgid "After"
 msgstr "Selepas"
 
+msgid "Aggressive"
+msgstr "Agresif"
+
 msgid "Album"
 msgstr "Album"
 
@@ -365,8 +375,21 @@ msgstr "Digunakan"
 msgid "Apply"
 msgstr "Guna"
 
+msgid "Apply default"
+msgstr "Guna tetapan lalai"
+
 msgid "Apply to the library"
 msgstr "Guna pada perpustakaan"
+
+msgid ""
+"Apply to the photos already in this collection (recompress and remove originals as the policy "
+"says)"
+msgstr ""
+"Guna pada gambar yang sudah ada dalam koleksi ini (mampat semula dan buang fail asal mengikut "
+"dasar)"
+
+msgid "Archival (lossless)"
+msgstr "Arkib (tanpa kehilangan)"
 
 msgid "Archival copies (JPEG XL)"
 msgstr "Salinan arkib (JPEG XL)"
@@ -376,6 +399,18 @@ msgstr "Salinan arkib, fail asal yang disimpan, tong sampah dan pratonton"
 
 msgid "Archival copy"
 msgstr "Salinan arkib"
+
+#, python-format
+msgid ""
+"Archival: only originals the archival copy rebuilds exactly (or with the same pixels and "
+"metadata) go; nothing is lost. Balanced and aggressive: the original pixels are gone for good. "
+"Removed originals wait %(days)s days in the trash and can be restored until then. Keep backups "
+"either way."
+msgstr ""
+"Arkib: hanya fail asal yang boleh dibina semula dengan tepat oleh salinan arkib (atau dengan "
+"piksel dan metadata yang sama) dibuang; tiada apa yang hilang. Seimbang dan agresif: piksel asal "
+"hilang selama-lamanya. Fail asal yang dibuang menunggu %(days)s hari dalam tong sampah dan boleh "
+"dipulihkan sehingga itu. Simpan sandaran dalam apa jua keadaan."
 
 msgid "Artist"
 msgstr "Jurugambar"
@@ -420,6 +455,9 @@ msgstr "Kembali ke album"
 
 msgid "Background work: processing, compression, checksums. Updates every 5 seconds."
 msgstr "Kerja latar: pemprosesan, pemampatan, checksum. Dikemas kini setiap 5 saat."
+
+msgid "Balanced"
+msgstr "Seimbang"
 
 msgid "Before"
 msgstr "Sebelum"
@@ -483,6 +521,9 @@ msgstr "Disemak secara visual"
 
 msgid "Checksum failed"
 msgstr "Checksum gagal"
+
+msgid "Choose a compression mode."
+msgstr "Pilih mod pemampatan."
 
 msgid "Choose a concept."
 msgstr "Pilih satu konsep."
@@ -555,11 +596,17 @@ msgstr ""
 msgid "Collection"
 msgstr "Koleksi"
 
+msgid "Collection created: choose it when you upload."
+msgstr "Koleksi dicipta: pilih koleksi ini semasa memuat naik."
+
 msgid "Collections appear here once they hold photos."
 msgstr "Koleksi dipaparkan di sini apabila ada gambar."
 
 msgid "Command line"
 msgstr "Baris arahan"
+
+msgid "Compression"
+msgstr "Pemampatan"
 
 msgid "Concept"
 msgstr "Konsep"
@@ -582,6 +629,9 @@ msgstr "Konsep memerlukan modul embed. Pasang extra ai."
 
 msgid "Concepts, by name"
 msgstr "Konsep, mengikut nama"
+
+msgid "Confirm that originals in this collection may be deleted for good."
+msgstr "Sahkan bahawa fail asal dalam koleksi ini boleh dipadam selama-lamanya."
 
 msgid "Contributor"
 msgstr "Penyumbang"
@@ -606,6 +656,9 @@ msgstr "Cipta album"
 
 msgid "Create an album, then select photos in the grid and choose Add to album."
 msgstr "Cipta album, kemudian pilih gambar dalam grid dan tekan Tambah ke album."
+
+msgid "Create collection"
+msgstr "Cipta koleksi"
 
 msgid "Create key"
 msgstr "Cipta kunci"
@@ -929,6 +982,9 @@ msgstr "Skrin penuh"
 msgid "Give the album a name."
 msgstr "Berikan nama kepada album."
 
+msgid "Give the collection a name."
+msgstr "Beri koleksi ini nama."
+
 msgid "Give the concept a name."
 msgstr "Beri nama kepada konsep."
 
@@ -1000,8 +1056,21 @@ msgstr ""
 msgid "How sure before tagging"
 msgstr "Tahap keyakinan sebelum ditag"
 
+msgid "How this collection is compressed, and whether originals are kept."
+msgstr "Cara koleksi ini dimampatkan, dan sama ada fail asal disimpan."
+
 msgid "How to use it"
 msgstr "Cara menggunakannya"
+
+msgid ""
+"I understand: with balanced or aggressive and originals removed, the original photos cannot be "
+"rebuilt once the trash is purged."
+msgstr ""
+"Saya faham: dengan mod seimbang atau agresif dan fail asal dibuang, gambar asal tidak boleh "
+"dibina semula selepas tong sampah dikosongkan."
+
+msgid "I understand: with balanced or aggressive, removed originals cannot be rebuilt"
+msgstr "Saya faham: dengan mod seimbang atau agresif, fail asal yang dibuang tidak boleh dibina semula"
 
 msgid "IC number"
 msgstr "Nombor IC"
@@ -1141,6 +1210,29 @@ msgstr ""
 msgid "Looks like “%(q)s”"
 msgstr "Kelihatan seperti “%(q)s”"
 
+#, python-format
+msgid ""
+"Looks the same to the eye (quality score at least 85; otherwise the original stays). About 40% "
+"smaller than a phone JPEG."
+msgstr ""
+"Kelihatan sama pada mata (skor kualiti sekurang-kurangnya 85; jika tidak, fail asal kekal). Kira-"
+"kira 40% lebih kecil daripada JPEG telefon."
+
+#, python-format
+msgid ""
+"Lossless JPEG XL. The original can be rebuilt byte for byte (about 15% smaller for JPEG, much "
+"more for TIFF and PNG). For records and heritage."
+msgstr ""
+"JPEG XL tanpa kehilangan. Fail asal boleh dibina semula bait demi bait (kira-kira 15% lebih kecil"
+" untuk JPEG, jauh lebih banyak untuk TIFF dan PNG). Untuk rekod dan warisan."
+
+msgid ""
+"Lossy modes only: the lowest SSIMULACRA2 score a copy may have. Empty: 85 for balanced, 70 for "
+"aggressive."
+msgstr ""
+"Mod berkehilangan sahaja: skor SSIMULACRA2 paling rendah yang dibenarkan. Kosong: 85 untuk "
+"seimbang, 70 untuk agresif."
+
 msgid "Low"
 msgstr "Rendah"
 
@@ -1263,6 +1355,9 @@ msgstr "Nama album baharu"
 
 msgid "New album…"
 msgstr "Album baharu…"
+
+msgid "New collection"
+msgstr "Koleksi baharu"
 
 msgid "New concept"
 msgstr "Konsep baharu"
@@ -1408,6 +1503,9 @@ msgstr "Tiada dalam mana-mana album."
 
 msgid "Not known yet"
 msgstr "Belum dikenali"
+
+msgid "Not stored: rebuilt byte for byte from the archival copy when you download it"
+msgstr "Tidak disimpan: dibina semula bait demi bait daripada salinan arkib apabila anda memuat turunnya"
 
 msgid "Not this concept"
 msgstr "Bukan konsep ini"
@@ -1558,6 +1656,13 @@ msgstr "Gambar"
 msgid "Photos appear on the map when their EXIF has GPS coordinates."
 msgstr "Gambar dipaparkan pada peta apabila EXIF ada koordinat GPS."
 
+msgid ""
+"Photos in no collection follow the library default: archival, originals removed when rebuilt "
+"exactly (compression.remove_originals)."
+msgstr ""
+"Gambar tanpa koleksi mengikut tetapan lalai pustaka: arkib, fail asal dibuang apabila boleh "
+"dibina semula dengan tepat (compression.remove_originals)."
+
 msgid "Photos in scope"
 msgstr "Gambar dalam skop"
 
@@ -1586,6 +1691,9 @@ msgstr "Gambar"
 msgid "Place"
 msgstr "Tempat"
 
+msgid "Policy"
+msgstr "Dasar"
+
 msgid "Portrait"
 msgstr "Potret"
 
@@ -1600,6 +1708,9 @@ msgstr "Masalah"
 
 msgid "Quality"
 msgstr "Kualiti"
+
+msgid "Quality bar (optional)"
+msgstr "Had kualiti (pilihan)"
 
 #, python-format
 msgid "Question %(num)s"
@@ -1662,6 +1773,9 @@ msgstr "Buang penapis"
 
 msgid "Remove from album"
 msgstr "Keluarkan dari album"
+
+msgid "Remove originals once a verified archival copy exists"
+msgstr "Buang fail asal setelah salinan arkib disahkan"
 
 #, python-format
 msgid "Remove tag %(tag)s"
@@ -1773,6 +1887,11 @@ msgstr "Dijimatkan oleh pemampatan"
 
 msgid "Saved."
 msgstr "Disimpan."
+
+#, python-format
+msgid "Saved. %(num)s photo will follow the new policy shortly."
+msgid_plural "Saved. %(num)s photos will follow the new policy shortly."
+msgstr[0] "Disimpan. %(num)s gambar akan mengikut dasar baharu sebentar lagi."
 
 msgid "Scope"
 msgstr "Skop"
@@ -1908,6 +2027,14 @@ msgstr "Langkau ke kandungan"
 
 msgid "Skipped"
 msgstr "Dilangkau"
+
+#, python-format
+msgid ""
+"Small losses may show, long edge at most 3840 px (score at least 70). About 65% smaller. For "
+"everyday photos."
+msgstr ""
+"Kehilangan kecil mungkin kelihatan, sisi terpanjang paling banyak 3840 px (skor sekurang-"
+"kurangnya 70). Kira-kira 65% lebih kecil. Untuk gambar harian."
 
 msgid "Smart"
 msgstr "Pintar"
@@ -2071,6 +2198,9 @@ msgstr "Gambar ini sudah ada tag itu."
 
 msgid "The picture is only used for this search and is not saved."
 msgstr "Gambar hanya digunakan untuk carian ini dan tidak disimpan."
+
+msgid "The quality bar is a score from 0 to 100."
+msgstr "Had kualiti ialah skor dari 0 hingga 100."
 
 msgid "The selected photos already have that tag."
 msgstr "Gambar yang dipilih sudah mempunyai tag itu."
@@ -2412,6 +2542,9 @@ msgstr "juga tambah tag, kapsyen dan album"
 msgid "also manage webhooks and read the audit log"
 msgstr "juga urus webhook dan baca log audit"
 
+msgid "e.g. Official records, Events 2026"
+msgstr "cth. Rekod rasmi, Majlis 2026"
+
 msgid "e.g. sunset at the beach, kenduri, Kuala Lumpur"
 msgstr "cth. matahari terbenam di pantai, kenduri, Kuala Lumpur"
 
@@ -2432,6 +2565,15 @@ msgstr "atau seret ke sini"
 
 msgid "originals"
 msgstr "fail asal"
+
+msgid "originals kept"
+msgstr "fail asal disimpan"
+
+msgid "originals removed"
+msgstr "fail asal dibuang"
+
+msgid "originals removed when rebuilt exactly"
+msgstr "fail asal dibuang apabila boleh dibina semula dengan tepat"
 
 msgid "removes originals"
 msgstr "buang fail asal"

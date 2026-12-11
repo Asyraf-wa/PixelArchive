@@ -4,16 +4,22 @@ Files are content-addressed, so a URL's bytes never change: the browser may cach
 """
 
 import mimetypes
+import shutil
+import tempfile
 import uuid
+from pathlib import Path
 from typing import Annotated
 from urllib.parse import quote
 
 from fastapi import APIRouter, HTTPException, Query, Request
 from fastapi.responses import FileResponse, Response, StreamingResponse
+from starlette.background import BackgroundTask
 
 from pixelarchive.api.deps import SessionDep, StateDep
 from pixelarchive.app_state import AppState
 from pixelarchive.db.models import Asset, FileRole
+from pixelarchive.media.tools import MediaError
+from pixelarchive.services import trash
 from pixelarchive.storage.local import LocalStorage
 from pixelarchive.web.auth import UserDep
 
@@ -51,11 +57,42 @@ def media(
     return serve_file(request, state, asset, role, download=download)
 
 
+def _rebuilt_original(
+    request: Request, state: AppState, asset: Asset, *, download: bool
+) -> Response:
+    """The original JPEG, rebuilt byte for byte from the archival JPEG XL (the original was
+    removed once that was proven, ADR 0014). Same bytes, so the same ETag as before."""
+    etag = f'"{asset.sha256_original}"'
+    headers = {
+        "Cache-Control": "private, max-age=31536000, immutable",
+        "ETag": etag,
+        "X-Content-Type-Options": "nosniff",
+    }
+    if request.headers.get("if-none-match") == etag:
+        return Response(status_code=304, headers=headers)
+    work = Path(tempfile.mkdtemp(prefix="pxa-original-"))
+    try:
+        path = trash.rebuild_into(state.storage, state.settings, asset, work)
+    except (ValueError, MediaError) as e:
+        shutil.rmtree(work, ignore_errors=True)
+        raise HTTPException(404, "The original cannot be rebuilt") from e
+    return FileResponse(
+        path,
+        media_type="image/jpeg",
+        headers=headers,
+        filename=asset.original_filename if download else None,
+        content_disposition_type="attachment",
+        background=BackgroundTask(shutil.rmtree, work, ignore_errors=True),
+    )
+
+
 def serve_file(
     request: Request, state: AppState, asset: Asset, role: str, *, download: bool = False
 ) -> Response:
     """The stored file `role` of `asset`, cacheable forever (shared with the REST API)."""
     f = asset.file(role) if role in ROLES else None
+    if f is None and role == FileRole.ORIGINAL and trash.rebuildable(asset) is not None:
+        return _rebuilt_original(request, state, asset, download=download)
     if f is None:
         raise HTTPException(404)
     etag = f'"{f.sha256}"'
