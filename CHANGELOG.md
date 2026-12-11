@@ -3,7 +3,9 @@
 All notable changes to PixelArchive. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: minor versions may break things).
 
-## [Unreleased]
+## [0.9.0] - 2026-12-11
+
+Watch folders: a scanner's output or a shared folder is imported automatically.
 
 ### Added
 - **Watch folders** (System → Watch folders, `pixelarchive watch add|list|scan|remove`):
@@ -17,6 +19,11 @@ versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: minor versi
 
 ### Changed
 - InsightFace no longer floods the log with onnxruntime shape warnings on every photo.
+
+### Notes
+- **Upgrade:** run the database migration (0015; `docker compose up` does it). To watch a
+  folder on the host with Docker, mount it under `/data/import/…` for both `app` and
+  `worker` (README, "Watch a folder"); only workers serving the `io` queue run scans.
 
 ## [0.8.0] - 2026-12-11
 
@@ -242,6 +249,7 @@ compression with a quality gate, web UI (grid, viewer, timeline, map, filters, a
 duplicate review, trash), users and roles, background jobs, audit log, Docker and lite (SQLite)
 mode.
 
+[0.9.0]: https://github.com/Asyraf-wa/PixelArchive/releases/tag/v0.9.0
 [0.8.0]: https://github.com/Asyraf-wa/PixelArchive/releases/tag/v0.8.0
 [0.7.0]: https://github.com/Asyraf-wa/PixelArchive/releases/tag/v0.7.0
 [0.6.0]: https://github.com/Asyraf-wa/PixelArchive/releases/tag/v0.6.0
