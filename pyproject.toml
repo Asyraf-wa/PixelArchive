@@ -48,7 +48,8 @@ s3 = ["boto3>=1.35"]
 ai = ["torch>=2.5", "transformers>=4.50", "sentencepiece>=0.2"]
 # mcp: the MCP server for AI assistants (official SDK, MIT). Phase 3.
 mcp = ["mcp>=2.3"]
-# ocr: PaddleOCR / Tesseract (Phase 3) · faces: YuNet + SFace (Phase 4)
+# ocr: Tesseract needs no extra, only the system package (see deploy/Dockerfile); a
+# PaddleOCR provider may come later as its own extra. · faces: YuNet + SFace (Phase 4)
 
 [project.urls]
 Homepage = "https://github.com/Asyraf-wa/PixelArchive"
@@ -66,6 +67,8 @@ pxa = "pixelarchive.cli.main:app"  # short alias
 "detect.rtdetr" = "pixelarchive.analysis.detect.rtdetr:RTDetrDetector"
 "caption.fake" = "pixelarchive.analysis.caption.fake:FakeCaptioner"
 "caption.florence2" = "pixelarchive.analysis.caption.florence2:Florence2Captioner"
+"ocr.fake" = "pixelarchive.analysis.ocr.fake:FakeOCR"
+"ocr.tesseract" = "pixelarchive.analysis.ocr.tesseract:TesseractOCR"
 "quality.basic" = "pixelarchive.analysis.quality.basic:BasicQuality"
 "translate.fake" = "pixelarchive.analysis.translate.fake:FakeTranslator"
 "translate.opus" = "pixelarchive.analysis.translate.opus:OpusTranslator"

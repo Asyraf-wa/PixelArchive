@@ -36,6 +36,7 @@ from pixelarchive.db.models import (
     Detection,
     Embedding,
     FileRole,
+    OcrBlock,
     QualityScore,
     Source,
     Tag,
@@ -48,9 +49,9 @@ from pixelarchive.services.search import vectors
 from pixelarchive.timeutil import utcnow
 
 log = structlog.get_logger()
-MODULES = ("embed", "detect", "caption", "quality")
+MODULES = ("embed", "detect", "caption", "quality", "ocr")
 # Modules whose results feed the search text, so a finished run refreshes it.
-SEARCHABLE = ("detect", "caption")
+SEARCHABLE = ("detect", "caption", "ocr")
 # Renditions to analyse, best first: 1024 px is plenty for 224-512 px models.
 SOURCE_ROLES = (FileRole.THUMB_M, FileRole.ACCESS)
 
@@ -71,6 +72,8 @@ def make_analyzer(settings: Settings, module: str) -> Analyzer:
     }
     if module == "detect":
         options["min_confidence"] = cfg.detect_min_confidence
+    if module == "ocr":
+        options["min_confidence"] = cfg.ocr_min_confidence
     if module == "quality":
         options.pop("model")
     return registry.create(provider_name(settings, module), **options)
@@ -166,6 +169,8 @@ def run_batch(
     report = BatchReport()
 
     run_version = version(ctx.settings, a)
+    # Most models want ~1024 px; an analyzer may ask for others (OCR reads the access copy).
+    roles = [FileRole(r) for r in getattr(a, "sources", ())] or list(SOURCE_ROLES)
     run_params: dict[str, object] = {}
     if a.module == "caption" and (t := translator(ctx)) is not None:
         run_params = {"translator": t.model, "languages": ctx.settings.analysis.caption_languages}
@@ -181,7 +186,7 @@ def run_batch(
             if not force and is_done(s, aid, a, ctx.settings):
                 report.skipped += 1
                 continue
-            source = next((f for r in SOURCE_ROLES if (f := asset.file(r))), None)
+            source = next((f for r in roles if (f := asset.file(r))), None)
             if source is None:
                 report.skipped += 1
                 continue
@@ -222,7 +227,7 @@ def run_batch(
         toward = _aesthetic_direction(ctx) if a.module == "quality" else None
         for item, result in zip(inputs, results, strict=True):
             run_id = runs[item.asset_id]
-            _store(s, item.asset_id, run_id, result)
+            _store(s, item.asset_id, run_id, result, getattr(a, "languages", ""))
             if result.quality is not None:
                 _store_quality(ctx, s, item.asset_id, run_id, result, toward)
             if result.embedding is not None:
@@ -361,7 +366,9 @@ def _translate_captions(ctx: JobContext, results: list[AnalysisResult]) -> None:
                 result.captions.append(CaptionOut(lang, c.kind, text.strip()))
 
 
-def _store(s: Session, asset_id: uuid.UUID, run_id: uuid.UUID, result: AnalysisResult) -> None:
+def _store(
+    s: Session, asset_id: uuid.UUID, run_id: uuid.UUID, result: AnalysisResult, lang: str = ""
+) -> None:
     """The run's children: new rows only (AGENTS.md rule 3). Human rows are never touched."""
     for c in result.captions:
         s.add(
@@ -382,6 +389,17 @@ def _store(s: Session, asset_id: uuid.UUID, run_id: uuid.UUID, result: AnalysisR
                 label=d.label,
                 bbox=[round(float(x), 5) for x in d.bbox],
                 confidence=float(d.confidence),
+            )
+        )
+    for line in result.texts:
+        s.add(
+            OcrBlock(
+                asset_id=asset_id,
+                analysis_id=run_id,
+                text=line.text.strip(),
+                bbox=[round(float(x), 5) for x in line.bbox],
+                lang=lang,
+                confidence=float(line.confidence),
             )
         )
     for tag in result.tags:

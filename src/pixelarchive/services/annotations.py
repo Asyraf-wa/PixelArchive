@@ -14,7 +14,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from pixelarchive.analysis import labels
-from pixelarchive.db.models import Analysis, Asset, Caption, Detection, Source, Tag
+from pixelarchive.db.models import Analysis, Asset, Caption, Detection, OcrBlock, Source, Tag
 from pixelarchive.i18n import N_
 from pixelarchive.services import audit, webhooks
 from pixelarchive.services.search import docs as search_docs
@@ -59,6 +59,7 @@ class Annotations:
     captions: dict[str, ShownCaption] = field(default_factory=dict)  # by kind
     tags: list[ShownTag] = field(default_factory=list)
     boxes: list[ShownBox] = field(default_factory=list)
+    text: list[ShownBox] = field(default_factory=list)  # lines read by OCR, top to bottom
     models: dict[str, str] = field(default_factory=dict)  # module -> model of the current run
 
 
@@ -151,7 +152,19 @@ def for_asset(s: Session, asset_id: uuid.UUID, lang: str) -> Annotations:
         out.boxes.append(
             ShownBox(labels.translate(d.label.lower(), lang), x, y, w, h, d.confidence)
         )
+    for block in _text_blocks(s, asset_id, runs):
+        x, y, w, h = (round(v * 100, 2) for v in block.bbox)
+        out.text.append(ShownBox(block.text, x, y, w, h, block.confidence))
     return out
+
+
+def _text_blocks(
+    s: Session, asset_id: uuid.UUID, runs: dict[uuid.UUID, Analysis]
+) -> list[OcrBlock]:
+    rows = s.scalars(
+        select(OcrBlock).where(OcrBlock.asset_id == asset_id, OcrBlock.analysis_id.in_(list(runs)))
+    ).all()
+    return sorted(rows, key=lambda b: (round(b.bbox[1], 2), b.bbox[0]))
 
 
 def _machine_translated(c: Caption) -> bool:
@@ -178,6 +191,9 @@ def search_fields(s: Session, asset: Asset) -> dict[str, str]:
     words = [t.name for t in human] + [n for t in ai for n in labels.all_names(t.name)]
     if words:
         fields["tags"] = " · ".join(dict.fromkeys(words))
+    lines = [b.text for b in _text_blocks(s, asset.id, runs)]
+    if lines:
+        fields["text"] = "\n".join(lines)[:20_000]
     return fields
 
 

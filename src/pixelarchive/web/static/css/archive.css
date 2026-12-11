@@ -513,3 +513,8 @@
 .pa-share-list > li { gap: 12px; flex-wrap: wrap; padding: 8px 0; border-bottom: 1px solid var(--border); }
 .pa-share-add { gap: 12px; }
 .pa-album-lock { display: inline-flex; align-items: center; gap: 4px; }
+
+/* ---- Text read by OCR ---- */
+.pa-text-boxes .pa-box { border-color: var(--warning); border-style: dashed; }
+.pa-ocr-text { max-height: 240px; overflow: auto; padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--radius-md); font-size: 14px; }
+.pa-ocr-text p { margin: 0 0 4px; overflow-wrap: anywhere; }

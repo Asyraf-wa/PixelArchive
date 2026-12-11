@@ -54,6 +54,7 @@ def filters(
     city: str | None = None,
     bbox: Annotated[str | None, Query(description="south,west,north,east")] = None,
     quality: Annotated[str | None, Query(pattern="^(good|low)$")] = None,
+    text: Annotated[bool | None, Query(description="Only photos with (or without) text")] = None,
     trash: Annotated[bool, Query(description="The trash instead of the library (Curator)")] = False,
 ) -> Filters:
     if trash and not caller.at_least(Role.CURATOR):
@@ -74,6 +75,7 @@ def filters(
         "city": city,
         "bbox": bbox,
         "quality": quality,
+        "text": None if text is None else ("1" if text else "0"),
         "trash": "1" if trash else None,
     }
     f = Filters.from_query({k: str(v) for k, v in raw.items() if v is not None})

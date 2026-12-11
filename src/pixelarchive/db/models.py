@@ -433,6 +433,25 @@ class Detection(Base):
     confidence: Mapped[float] = mapped_column(Float)
 
 
+class OcrBlock(Base):
+    """A line of text read from an asset. `bbox` is [x, y, width, height] as fractions of the
+    image, like detections. Text can be personal (ID numbers): it never leaves the machine
+    (AGENTS.md rule 8)."""
+
+    __tablename__ = "ocr_blocks"
+    __table_args__ = (Index("ix_ocr_blocks_asset", "asset_id"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid7)
+    asset_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("assets.id", ondelete="CASCADE"))
+    analysis_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("analyses.id", ondelete="CASCADE"), index=True
+    )
+    text: Mapped[str] = mapped_column(Text)
+    bbox: Mapped[list[float]] = mapped_column(JSONType)
+    lang: Mapped[str] = mapped_column(String(16), default="")  # the languages tried, e.g. msa+eng
+    confidence: Mapped[float] = mapped_column(Float)
+
+
 class QualityScore(Base):
     """How technically good a photo is, all values 0-1 (higher is better). `aesthetic` comes
     from the image embedding and is None when there is none yet."""
@@ -609,6 +628,7 @@ __all__ = [
     "FileRole",
     "Job",
     "JobStatus",
+    "OcrBlock",
     "OriginalState",
     "QualityScore",
     "Role",

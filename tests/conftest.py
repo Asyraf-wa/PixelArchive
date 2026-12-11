@@ -46,6 +46,7 @@ def settings(tmp_path: Path, db_url: str) -> Settings:
             "embed_provider": "fake",
             "detect_provider": "fake",
             "caption_provider": "fake",
+            "ocr_provider": "fake",
             "translate_provider": "fake",
             # Off by default in production; on here so the translation path is tested.
             "caption_languages": ["ms"],

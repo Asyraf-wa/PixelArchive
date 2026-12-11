@@ -37,8 +37,13 @@
         {% if has_access %}
             <img src="/media/{{ asset.id }}/access" alt="{{ title }}" {% if asset.width %}width="{{ asset.width }}" height="{{ asset.height }}"{% endif %} data-zoom-img draggable="false">
             {% if notes.boxes %}
-            <div class="pa-boxes" data-boxes hidden>
+            <div class="pa-boxes" data-boxes="objects" hidden>
                 {% for b in notes.boxes %}<span class="pa-box" style="left: {{ b.x }}%; top: {{ b.y }}%; width: {{ b.w }}%; height: {{ b.h }}%"><span class="pa-box-label">{{ b.label }} {{ (b.confidence * 100)|round|int }}%</span></span>{% endfor %}
+            </div>
+            {% endif %}
+            {% if notes.text %}
+            <div class="pa-boxes pa-text-boxes" data-boxes="text" hidden>
+                {% for b in notes.text %}<span class="pa-box" style="left: {{ b.x }}%; top: {{ b.y }}%; width: {{ b.w }}%; height: {{ b.h }}%" title="{{ b.label }}"></span>{% endfor %}
             </div>
             {% endif %}
             <div class="pa-zoom" role="toolbar" aria-label="{{ _('Zoom') }}" data-zoom>
@@ -176,7 +181,18 @@
             {% endif %}
 
             {% if notes.boxes and has_access %}
-            <button class="btn btn-outline btn-sm pa-boxes-toggle" type="button" data-boxes-toggle aria-pressed="false" aria-keyshortcuts="O">{{ icon("scan") }} {{ ngettext("Show %(num)s object", "Show %(num)s objects", notes.boxes|length) }}</button>
+            <button class="btn btn-outline btn-sm pa-boxes-toggle" type="button" data-boxes-toggle="objects" aria-pressed="false" aria-keyshortcuts="O">{{ icon("scan") }} {{ ngettext("Show %(num)s object", "Show %(num)s objects", notes.boxes|length) }}</button>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        {% if notes.text %}
+        <div class="card-body pa-info-section" id="text">
+            <h2 class="pa-info-title">{{ _("Text in the photo") }}</h2>
+            <p class="small muted">{{ icon("sparkles", "icon icon-inline") }} {{ _("Read by OCR (%(model)s). It can be wrong; search uses it too.", model=notes.models.get("ocr", "")) }}</p>
+            <div class="pa-ocr-text">{% for b in notes.text %}<p>{{ b.label }}</p>{% endfor %}</div>
+            {% if has_access %}
+            <button class="btn btn-outline btn-sm pa-boxes-toggle" type="button" data-boxes-toggle="text" aria-pressed="false" aria-keyshortcuts="T">{{ icon("file-text") }} {{ ngettext("Show %(num)s line", "Show %(num)s lines", notes.text|length) }}</button>
             {% endif %}
         </div>
         {% endif %}

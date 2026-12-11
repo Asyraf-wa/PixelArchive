@@ -18,6 +18,8 @@
 {% if f.camera %}{% set _x = items.append(("camera", f.camera, "camera")) %}{% endif %}
 {% if f.orientation %}{% set _x = items.append(("", orientation_label(f.orientation), "orientation")) %}{% endif %}
 {% if f.quality %}{% set _x = items.append(("sparkles", quality_label(f.quality), "quality")) %}{% endif %}
+{% if f.text is true %}{% set _x = items.append(("file-text", _("Has text"), "text")) %}{% endif %}
+{% if f.text is false %}{% set _x = items.append(("", _("No text"), "text")) %}{% endif %}
 {% if f.min_mp %}{% set _x = items.append(("", "≥ " ~ ('%g'|format(f.min_mp)) ~ " MP", "min_mp")) %}{% endif %}
 {% if f.format %}{% set _x = items.append(("file", f.format|upper, "format")) %}{% endif %}
 {% if f.collection %}{% set _x = items.append(("folder", collection_names.get(f.collection|string, _("Collection")), "collection")) %}{% endif %}
@@ -85,6 +87,14 @@
             <select class="input" id="flt-quality" name="quality">
                 <option value="">{{ _("Any") }}</option>
                 {% for q in ("good", "low") %}<option value="{{ q }}" {% if f.quality == q %}selected{% endif %}>{{ quality_label(q) }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="field">
+            <label class="label" for="flt-text">{{ _("Text in the photo") }}</label>
+            <select class="input" id="flt-text" name="text">
+                <option value="">{{ _("Any") }}</option>
+                <option value="1" {% if f.text is true %}selected{% endif %}>{{ _("Has text") }}</option>
+                <option value="0" {% if f.text is false %}selected{% endif %}>{{ _("No text") }}</option>
             </select>
         </div>
         <div class="field">

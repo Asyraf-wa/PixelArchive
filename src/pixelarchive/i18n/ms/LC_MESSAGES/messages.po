@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PixelArchive VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-10 02:23+0000\n"
+"POT-Creation-Date: 2026-12-11 00:12+0000\n"
 "PO-Revision-Date: 2026-12-09 06:04+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ms\n"
@@ -849,6 +849,9 @@ msgstr "Ada butiran kamera"
 msgid "Has location"
 msgstr "Ada lokasi"
 
+msgid "Has text"
+msgstr "Ada teks"
+
 msgid "Higher: fewer photos, fewer mistakes. Lower: more photos, more to check."
 msgstr ""
 "Lebih tinggi: kurang gambar, kurang silap. Lebih rendah: lebih banyak gambar, lebih banyak perlu "
@@ -1167,6 +1170,9 @@ msgstr "Tiada hasil"
 msgid "No tags yet."
 msgstr "Belum ada tag."
 
+msgid "No text"
+msgstr "Tiada teks"
+
 msgid "No webhooks yet"
 msgstr "Belum ada webhook"
 
@@ -1375,6 +1381,10 @@ msgstr "Aktifkan semula"
 
 msgid "Read"
 msgstr "Baca"
+
+#, python-format
+msgid "Read by OCR (%(model)s). It can be wrong; search uses it too."
+msgstr "Dibaca oleh OCR (%(model)s). Ia mungkin silap; carian turut menggunakannya."
 
 msgid "Ready"
 msgstr "Sedia"
@@ -1593,6 +1603,11 @@ msgid "Show"
 msgstr "Tunjuk"
 
 #, python-format
+msgid "Show %(num)s line"
+msgid_plural "Show %(num)s lines"
+msgstr[0] "Tunjuk %(num)s baris"
+
+#, python-format
 msgid "Show %(num)s object"
 msgid_plural "Show %(num)s objects"
 msgstr[0] "Tunjuk %(num)s objek"
@@ -1713,6 +1728,9 @@ msgstr ""
 
 msgid "Test event queued. Reload in a moment to see the result."
 msgstr "Peristiwa ujian dibariskan. Muat semula sebentar lagi untuk melihat hasilnya."
+
+msgid "Text in the photo"
+msgstr "Teks dalam gambar"
 
 msgid "That AI module is not installed on this server."
 msgstr "Modul AI itu tidak dipasang di pelayan ini."

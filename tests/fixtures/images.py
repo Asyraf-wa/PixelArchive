@@ -81,3 +81,13 @@ def solid(
         grain = pyvips.Image.gaussnoise(width, height, sigma=noise, mean=0, seed=seed)
         img = img + grain.bandjoin([grain, grain])
     return img.cast("uchar").copy(interpretation="srgb")
+
+
+def sign(text: str = "PANTAI CENANG", width: int = 1400, height: int = 500) -> pyvips.Image:
+    """Black words on a white board, like a photographed sign: for OCR tests."""
+    words = pyvips.Image.text(text, dpi=300, font="sans bold")
+    board = (pyvips.Image.black(width, height) + 255).cast("uchar")
+    x = max(0, (width - words.width) // 2)
+    y = max(0, (height - words.height) // 2)
+    ink = board.insert((255 - words).cast("uchar"), x, y)
+    return ink.bandjoin([ink, ink]).copy(interpretation="srgb")

@@ -18,6 +18,8 @@ BUILTIN = {
     "detect.rtdetr": "pixelarchive.analysis.detect.rtdetr:RTDetrDetector",
     "caption.fake": "pixelarchive.analysis.caption.fake:FakeCaptioner",
     "caption.florence2": "pixelarchive.analysis.caption.florence2:Florence2Captioner",
+    "ocr.fake": "pixelarchive.analysis.ocr.fake:FakeOCR",
+    "ocr.tesseract": "pixelarchive.analysis.ocr.tesseract:TesseractOCR",
     "quality.basic": "pixelarchive.analysis.quality.basic:BasicQuality",
     "translate.fake": "pixelarchive.analysis.translate.fake:FakeTranslator",
     "translate.opus": "pixelarchive.analysis.translate.opus:OpusTranslator",

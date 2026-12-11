@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-10 02:23+0000\n"
+"POT-Creation-Date: 2026-12-11 00:12+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -895,6 +895,9 @@ msgstr ""
 msgid "Has location"
 msgstr ""
 
+msgid "Has text"
+msgstr ""
+
 msgid "Higher: fewer photos, fewer mistakes. Lower: more photos, more to check."
 msgstr ""
 
@@ -1214,6 +1217,9 @@ msgstr ""
 msgid "No tags yet."
 msgstr ""
 
+msgid "No text"
+msgstr ""
+
 msgid "No webhooks yet"
 msgstr ""
 
@@ -1421,6 +1427,10 @@ msgid "Reactivate"
 msgstr ""
 
 msgid "Read"
+msgstr ""
+
+#, python-format
+msgid "Read by OCR (%(model)s). It can be wrong; search uses it too."
 msgstr ""
 
 msgid "Ready"
@@ -1641,6 +1651,12 @@ msgid "Show"
 msgstr ""
 
 #, python-format
+msgid "Show %(num)s line"
+msgid_plural "Show %(num)s lines"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
 msgid "Show %(num)s object"
 msgid_plural "Show %(num)s objects"
 msgstr[0] ""
@@ -1756,6 +1772,9 @@ msgid ""
 msgstr ""
 
 msgid "Test event queued. Reload in a moment to see the result."
+msgstr ""
+
+msgid "Text in the photo"
 msgstr ""
 
 msgid "That AI module is not installed on this server."

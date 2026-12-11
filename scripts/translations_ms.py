@@ -646,6 +646,11 @@ MS: dict[str, str] = {
     "Who can see “%(name)s”": "Siapa boleh melihat “%(name)s”",
     "all signed-in users; contributors can add photos": "semua pengguna yang log masuk; contributor boleh menambah gambar",
     "only the owner, admins and the people below": "hanya pemilik, admin dan orang di bawah",
+    "Has text": "Ada teks",
+    "No text": "Tiada teks",
+    "Read by OCR (%(model)s). It can be wrong; search uses it too.": "Dibaca oleh OCR (%(model)s). Ia mungkin silap; carian turut menggunakannya.",
+    "Show %(num)s line": "Tunjuk %(num)s baris",
+    "Text in the photo": "Teks dalam gambar",
 }
 
 

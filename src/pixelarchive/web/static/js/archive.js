@@ -425,34 +425,52 @@
 /* ---- Viewer objects: boxes over the photo, placed in fractions of the image so they fit
    whatever size it is shown at. Hidden while zoomed (CSS); O or the button toggles them. ---- */
 (function () {
-    var layer = document.querySelector('[data-boxes]');
-    var btn = document.querySelector('[data-boxes-toggle]');
+    // Each layer has a toggle with the same name: data-boxes="objects" and
+    // data-boxes-toggle="objects" (key O), data-boxes="text" (key T).
     var img = document.querySelector('[data-zoom-img]');
-    if (!layer || !btn || !img) return;
-    var place = function () {
+    if (!img) return;
+    var keys = { objects: 'o', text: 't' };
+    var layers = {};
+    document.querySelectorAll('[data-boxes]').forEach(function (layer) {
+        var name = layer.dataset.boxes || 'objects';
+        var btns = document.querySelectorAll('[data-boxes-toggle="' + name + '"]');
+        if (btns.length) layers[name] = { layer: layer, btns: btns };
+    });
+    var place = function (layer) {
         // offset* ignore the zoom transform, so this is the photo at fit size.
         layer.style.left = img.offsetLeft + 'px';
         layer.style.top = img.offsetTop + 'px';
         layer.style.width = img.offsetWidth + 'px';
         layer.style.height = img.offsetHeight + 'px';
     };
-    var toggle = function () {
-        var show = layer.hidden;
+    var toggle = function (name) {
+        var it = layers[name];
+        if (!it) return;
+        var show = it.layer.hidden;
         if (show) {
             var reset = document.querySelector('[data-zoom-reset]');
             if (reset) reset.click();
-            place();
+            place(it.layer);
         }
-        layer.hidden = !show;
-        btn.setAttribute('aria-pressed', String(show));
+        it.layer.hidden = !show;
+        it.btns.forEach(function (b) { b.setAttribute('aria-pressed', String(show)); });
     };
-    btn.addEventListener('click', toggle);
-    img.addEventListener('load', place);
-    window.addEventListener('resize', function () { if (!layer.hidden) place(); });
+    Object.keys(layers).forEach(function (name) {
+        layers[name].btns.forEach(function (b) {
+            b.addEventListener('click', function () { toggle(name); });
+        });
+    });
+    var refresh = function () {
+        Object.keys(layers).forEach(function (n) { if (!layers[n].layer.hidden) place(layers[n].layer); });
+    };
+    img.addEventListener('load', refresh);
+    window.addEventListener('resize', refresh);
     document.addEventListener('keydown', function (ev) {
         if (ev.altKey || ev.ctrlKey || ev.metaKey || document.querySelector('dialog[open]')) return;
         if (ev.target.closest('input, textarea, select, [contenteditable]')) return;
-        if (ev.key === 'o' || ev.key === 'O') { ev.preventDefault(); toggle(); }
+        Object.keys(keys).forEach(function (name) {
+            if (ev.key.toLowerCase() === keys[name] && layers[name]) { ev.preventDefault(); toggle(name); }
+        });
     });
 })();
 

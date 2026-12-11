@@ -102,7 +102,8 @@ def build_server(state: AppState, *, key: str | None = None) -> MCPServer:
     ) -> dict[str, Any]:
         """Search photos by words (English or Malay): things in the picture, places, captions,
         tags, file names, months. Optional `filters` use the web UI's keys, for example
-        {"year": "2024", "country": "Malaysia", "camera": "iPhone 13", "quality": "good"}."""
+        {"year": "2024", "country": "Malaysia", "camera": "iPhone 13", "quality": "good"};
+        "text": "1" keeps photos with text read in them (signs, documents)."""
         with state.session_factory() as s:
             c = caller(s, ctx, "read")
             f = Filters.from_query(filters or {})

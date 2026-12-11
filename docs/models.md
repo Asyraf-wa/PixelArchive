@@ -15,6 +15,8 @@ licence warning when enabled.
 | translate | `fake` | none | n/a | tests | Word-for-word lookup of a few words. |
 | quality | `basic` | none | n/a | yes | Laplacian sharpness and exposure from pixels (numpy). The aesthetic part reads the SigLIP 2 embedding against a "beautiful photo" / "bad snapshot" prompt pair, so no extra model. |
 | caption | `fake` | none | n/a | tests | Names the main colour. |
+| ocr | `tesseract` | Tesseract 5 with `msa` + `eng` data (`analysis.ocr_model`) | Apache-2.0 | yes | System package, not a Python dependency or a download at run time: `tesseract-ocr tesseract-ocr-eng tesseract-ocr-msa` (about 30 MB, in the Docker image). Reads the 2560 px access copy; words are grouped into lines, and lines under `analysis.ocr_min_confidence` (0.6) or mostly punctuation are dropped. Without the binary the module is simply off. Other languages: install `tesseract-ocr-<code>` and add it, e.g. `msa+eng+chi_sim`. |
+| ocr | `fake` | none | n/a | tests | One line of text for pictures with dark ink on a light background. |
 
 Larger SigLIP 2 variants (`-so400m-patch14-384`, …) are Apache-2.0 too and work by setting
 `PIXELARCHIVE_ANALYSIS__EMBED_MODEL`. Switching models adds new embeddings next to the old ones

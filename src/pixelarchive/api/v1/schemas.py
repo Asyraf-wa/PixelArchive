@@ -96,6 +96,12 @@ class ObjectOut(BaseModel):
     confidence: float
 
 
+class TextLineOut(BaseModel):
+    text: str
+    box: tuple[float, float, float, float] = Field(description="x, y, w, h in % of the image")
+    confidence: float
+
+
 class AlbumRef(BaseModel):
     id: uuid.UUID
     name: str
@@ -111,6 +117,7 @@ class AssetDetail(AssetOut):
     captions: list[CaptionOut]
     tags: list[TagOut]
     objects: list[ObjectOut]
+    text: list[TextLineOut] = Field(description="Lines read by OCR, top to bottom")
     albums: list[AlbumRef]
     quality: float | None
 
@@ -174,6 +181,10 @@ class AssetDetail(AssetOut):
             objects=[
                 ObjectOut(label=b.label, box=(b.x, b.y, b.w, b.h), confidence=b.confidence)
                 for b in notes.boxes
+            ],
+            text=[
+                TextLineOut(text=b.label, box=(b.x, b.y, b.w, b.h), confidence=b.confidence)
+                for b in notes.text
             ],
             albums=[AlbumRef(id=al.id, name=al.name) for al in albums],
             quality=quality,

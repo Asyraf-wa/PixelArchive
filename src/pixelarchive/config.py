@@ -88,8 +88,9 @@ class AnalysisSettings(BaseModel):
     enabled: bool = Field(
         True, description="Analyse new photos after processing (needs the `ai` extra)"
     )
-    modules: list[Literal["embed", "detect", "caption", "quality"]] = Field(
-        ["embed", "detect", "caption", "quality"], description="Analysis modules run on new photos"
+    modules: list[Literal["embed", "detect", "caption", "quality", "ocr"]] = Field(
+        ["embed", "detect", "caption", "quality", "ocr"],
+        description="Analysis modules run on new photos",
     )
     embed_provider: str = Field("siglip2", description="Embedding analyzer: siglip2 or fake")
     embed_model: str = Field(
@@ -112,6 +113,13 @@ class AnalysisSettings(BaseModel):
     caption_provider: str = Field("florence2", description="Captioner: florence2 or fake")
     caption_model: str = Field(
         "florence-community/Florence-2-base", description="Hugging Face model id for florence2"
+    )
+    ocr_provider: str = Field("tesseract", description="Text reader: tesseract or fake")
+    ocr_model: str = Field(
+        "msa+eng", description="Tesseract languages joined with +, e.g. msa+eng or msa+eng+chi_sim"
+    )
+    ocr_min_confidence: float = Field(
+        0.6, ge=0, le=1, description="Lines read with less confidence are not kept"
     )
     device: Literal["auto", "cpu", "cuda"] = "auto"
     batch_size: int = Field(16, ge=1, le=256)

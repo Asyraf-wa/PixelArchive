@@ -116,7 +116,8 @@ Split in two: **1a** media pipeline + CLI (merged), **1b** web UI. 1b landed in 
 
 ## Phase 3: Organisation features
 
-- [ ] P0 OCR module (PaddleOCR + Tesseract `msa+eng`), text boxes, overlay, "has text" filter
+- [x] P0 OCR module (Tesseract `msa+eng`), text boxes, overlay, "has text" filter, text in search, REST `text`
+- [ ] P1 PaddleOCR provider as its own extra (better on photos of signs; large download)
 - [x] P0 Roles (Admin, Curator, Contributor, Viewer) + album permissions (restricted albums, shared to view or edit; ADR 0010)
 - [x] P0 Bulk bar: tag, album, re-run AI, delete, export
 - [ ] P1 Bulk bar: remove a tag, set compression mode

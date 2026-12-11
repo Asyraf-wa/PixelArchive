@@ -36,6 +36,15 @@ class DetectionOut:
 
 
 @dataclass(frozen=True)
+class TextOut:
+    """A line of text read from the image."""
+
+    text: str
+    bbox: tuple[float, float, float, float]  # x, y, width, height as fractions of the image
+    confidence: float  # 0-1
+
+
+@dataclass(frozen=True)
 class TagOut:
     name: str  # lower case; English for model labels (translated for display and search)
     confidence: float
@@ -60,6 +69,7 @@ class AnalysisResult:
     detections: list[DetectionOut] = field(default_factory=list)
     tags: list[TagOut] = field(default_factory=list)
     quality: QualityOut | None = None
+    texts: list[TextOut] = field(default_factory=list)
     extra: dict[str, object] = field(default_factory=dict)
 
 
