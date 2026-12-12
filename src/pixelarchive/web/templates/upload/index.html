@@ -33,10 +33,11 @@
                 <select class="input" id="collection" name="collection" aria-describedby="collection-hint">
                     <option value="">{{ _("None (keep originals, archival compression)") }}</option>
                     {% for c in collections %}
-                        <option value="{{ c.id }}">{{ c.name }} · {{ mode_label(c.compression_mode) }}{% if c.remove_originals %} · {{ _("removes originals") }}{% endif %}</option>
+                        <option value="{{ c.id }}" data-policy="{{ mode_label(c.compression_mode) }}{% if c.max_edge and c.compression_mode != 'archival' %} · {{ _('at most %(num)s px', num=c.max_edge) }}{% endif %} · {{ _('originals removed') if c.remove_originals else _('originals kept') }}">{{ c.name }} · {{ mode_label(c.compression_mode) }}{% if c.max_edge and c.compression_mode != "archival" %} · {{ _("at most %(num)s px", num=c.max_edge) }}{% endif %}{% if c.remove_originals %} · {{ _("removes originals") }}{% endif %}</option>
                     {% endfor %}
                 </select>
-                <p class="hint" id="collection-hint">{{ _("The collection decides how photos are compressed and whether originals go to trash.") }}</p>
+                <p class="hint" id="collection-hint">{{ _("The collection decides how photos are compressed, their maximum size and whether originals go to trash.") }}</p>
+                <p class="small pa-size-off" aria-live="polite" data-upload-policy hidden>{{ icon("info", "icon icon-inline") }} <span><strong>{{ _("This upload:") }}</strong> <span data-upload-policy-text></span></span></p>
             </div>
             {% endif %}
             {{ album_field(albums) }}

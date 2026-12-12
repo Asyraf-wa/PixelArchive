@@ -44,6 +44,7 @@ from pixelarchive.services import concepts as concepts_service
 from pixelarchive.services import filters as filters_service
 from pixelarchive.services import quality as quality_service
 from pixelarchive.services import trash as trash_service
+from pixelarchive.services.collections import MAX_EDGES
 from pixelarchive.services.filters import Filters
 from pixelarchive.services.ingest import Ingestor, IngestResult
 from pixelarchive.services.search import hybrid
@@ -865,6 +866,7 @@ def storage(request: Request, s: SessionDep, state: StateDep, user: UserDep) -> 
     ctx = {
         "st": st,
         "modes": [m.value for m in CompressionMode],
+        "max_edges": MAX_EDGES,
         "stale": renditions.stale(s, state.settings.media),
         "media": state.settings.media,
     }

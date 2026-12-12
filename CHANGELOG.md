@@ -3,6 +3,13 @@
 All notable changes to PixelArchive. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: minor versions may break things).
 
+## [Unreleased]
+
+### Changed
+- The maximum size is easier to find: in archival mode the policy page says why it is off
+  (choose balanced or aggressive), the New collection form offers it too, and the upload
+  page shows what the chosen collection does (mode, maximum size, originals kept or removed).
+
 ## [0.11.0] - 2026-12-12
 
 A maximum photo size per collection, previewed on sample photos before it is applied.

@@ -890,6 +890,10 @@ MS: dict[str, str] = {
     "Would be stored": "Akan disimpan",
     "at most %(num)s px": "paling besar %(num)s px",
     "same as the viewing copy": "sama dengan salinan tontonan",
+    "Choose balanced or aggressive to limit the size. Archival keeps every pixel, so it never shrinks photos.": "Pilih mod seimbang atau agresif untuk menghadkan saiz. Arkib menyimpan setiap piksel, jadi ia tidak pernah mengecilkan gambar.",
+    "I understand: with balanced or aggressive (or a maximum size), removed originals cannot be rebuilt": "Saya faham: dengan mod seimbang atau agresif (atau saiz maksimum), fail asal yang dibuang tidak boleh dibina semula",
+    "The collection decides how photos are compressed, their maximum size and whether originals go to trash.": "Koleksi menentukan cara gambar dimampatkan, saiz maksimumnya dan sama ada fail asal dihantar ke tong sampah.",
+    "This upload:": "Muat naik ini:",
 }
 
 

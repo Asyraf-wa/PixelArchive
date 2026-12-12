@@ -25,7 +25,9 @@ def create_collection(
     remove_originals: bool = True,
     quality_threshold: float | None = None,
     description: str | None = None,
+    max_edge: int | None = None,
 ) -> Collection:
+    check_size(mode, max_edge)
     slug = slug or slugify(name)
     if session.scalar(select(Collection).where(Collection.slug == slug)):
         raise ValueError(f"collection {slug!r} already exists")
@@ -36,6 +38,7 @@ def create_collection(
         compression_mode=CompressionMode(mode),
         remove_originals=remove_originals,
         quality_threshold=quality_threshold,
+        max_edge=max_edge,
     )
     session.add(c)
     session.flush()
@@ -50,6 +53,7 @@ def create_collection(
             "slug": slug,
             "mode": c.compression_mode,
             "remove_originals": remove_originals,
+            "max_edge": max_edge,
         },
     )
     return c
@@ -73,6 +77,16 @@ def deletes_pixels(mode: str, remove_originals: bool) -> bool:
     """A lossy mode (with or without a size limit) that also removes originals: the photo's
     original pixels are gone for good once the trash is purged. People must confirm this."""
     return remove_originals and CompressionMode(mode) in LOSSY
+
+
+def check_size(mode: str, max_edge: int | None) -> None:
+    if max_edge is None:
+        return
+    if max_edge not in MAX_EDGES:
+        raise ValueError(N_("Choose one of the sizes offered."))
+    if CompressionMode(mode) not in LOSSY:
+        # A shrunk photo saved losslessly is often bigger than the original JPEG.
+        raise ValueError(N_("A maximum size needs the balanced or aggressive mode."))
 
 
 def shrinks(mode: str, remove_originals: bool, max_edge: int | None) -> bool:
@@ -104,11 +118,7 @@ def update_policy(
         raise ValueError(N_("Choose a compression mode.")) from e
     if quality_threshold is not None and not 0 <= quality_threshold <= 100:
         raise ValueError(N_("The quality bar is a score from 0 to 100."))
-    if max_edge is not None and max_edge not in MAX_EDGES:
-        raise ValueError(N_("Choose one of the sizes offered."))
-    if max_edge is not None and new_mode not in LOSSY:
-        # A shrunk photo saved losslessly is often bigger than the original JPEG.
-        raise ValueError(N_("A maximum size needs the balanced or aggressive mode."))
+    check_size(new_mode, max_edge)
     newly_lossy = deletes_pixels(new_mode, remove_originals) and not deletes_pixels(
         c.compression_mode, c.remove_originals
     )

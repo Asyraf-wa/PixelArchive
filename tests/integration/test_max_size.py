@@ -263,3 +263,36 @@ def test_policy_page_and_preview(
         assert archival is not None
         assert archival.width == 2600
     assert admin.get(f"/storage/collections/{cid}/preview?mode=nope").status_code == 422
+
+
+def test_size_is_easy_to_find(admin: TestClient, session_factory: sessionmaker[Session]) -> None:
+    storage = admin.get("/storage").text
+    form = storage.split('action="/storage/collections"')[1]
+    assert 'name="max_edge"' in form  # on the New collection form too
+    assert "data-size-off" in form  # and says why it is off in archival
+    token = CSRF_RE.search(storage)
+    assert token is not None
+
+    def create(**data: str) -> str:
+        r = admin.post(
+            "/storage/collections",
+            data={"csrf_token": token[1], "remove_originals": "1", **data},
+            follow_redirects=False,
+        )
+        return str(r.headers["location"])
+
+    assert create(name="Rekod", mode="archival", max_edge="2048") == "/storage"  # refused
+    assert create(name="Majlis", mode="balanced", max_edge="2048") == "/storage"  # unconfirmed
+    made = create(name="Majlis", mode="balanced", max_edge="2048", confirm="1")
+    assert made.startswith("/storage/collections/")
+    with session_scope(session_factory) as s:
+        c = s.get(Collection, uuid.UUID(made.rsplit("/", 1)[1]))
+        assert c is not None
+        assert (c.compression_mode, c.max_edge) == ("balanced", 2048)
+        assert s.query(Collection).count() == 1
+
+    policy = admin.get(made).text
+    assert 'id="col-edge-off" data-size-off hidden' in policy  # lossy: no "why off" line
+    upload = admin.get("/upload").text
+    assert "Balanced · at most 2048 px · originals removed" in upload
+    assert "data-upload-policy" in upload

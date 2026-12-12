@@ -1,5 +1,6 @@
 {% extends "layout.html" %}
 {% from "_macros.html" import page_header %}
+{% from "system/_size_field.html" import size_field %}
 {% block title %}{{ c.name }}{% endblock %}
 {% set crumbs = [(_("System"), None), (_("Storage"), "/storage"), (c.name, None)] %}
 {% block content %}
@@ -23,17 +24,11 @@
                 <span><strong>{{ mode_label("aggressive") }}</strong> · {{ _("Small losses may show, long edge at most 3840 px (score at least 70). About 65%% smaller. For everyday photos.") }}</span></label>
         </fieldset>
 
-        <div class="field">
-            <label class="label" for="col-edge">{{ _("Maximum size (long edge)") }}</label>
-            <select class="input" id="col-edge" name="max_edge" aria-describedby="col-edge-hint">
-                <option value="" {% if not c.max_edge %}selected{% endif %}>{{ _("Full size") }}</option>
-                {% for e in max_edges %}<option value="{{ e }}" {% if c.max_edge == e %}selected{% endif %}>{{ e }} px{% if e == 2048 %} · {{ _("same as the viewing copy") }}{% endif %}</option>{% endfor %}
-            </select>
-            <p class="small muted" id="col-edge-hint">{{ _("Balanced and aggressive only. Larger photos are shrunk so their longest side is at most this; smaller ones are left as they are. 2048 px is plenty for screens and small prints, not for posters, crops or scanned documents.") }}</p>
+        {% call size_field("col-edge", max_edges, c.max_edge, c.compression_mode) %}
             <div class="row">
                 <button class="btn btn-outline btn-sm" type="button" data-policy-preview data-url="/storage/collections/{{ c.id }}/preview" hidden>{{ icon("columns") }} {{ _("Preview on sample photos") }}</button>
             </div>
-        </div>
+        {% endcall %}
 
         <div class="field">
             <h3 class="label" id="proj-title">{{ _("Storage for these %(num)s photos", num=photos) }}</h3>

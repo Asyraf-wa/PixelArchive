@@ -1,0 +1,14 @@
+{#- Maximum size (long edge) for a collection, on the policy page and the New collection form.
+    Archival never shrinks, so the choice is off then, with a line saying why (ADR 0018). -#}
+{% macro size_field(id, max_edges, chosen=none, mode="archival") -%}
+<div class="field" data-size-field>
+    <label class="label" for="{{ id }}">{{ _("Maximum size (long edge)") }}</label>
+    <select class="input" id="{{ id }}" name="max_edge" aria-describedby="{{ id }}-hint {{ id }}-off" {% if mode == "archival" %}disabled{% endif %}>
+        <option value="" {% if not chosen %}selected{% endif %}>{{ _("Full size") }}</option>
+        {% for e in max_edges %}<option value="{{ e }}" {% if chosen == e %}selected{% endif %}>{{ e }} px{% if e == 2048 %} · {{ _("same as the viewing copy") }}{% endif %}</option>{% endfor %}
+    </select>
+    <p class="small pa-size-off" id="{{ id }}-off" data-size-off {% if mode != "archival" %}hidden{% endif %}>{{ icon("info", "icon icon-inline") }} {{ _("Choose balanced or aggressive to limit the size. Archival keeps every pixel, so it never shrinks photos.") }}</p>
+    <p class="small muted" id="{{ id }}-hint">{{ _("Balanced and aggressive only. Larger photos are shrunk so their longest side is at most this; smaller ones are left as they are. 2048 px is plenty for screens and small prints, not for posters, crops or scanned documents.") }}</p>
+    {% if caller is defined %}{{ caller() }}{% endif %}
+</div>
+{%- endmacro %}

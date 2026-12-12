@@ -125,6 +125,7 @@ async def collection_create(request: Request, s: SessionDep, user: Admin) -> Res
     form = await request.form()
     mode = str(form.get("mode") or CompressionMode.ARCHIVAL)
     remove = form.get("remove_originals") == "1"
+    edge = _max_edge(form.get("max_edge"))
     name = " ".join(str(form.get("name") or "").split())[:200]
     try:
         if not name:
@@ -132,6 +133,7 @@ async def collection_create(request: Request, s: SessionDep, user: Admin) -> Res
         if mode not in MODES:
             raise ValueError(_("Choose a compression mode."))
         if collections_service.deletes_pixels(mode, remove) and form.get("confirm") != "1":
+            # Shrinking with originals removed is covered too: it needs a lossy mode.
             raise ValueError(
                 _("Confirm that originals in this collection may be deleted for good.")
             )
@@ -142,10 +144,11 @@ async def collection_create(request: Request, s: SessionDep, user: Admin) -> Res
             mode=CompressionMode(mode),
             remove_originals=remove,
             slug=_free_slug(s, collections_service.slugify(name)),
+            max_edge=edge,
         )
     except ValueError as err:
         s.rollback()
-        auth.flash(request, str(err), "warning")
+        auth.flash(request, _(str(err)), "warning")
         return _redirect("/storage", request)
     s.commit()
     auth.flash(request, _("Collection created: choose it when you upload."))

@@ -504,6 +504,19 @@
     var text = form.querySelector('[data-camera-text]');
     var empty = form.querySelector('[data-upload-empty]');
     var original = text ? text.textContent : '';
+    // Say what the chosen collection does to the photos (mode, size limit, originals).
+    var col = form.querySelector('select[name="collection"]');
+    var policy = form.querySelector('[data-upload-policy]');
+    var showPolicy = function () {
+        if (!col || !policy) return;
+        var opt = col.options[col.selectedIndex];
+        var text = opt && opt.dataset.policy;
+        policy.hidden = !text;
+        policy.querySelector('[data-upload-policy-text]').textContent = text || '';
+    };
+    if (col) col.addEventListener('change', showPolicy);
+    form.addEventListener('reset', function () { setTimeout(showPolicy, 0); });
+    showPolicy();
     if (cam) cam.addEventListener('change', function () {
         text.textContent = cam.files.length
             ? text.dataset.taken.replace('{name}', cam.files[0].name) : original;
@@ -766,19 +779,21 @@
     setPos(50);
 })();
 
-/* ---- Collection policy: the size limit only applies to lossy modes, and "Preview on sample
+/* ---- Collection policy (policy page and New collection form): the size limit only applies
+   to lossy modes, so it is off in archival with a line saying why; "Preview on sample
    photos" opens the compare view with the values in the form, saved or not (ADR 0018). ---- */
-(function () {
-    var form = document.querySelector('[data-policy-form]');
-    if (!form) return;
+document.querySelectorAll('[data-policy-form]').forEach(function (form) {
     var edge = form.querySelector('[name="max_edge"]');
+    var off = form.querySelector('[data-size-off]');
     var preview = form.querySelector('[data-policy-preview]');
     var mode = function () {
-        var checked = form.querySelector('[name="mode"]:checked');
-        return checked ? checked.value : 'archival';
+        var field = form.querySelector('[name="mode"]:checked') || form.querySelector('select[name="mode"]');
+        return field ? field.value : 'archival';
     };
     var sync = function () {
-        if (edge) edge.disabled = mode() === 'archival';
+        var archival = mode() === 'archival';
+        if (edge) edge.disabled = archival;
+        if (off) off.hidden = !archival;
     };
     form.addEventListener('change', function (ev) { if (ev.target.name === 'mode') sync(); });
     sync();
@@ -793,4 +808,4 @@
         });
         window.open(preview.dataset.url + '?' + params.toString(), '_blank', 'noopener');
     });
-})();
+});

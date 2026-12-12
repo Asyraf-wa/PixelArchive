@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-12 07:39+0000\n"
+"POT-Creation-Date: 2026-12-12 08:42+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -651,6 +651,11 @@ msgstr ""
 msgid "Choose at least one scope."
 msgstr ""
 
+msgid ""
+"Choose balanced or aggressive to limit the size. Archival keeps every "
+"pixel, so it never shrinks photos."
+msgstr ""
+
 msgid "Choose faces that are someone else, then say where they go."
 msgstr ""
 
@@ -1249,8 +1254,8 @@ msgid ""
 msgstr ""
 
 msgid ""
-"I understand: with balanced or aggressive, removed originals cannot be "
-"rebuilt"
+"I understand: with balanced or aggressive (or a maximum size), removed "
+"originals cannot be rebuilt"
 msgstr ""
 
 msgid "IC number"
@@ -2494,8 +2499,8 @@ msgid "The archive needs at least one active admin."
 msgstr ""
 
 msgid ""
-"The collection decides how photos are compressed and whether originals go"
-" to trash."
+"The collection decides how photos are compressed, their maximum size and "
+"whether originals go to trash."
 msgstr ""
 
 msgid ""
@@ -2621,6 +2626,9 @@ msgid "This photo has not been analysed yet"
 msgstr ""
 
 msgid "This photo is in the trash. Its files are kept."
+msgstr ""
+
+msgid "This upload:"
 msgstr ""
 
 msgid "Thumbnail (medium)"
