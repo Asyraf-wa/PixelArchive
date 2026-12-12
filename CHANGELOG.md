@@ -3,6 +3,17 @@
 All notable changes to PixelArchive. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: minor versions may break things).
 
+## [Unreleased]
+
+### Fixed
+- Tests no longer download AI models: a CLI test ran the real embedder, detector and
+  captioner and fetched their weights on every run. Tests now force the fake providers and
+  run the model hub offline (real-model tests still run with `PIXELARCHIVE_TEST_MODELS=1`).
+
+### Changed
+- Tests run in parallel with pytest-xdist (`pytest -n auto`); each worker gets its own
+  Postgres database. The fast suite went from about 56 to about 8 minutes on 4 cores.
+
 ## [0.11.1] - 2026-12-12
 
 The maximum photo size is easier to find.

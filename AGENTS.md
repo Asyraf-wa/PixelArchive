@@ -28,7 +28,7 @@ With Docker (no local Python needed):
 
 ```bash
 docker compose up --build                  # db + migrate + app (:8070, auto-reload) + worker
-docker compose run --rm app pytest         # tests on SQLite and PostgreSQL
+docker compose run --rm app pytest -n auto # tests on SQLite and PostgreSQL, in parallel
 docker compose run --rm app ruff check . && docker compose run --rm app mypy
 docker compose exec app pixelarchive doctor
 docker compose exec app pixelarchive ingest /data/import --process   # files must be inside the container
@@ -58,7 +58,7 @@ uv run pixelarchive --help           # CLI
 uv run pixelarchive serve --reload   # web + API on http://localhost:8070
 uv run pixelarchive worker --queue cpu,gpu,io
 uv run pytest                 # all tests
-uv run pytest -m "not gpu and not slow"   # fast tests, run before every commit
+uv run pytest -n auto -m "not gpu and not slow"   # fast tests in parallel, run before every commit
 PIXELARCHIVE_TEST_MODELS=1 uv run pytest -m slow   # real models (downloads weights once)
 uv run ruff check --fix && uv run ruff format
 uv run mypy src
@@ -107,6 +107,7 @@ uv run python scripts/translations_ms.py          # fill Malay strings, lists an
 ## Tests
 
 - New service code needs unit tests. New pipeline steps need an integration test with a fixture image.
+- Tests never download models: `tests/conftest.py` forces the fake providers and sets `HF_HUB_OFFLINE` unless `PIXELARCHIVE_TEST_MODELS=1`. Tests run in parallel (`-n auto`): keep them independent of each other and of the tmp path's length; each xdist worker gets its own Postgres database.
 - Mark GPU tests `@pytest.mark.gpu` and slow tests `@pytest.mark.slow`. Analyzers must have a fake provider (`analysis/<module>/fake.py`) used by default in tests.
 - Compression changes must include a test that proves: lossless JXL rebuilds the original JPEG byte for byte; metadata (EXIF, GPS, XMP, ICC) survives; the quality gate rejects a bad encode.
 - Fixtures: small images (< 200 KB) we have the right to ship (CC0 or our own). Record the source in `tests/fixtures/images/SOURCES.md`.

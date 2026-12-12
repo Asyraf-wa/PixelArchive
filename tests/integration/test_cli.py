@@ -4,6 +4,7 @@ import pytest
 from typer.testing import CliRunner
 
 from pixelarchive import __version__
+from pixelarchive.cli import main as cli_main
 from pixelarchive.cli.main import app
 from pixelarchive.config import get_settings
 
@@ -16,6 +17,8 @@ def _isolated(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("PIXELARCHIVE_DATABASE_URL", raising=False)
     monkeypatch.delenv("PIXELARCHIVE_LIBRARY_PATH", raising=False)
     get_settings.cache_clear()
+    # Wide enough that rich never cuts table cells: tmp paths are longer under pytest-xdist.
+    monkeypatch.setattr(cli_main.console, "width", 400)
 
 
 def test_version() -> None:

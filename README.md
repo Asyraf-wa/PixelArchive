@@ -32,7 +32,7 @@ Useful commands:
 ```bash
 docker compose exec app pixelarchive doctor          # check config, database, storage
 docker compose exec app pixelarchive jobs ping       # round-trip a job through the worker
-docker compose run --rm app pytest            # tests on SQLite and PostgreSQL
+docker compose run --rm app pytest -n auto    # tests on SQLite and PostgreSQL, in parallel
 docker compose run --rm app ruff check .
 docker compose run --rm app mypy
 ```

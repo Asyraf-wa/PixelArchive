@@ -45,7 +45,7 @@ jobs:
       - name: Tests
         run: |
           docker compose up -d --wait db
-          docker compose run --rm --no-deps -T app pytest -m "not gpu" --cov --cov-report=term-missing
+          docker compose run --rm --no-deps -T app pytest -n auto -m "not gpu" --cov --cov-report=term-missing
       - name: Logs on failure
         if: failure()
         run: docker compose logs db

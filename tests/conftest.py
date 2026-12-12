@@ -6,7 +6,7 @@ from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
-from sqlalchemy import Engine, text
+from sqlalchemy import Engine, create_engine, make_url, text
 from sqlalchemy.orm import Session, sessionmaker
 
 from pixelarchive.app_state import AppState
@@ -15,8 +15,17 @@ from pixelarchive.db.base import Base
 from pixelarchive.db.engine import make_engine, make_session_factory
 from pixelarchive.db.migrate import upgrade
 
+if not os.environ.get("PIXELARCHIVE_TEST_MODELS"):
+    # Read once when huggingface_hub is imported, so set before any test runs: a test that
+    # reaches a real model fails at once instead of downloading it.
+    os.environ["HF_HUB_OFFLINE"] = "1"
+    os.environ["TRANSFORMERS_OFFLINE"] = "1"
+
 PG_URL = os.environ.get("PIXELARCHIVE_TEST_DATABASE_URL")
 BACKENDS = ["sqlite", *(["postgres"] if PG_URL else [])]
+# With pytest-xdist (`pytest -n auto`) each worker gets its own Postgres database, since
+# every test drops and recreates the schema. SQLite already lives in each test's tmp_path.
+WORKER = os.environ.get("PYTEST_XDIST_WORKER")
 
 
 @pytest.fixture(autouse=True)
@@ -28,6 +37,34 @@ def _no_local_config(monkeypatch: pytest.MonkeyPatch) -> None:
         if name.startswith("PIXELARCHIVE_") and not name.startswith("PIXELARCHIVE_TEST_"):
             monkeypatch.delenv(name)
     monkeypatch.setitem(Settings.model_config, "env_file", None)
+    if not os.environ.get("PIXELARCHIVE_TEST_MODELS"):
+        # Settings built outside the `settings` fixture (the CLI reads its own config) would
+        # otherwise load the real models, downloading gigabytes on every run. Use the fakes,
+        # (HF_HUB_OFFLINE, set below at import, makes any model that slips through fail fast.)
+        for module in ("EMBED", "DETECT", "CAPTION", "OCR", "FACES", "TRANSLATE"):
+            monkeypatch.setenv(f"PIXELARCHIVE_ANALYSIS__{module}_PROVIDER", "fake")
+
+
+def _worker_url(url: str) -> str:
+    """The test database for this xdist worker, created the first time it is used."""
+    if not WORKER:
+        return url
+    base = make_url(url)
+    mine = base.set(database=f"{base.database}_{WORKER}")
+    admin = create_engine(base, isolation_level="AUTOCOMMIT")
+    with admin.connect() as conn:
+        found = conn.execute(
+            text("SELECT 1 FROM pg_database WHERE datname = :n"), {"n": mine.database}
+        ).first()
+        if found is None:
+            conn.execute(text(f'CREATE DATABASE "{mine.database}"'))
+    admin.dispose()
+    return mine.render_as_string(hide_password=False)
+
+
+@pytest.fixture(scope="session")
+def pg_url() -> str | None:
+    return _worker_url(PG_URL) if PG_URL else None
 
 
 def _reset_postgres(url: str) -> None:
@@ -39,11 +76,11 @@ def _reset_postgres(url: str) -> None:
 
 
 @pytest.fixture(params=BACKENDS)
-def db_url(request: pytest.FixtureRequest, tmp_path: Path) -> str:
+def db_url(request: pytest.FixtureRequest, tmp_path: Path, pg_url: str | None) -> str:
     if request.param == "postgres":
-        assert PG_URL
-        _reset_postgres(PG_URL)
-        return PG_URL
+        assert pg_url
+        _reset_postgres(pg_url)
+        return pg_url
     return f"sqlite:///{tmp_path / 'test.db'}"
 
 
