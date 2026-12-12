@@ -259,9 +259,23 @@ def rows(found: Sequence[Measures]) -> list[Row]:
 
 @dataclass
 class Photo:
+    """One image on the compare page: what to show at fit size and at full size."""
+
     asset: Asset
-    full_role: str | None  # role to load for full size, None when the browser cannot show it
+    src: str  # shown at first (the viewing copy)
+    full: str | None  # full resolution, None when the browser cannot show it
+    name: str
+    link: str
+
+
+def photos_json(found: Sequence[Photo]) -> list[dict[str, str | None]]:
+    return [{"access": p.src, "full": p.full} for p in found]
 
 
 def photos(assets: Sequence[Asset]) -> list[Photo]:
-    return [Photo(a, full_size_role(a)) for a in assets]
+    out = []
+    for a in assets:
+        role = full_size_role(a)
+        full = f"/media/{a.id}/{role}" if role else None
+        out.append(Photo(a, f"/media/{a.id}/access", full, a.original_filename, f"/photos/{a.id}"))
+    return out

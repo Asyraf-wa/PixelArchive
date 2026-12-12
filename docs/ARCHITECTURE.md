@@ -169,7 +169,7 @@ original ─▶ encode (mode) ─▶ decode ─▶ SSIMULACRA2 ≥ threshold? �
 ```
 
 - **Archival mode** uses `cjxl --lossless_jpeg=1`. The JPEG can be rebuilt bit-exact (`djxl`), and the rebuild is tested (hash match) before the original goes to trash. `original_state = reconstructible`.
-- Default thresholds: Balanced SSIMULACRA2 ≥ 85 (visually lossless), Aggressive ≥ 70 with max edge 3840 px. Configurable per collection.
+- Default thresholds: Balanced SSIMULACRA2 ≥ 85 (visually lossless), Aggressive ≥ 70 with max edge 3840 px. Configurable per collection, which may also set a smaller maximum size (4000, 3000 or 2048 px long edge; lossy modes only, ADR 0018).
 - Browsers get the **access copy** (AVIF with WebP fallback), never the JXL archival file directly.
 
 ## 8. Analysis modules

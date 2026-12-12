@@ -3,6 +3,23 @@
 All notable changes to PixelArchive. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: minor versions may break things).
 
+## [Unreleased]
+
+### Added
+- **Maximum photo size per collection** (balanced and aggressive only): 4000, 3000 or
+  2048 px on the long edge. Larger photos are shrunk when compressed, with the usual
+  quality gate, metadata check and trash period; HEIC, WebP and AVIF over the limit are
+  shrunk too. The policy page estimates the saving for each size (ADR 0018).
+- **Preview a policy on sample photos** before applying it: the three largest photos are
+  compressed with the settings in the form and shown in the compare view, original against
+  result, with sizes and quality scores. Nothing is stored.
+
+### Changed
+- An archival copy's recorded width and height are now its own (smaller when shrunk).
+
+### Notes
+- **Upgrade:** run the database migration (0016; `docker compose up` does it).
+
 ## [0.10.0] - 2026-12-12
 
 Compare photos side by side or with a before/after slider, and upload straight into an album.

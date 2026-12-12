@@ -765,3 +765,32 @@
     window.addEventListener('resize', apply);
     setPos(50);
 })();
+
+/* ---- Collection policy: the size limit only applies to lossy modes, and "Preview on sample
+   photos" opens the compare view with the values in the form, saved or not (ADR 0018). ---- */
+(function () {
+    var form = document.querySelector('[data-policy-form]');
+    if (!form) return;
+    var edge = form.querySelector('[name="max_edge"]');
+    var preview = form.querySelector('[data-policy-preview]');
+    var mode = function () {
+        var checked = form.querySelector('[name="mode"]:checked');
+        return checked ? checked.value : 'archival';
+    };
+    var sync = function () {
+        if (edge) edge.disabled = mode() === 'archival';
+    };
+    form.addEventListener('change', function (ev) { if (ev.target.name === 'mode') sync(); });
+    sync();
+    if (!preview) return;
+    preview.hidden = false;
+    preview.addEventListener('click', function () {
+        var q = form.querySelector('[name="quality_threshold"]');
+        var params = new URLSearchParams({
+            mode: mode(),
+            max_edge: edge && !edge.disabled ? edge.value : '',
+            quality_threshold: q ? q.value : ''
+        });
+        window.open(preview.dataset.url + '?' + params.toString(), '_blank', 'noopener');
+    });
+})();

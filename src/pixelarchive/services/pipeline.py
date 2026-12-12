@@ -223,9 +223,11 @@ def compress_asset(ctx: JobContext, payload: dict[str, Any]) -> dict[str, Any]:
         collection = s.get(Collection, asset.collection_id) if asset.collection_id else None
         remove = removes_originals(ctx.settings, collection)
         threshold = collection.quality_threshold if collection else None
+        max_edge = size_limit(collection)
         original = asset.file(FileRole.ORIGINAL)
         current = asset.file(FileRole.ARCHIVAL)
-        if current is not None and (current.details or {}).get("mode") == mode:
+        made = current.details or {} if current is not None else {}
+        if current is not None and made.get("mode") == mode and made.get("max_edge") == max_edge:
             # Compressed before; the policy may have changed since ("Apply to photos already
             # here"): an original kept then can go to trash now if the proof allows it.
             if remove and original is not None and current.exactness in REMOVABLE[mode]:
@@ -253,7 +255,9 @@ def compress_asset(ctx: JobContext, payload: dict[str, Any]) -> dict[str, Any]:
             info = probe(src, max_pixels=media.max_pixels, max_file_bytes=media.max_file_bytes)
         except MediaError as e:
             raise PermanentError(str(e)) from e
-        result = resources.compressor(ctx).compress(src, info, mode, work, threshold=threshold)
+        result = resources.compressor(ctx).compress(
+            src, info, mode, work, threshold=threshold, max_edge=max_edge
+        )
         out_key = out_sha = None
         if result.outcome is Outcome.COMPRESSED and result.output is not None:
             out_sha = sha256_file(result.output)
@@ -275,8 +279,8 @@ def compress_asset(ctx: JobContext, payload: dict[str, Any]) -> dict[str, Any]:
                     format="jxl",
                     bytes=result.bytes_out,
                     sha256=out_sha,
-                    width=asset.width,
-                    height=asset.height,
+                    width=result.width or asset.width,
+                    height=result.height or asset.height,
                     exactness=result.exactness,
                     quality_score=result.quality_score,
                     details=details,
@@ -303,6 +307,15 @@ def compress_asset(ctx: JobContext, payload: dict[str, Any]) -> dict[str, Any]:
         ):
             _trash_original(ctx, s, asset, original, result.exactness)
     return details
+
+
+def size_limit(collection: Collection | None) -> int | None:
+    """The longest side photos are shrunk to: the collection's limit, in lossy modes only."""
+    if collection is None or not collection.max_edge:
+        return None
+    if CompressionMode(collection.compression_mode) is CompressionMode.ARCHIVAL:
+        return None
+    return collection.max_edge
 
 
 def removes_originals(settings: Settings, collection: Collection | None) -> bool:

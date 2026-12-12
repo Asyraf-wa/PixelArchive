@@ -252,7 +252,11 @@ def test_projection_measures_now_and_estimates_the_rest(
         stored = sum(f.bytes for f in a.files if f.trashed_at is None)
         options = stats.projections(s, cid, mode="archival", remove_originals=False)
         usage = next(u for u in stats.collection_usage(s) if u.id == cid)
-    by = {(p.mode, p.remove_originals): p for p in options}
+    by = {(p.mode, p.remove_originals): p for p in options if p.max_edge is None}
+    sized = {(p.mode, p.max_edge): p for p in options if p.max_edge}
+    assert set(sized) == {("balanced", 3000), ("balanced", 2048), ("aggressive", 2048)}
+    # The 1200 px test photo is under every limit: a size limit saves nothing on it.
+    assert sized[("balanced", 2048)].bytes == by[("balanced", True)].bytes
     now = by[("archival", False)]
     assert now.current
     assert not now.estimated

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-12 07:08+0000\n"
+"POT-Creation-Date: 2026-12-12 07:39+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -268,6 +268,9 @@ msgid ""
 "A file is imported once it has not changed for %(num)s seconds, so copies"
 " still in progress are left for the next scan. Files already in the "
 "archive are skipped."
+msgstr ""
+
+msgid "A maximum size needs the balanced or aggressive mode."
 msgstr ""
 
 msgid "A rough guess: no jobs of this module have finished here yet."
@@ -531,12 +534,22 @@ msgstr ""
 msgid "Back to the album"
 msgstr ""
 
+msgid "Back to the policy"
+msgstr ""
+
 msgid ""
 "Background work: processing, compression, checksums. Updates every 5 "
 "seconds."
 msgstr ""
 
 msgid "Balanced"
+msgstr ""
+
+msgid ""
+"Balanced and aggressive only. Larger photos are shrunk so their longest "
+"side is at most this; smaller ones are left as they are. 2048 px is "
+"plenty for screens and small prints, not for posters, crops or scanned "
+"documents."
 msgstr ""
 
 msgid "Before"
@@ -645,6 +658,9 @@ msgid "Choose files"
 msgstr ""
 
 msgid "Choose how often to look."
+msgstr ""
+
+msgid "Choose one of the sizes offered."
 msgstr ""
 
 msgid "Choose one or more faces first."
@@ -1037,6 +1053,9 @@ msgstr ""
 msgid "Failed"
 msgstr ""
 
+msgid "Fails the quality bar: the original stays"
+msgstr ""
+
 msgid "Fair"
 msgstr ""
 
@@ -1224,8 +1243,9 @@ msgid "How to use it"
 msgstr ""
 
 msgid ""
-"I understand: with balanced or aggressive and originals removed, the "
-"original photos cannot be rebuilt once the trash is purged."
+"I understand: with balanced or aggressive (or a maximum size) and "
+"originals removed, the original photos cannot be rebuilt once the trash "
+"is purged."
 msgstr ""
 
 msgid ""
@@ -1444,6 +1464,9 @@ msgid ""
 "the photos."
 msgstr ""
 
+msgid "Maximum size (long edge)"
+msgstr ""
+
 msgid "Measure"
 msgstr ""
 
@@ -1632,6 +1655,9 @@ msgstr ""
 msgid "No photos match these filters"
 msgstr ""
 
+msgid "No photos to preview"
+msgstr ""
+
 msgid "No photos with a location"
 msgstr ""
 
@@ -1642,6 +1668,9 @@ msgid "No preview yet. It appears when processing finishes."
 msgstr ""
 
 msgid "No results"
+msgstr ""
+
+msgid "No sample photo could be read."
 msgstr ""
 
 msgid "No tags yet."
@@ -1925,6 +1954,13 @@ msgstr ""
 msgid "Preview"
 msgstr ""
 
+msgid "Preview on sample photos"
+msgstr ""
+
+#, python-format
+msgid "Preview: %(name)s"
+msgstr ""
+
 msgid "Problem"
 msgstr ""
 
@@ -1935,6 +1971,9 @@ msgid "Quality"
 msgstr ""
 
 msgid "Quality bar (optional)"
+msgstr ""
+
+msgid "Quality score"
 msgstr ""
 
 #, python-format
@@ -2029,6 +2068,9 @@ msgstr ""
 msgid "Restricted"
 msgstr ""
 
+msgid "Result"
+msgstr ""
+
 msgid "Results"
 msgstr ""
 
@@ -2094,6 +2136,13 @@ msgid "Running"
 msgstr ""
 
 msgid "Same pixels as the original"
+msgstr ""
+
+#, python-format
+msgid "Sample %(num)s"
+msgstr ""
+
+msgid "Sample photos"
 msgstr ""
 
 msgid "Save"
@@ -2334,6 +2383,9 @@ msgstr ""
 msgid "Status"
 msgstr ""
 
+msgid "Stays as it is"
+msgstr ""
+
 msgid "Stop watching"
 msgstr ""
 
@@ -2489,6 +2541,11 @@ msgstr ""
 msgid "The new passwords do not match."
 msgstr ""
 
+msgid ""
+"The original on the left, what this policy would store on the right. "
+"Nothing is saved: zoom in to check detail before you apply it."
+msgstr ""
+
 msgid "The owner can always see and edit the album."
 msgstr ""
 
@@ -2502,6 +2559,12 @@ msgid "The picture is only used for this search and is not saved."
 msgstr ""
 
 msgid "The quality bar is a score from 0 to 100."
+msgstr ""
+
+msgid ""
+"The quality score (SSIMULACRA2, 0 to 100) compares the stored copy with "
+"the original at the same size, so it shows compression loss; the lost "
+"resolution is what you see when you zoom in."
 msgstr ""
 
 msgid "The selected photos already have that tag."
@@ -2534,6 +2597,11 @@ msgid "They need an account here. Viewers can only view, whatever is chosen."
 msgstr ""
 
 msgid "Thinking…"
+msgstr ""
+
+msgid ""
+"This collection has no photos whose original can still be read. Add "
+"photos, then preview the policy."
 msgstr ""
 
 msgid "This group has changed. Reload the page and try again."
@@ -2590,6 +2658,9 @@ msgid "To"
 msgstr ""
 
 msgid "Toggle sidebar"
+msgstr ""
+
+msgid "Total"
 msgstr ""
 
 msgid "Train"
@@ -2767,6 +2838,9 @@ msgstr ""
 msgid "What the archive keeps on disk and what compression saved."
 msgstr ""
 
+msgid "What this policy would store"
+msgstr ""
+
 msgid "What to run"
 msgstr ""
 
@@ -2792,9 +2866,15 @@ msgstr ""
 msgid "Why this result"
 msgstr ""
 
+msgid "With this policy"
+msgstr ""
+
 msgid ""
 "Words in file names, places, albums and camera details always work. "
 "Visual search needs the AI module and finds photos by meaning."
+msgstr ""
+
+msgid "Would be stored"
 msgstr ""
 
 msgid "Would run"
@@ -2885,6 +2965,10 @@ msgstr ""
 msgid "also manage webhooks and read the audit log"
 msgstr ""
 
+#, python-format
+msgid "at most %(num)s px"
+msgstr ""
+
 msgid "e.g. Official records, Events 2026"
 msgstr ""
 
@@ -2929,6 +3013,9 @@ msgid "removes originals"
 msgstr ""
 
 msgid "same"
+msgstr ""
+
+msgid "same as the viewing copy"
 msgstr ""
 
 msgid "search and view photos and albums"

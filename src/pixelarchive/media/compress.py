@@ -50,6 +50,9 @@ class CompressResult:
     quality_score: float | None = None
     method: str | None = None
     metadata_diff: list[str] = field(default_factory=list)
+    width: int | None = None  # of the output (smaller than the source when shrunk)
+    height: int | None = None
+    max_edge: int | None = None  # the collection's size limit this was made under
 
     def details(self) -> dict[str, object]:
         return {
@@ -64,6 +67,9 @@ class CompressResult:
             if self.quality_score is not None
             else None,
             "metadata_diff": self.metadata_diff,
+            "max_edge": self.max_edge,
+            "width": self.width,
+            "height": self.height,
         }
 
 
@@ -82,21 +88,37 @@ class Compressor:
         self.djxl = djxl
 
     def compress(
-        self, src: Path, info: ImageInfo, mode: str, work: Path, *, threshold: float | None = None
+        self,
+        src: Path,
+        info: ImageInfo,
+        mode: str,
+        work: Path,
+        *,
+        threshold: float | None = None,
+        max_edge: int | None = None,
     ) -> CompressResult:
-        """`threshold` overrides the mode's minimum SSIMULACRA2 (per-collection setting)."""
+        """`threshold` overrides the mode's minimum SSIMULACRA2 and `max_edge` shrinks larger
+        photos in lossy modes (per-collection settings)."""
         size = src.stat().st_size
-        res = CompressResult(Outcome.KEPT, "", mode, bytes_in=size)
+        res = CompressResult(Outcome.KEPT, "", mode, bytes_in=size, max_edge=max_edge)
+        res.width, res.height = info.width, info.height
+        lossy = mode in ("balanced", "aggressive")
+        shrink = bool(lossy and max_edge and max(info.width or 0, info.height or 0) > max_edge)
         if info.is_raw:
             res.reason = "RAW files are archived as is"
-            return res
-        if info.format in ALREADY_COMPRESSED:
-            res.reason = f"{info.format} is already a modern compressed format"
             return res
         if info.pages > 1:
             res.reason = "multi-page or animated images are archived as is"
             return res
-        if info.format != "jpeg" and info.format not in LOSSLESS_SOURCE_FORMATS:
+        if info.format in ALREADY_COMPRESSED and not (shrink and info.format != "gif"):
+            # Re-encoding a modern format gains little, unless it is also made smaller.
+            res.reason = f"{info.format} is already a modern compressed format"
+            return res
+        if (
+            info.format != "jpeg"
+            and info.format not in LOSSLESS_SOURCE_FORMATS
+            and info.format not in ALREADY_COMPRESSED
+        ):
             res.reason = f"no compression path for {info.format}"  # pragma: no cover
             return res
 
@@ -104,9 +126,16 @@ class Compressor:
         try:
             if mode == "archival":
                 self._archival(src, info, out, work, res)
-            elif mode in ("balanced", "aggressive"):
+            elif lossy:
                 self._lossy(
-                    src, info, out, work, res, aggressive=mode == "aggressive", threshold=threshold
+                    src,
+                    info,
+                    out,
+                    work,
+                    res,
+                    aggressive=mode == "aggressive",
+                    threshold=threshold,
+                    max_edge=max_edge,
                 )
             else:
                 raise MediaError(f"unknown compression mode {mode!r}")
@@ -181,14 +210,20 @@ class Compressor:
         *,
         aggressive: bool,
         threshold: float | None = None,
+        max_edge: int | None = None,
     ) -> None:
         distance = self.cfg.aggressive_distance if aggressive else self.cfg.balanced_distance
         if threshold is None:
             threshold = self.cfg.aggressive_threshold if aggressive else self.cfg.balanced_threshold
-        source = src
-        if aggressive and max(info.width or 0, info.height or 0) > self.cfg.aggressive_max_edge:
-            source = self._downscale(src, work, self.cfg.aggressive_max_edge)
-            res.method = f"{info.format}→jxl d{distance}, max edge {self.cfg.aggressive_max_edge}"
+        limits = [e for e in (max_edge, self.cfg.aggressive_max_edge if aggressive else None) if e]
+        edge = min(limits) if limits else None
+        if edge and max(info.width or 0, info.height or 0) > edge:
+            source = self._downscale(src, work, edge)
+            res.method = f"{info.format}→jxl d{distance}, max edge {edge}"
+            shrunk = pyvips.Image.new_from_file(str(source))
+            res.width, res.height = int(shrunk.width), int(shrunk.height)
+            if (info.orientation or 1) >= 5:  # stored sideways; sizes are reported upright
+                res.width, res.height = res.height, res.width
         else:
             source = self._cjxl_input(src, info, work)
             res.method = f"{info.format}→jxl d{distance}"

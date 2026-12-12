@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PixelArchive VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-12 07:08+0000\n"
+"POT-Creation-Date: 2026-12-12 07:39+0000\n"
 "PO-Revision-Date: 2026-12-09 06:04+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ms\n"
@@ -235,6 +235,9 @@ msgid ""
 msgstr ""
 "Fail diimport setelah ia tidak berubah selama %(num)s saat, jadi salinan yang masih berjalan "
 "ditinggalkan untuk imbasan seterusnya. Fail yang sudah ada dalam arkib dilangkau."
+
+msgid "A maximum size needs the balanced or aggressive mode."
+msgstr "Saiz maksimum memerlukan mod seimbang atau agresif."
 
 msgid "A rough guess: no jobs of this module have finished here yet."
 msgstr "Anggaran kasar: belum ada kerja modul ini yang selesai di sini."
@@ -499,11 +502,23 @@ msgstr "Kembali ke gambar"
 msgid "Back to the album"
 msgstr "Kembali ke album"
 
+msgid "Back to the policy"
+msgstr "Kembali ke polisi"
+
 msgid "Background work: processing, compression, checksums. Updates every 5 seconds."
 msgstr "Kerja latar: pemprosesan, pemampatan, checksum. Dikemas kini setiap 5 saat."
 
 msgid "Balanced"
 msgstr "Seimbang"
+
+msgid ""
+"Balanced and aggressive only. Larger photos are shrunk so their longest side is at most this; "
+"smaller ones are left as they are. 2048 px is plenty for screens and small prints, not for "
+"posters, crops or scanned documents."
+msgstr ""
+"Mod seimbang dan agresif sahaja. Gambar yang lebih besar dikecilkan supaya sisi paling panjang "
+"tidak melebihi saiz ini; gambar yang lebih kecil dibiarkan. 2048 px memadai untuk skrin dan "
+"cetakan kecil, tetapi tidak untuk poster, potongan (crop) atau dokumen imbasan."
 
 msgid "Before"
 msgstr "Sebelum"
@@ -612,6 +627,9 @@ msgstr "Pilih fail"
 
 msgid "Choose how often to look."
 msgstr "Pilih kekerapan semakan."
+
+msgid "Choose one of the sizes offered."
+msgstr "Pilih salah satu saiz yang disediakan."
 
 msgid "Choose one or more faces first."
 msgstr "Pilih satu atau lebih wajah dahulu."
@@ -996,6 +1014,9 @@ msgstr ""
 msgid "Failed"
 msgstr "Gagal"
 
+msgid "Fails the quality bar: the original stays"
+msgstr "Gagal paras kualiti: fail asal dikekalkan"
+
 msgid "Fair"
 msgstr "Sederhana"
 
@@ -1189,11 +1210,11 @@ msgid "How to use it"
 msgstr "Cara menggunakannya"
 
 msgid ""
-"I understand: with balanced or aggressive and originals removed, the original photos cannot be "
-"rebuilt once the trash is purged."
+"I understand: with balanced or aggressive (or a maximum size) and originals removed, the original"
+" photos cannot be rebuilt once the trash is purged."
 msgstr ""
-"Saya faham: dengan mod seimbang atau agresif dan fail asal dibuang, gambar asal tidak boleh "
-"dibina semula selepas tong sampah dikosongkan."
+"Saya faham: dengan mod seimbang atau agresif (atau saiz maksimum) dan fail asal dibuang, gambar "
+"asal tidak boleh dibina semula selepas tong sampah dikosongkan."
 
 msgid "I understand: with balanced or aggressive, removed originals cannot be rebuilt"
 msgstr "Saya faham: dengan mod seimbang atau agresif, fail asal yang dibuang tidak boleh dibina semula"
@@ -1419,6 +1440,9 @@ msgstr "Dipadankan melalui hash sahaja"
 msgid "Matching words only. Install the AI module to also search by what is in the photos."
 msgstr "Padanan perkataan sahaja. Pasang modul AI untuk turut mencari mengikut isi gambar."
 
+msgid "Maximum size (long edge)"
+msgstr "Saiz maksimum (sisi panjang)"
+
 msgid "Measure"
 msgstr "Ukuran"
 
@@ -1602,6 +1626,9 @@ msgstr "Tiada gambar ditemui. Cuba perkataan lain atau tanya dengan lebih umum."
 msgid "No photos match these filters"
 msgstr "Tiada gambar yang sepadan dengan penapis ini"
 
+msgid "No photos to preview"
+msgstr "Tiada gambar untuk dipratonton"
+
 msgid "No photos with a location"
 msgstr "Tiada gambar dengan lokasi"
 
@@ -1613,6 +1640,9 @@ msgstr "Belum ada pratonton. Pratonton dipaparkan apabila pemprosesan selesai."
 
 msgid "No results"
 msgstr "Tiada hasil"
+
+msgid "No sample photo could be read."
+msgstr "Tiada gambar contoh yang boleh dibaca."
 
 msgid "No tags yet."
 msgstr "Belum ada tag."
@@ -1896,6 +1926,13 @@ msgstr "Sedang disediakan"
 msgid "Preview"
 msgstr "Pratonton"
 
+msgid "Preview on sample photos"
+msgstr "Pratonton pada gambar contoh"
+
+#, python-format
+msgid "Preview: %(name)s"
+msgstr "Pratonton: %(name)s"
+
 msgid "Problem"
 msgstr "Masalah"
 
@@ -1907,6 +1944,9 @@ msgstr "Kualiti"
 
 msgid "Quality bar (optional)"
 msgstr "Had kualiti (pilihan)"
+
+msgid "Quality score"
+msgstr "Skor kualiti"
 
 #, python-format
 msgid "Question %(num)s"
@@ -1998,6 +2038,9 @@ msgstr "Pulihkan"
 msgid "Restricted"
 msgstr "Terhad"
 
+msgid "Result"
+msgstr "Hasil"
+
 msgid "Results"
 msgstr "Hasil"
 
@@ -2067,6 +2110,13 @@ msgstr "Sedang berjalan"
 
 msgid "Same pixels as the original"
 msgstr "Piksel sama dengan fail asal"
+
+#, python-format
+msgid "Sample %(num)s"
+msgstr "Contoh %(num)s"
+
+msgid "Sample photos"
+msgstr "Gambar contoh"
 
 msgid "Save"
 msgstr "Simpan"
@@ -2305,6 +2355,9 @@ msgstr "Segi empat sama"
 msgid "Status"
 msgstr "Status"
 
+msgid "Stays as it is"
+msgstr "Kekal seperti asal"
+
 msgid "Stop watching"
 msgstr "Henti pantau"
 
@@ -2458,6 +2511,13 @@ msgstr "Model bahasa terlalu lama menjawab. Cuba lagi."
 msgid "The new passwords do not match."
 msgstr "Kata laluan baharu tidak sepadan."
 
+msgid ""
+"The original on the left, what this policy would store on the right. Nothing is saved: zoom in to"
+" check detail before you apply it."
+msgstr ""
+"Fail asal di kiri, apa yang akan disimpan oleh polisi ini di kanan. Tiada apa-apa disimpan: zum "
+"untuk semak perincian sebelum anda menggunakannya."
+
 msgid "The owner can always see and edit the album."
 msgstr "Pemilik sentiasa boleh melihat dan menyunting album."
 
@@ -2472,6 +2532,14 @@ msgstr "Gambar hanya digunakan untuk carian ini dan tidak disimpan."
 
 msgid "The quality bar is a score from 0 to 100."
 msgstr "Had kualiti ialah skor dari 0 hingga 100."
+
+msgid ""
+"The quality score (SSIMULACRA2, 0 to 100) compares the stored copy with the original at the same "
+"size, so it shows compression loss; the lost resolution is what you see when you zoom in."
+msgstr ""
+"Skor kualiti (SSIMULACRA2, 0 hingga 100) membandingkan salinan yang disimpan dengan fail asal "
+"pada saiz yang sama, jadi ia menunjukkan kehilangan akibat mampatan; resolusi yang hilang pula "
+"kelihatan apabila anda zum."
 
 msgid "The selected photos already have that tag."
 msgstr "Gambar yang dipilih sudah mempunyai tag itu."
@@ -2506,6 +2574,13 @@ msgstr "Mereka perlu ada akaun di sini. Viewer hanya boleh melihat, walau apa pu
 
 msgid "Thinking…"
 msgstr "Sedang berfikir…"
+
+msgid ""
+"This collection has no photos whose original can still be read. Add photos, then preview the "
+"policy."
+msgstr ""
+"Koleksi ini tiada gambar yang fail asalnya masih boleh dibaca. Tambah gambar, kemudian pratonton "
+"polisi."
 
 msgid "This group has changed. Reload the page and try again."
 msgstr "Kumpulan ini sudah berubah. Muat semula halaman dan cuba lagi."
@@ -2558,6 +2633,9 @@ msgstr "Hingga"
 
 msgid "Toggle sidebar"
 msgstr "Buka atau tutup bar sisi"
+
+msgid "Total"
+msgstr "Jumlah"
 
 msgid "Train"
 msgstr "Latih"
@@ -2732,6 +2810,9 @@ msgstr "Apa yang ada dalam gambar ini"
 msgid "What the archive keeps on disk and what compression saved."
 msgstr "Apa yang disimpan arkib pada cakera dan berapa yang dijimatkan oleh pemampatan."
 
+msgid "What this policy would store"
+msgstr "Apa yang akan disimpan oleh polisi ini"
+
 msgid "What to run"
 msgstr "Apa yang hendak dijalankan"
 
@@ -2757,12 +2838,18 @@ msgstr "Ketajaman seluruh gambar"
 msgid "Why this result"
 msgstr "Sebab hasil ini"
 
+msgid "With this policy"
+msgstr "Dengan polisi ini"
+
 msgid ""
 "Words in file names, places, albums and camera details always work. Visual search needs the AI "
 "module and finds photos by meaning."
 msgstr ""
 "Perkataan dalam nama fail, tempat, album dan butiran kamera sentiasa boleh dicari. Carian visual "
 "memerlukan modul AI dan mencari gambar mengikut maksud."
+
+msgid "Would be stored"
+msgstr "Akan disimpan"
 
 msgid "Would run"
 msgstr "Akan dijalankan"
@@ -2854,6 +2941,10 @@ msgstr "juga tambah tag, kapsyen dan album"
 msgid "also manage webhooks and read the audit log"
 msgstr "juga urus webhook dan baca log audit"
 
+#, python-format
+msgid "at most %(num)s px"
+msgstr "paling besar %(num)s px"
+
 msgid "e.g. Official records, Events 2026"
 msgstr "cth. Rekod rasmi, Majlis 2026"
 
@@ -2899,6 +2990,9 @@ msgstr "buang fail asal"
 
 msgid "same"
 msgstr "sama"
+
+msgid "same as the viewing copy"
+msgstr "sama dengan salinan tontonan"
 
 msgid "search and view photos and albums"
 msgstr "cari dan lihat gambar serta album"

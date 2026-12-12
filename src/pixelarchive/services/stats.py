@@ -35,6 +35,7 @@ class Projection:
     bytes: int  # estimated storage once the trash is purged
     current: bool
     estimated: bool  # False: measured from the files stored now
+    max_edge: int | None = None  # longest side kept; None: full size
 
 
 @dataclass
@@ -232,27 +233,79 @@ def _lossless_saving(s: Session, collection_id: uuid.UUID | None) -> int:
     )
 
 
+# Bytes do not fall as fast as pixels: small photos compress less well per pixel.
+PIXEL_TO_BYTES = 0.85
+AGGRESSIVE_EDGE = 3840  # aggressive mode's own limit (compression.aggressive_max_edge)
+
+
+def _size_share(s: Session, collection_id: uuid.UUID | None, edges: set[int]) -> dict[int, float]:
+    """For each size limit, the expected bytes after shrinking as a share of full size, over
+    the photos that get an archival copy (weighted by their original size)."""
+    in_collection = (
+        Asset.collection_id.is_(None)
+        if collection_id is None
+        else Asset.collection_id == collection_id
+    )
+    archived = select(File.asset_id).where(
+        File.role == FileRole.ARCHIVAL, File.trashed_at.is_(None)
+    )
+    rows = s.execute(
+        select(Asset.bytes_original, Asset.width, Asset.height).where(
+            in_collection, Asset.id.in_(archived)
+        )
+    ).all()
+    total = sum(r[0] for r in rows) or 0
+    out: dict[int, float] = {}
+    for edge in edges:
+        if not total:
+            out[edge] = 1.0
+            continue
+        kept = 0.0
+        for n, w, h in rows:
+            long = max(w or 0, h or 0)
+            pixels = min(1.0, (edge / long) ** 2) if long else 1.0
+            kept += n * pixels**PIXEL_TO_BYTES
+        out[edge] = kept / total
+    return out
+
+
 def projections(
-    s: Session, collection_id: uuid.UUID | None, *, mode: str, remove_originals: bool
+    s: Session,
+    collection_id: uuid.UUID | None,
+    *,
+    mode: str,
+    remove_originals: bool,
+    max_edge: int | None = None,
 ) -> list[Projection]:
     """Storage for this collection under each policy, once the trash is purged. The current
-    policy is measured from the files stored now; the others are estimates from SIZE_RATIO,
-    except lossless archival, which is measured where photos already have it."""
+    policy is measured from the files stored now; the others are estimates from SIZE_RATIO
+    (and, with a size limit, from how much each photo would shrink), except lossless
+    archival, which is measured where photos already have it."""
     p = _parts(s, collection_id)
     base = p.uncompressed + p.renditions
+    options: list[tuple[str, bool, int | None]] = [
+        ("archival", False, None),
+        ("archival", True, None),
+        ("balanced", True, None),
+        ("balanced", True, 3000),
+        ("balanced", True, 2048),
+        ("aggressive", True, None),
+        ("aggressive", True, 2048),
+    ]
+    current_key = (mode, remove_originals, max_edge if mode != "archival" else None)
+    if current_key not in options:
+        options.append(current_key)
+    edges = {e for _, _, e in options if e} | {AGGRESSIVE_EDGE}
+    share = _size_share(s, collection_id, edges)
     out = []
-    for option_mode, option_remove in (
-        ("archival", False),
-        ("archival", True),
-        ("balanced", True),
-        ("aggressive", True),
-    ):
-        current = option_mode == mode and option_remove == remove_originals
+    for option_mode, option_remove, edge in options:
+        current = (option_mode, option_remove, edge) == current_key
         kept = p.compressible if not option_remove else 0
         estimated = False
         if current:
             total = base + p.lossless_archival + p.lossy_archival + p.kept_originals
-        elif option_mode == mode:  # same archival copies, other choice for originals
+        elif option_mode == mode and edge == current_key[2]:
+            # same archival copies, other choice for originals
             total = base + p.lossless_archival + p.lossy_archival + kept
         elif option_mode == "archival":
             lossy_originals = p.compressible - p.lossless_originals
@@ -264,8 +317,15 @@ def projections(
             ratio = SIZE_RATIO[option_mode]
             lossy_originals = p.compressible - p.lossless_originals
             lossy = p.lossless_archival * ratio / SIZE_RATIO["archival"] + lossy_originals * ratio
+            if edge:
+                # Aggressive's ratio already includes its own 3840 px limit.
+                if option_mode == "aggressive":
+                    own, limit = share[AGGRESSIVE_EDGE], min(edge, AGGRESSIVE_EDGE)
+                else:
+                    own, limit = 1.0, edge
+                lossy *= min(1.0, share[limit] / own) if own else 1.0
             total, estimated = base + int(lossy), True
-        out.append(Projection(option_mode, option_remove, total, current, estimated))
+        out.append(Projection(option_mode, option_remove, total, current, estimated, edge))
     return out
 
 

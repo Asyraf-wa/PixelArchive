@@ -21,3 +21,4 @@ Short notes on decisions that are expensive to reverse. Copy `0000-template.md`,
 | [0015](0015-smaller-previews-and-storage-projection.md) | Smaller viewing copies, storage projections, restoring originals before a lossy switch | Accepted |
 | [0016](0016-watch-folders.md) | Watch folders: server folders imported on a schedule, files only read | Accepted |
 | [0017](0017-compare-view.md) | Compare view: before/after slider, side by side, quality table | Accepted |
+| [0018](0018-collection-size-limit.md) | Collection size limit: lossy collections may shrink photos, previewed first | Accepted |

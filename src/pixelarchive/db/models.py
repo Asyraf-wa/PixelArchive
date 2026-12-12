@@ -104,6 +104,9 @@ class Collection(TimestampMixin, Base):
     # (ADR 0014); lossy modes delete pixels, so the UI asks before turning this on for them.
     remove_originals: Mapped[bool] = mapped_column(Boolean, default=True)
     quality_threshold: Mapped[float | None] = mapped_column(Float)
+    # Longest side kept, in pixels, for lossy modes (None: full size). Larger photos are
+    # shrunk when compressed; with remove_originals the full-size pixels go (ADR 0018).
+    max_edge: Mapped[int | None] = mapped_column(Integer)
 
 
 class WatchFolder(TimestampMixin, Base):

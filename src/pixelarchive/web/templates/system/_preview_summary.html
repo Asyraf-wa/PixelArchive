@@ -1,0 +1,42 @@
+{#- Numbers for the policy preview: what each sample photo would become. -#}
+<section class="card" aria-labelledby="preview-numbers">
+    <div class="card-header"><h2 class="card-title" id="preview-numbers">{{ _("What this policy would store") }}</h2></div>
+    {% if not rows %}
+    <p class="card-body muted">{{ _("No sample photo could be read.") }}</p>
+    {% else %}
+    <div class="table-wrap">
+        <table class="table">
+            <thead><tr>
+                <th scope="col">{{ _("Photo") }}</th>
+                <th scope="col">{{ _("Size in pixels") }}</th>
+                <th scope="col" class="num">{{ _("File") }}</th>
+                <th scope="col" class="num">{{ _("Quality score") }}</th>
+                <th scope="col">{{ _("Result") }}</th>
+            </tr></thead>
+            <tbody>
+            {% for a, r in rows %}
+            <tr>
+                <th scope="row"><span class="pa-break">{{ _("Sample %(num)s", num=loop.index) }} · {{ a.original_filename }}</span></th>
+                <td>{{ r.source_width }} × {{ r.source_height }}{% if r.bytes_out is not none and (r.width, r.height) != (r.source_width, r.source_height) %} → {{ r.width }} × {{ r.height }}{% endif %}</td>
+                <td class="num">{{ human_bytes(r.bytes_in) }}{% if r.bytes_out is not none %} → {{ human_bytes(r.bytes_out) }} <span class="muted">(−{{ (r.saving * 100)|round|int }}%)</span>{% endif %}</td>
+                <td class="num">{% if r.quality is not none %}{{ r.quality }}{% else %}<span class="muted">—</span>{% endif %}</td>
+                <td>
+                    {%- if r.outcome == "compressed" %}<span class="badge badge-success">{{ icon("check") }} {{ _("Would be stored") }}</span>
+                    {%- elif r.outcome == "rejected" %}<span class="badge badge-warning">{{ icon("alert-triangle") }} {{ _("Fails the quality bar: the original stays") }}</span>
+                    {%- else %}<span class="badge badge-secondary">{{ icon("info") }} {{ _("Stays as it is") }}</span>{% endif -%}
+                </td>
+            </tr>
+            {% endfor %}
+            </tbody>
+            <tfoot><tr>
+                <th scope="row" colspan="2">{{ _("Total") }}</th>
+                <td class="num">{{ human_bytes(before) }} → {{ human_bytes(after) }}{% if before %} <span class="muted">(−{{ ((1 - after / before) * 100)|round|int }}%)</span>{% endif %}</td>
+                <td colspan="2"></td>
+            </tr></tfoot>
+        </table>
+    </div>
+    {% endif %}
+    <div class="card-body small muted">
+        <p>{{ _("The quality score (SSIMULACRA2, 0 to 100) compares the stored copy with the original at the same size, so it shows compression loss; the lost resolution is what you see when you zoom in.") }}</p>
+    </div>
+</section>

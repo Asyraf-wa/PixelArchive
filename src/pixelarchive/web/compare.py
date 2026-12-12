@@ -27,16 +27,10 @@ def compare_page(
     photos = compare.photos(assets)
     ctx = {
         "photos": photos,
-        "photos_json": [
-            {
-                "access": f"/media/{p.asset.id}/access",
-                "full": f"/media/{p.asset.id}/{p.full_role}" if p.full_role else None,
-            }
-            for p in photos
-        ],
+        "photos_json": compare.photos_json(photos),
+        "measures_url": "/compare/measures?" + "&".join(f"ids={a.id}" for a in assets),
         "dropped": len(wanted) > len(assets),
         "same_shape": compare.same_shape(assets),
-        "ids_qs": "&".join(f"ids={a.id}" for a in assets),
         "max": compare.MAX,
     }
     return render(request, "photos/compare.html", ctx, s=s, user=user)

@@ -1,13 +1,31 @@
 {% extends "layout.html" %}
 {% from "_macros.html" import page_header, empty_state %}
 {% set letters = "ABCD" %}
-{% block title %}{{ _("Compare") }}{% endblock %}
+{% block title %}{% if trial %}{{ _("Preview: %(name)s", name=trial.collection.name) }}{% else %}{{ _("Compare") }}{% endif %}{% endblock %}
 {% block content_class %} content-wide{% endblock %}
+{% if trial %}
+{% set crumbs = [(_("System"), None), (_("Storage"), "/storage"), (trial.collection.name, "/storage/collections/" ~ trial.collection.id), (_("Preview"), None)] %}
+{% else %}
 {% set crumbs = [(_("Photos"), "/photos"), (_("Compare"), None)] %}
+{% endif %}
 {% block content %}
+{% if trial %}
+{% call page_header(_("Preview: %(name)s", name=trial.collection.name), _("The original on the left, what this policy would store on the right. Nothing is saved: zoom in to check detail before you apply it.")) %}
+    <a class="btn btn-outline" href="/storage/collections/{{ trial.collection.id }}">{{ icon("arrow-left") }} {{ _("Back to the policy") }}</a>
+{% endcall %}
+<p class="small muted">{{ mode_label(trial.mode) }}{% if trial.max_edge %} · {{ _("at most %(num)s px", num=trial.max_edge) }}{% endif %}</p>
+{% if trial.samples|length > 1 %}
+<nav class="tabs" aria-label="{{ _('Sample photos') }}">
+    {% for a in trial.samples %}<a class="tab" href="?{{ trial.qs }}&amp;sample={{ loop.index0 }}" {% if loop.index0 == trial.sample %}aria-current="page"{% endif %}>{{ _("Sample %(num)s", num=loop.index) }}</a>{% endfor %}
+</nav>
+{% endif %}
+{% else %}
 {{ page_header(_("Compare"), _("Drag the divider to sweep between two photos, or set them side by side. Zoom and pan move every photo together.")) }}
+{% endif %}
 
-{% if photos|length < 2 %}
+{% if trial and not photos %}
+    {% call empty_state("columns", _("No photos to preview"), _("This collection has no photos whose original can still be read. Add photos, then preview the policy.")) %}{% endcall %}
+{% elif photos|length < 2 %}
     {% call empty_state("columns", _("Pick two to four photos to compare"), _("Tick photos in the grid and choose Compare, or compare a group on the Duplicates page.")) %}
         <a class="btn btn-primary" href="/photos">{{ icon("images") }} {{ _("Go to photos") }}</a>
     {% endcall %}
@@ -26,16 +44,16 @@
         <span class="row pa-cmp-pick" data-cmp-slider-only>
             <label class="small" for="cmp-left">{{ _("Left") }}</label>
             <select class="input" id="cmp-left" data-cmp-pick="a">
-                {% for p in photos %}<option value="{{ loop.index0 }}" {% if loop.first %}selected{% endif %}>{{ letters[loop.index0] }} · {{ p.asset.original_filename }}</option>{% endfor %}
+                {% for p in photos %}<option value="{{ loop.index0 }}" {% if loop.first %}selected{% endif %}>{{ letters[loop.index0] }} · {{ p.name }}</option>{% endfor %}
             </select>
             <label class="small" for="cmp-right">{{ _("Right") }}</label>
             <select class="input" id="cmp-right" data-cmp-pick="b">
-                {% for p in photos %}<option value="{{ loop.index0 }}" {% if loop.index0 == 1 %}selected{% endif %}>{{ letters[loop.index0] }} · {{ p.asset.original_filename }}</option>{% endfor %}
+                {% for p in photos %}<option value="{{ loop.index0 }}" {% if loop.index0 == 1 %}selected{% endif %}>{{ letters[loop.index0] }} · {{ p.name }}</option>{% endfor %}
             </select>
         </span>
         {% endif %}
         <button class="btn btn-outline btn-sm" type="button" data-cmp-flicker data-cmp-slider-only aria-pressed="false" aria-keyshortcuts="X">{{ icon("repeat") }} {{ _("Flicker") }}</button>
-        {% if photos|selectattr("full_role")|list %}
+        {% if photos|selectattr("full")|list %}
         <button class="btn btn-outline btn-sm" type="button" data-cmp-full aria-pressed="false" title="{{ _('Load the original files for full detail. Large files take a moment.') }}">{{ icon("maximize") }} {{ _("Full size") }}</button>
         {% endif %}
         <div class="row pa-cmp-zoom" role="group" aria-label="{{ _('Zoom') }}">
@@ -51,7 +69,7 @@
     <div class="pa-cmp-slider" data-cmp-view="slider" {% if not slider_first %}hidden{% endif %}>
         {% for side in ("a", "b") %}{% set p = photos[loop.index0] %}
         <div class="pa-cmp-layer pa-cmp-layer-{{ side }}" data-cmp-layer="{{ side }}">
-            <img class="pa-cmp-img" data-cmp-img data-index="{{ loop.index0 }}" src="/media/{{ p.asset.id }}/access" alt="{{ letters[loop.index0] }}: {{ p.asset.original_filename }}" draggable="false">
+            <img class="pa-cmp-img" data-cmp-img data-index="{{ loop.index0 }}" src="{{ p.src }}" alt="{{ letters[loop.index0] }}: {{ p.name }}" draggable="false">
         </div>
         {% endfor %}
         <div class="pa-cmp-divider" data-cmp-divider>
@@ -68,10 +86,10 @@
         {% for p in photos %}
         <figure class="pa-cmp-pane">
             <div class="pa-cmp-pane-stage">
-                <img class="pa-cmp-img" data-cmp-img data-index="{{ loop.index0 }}" src="/media/{{ p.asset.id }}/access" alt="{{ letters[loop.index0] }}: {{ p.asset.original_filename }}" loading="lazy" draggable="false">
+                <img class="pa-cmp-img" data-cmp-img data-index="{{ loop.index0 }}" src="{{ p.src }}" alt="{{ letters[loop.index0] }}: {{ p.name }}" loading="lazy" draggable="false">
                 <span class="pa-cmp-tag pa-cmp-tag-a">{{ letters[loop.index0] }}</span>
             </div>
-            <figcaption class="small"><a class="pa-break" href="/photos/{{ p.asset.id }}">{{ p.asset.original_filename }}</a></figcaption>
+            <figcaption class="small"><a class="pa-break" href="{{ p.link }}">{{ p.name }}</a></figcaption>
         </figure>
         {% endfor %}
     </div>
@@ -79,7 +97,7 @@
     <script type="application/json" data-cmp-photos>{{ photos_json|tojson }}</script>
 </section>
 
-<section class="card" hx-get="/compare/measures?{{ ids_qs }}" hx-trigger="load" hx-swap="outerHTML" aria-busy="true" aria-label="{{ _('Quality') }}">
+<section class="card" hx-get="{{ measures_url }}" hx-trigger="load" hx-swap="outerHTML" aria-busy="true" aria-label="{{ _('Quality') }}">
     <div class="card-header"><h2 class="card-title">{{ _("Quality") }}</h2></div>
     <div class="card-body pa-cmp-skeleton">
         {% for _i in range(6) %}<div class="skeleton"></div>{% endfor %}

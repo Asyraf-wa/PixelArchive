@@ -65,12 +65,19 @@ def get_collection(session: Session, slug: str) -> Collection:
 # ---------- policy ----------
 
 LOSSY = (CompressionMode.BALANCED, CompressionMode.AGGRESSIVE)
+# Longest side a collection may shrink photos to (ADR 0018). 2048 matches the viewing copy.
+MAX_EDGES = (4000, 3000, 2048)
 
 
 def deletes_pixels(mode: str, remove_originals: bool) -> bool:
-    """A lossy mode that also removes originals: the photo's original pixels are gone for good
-    once the trash is purged. People must confirm this choice."""
+    """A lossy mode (with or without a size limit) that also removes originals: the photo's
+    original pixels are gone for good once the trash is purged. People must confirm this."""
     return remove_originals and CompressionMode(mode) in LOSSY
+
+
+def shrinks(mode: str, remove_originals: bool, max_edge: int | None) -> bool:
+    """Full-size pixels are deleted for good once the trash is purged."""
+    return deletes_pixels(mode, remove_originals) and max_edge is not None
 
 
 def update_policy(
@@ -84,6 +91,7 @@ def update_policy(
     quality_threshold: float | None,
     confirmed: bool,
     actor: str,
+    max_edge: int | None = None,
 ) -> bool:
     """Change a collection's name and compression policy. Returns whether the policy (mode,
     originals, threshold) changed, so callers can offer to apply it to photos already here."""
@@ -96,15 +104,25 @@ def update_policy(
         raise ValueError(N_("Choose a compression mode.")) from e
     if quality_threshold is not None and not 0 <= quality_threshold <= 100:
         raise ValueError(N_("The quality bar is a score from 0 to 100."))
+    if max_edge is not None and max_edge not in MAX_EDGES:
+        raise ValueError(N_("Choose one of the sizes offered."))
+    if max_edge is not None and new_mode not in LOSSY:
+        # A shrunk photo saved losslessly is often bigger than the original JPEG.
+        raise ValueError(N_("A maximum size needs the balanced or aggressive mode."))
     newly_lossy = deletes_pixels(new_mode, remove_originals) and not deletes_pixels(
         c.compression_mode, c.remove_originals
     )
-    if newly_lossy and not confirmed:
+    smaller = max_edge is not None and (c.max_edge is None or max_edge < c.max_edge)
+    newly_shrinks = shrinks(new_mode, remove_originals, max_edge) and (
+        smaller or not deletes_pixels(c.compression_mode, c.remove_originals)
+    )
+    if (newly_lossy or newly_shrinks) and not confirmed:
         raise ValueError(N_("Confirm that originals in this collection may be deleted for good."))
     before = _policy(c)
     c.name, c.description = clean, (description or "").strip()[:2000] or None
     c.compression_mode, c.remove_originals = new_mode, remove_originals
     c.quality_threshold = quality_threshold if new_mode in LOSSY else None
+    c.max_edge = max_edge
     after = _policy(c)
     audit.record(
         s,
@@ -126,6 +144,7 @@ def _policy(c: Collection) -> dict[str, object]:
         "mode": str(c.compression_mode),
         "remove_originals": c.remove_originals,
         "quality_threshold": c.quality_threshold,
+        "max_edge": c.max_edge,
     }
 
 
