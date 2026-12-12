@@ -3,7 +3,9 @@
 All notable changes to PixelArchive. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: minor versions may break things).
 
-## [Unreleased]
+## [0.11.0] - 2026-12-12
+
+A maximum photo size per collection, previewed on sample photos before it is applied.
 
 ### Added
 - **Maximum photo size per collection** (balanced and aggressive only): 4000, 3000 or
@@ -286,6 +288,7 @@ compression with a quality gate, web UI (grid, viewer, timeline, map, filters, a
 duplicate review, trash), users and roles, background jobs, audit log, Docker and lite (SQLite)
 mode.
 
+[0.11.0]: https://github.com/Asyraf-wa/PixelArchive/releases/tag/v0.11.0
 [0.10.0]: https://github.com/Asyraf-wa/PixelArchive/releases/tag/v0.10.0
 [0.9.0]: https://github.com/Asyraf-wa/PixelArchive/releases/tag/v0.9.0
 [0.8.0]: https://github.com/Asyraf-wa/PixelArchive/releases/tag/v0.8.0
