@@ -79,7 +79,8 @@ Split in two: **1a** media pipeline + CLI (merged), **1b** web UI. 1b landed in 
 - [x] P0 Map view (Leaflet + markercluster vendored, tile URL in `map.tile_url`, "Show photos in this area" filter)
 - [ ] P2 Draw a rectangle to filter (now: the visible map area)
 - [x] P0 Duplicates page: pHash groups, best pick with reasons, keep ticked / keep all (decisions in `duplicate_reviews`), removed photos go to the asset trash and can be restored
-- [ ] P1 Side-by-side compare with synced zoom and 1–4 keys
+- [x] P1 Side-by-side compare with synced zoom, plus a before/after slider and quality table (ADR 0017)
+- [ ] P2 Compare two versions of one photo: difference heatmap and SSIMULACRA2
 - [x] P1 Purge for trashed assets after `compression.trash_days` (daily maintenance job and `trash purge`); audit keeps file keys and hashes
 - [x] P0 Storage dashboard + sidebar meter
 - [ ] P2 Compression chart per collection (Chart.js from `static/vendor/`)

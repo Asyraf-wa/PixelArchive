@@ -234,7 +234,16 @@
         form.hidden = n === 0;
         grid.classList.toggle('is-selecting', n > 0);
         countEl.textContent = n === 1 ? countEl.dataset.one : countEl.dataset.many.replace('{n}', n);
+        if (compareBtn) compareBtn.hidden = n < 2 || n > 4;
     };
+    // Compare is a plain GET link built from the ticked photos (no form fields in the URL).
+    var compareBtn = form.querySelector('[data-bulk-compare]');
+    if (compareBtn) {
+        compareBtn.addEventListener('click', function () {
+            var qs = checked().map(function (b) { return 'ids=' + encodeURIComponent(b.value); });
+            window.location.href = '/compare?' + qs.join('&');
+        });
+    }
     var boxOf = function (tile) {
         var cell = tile.closest('.pa-cell');
         return cell && cell.querySelector('[data-select]');
@@ -531,4 +540,196 @@
         var out = document.getElementById(el.dataset.thresholdOut);
         if (out) out.textContent = Math.round(parseFloat(el.value) * 100) + '%';
     });
+})();
+
+/* ---- Compare (ADR 0017): a before/after slider over two photos, or side by side. Zoom and
+   pan are one shared state applied to every photo, so the same detail stays in view. Keys:
+   + − 0 zoom, 1 and 2 show only the left or right photo, X flickers between them. ---- */
+(function () {
+    var root = document.querySelector('[data-compare]');
+    if (!root) return;
+    var photos = JSON.parse(root.querySelector('[data-cmp-photos]').textContent);
+    var slider = root.querySelector('[data-cmp-view="slider"]');
+    var side = root.querySelector('[data-cmp-view="side"]');
+    var layerB = slider.querySelector('[data-cmp-layer="b"]');
+    var divider = slider.querySelector('[data-cmp-divider]');
+    var handle = slider.querySelector('[data-cmp-handle]');
+    var levelEl = root.querySelector('[data-zoom-level]');
+    var flickerBtn = root.querySelector('[data-cmp-flicker]');
+    var fullBtn = root.querySelector('[data-cmp-full]');
+    var MIN = 1, MAX = 8;
+    var z = 1, x = 0, y = 0, pos = 50, full = false, flicker = null;
+    var pointers = new Map();
+    var pinch = null, drag = null, sweeping = false;
+
+    var view = function () { return root.dataset.mode === 'slider' ? slider : side; };
+    var images = function () { return view().querySelectorAll('[data-cmp-img]'); };
+
+    /* Zoom and pan */
+    var apply = function () {
+        var first = images()[0];
+        z = Math.min(MAX, Math.max(MIN, z));
+        var maxX = first ? (first.offsetWidth * (z - 1)) / 2 : 0;
+        var maxY = first ? (first.offsetHeight * (z - 1)) / 2 : 0;
+        x = Math.min(maxX, Math.max(-maxX, x));
+        y = Math.min(maxY, Math.max(-maxY, y));
+        var t = z === 1 ? '' : 'translate(' + x + 'px,' + y + 'px) scale(' + z + ')';
+        images().forEach(function (img) { img.style.transform = t; });
+        root.classList.toggle('is-zoomed', z > 1);
+        levelEl.textContent = Math.round(z * 100) + '%';
+    };
+    var zoomAt = function (factor, cx, cy) {
+        var nz = Math.min(MAX, Math.max(MIN, z * factor));
+        var k = nz / z;
+        x = cx - (cx - x) * k;
+        y = cy - (cy - y) * k;
+        z = nz;
+        apply();
+    };
+    var reset = function () { z = 1; x = 0; y = 0; apply(); };
+    var centreOffset = function (box, clientX, clientY) {
+        var r = box.getBoundingClientRect();
+        return [clientX - (r.left + r.width / 2), clientY - (r.top + r.height / 2)];
+    };
+
+    /* Divider */
+    var setPos = function (p) {
+        pos = Math.min(100, Math.max(0, p));
+        layerB.style.clipPath = 'inset(0 0 0 ' + pos + '%)';
+        divider.style.left = pos + '%';
+        handle.setAttribute('aria-valuenow', String(Math.round(pos)));
+        handle.setAttribute('aria-valuetext', handle.dataset.valuetext.replace('{n}', String(Math.round(pos))));
+    };
+    var posFrom = function (clientX) {
+        var r = slider.getBoundingClientRect();
+        setPos(((clientX - r.left) / r.width) * 100);
+    };
+    var stopFlicker = function () {
+        if (!flicker) return;
+        clearInterval(flicker.timer);
+        setPos(flicker.pos);
+        flicker = null;
+        if (flickerBtn) flickerBtn.setAttribute('aria-pressed', 'false');
+    };
+    var toggleFlicker = function () {
+        if (flicker) { stopFlicker(); return; }
+        flicker = { pos: pos, on: false, timer: 0 };
+        flicker.timer = setInterval(function () { flicker.on = !flicker.on; setPos(flicker.on ? 0 : 100); }, 700);
+        setPos(100);
+        if (flickerBtn) flickerBtn.setAttribute('aria-pressed', 'true');
+    };
+
+    /* Pointer: on the slider at fit size, dragging sweeps the divider; zoomed, it pans. */
+    var bind = function (box) {
+        box.addEventListener('wheel', function (ev) {
+            ev.preventDefault();
+            var c = centreOffset(box, ev.clientX, ev.clientY);
+            zoomAt(Math.exp(-ev.deltaY * 0.002), c[0], c[1]);
+        }, { passive: false });
+        box.addEventListener('dblclick', function (ev) {
+            if (z > 1) { reset(); return; }
+            var c = centreOffset(box, ev.clientX, ev.clientY);
+            zoomAt(2.5, c[0], c[1]);
+        });
+        box.addEventListener('pointerdown', function (ev) {
+            stopFlicker();
+            pointers.set(ev.pointerId, [ev.clientX, ev.clientY]);
+            box.setPointerCapture(ev.pointerId);
+            if (pointers.size === 2) {
+                var p = Array.from(pointers.values());
+                pinch = { d: Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]), z: z };
+                drag = null;
+                sweeping = false;
+            } else if (box === slider && (z === 1 || ev.target.closest('[data-cmp-handle]'))) {
+                sweeping = true;
+                posFrom(ev.clientX);
+            } else if (z > 1) {
+                drag = { sx: ev.clientX, sy: ev.clientY, x: x, y: y };
+            }
+        });
+        box.addEventListener('pointermove', function (ev) {
+            if (!pointers.has(ev.pointerId)) return;
+            pointers.set(ev.pointerId, [ev.clientX, ev.clientY]);
+            if (pinch && pointers.size === 2) {
+                var p = Array.from(pointers.values());
+                var d = Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]);
+                var c = centreOffset(box, (p[0][0] + p[1][0]) / 2, (p[0][1] + p[1][1]) / 2);
+                zoomAt((pinch.z * d) / pinch.d / z, c[0], c[1]);
+            } else if (sweeping) {
+                posFrom(ev.clientX);
+            } else if (drag) {
+                x = drag.x + ev.clientX - drag.sx;
+                y = drag.y + ev.clientY - drag.sy;
+                apply();
+            }
+        });
+        var up = function (ev) {
+            pointers.delete(ev.pointerId);
+            if (pointers.size < 2) pinch = null;
+            if (pointers.size === 0) { drag = null; sweeping = false; }
+        };
+        box.addEventListener('pointerup', up);
+        box.addEventListener('pointercancel', up);
+    };
+    bind(slider);
+    side.querySelectorAll('.pa-cmp-pane-stage').forEach(bind);
+
+    handle.addEventListener('keydown', function (ev) {
+        var step = ev.shiftKey ? 10 : 2;
+        var keys = { ArrowLeft: pos - step, ArrowRight: pos + step, Home: 0, End: 100, PageDown: pos - 10, PageUp: pos + 10 };
+        if (!(ev.key in keys)) return;
+        ev.preventDefault();
+        stopFlicker();
+        setPos(keys[ev.key]);
+    });
+
+    /* Mode, picks, full size */
+    root.querySelectorAll('[data-cmp-mode]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            stopFlicker();
+            root.dataset.mode = btn.dataset.cmpMode;
+            root.querySelectorAll('[data-cmp-mode]').forEach(function (b) { b.setAttribute('aria-pressed', String(b === btn)); });
+            slider.hidden = root.dataset.mode !== 'slider';
+            side.hidden = root.dataset.mode !== 'side';
+            reset();
+        });
+    });
+    var srcOf = function (i) { return (full && photos[i].full) || photos[i].access; };
+    root.querySelectorAll('[data-cmp-pick]').forEach(function (sel) {
+        sel.addEventListener('change', function () {
+            var which = sel.dataset.cmpPick;
+            var img = slider.querySelector('[data-cmp-layer="' + which + '"] img');
+            var i = Number(sel.value);
+            var label = sel.options[sel.selectedIndex].textContent;
+            img.dataset.index = String(i);
+            img.src = srcOf(i);
+            img.alt = label;
+            slider.querySelector('[data-cmp-tag="' + which + '"]').textContent = 'ABCD'.charAt(i);
+        });
+    });
+    if (fullBtn) {
+        fullBtn.addEventListener('click', function () {
+            full = !full;
+            fullBtn.setAttribute('aria-pressed', String(full));
+            root.querySelectorAll('[data-cmp-img]').forEach(function (img) { img.src = srcOf(Number(img.dataset.index)); });
+        });
+    }
+    if (flickerBtn) flickerBtn.addEventListener('click', toggleFlicker);
+    root.querySelector('[data-zoom-in]').addEventListener('click', function () { zoomAt(1.5, 0, 0); });
+    root.querySelector('[data-zoom-out]').addEventListener('click', function () { zoomAt(1 / 1.5, 0, 0); });
+    root.querySelector('[data-zoom-reset]').addEventListener('click', reset);
+
+    document.addEventListener('keydown', function (ev) {
+        if (ev.altKey || ev.ctrlKey || ev.metaKey || document.querySelector('dialog[open]')) return;
+        if (ev.target.closest('input, textarea, select, [contenteditable]')) return;
+        var onSlider = root.dataset.mode === 'slider';
+        if (ev.key === '+' || ev.key === '=') { ev.preventDefault(); zoomAt(1.5, 0, 0); }
+        else if (ev.key === '-' || ev.key === '_') { ev.preventDefault(); zoomAt(1 / 1.5, 0, 0); }
+        else if (ev.key === '0') { ev.preventDefault(); reset(); }
+        else if (onSlider && ev.key === '1') { ev.preventDefault(); stopFlicker(); setPos(100); }
+        else if (onSlider && ev.key === '2') { ev.preventDefault(); stopFlicker(); setPos(0); }
+        else if (onSlider && (ev.key === 'x' || ev.key === 'X')) { ev.preventDefault(); toggleFlicker(); }
+    });
+    window.addEventListener('resize', apply);
+    setPos(50);
 })();

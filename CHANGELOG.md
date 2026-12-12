@@ -3,6 +3,19 @@
 All notable changes to PixelArchive. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: minor versions may break things).
 
+## [Unreleased]
+
+### Added
+- **Compare** two to four photos (`/compare`): a before/after slider with a draggable divider
+  for two photos, side by side for more, with zoom and pan shared by every photo, flicker
+  (X) and full-size originals. A quality table marks the best photo per measure. Open it
+  from the bulk bar, a duplicates group or the viewer (ADR 0017).
+- Quality measures: subject sharpness (a portrait with a soft background is not "blurry"),
+  noise, clipped highlights and shadows, and the JPEG quality a photo was saved at.
+### Notes
+- The quality analyzer is now version 2, so `pixelarchive analyze` measures every photo
+  again (quick, no model). Until then the compare page measures photos as it opens.
+
 ## [0.9.0] - 2026-12-11
 
 Watch folders: a scanner's output or a shared folder is imported automatically.

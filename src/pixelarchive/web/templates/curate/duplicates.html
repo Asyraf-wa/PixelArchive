@@ -17,8 +17,11 @@
         {% for aid in g.ids %}<input type="hidden" name="ids" value="{{ aid }}">{% endfor %}
         <div class="card-header">
             <h2 class="card-title" id="dup-{{ loop.index }}">{{ ngettext("%(num)s similar photo", "%(num)s similar photos", g.assets|length) }}</h2>
+            <span class="row">
+            <a class="btn btn-outline btn-sm" href="/compare?{% for a in g.assets[:4] %}ids={{ a.id }}{% if not loop.last %}&amp;{% endif %}{% endfor %}">{{ icon("columns") }} {{ _("Compare") }}</a>
             {% if g.confirmed %}<span class="badge badge-success">{{ icon("shield-check") }} {{ _("Checked visually") }}</span>
             {% else %}<span class="badge badge-secondary">{{ icon("info") }} {{ _("Matched by hash only") }}</span>{% endif %}
+            </span>
         </div>
         <div class="pa-dup-items">
             {% for a in g.assets %}

@@ -117,6 +117,7 @@
         {% if asset.status == "ready" %}
         <div class="card-body pa-info-section">
             <a class="btn btn-outline btn-sm" href="/search?like={{ asset.id }}">{{ icon("layers") }} {{ _("More like this") }}</a>
+            {% if older %}<a class="btn btn-outline btn-sm" href="/compare?ids={{ asset.id }}&amp;ids={{ older }}">{{ icon("columns") }} {{ _("Compare with next photo") }}</a>{% endif %}
         </div>
         {% endif %}
 

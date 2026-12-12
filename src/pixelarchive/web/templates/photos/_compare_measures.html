@@ -1,0 +1,67 @@
+{#- Quality table on the compare page, loaded after the photos (measuring can take a moment). -#}
+{% set letters = "ABCD" %}
+<section class="card pa-cmp-measures" aria-labelledby="cmp-quality">
+    <div class="card-header"><h2 class="card-title" id="cmp-quality">{{ _("Quality") }}</h2></div>
+    <div class="table-wrap">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th scope="col">{{ _("Measure") }}</th>
+                    {% for p in photos %}
+                    <th scope="col">
+                        <span class="pa-cmp-col">
+                            {% if p.asset.file("thumb_s") %}<img src="/media/{{ p.asset.id }}/thumb_s" alt="" width="40" height="40" loading="lazy">{% endif %}
+                            <span><span class="pa-cmp-letter">{{ letters[loop.index0] }}</span> <a class="pa-break" href="/photos/{{ p.asset.id }}">{{ p.asset.original_filename }}</a></span>
+                        </span>
+                    </th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in rows %}
+                <tr>
+                    <th scope="row">{{ _(r.label) }}</th>
+                    {% for v in r.values %}
+                    <td{% if loop.index0 in r.best %} class="pa-cmp-best"{% endif %}>
+                        {%- if not v %}<span class="muted" aria-label="{{ _('Unknown') }}">—</span>
+                        {%- else %}{% if r.notes and r.notes[loop.index0] %}{{ _(r.notes[loop.index0]) }} · {% endif %}{{ v }}{% endif -%}
+                        {%- if loop.index0 in r.best %} <span class="badge badge-success">{{ icon("check") }} {{ _("Best") }}</span>{% endif -%}
+                    </td>
+                    {% endfor %}
+                </tr>
+                {% endfor %}
+                <tr>
+                    <th scope="row">{{ _("File") }}</th>
+                    {% for p in photos %}<td>{{ (p.asset.format or "")|upper }} · {{ human_bytes(p.asset.bytes_original) }}</td>{% endfor %}
+                </tr>
+                <tr>
+                    <th scope="row">{{ _("Size in pixels") }}</th>
+                    {% for p in photos %}<td>{% if p.asset.width %}{{ p.asset.width }} × {{ p.asset.height }}{% else %}<span class="muted">—</span>{% endif %}</td>{% endfor %}
+                </tr>
+                <tr>
+                    <th scope="row">{{ _("Camera") }}</th>
+                    {% for p in photos %}{% set meta = p.asset.meta %}<td>{% if meta and (meta.camera_make or meta.camera_model) %}{{ meta.camera_make or "" }} {{ meta.camera_model or "" }}{% else %}<span class="muted">—</span>{% endif %}</td>{% endfor %}
+                </tr>
+                <tr>
+                    <th scope="row">{{ _("Camera settings") }}</th>
+                    {% for p in photos %}{% set meta = p.asset.meta %}<td>
+                        {%- if meta and (meta.f_number or meta.exposure_time or meta.iso or meta.focal_length) -%}
+                        {%- if meta.f_number %}ƒ/{{ '%g'|format(meta.f_number) }} {% endif -%}
+                        {%- if meta.exposure_time %}{% if meta.exposure_time < 1 %}1/{{ (1 / meta.exposure_time)|round|int }}{% else %}{{ '%g'|format(meta.exposure_time) }}{% endif %} s {% endif -%}
+                        {%- if meta.iso %}ISO {{ meta.iso }} {% endif -%}
+                        {%- if meta.focal_length %}{{ '%g'|format(meta.focal_length) }} mm{% endif -%}
+                        {%- else %}<span class="muted">—</span>{% endif -%}
+                    </td>{% endfor %}
+                </tr>
+                <tr>
+                    <th scope="row">{{ _("Taken") }}</th>
+                    {% for p in photos %}<td>{% if p.asset.taken_at %}{{ p.asset.taken_at|localtime }}{% else %}<span class="muted">—</span>{% endif %}</td>{% endfor %}
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="card-body small muted">
+        <p>{{ _("Scores run from 0 to 100, higher is better. For clipping and noise, lower is better. Subject sharpness looks at the sharpest part of the photo, so a portrait with a soft background still scores well.") }}</p>
+        {% if measured_now %}<p>{{ _("Some numbers were measured just now from the preview, because these photos were analysed before they existed.") }}</p>{% endif %}
+    </div>
+</section>

@@ -114,7 +114,7 @@ CTP components (toast, command palette, notifications, tooltip, accordion, drop 
 | **Confidence slider** | Range 0–1 step 0.05 with the value shown as text; sets the search confidence floor. |
 | **Search box + chips** | One input. Recognised parts become removable chips (`date: 2023`, `camera: Canon`, `person: Ali`). Search mode toggle: Smart · Exact. "Why this result" popover on each result lists match reasons. |
 | **Chat panel** | Slide-over from the right. Messages + photo strips; each answer shows the filters it applied as chips the user can edit. |
-| **Duplicate compare** | Side-by-side (2–4) at the same zoom, synced pan. Best pick has an accent ring and a "Best" badge with the reasons (resolution, sharpness…). Actions: Keep best, Keep all, Choose this one. Keyboard 1–4 picks. |
+| **Compare** | `/compare`, 2–4 photos (ADR 0017). **Slider** (default for 2): both photos in one frame, a divider with a round handle (`role="slider"`, arrows/Home/End) sweeps between left and right; 1/2 show one photo, X flickers. **Side by side** (default for 3–4). Zoom and pan are shared by every photo. Quality table below with a "Best" badge (icon + text) per row. Opened from the bulk bar, each duplicates group and the viewer. |
 | **Timeline** | Vertical list of months with a year scrubber on the right edge (drag or click; keyboard accessible as a slider). |
 | **Map** | Leaflet, clustered markers with count; marker colours from `--primary`; draw a rectangle to filter. Tiles dim slightly in dark theme (CSS filter on the tile layer only). |
 | **Person card** | Round face crop (brand-soft ring), name, photo count. Merge and split from the person page. Unnamed people grouped under "Who is this?". |

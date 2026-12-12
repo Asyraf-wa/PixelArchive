@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-11 13:33+0000\n"
+"POT-Creation-Date: 2026-12-12 07:08+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -236,6 +236,10 @@ msgid "%(num)s similar photo"
 msgid_plural "%(num)s similar photos"
 msgstr[0] ""
 msgstr[1] ""
+
+#, python-format
+msgid "%(num)s%% of the left photo shown"
+msgstr ""
 
 #, python-format
 msgid "%(pct)s smaller than the originals"
@@ -553,10 +557,16 @@ msgstr ""
 msgid "Breadcrumb"
 msgstr ""
 
+msgid "Brightness"
+msgstr ""
+
 msgid "By collection"
 msgstr ""
 
 msgid "Camera"
+msgstr ""
+
+msgid "Camera settings"
 msgstr ""
 
 msgid "Can edit"
@@ -670,6 +680,9 @@ msgstr ""
 msgid "Clear selection"
 msgstr ""
 
+msgid "Clipped to black or white"
+msgstr ""
+
 msgid ""
 "Close to the threshold. Answering Yes or No for these teaches the concept"
 " the most."
@@ -688,6 +701,15 @@ msgid "Collections appear here once they hold photos."
 msgstr ""
 
 msgid "Command line"
+msgstr ""
+
+msgid "Compare"
+msgstr ""
+
+msgid "Compare two to four photos"
+msgstr ""
+
+msgid "Compare with next photo"
 msgstr ""
 
 msgid "Compression"
@@ -855,6 +877,9 @@ msgstr ""
 msgid "Details"
 msgstr ""
 
+msgid "Divider between the left and right photo"
+msgstr ""
+
 msgid "Done"
 msgstr ""
 
@@ -862,6 +887,11 @@ msgid "Download"
 msgstr ""
 
 msgid "Download CSV"
+msgstr ""
+
+msgid ""
+"Drag the divider to sweep between two photos, or set them side by side. "
+"Zoom and pan move every photo together."
 msgstr ""
 
 msgid "Duplicates"
@@ -1002,6 +1032,9 @@ msgstr ""
 msgid "Fair"
 msgstr ""
 
+msgid "File"
+msgstr ""
+
 msgid "File name"
 msgstr ""
 
@@ -1047,6 +1080,9 @@ msgid_plural "Fix this group (%(num)s faces)"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "Flicker"
+msgstr ""
+
 msgid "Folder on the server"
 msgstr ""
 
@@ -1089,6 +1125,9 @@ msgid "From tag"
 msgstr ""
 
 msgid "Full screen"
+msgstr ""
+
+msgid "Full size"
 msgstr ""
 
 msgid "Give the album a name."
@@ -1145,6 +1184,9 @@ msgid "Hidden from People."
 msgstr ""
 
 msgid "Hide from People"
+msgstr ""
+
+msgid "High"
 msgstr ""
 
 msgid "Higher: fewer photos, fewer mistakes. Lower: more photos, more to check."
@@ -1206,6 +1248,9 @@ msgid "Include sub-folders"
 msgstr ""
 
 msgid "Install the ai extra to analyse photos."
+msgstr ""
+
+msgid "JPEG quality"
 msgstr ""
 
 msgid ""
@@ -1279,6 +1324,9 @@ msgstr ""
 msgid "Leave empty for a key that works until you revoke it."
 msgstr ""
 
+msgid "Left"
+msgstr ""
+
 msgid "Lens"
 msgstr ""
 
@@ -1289,6 +1337,9 @@ msgid "Light"
 msgstr ""
 
 msgid "Load more"
+msgstr ""
+
+msgid "Load the original files for full detail. Large files take a moment."
 msgstr ""
 
 msgid "Loading…"
@@ -1308,6 +1359,9 @@ msgstr ""
 
 #, python-format
 msgid "Looks %(pct)s%% similar"
+msgstr ""
+
+msgid "Looks (AI)"
 msgstr ""
 
 msgid ""
@@ -1380,6 +1434,12 @@ msgstr ""
 msgid ""
 "Matching words only. Install the AI module to also search by what is in "
 "the photos."
+msgstr ""
+
+msgid "Measure"
+msgstr ""
+
+msgid "Megapixels"
 msgstr ""
 
 msgid "Merge"
@@ -1595,6 +1655,9 @@ msgstr ""
 msgid "No, this is not “%(name)s”: %(file)s"
 msgstr ""
 
+msgid "Noise"
+msgstr ""
+
 msgid "None (keep originals, archival compression)"
 msgstr ""
 
@@ -1736,6 +1799,9 @@ msgstr ""
 msgid "Originals kept"
 msgstr ""
 
+msgid "Overall quality"
+msgstr ""
+
 msgid "Owner"
 msgstr ""
 
@@ -1796,6 +1862,9 @@ msgstr ""
 msgid "Photos appear on the map when their EXIF has GPS coordinates."
 msgstr ""
 
+msgid "Photos being compared"
+msgstr ""
+
 msgid ""
 "Photos in no collection follow the library default: archival, originals "
 "removed when rebuilt exactly (compression.remove_originals)."
@@ -1819,6 +1888,9 @@ msgstr ""
 
 #, python-format
 msgid "Photos that match get the tag “%(tag)s”."
+msgstr ""
+
+msgid "Pick two to four photos to compare"
 msgstr ""
 
 msgid "Picture"
@@ -1970,6 +2042,9 @@ msgstr ""
 msgid "Revoked"
 msgstr ""
 
+msgid "Right"
+msgstr ""
+
 msgid "Role"
 msgstr ""
 
@@ -2048,6 +2123,12 @@ msgid "Scope"
 msgstr ""
 
 msgid "Scopes"
+msgstr ""
+
+msgid ""
+"Scores run from 0 to 100, higher is better. For clipping and noise, lower"
+" is better. Subject sharpness looks at the sharpest part of the photo, so"
+" a portrait with a soft background still scores well."
 msgstr ""
 
 msgid "Search"
@@ -2168,6 +2249,9 @@ msgstr ""
 msgid "Shown in People."
 msgstr ""
 
+msgid "Side by side"
+msgstr ""
+
 msgid "Signing secret"
 msgstr ""
 
@@ -2177,6 +2261,9 @@ msgstr ""
 msgid "Size"
 msgstr ""
 
+msgid "Size in pixels"
+msgstr ""
+
 msgid "Skip"
 msgstr ""
 
@@ -2184,6 +2271,9 @@ msgid "Skip to content"
 msgstr ""
 
 msgid "Skipped"
+msgstr ""
+
+msgid "Slider"
 msgstr ""
 
 #, python-format
@@ -2202,6 +2292,20 @@ msgid "Smart album: shows every photo this search finds, now and later."
 msgstr ""
 
 msgid "Smart albums fill themselves; photos cannot be added by hand."
+msgstr ""
+
+msgid "Some"
+msgstr ""
+
+msgid ""
+"Some numbers were measured just now from the preview, because these "
+"photos were analysed before they existed."
+msgstr ""
+
+#, python-format
+msgid ""
+"Some photos are not shown: compare takes up to %(num)s photos that have "
+"finished processing."
 msgstr ""
 
 msgid "Something went wrong"
@@ -2241,6 +2345,9 @@ msgstr ""
 msgid "Stored now"
 msgstr ""
 
+msgid "Subject sharpness"
+msgstr ""
+
 msgid "Switch to dark theme"
 msgstr ""
 
@@ -2276,6 +2383,9 @@ msgid "Tags can be at most 100 characters."
 msgstr ""
 
 msgid "Take a photo"
+msgstr ""
+
+msgid "Taken"
 msgstr ""
 
 msgid ""
@@ -2398,6 +2508,11 @@ msgstr ""
 msgid "There are no other photos to compare with yet."
 msgstr ""
 
+msgid ""
+"These photos have different shapes, so the two halves may not line up. "
+"Side by side may be clearer."
+msgstr ""
+
 msgid "These take effect when the album is restricted."
 msgstr ""
 
@@ -2441,6 +2556,11 @@ msgid "Thumbnails, medium"
 msgstr ""
 
 msgid "Thumbnails, small"
+msgstr ""
+
+msgid ""
+"Tick photos in the grid and choose Compare, or compare a group on the "
+"Duplicates page."
 msgstr ""
 
 msgid "Time"
@@ -2650,6 +2770,9 @@ msgid "Who can see “%(name)s”"
 msgstr ""
 
 msgid "Who is this?"
+msgstr ""
+
+msgid "Whole-photo sharpness"
 msgstr ""
 
 msgid "Why this result"

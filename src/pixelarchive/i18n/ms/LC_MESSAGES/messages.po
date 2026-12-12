@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PixelArchive VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-11 13:33+0000\n"
+"POT-Creation-Date: 2026-12-12 07:08+0000\n"
 "PO-Revision-Date: 2026-12-09 06:04+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ms\n"
@@ -199,6 +199,10 @@ msgstr "%(num)s dipilih"
 msgid "%(num)s similar photo"
 msgid_plural "%(num)s similar photos"
 msgstr[0] "%(num)s gambar yang serupa"
+
+#, python-format
+msgid "%(num)s%% of the left photo shown"
+msgstr "%(num)s%% gambar kiri ditunjukkan"
 
 #, python-format
 msgid "%(pct)s smaller than the originals"
@@ -519,11 +523,17 @@ msgstr "Kabur atau pencahayaan lemah"
 msgid "Breadcrumb"
 msgstr "Serbuk roti"
 
+msgid "Brightness"
+msgstr "Kecerahan"
+
 msgid "By collection"
 msgstr "Mengikut koleksi"
 
 msgid "Camera"
 msgstr "Kamera"
+
+msgid "Camera settings"
+msgstr "Tetapan kamera"
 
 msgid "Can edit"
 msgstr "Boleh sunting"
@@ -636,6 +646,9 @@ msgstr "Kosongkan penapis"
 msgid "Clear selection"
 msgstr "Kosongkan pilihan"
 
+msgid "Clipped to black or white"
+msgstr "Terpotong ke hitam atau putih"
+
 msgid "Close to the threshold. Answering Yes or No for these teaches the concept the most."
 msgstr ""
 "Hampir dengan ambang. Menjawab Ya atau Tidak untuk gambar ini paling banyak membantu konsep "
@@ -655,6 +668,15 @@ msgstr "Koleksi dipaparkan di sini apabila ada gambar."
 
 msgid "Command line"
 msgstr "Baris arahan"
+
+msgid "Compare"
+msgstr "Banding"
+
+msgid "Compare two to four photos"
+msgstr "Banding dua hingga empat gambar"
+
+msgid "Compare with next photo"
+msgstr "Banding dengan gambar seterusnya"
 
 msgid "Compression"
 msgstr "Pemampatan"
@@ -813,6 +835,9 @@ msgstr "Penerangan"
 msgid "Details"
 msgstr "Butiran"
 
+msgid "Divider between the left and right photo"
+msgstr "Pembahagi antara gambar kiri dan kanan"
+
 msgid "Done"
 msgstr "Selesai"
 
@@ -821,6 +846,13 @@ msgstr "Muat turun"
 
 msgid "Download CSV"
 msgstr "Muat turun CSV"
+
+msgid ""
+"Drag the divider to sweep between two photos, or set them side by side. Zoom and pan move every "
+"photo together."
+msgstr ""
+"Seret pembahagi untuk beralih antara dua gambar, atau letakkannya sebelah-menyebelah. Zum dan "
+"anjak menggerakkan semua gambar bersama."
 
 msgid "Duplicates"
 msgstr "Pendua"
@@ -961,6 +993,9 @@ msgstr "Gagal"
 msgid "Fair"
 msgstr "Sederhana"
 
+msgid "File"
+msgstr "Fail"
+
 msgid "File name"
 msgstr "Nama fail"
 
@@ -1004,6 +1039,9 @@ msgstr "Muat skrin"
 msgid "Fix this group (%(num)s face)"
 msgid_plural "Fix this group (%(num)s faces)"
 msgstr[0] "Betulkan kumpulan ini (%(num)s wajah)"
+
+msgid "Flicker"
+msgstr "Kelip"
 
 msgid "Folder on the server"
 msgstr "Folder pada pelayan"
@@ -1051,6 +1089,9 @@ msgstr "Daripada tag"
 
 msgid "Full screen"
 msgstr "Skrin penuh"
+
+msgid "Full size"
+msgstr "Saiz penuh"
 
 msgid "Give the album a name."
 msgstr "Berikan nama kepada album."
@@ -1109,6 +1150,9 @@ msgstr "Disembunyikan daripada Orang."
 
 msgid "Hide from People"
 msgstr "Sembunyikan daripada Orang"
+
+msgid "High"
+msgstr "Tinggi"
 
 msgid "Higher: fewer photos, fewer mistakes. Lower: more photos, more to check."
 msgstr ""
@@ -1173,6 +1217,9 @@ msgstr "Termasuk subfolder"
 
 msgid "Install the ai extra to analyse photos."
 msgstr "Pasang extra ai untuk menganalisis gambar."
+
+msgid "JPEG quality"
+msgstr "Kualiti JPEG"
 
 msgid "JPEG, PNG, TIFF, HEIC, AVIF, WebP, JPEG XL and camera RAW. The same file is never stored twice."
 msgstr ""
@@ -1247,6 +1294,9 @@ msgstr "Terakhir digunakan"
 msgid "Leave empty for a key that works until you revoke it."
 msgstr "Biarkan kosong untuk kunci yang berfungsi sehingga anda membatalkannya."
 
+msgid "Left"
+msgstr "Kiri"
+
 msgid "Lens"
 msgstr "Kanta"
 
@@ -1258,6 +1308,9 @@ msgstr "Cerah"
 
 msgid "Load more"
 msgstr "Muat lagi"
+
+msgid "Load the original files for full detail. Large files take a moment."
+msgstr "Muatkan fail asal untuk perincian penuh. Fail besar mengambil sedikit masa."
 
 msgid "Loading…"
 msgstr "Memuatkan…"
@@ -1277,6 +1330,9 @@ msgstr "Log keluar"
 #, python-format
 msgid "Looks %(pct)s%% similar"
 msgstr "%(pct)s%% serupa"
+
+msgid "Looks (AI)"
+msgstr "Rupa (AI)"
 
 msgid ""
 "Looks like an ID or bank card. It is shown here, but exports blur the whole photo and MCP masks "
@@ -1356,6 +1412,12 @@ msgstr "Dipadankan melalui hash sahaja"
 
 msgid "Matching words only. Install the AI module to also search by what is in the photos."
 msgstr "Padanan perkataan sahaja. Pasang modul AI untuk turut mencari mengikut isi gambar."
+
+msgid "Measure"
+msgstr "Ukuran"
+
+msgid "Megapixels"
+msgstr "Megapiksel"
 
 msgid "Merge"
 msgstr "Gabung"
@@ -1565,6 +1627,9 @@ msgstr "Belum ada webhook"
 msgid "No, this is not “%(name)s”: %(file)s"
 msgstr "Tidak, ini bukan “%(name)s”: %(file)s"
 
+msgid "Noise"
+msgstr "Hingar"
+
 msgid "None (keep originals, archival compression)"
 msgstr "Tiada (simpan fail asal, pemampatan arkib)"
 
@@ -1705,6 +1770,9 @@ msgstr "Fail asal diterima"
 msgid "Originals kept"
 msgstr "Fail asal disimpan"
 
+msgid "Overall quality"
+msgstr "Kualiti keseluruhan"
+
 msgid "Owner"
 msgstr "Pemilik"
 
@@ -1763,6 +1831,9 @@ msgstr "Gambar"
 msgid "Photos appear on the map when their EXIF has GPS coordinates."
 msgstr "Gambar dipaparkan pada peta apabila EXIF ada koordinat GPS."
 
+msgid "Photos being compared"
+msgstr "Gambar yang dibandingkan"
+
 msgid ""
 "Photos in no collection follow the library default: archival, originals removed when rebuilt "
 "exactly (compression.remove_originals)."
@@ -1791,6 +1862,9 @@ msgstr ""
 #, python-format
 msgid "Photos that match get the tag “%(tag)s”."
 msgstr "Gambar yang sepadan diberi tag “%(tag)s”."
+
+msgid "Pick two to four photos to compare"
+msgstr "Pilih dua hingga empat gambar untuk dibandingkan"
 
 msgid "Picture"
 msgstr "Gambar"
@@ -1939,6 +2013,9 @@ msgstr ""
 msgid "Revoked"
 msgstr "Dibatalkan"
 
+msgid "Right"
+msgstr "Kanan"
+
 msgid "Role"
 msgstr "Peranan"
 
@@ -2020,6 +2097,15 @@ msgstr "Skop"
 
 msgid "Scopes"
 msgstr "Skop"
+
+msgid ""
+"Scores run from 0 to 100, higher is better. For clipping and noise, lower is better. Subject "
+"sharpness looks at the sharpest part of the photo, so a portrait with a soft background still "
+"scores well."
+msgstr ""
+"Skor dari 0 hingga 100, lebih tinggi lebih baik. Bagi keratan dan hingar, lebih rendah lebih "
+"baik. Ketajaman subjek melihat bahagian paling tajam gambar, jadi potret berlatar kabur tetap "
+"mendapat skor yang baik."
 
 msgid "Search"
 msgstr "Cari"
@@ -2132,6 +2218,9 @@ msgstr "Tunjuk gambar yang ditag"
 msgid "Shown in People."
 msgstr "Ditunjukkan dalam Orang."
 
+msgid "Side by side"
+msgstr "Sebelah-menyebelah"
+
 msgid "Signing secret"
 msgstr "Rahsia tandatangan"
 
@@ -2141,6 +2230,9 @@ msgstr "Gambar serupa akan muncul selepas worker AI memprosesnya."
 msgid "Size"
 msgstr "Saiz"
 
+msgid "Size in pixels"
+msgstr "Saiz dalam piksel"
+
 msgid "Skip"
 msgstr "Langkau"
 
@@ -2149,6 +2241,9 @@ msgstr "Langkau ke kandungan"
 
 msgid "Skipped"
 msgstr "Dilangkau"
+
+msgid "Slider"
+msgstr "Peluncur"
 
 #, python-format
 msgid ""
@@ -2169,6 +2264,22 @@ msgstr "Album pintar: memaparkan setiap gambar yang dijumpai oleh carian ini, se
 
 msgid "Smart albums fill themselves; photos cannot be added by hand."
 msgstr "Album pintar terisi sendiri; gambar tidak boleh ditambah secara manual."
+
+msgid "Some"
+msgstr "Sedikit"
+
+msgid ""
+"Some numbers were measured just now from the preview, because these photos were analysed before "
+"they existed."
+msgstr ""
+"Sesetengah nombor diukur sebentar tadi daripada pratonton, kerana gambar ini dianalisis sebelum "
+"ukuran itu wujud."
+
+#, python-format
+msgid "Some photos are not shown: compare takes up to %(num)s photos that have finished processing."
+msgstr ""
+"Sesetengah gambar tidak ditunjukkan: perbandingan menerima sehingga %(num)s gambar yang sudah "
+"siap diproses."
 
 msgid "Something went wrong"
 msgstr "Ada yang tidak kena"
@@ -2204,6 +2315,9 @@ msgstr "Disimpan"
 
 msgid "Stored now"
 msgstr "Disimpan sekarang"
+
+msgid "Subject sharpness"
+msgstr "Ketajaman subjek"
 
 msgid "Switch to dark theme"
 msgstr "Tukar ke tema gelap"
@@ -2242,6 +2356,9 @@ msgstr "Tag tidak boleh melebihi 100 aksara."
 
 msgid "Take a photo"
 msgstr "Ambil gambar"
+
+msgid "Taken"
+msgstr "Diambil"
 
 msgid ""
 "Teach the archive your own labels, such as a logo, a uniform or a building. Mark a few example "
@@ -2362,6 +2479,13 @@ msgstr "Tema"
 msgid "There are no other photos to compare with yet."
 msgstr "Belum ada gambar lain untuk dibandingkan."
 
+msgid ""
+"These photos have different shapes, so the two halves may not line up. Side by side may be "
+"clearer."
+msgstr ""
+"Gambar ini berlainan bentuk, jadi kedua-dua separuh mungkin tidak sejajar. Sebelah-menyebelah "
+"mungkin lebih jelas."
+
 msgid "These take effect when the album is restricted."
 msgstr "Ini berkuat kuasa apabila album ditetapkan sebagai terhad."
 
@@ -2404,6 +2528,9 @@ msgstr "Lakaran kecil, sederhana"
 
 msgid "Thumbnails, small"
 msgstr "Lakaran kecil, kecil"
+
+msgid "Tick photos in the grid and choose Compare, or compare a group on the Duplicates page."
+msgstr "Tandakan gambar dalam grid dan pilih Banding, atau banding satu kumpulan di halaman Pendua."
 
 msgid "Time"
 msgstr "Masa"
@@ -2611,6 +2738,9 @@ msgstr "Siapa boleh melihat “%(name)s”"
 
 msgid "Who is this?"
 msgstr "Siapa ini?"
+
+msgid "Whole-photo sharpness"
+msgstr "Ketajaman seluruh gambar"
 
 msgid "Why this result"
 msgstr "Sebab hasil ini"

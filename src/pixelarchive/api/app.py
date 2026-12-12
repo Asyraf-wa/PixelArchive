@@ -22,6 +22,7 @@ from pixelarchive.jobs.embedded import start_embedded_worker
 from pixelarchive.logs import configure_logging
 from pixelarchive.web import chat as web_chat
 from pixelarchive.web import collections as web_collections
+from pixelarchive.web import compare as web_compare
 from pixelarchive.web import concepts as web_concepts
 from pixelarchive.web import curate as web_curate
 from pixelarchive.web import integrations as web_integrations
@@ -147,6 +148,7 @@ def create_app(state: AppState | None = None) -> FastAPI:
     app.include_router(web_people.router)
     app.include_router(web_collections.router)
     app.include_router(web_watch.router)
+    app.include_router(web_compare.router)
     if mcp is not None:
         app.router.routes.append(Route(MCP_PATH, endpoint=mcp, methods=["GET", "POST", "DELETE"]))
     app.include_router(web_routes.router)
