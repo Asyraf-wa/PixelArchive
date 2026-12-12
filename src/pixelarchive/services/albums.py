@@ -380,6 +380,50 @@ def add_assets(s: Session, album: Album, ids: Iterable[uuid.UUID], *, actor: str
     return len(valid)
 
 
+NEW_ALBUM = "new"  # album choice that means "create one with this name"
+
+
+@dataclass(frozen=True)
+class UploadAlbum:
+    """Where an upload's photos go: an existing album, or a new one made once a photo is in."""
+
+    album_id: uuid.UUID | None = None
+    new_name: str | None = None
+
+
+def upload_album(s: Session, user: User, choice: str, new_name: str = "") -> UploadAlbum | None:
+    """Check the album picked on the upload page before any file is stored. None: no album.
+    Raises ValueError (msgid) when the choice is not an album this person can add to."""
+    if not choice:
+        return None
+    if choice == NEW_ALBUM:
+        return UploadAlbum(new_name=_clean_name(new_name))
+    try:
+        album = s.get(Album, uuid.UUID(choice))
+    except ValueError:
+        album = None
+    if album is None or album.smart or not can_view(s, user, album) or not can_edit(s, user, album):
+        raise ValueError(N_("Choose an album you can add photos to."))
+    return UploadAlbum(album_id=album.id)
+
+
+def add_uploaded(
+    s: Session, user: User, target: UploadAlbum, ids: Iterable[uuid.UUID], *, actor: str
+) -> tuple[Album, int] | None:
+    """Put uploaded photos (new and already archived) in the chosen album. A new album is only
+    created when at least one photo made it in, so a failed upload leaves no empty album."""
+    wanted = list(ids)
+    if not wanted:
+        return None
+    if target.album_id is not None:
+        album = s.get(Album, target.album_id)
+        if album is None:  # deleted while the files were uploading
+            return None
+    else:
+        album = create_album(s, target.new_name or "", actor=actor, user_id=user.id)
+    return album, add_assets(s, album, wanted, actor=actor)
+
+
 def remove_assets(s: Session, album: Album, ids: Iterable[uuid.UUID], *, actor: str) -> int:
     ids = list(ids)
     present = list(

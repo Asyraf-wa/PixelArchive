@@ -586,6 +586,9 @@ msgstr "Pilih album atau taip nama untuk album baharu."
 msgid "Choose an album that holds photos (not a smart album)."
 msgstr "Pilih album yang menyimpan gambar (bukan album pintar)."
 
+msgid "Choose an album you can add photos to."
+msgstr "Pilih album yang anda boleh tambah gambar."
+
 msgid "Choose an album…"
 msgstr "Pilih album…"
 
@@ -917,6 +920,9 @@ msgstr[0] "Setiap %(num)s jam"
 
 msgid "Every photo in scope, again"
 msgstr "Semua gambar dalam skop, sekali lagi"
+
+msgid "Every photo in this upload goes into the album, including ones already archived."
+msgstr "Setiap gambar dalam muat naik ini masuk ke album, termasuk yang sudah diarkibkan."
 
 msgid "Everyone"
 msgstr "Semua orang"
@@ -1630,6 +1636,9 @@ msgstr "Tidak, ini bukan “%(name)s”: %(file)s"
 msgid "Noise"
 msgstr "Hingar"
 
+msgid "None"
+msgstr "Tiada"
+
 msgid "None (keep originals, archival compression)"
 msgstr "Tiada (simpan fail asal, pemampatan arkib)"
 
@@ -1724,6 +1733,9 @@ msgstr "Hanya gambar tanpa hasil daripada model dan versi ini"
 
 msgid "Only you, admins and the people below can see this album now."
 msgstr "Kini hanya anda, admin dan orang di bawah boleh melihat album ini."
+
+msgid "Open album"
+msgstr "Buka album"
 
 msgid "Open all in Photos"
 msgstr "Buka semua dalam Gambar"

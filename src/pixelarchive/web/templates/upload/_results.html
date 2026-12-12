@@ -1,3 +1,5 @@
+{% from "upload/_album.html" import album_field %}
+{% if album_error %}<p class="card-body field-error" role="alert">{{ icon("alert-triangle") }} {{ album_error }}</p>{% endif %}
 {% set added = results|selectattr("status", "equalto", "new")|list|length %}
 <ul class="list">
     {% for r in results %}
@@ -16,3 +18,7 @@
 {% if added %}
 <p class="card-body small muted">{{ icon("loader", "icon icon-inline") }} {{ ngettext("%(num)s photo is queued for processing.", "%(num)s photos are queued for processing.", added) }} <a href="/jobs">{{ _("See jobs") }}</a></p>
 {% endif %}
+{% if album %}
+<p class="card-body small">{{ icon("check-circle", "icon icon-inline") }} {{ album_message }} <a href="/photos?album={{ album.id }}">{{ _("Open album") }}</a></p>
+{% endif %}
+{% if albums is defined %}{{ album_field(albums, album_chosen, oob=true) }}{% endif %}

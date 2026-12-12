@@ -620,6 +620,9 @@ msgstr ""
 msgid "Choose an album that holds photos (not a smart album)."
 msgstr ""
 
+msgid "Choose an album you can add photos to."
+msgstr ""
+
 msgid "Choose an album…"
 msgstr ""
 
@@ -958,6 +961,11 @@ msgstr[0] ""
 msgstr[1] ""
 
 msgid "Every photo in scope, again"
+msgstr ""
+
+msgid ""
+"Every photo in this upload goes into the album, including ones already "
+"archived."
 msgstr ""
 
 msgid "Everyone"
@@ -1658,6 +1666,9 @@ msgstr ""
 msgid "Noise"
 msgstr ""
 
+msgid "None"
+msgstr ""
+
 msgid "None (keep originals, archival compression)"
 msgstr ""
 
@@ -1750,6 +1761,9 @@ msgid "Only photos without a result from this model and version"
 msgstr ""
 
 msgid "Only you, admins and the people below can see this album now."
+msgstr ""
+
+msgid "Open album"
 msgstr ""
 
 msgid "Open all in Photos"

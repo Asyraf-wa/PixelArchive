@@ -264,3 +264,67 @@ def test_malay_and_error_page(admin: TestClient) -> None:
     api = admin.get("/media/00000000-0000-7000-8000-000000000000/thumb_s")
     assert api.status_code == 404
     assert api.headers["content-type"] == "application/json"
+
+
+def _upload_many(client: TestClient, paths: list[Path], **data: str) -> str:
+    token = _csrf(client, "/upload")
+    handles = [p.open("rb") for p in paths]
+    try:
+        files = [("files", (p.name, h, "image/jpeg")) for p, h in zip(paths, handles, strict=True)]
+        r = client.post("/upload", data={"csrf_token": token, **data}, files=files)
+    finally:
+        for h in handles:
+            h.close()
+    assert r.status_code == 200, r.text
+    return r.text
+
+
+def test_upload_into_an_album(
+    admin: TestClient, tmp_path: Path, session_factory: sessionmaker[Session]
+) -> None:
+    from sqlalchemy import func, select
+
+    from pixelarchive.db.models import Album, AlbumAsset, AuditLog
+    from pixelarchive.services import albums
+    from pixelarchive.services.filters import Filters
+
+    form = admin.get("/upload").text
+    assert 'name="album"' in form
+    assert "New album…" in form
+
+    batch = [jpeg(tmp_path / f"a{i}.jpg", width=300, height=200, seed=i * 2.0) for i in range(3)]
+    page = _upload_many(admin, batch, album="new", new_album="  Hari   Raya 2026 ")
+    assert "3 photos added to Hari Raya 2026." in page
+    with session_scope(session_factory) as s:
+        album = s.scalar(select(Album).where(Album.name == "Hari Raya 2026"))
+        assert album is not None
+        album_id = album.id
+        assert s.scalar(select(func.count()).where(AlbumAsset.album_id == album_id)) == 3
+        assert s.scalar(select(func.count()).where(AuditLog.action == "album.add")) == 1
+    # The picker comes back with the new album chosen, so the next batch does not make another.
+    assert 'hx-swap-oob="outerHTML"' in page
+    assert f'value="{album_id}" selected' in page
+
+    # An existing album: new photos and ones already archived both go in.
+    more = [batch[0], jpeg(tmp_path / "b.jpg", width=300, height=200, seed=9.0)]
+    page = _upload_many(admin, more, album=str(album_id))
+    assert "Already archived" in page
+    assert "1 photo added to Hari Raya 2026." in page
+    with session_scope(session_factory) as s:
+        assert s.scalar(select(func.count()).where(AlbumAsset.album_id == album_id)) == 4
+        assert s.scalar(select(func.count()).select_from(Album)) == 1
+
+    # Bad choices are refused before anything is stored.
+    with session_scope(session_factory) as s:
+        smart = albums.create_smart_album(s, "Pantai", query="beach", filters=Filters(), actor="t")
+        smart_id = smart.id
+    for choice, extra in ((str(smart_id), {}), ("not-an-id", {}), ("new", {"new_album": " "})):
+        page = _upload_many(admin, [jpeg(tmp_path / "c.jpg", seed=5.0)], album=choice, **extra)
+        assert "Added" not in page
+        assert 'role="alert"' in page
+    with session_scope(session_factory) as s:
+        assert s.scalar(select(func.count()).select_from(Album)) == 2  # no album from a failure
+
+    # No album chosen: nothing about albums in the result.
+    page = _upload_many(admin, [jpeg(tmp_path / "d.jpg", seed=7.0)])
+    assert "added to" not in page

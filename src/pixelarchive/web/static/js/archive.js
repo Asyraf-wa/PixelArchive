@@ -514,12 +514,44 @@
             return i.files && i.files.length > 0;
         });
     };
+    // Album: "New album…" shows a name field. The picker is swapped in again after each upload
+    // (with the album chosen), so look it up each time instead of keeping a reference.
+    var albumParts = function () {
+        return {
+            sel: form.querySelector('[data-upload-album]'),
+            name: form.querySelector('[data-upload-new]'),
+            error: form.querySelector('[data-upload-album-empty]')
+        };
+    };
+    var syncAlbum = function () {
+        var p = albumParts();
+        if (!p.sel) return;
+        var isNew = p.sel.value === 'new';
+        p.name.hidden = !isNew;
+        p.name.required = isNew;
+        if (!isNew) { p.name.value = ''; p.error.hidden = true; }
+        return isNew;
+    };
+    form.addEventListener('change', function (ev) {
+        if (ev.target.matches('[data-upload-album]') && syncAlbum()) albumParts().name.focus();
+    });
+    form.addEventListener('input', function (ev) {
+        if (ev.target.matches('[data-upload-new]')) albumParts().error.hidden = true;
+    });
     // htmx:confirm runs before htmx sends the form; stop it when nothing was chosen.
     form.addEventListener('htmx:confirm', function (ev) {
+        var p = albumParts();
+        if (p.sel && p.sel.value === 'new' && !p.name.value.trim()) {
+            ev.preventDefault();
+            p.error.hidden = false;
+            p.name.focus();
+            return;
+        }
         if (hasFiles()) { empty.hidden = true; return; }
         ev.preventDefault();
         empty.hidden = false;
     });
+    form.addEventListener('reset', function () { setTimeout(syncAlbum, 0); });
     form.addEventListener('htmx:afterRequest', function () { if (text) text.textContent = original; });
 })();
 

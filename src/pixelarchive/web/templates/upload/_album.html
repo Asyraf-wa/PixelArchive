@@ -1,0 +1,16 @@
+{#- Album picker on the upload page. After an upload it comes back out of band with the album
+    chosen, so the next batch goes to the same album (and a new one is not made twice). -#}
+{% macro album_field(albums, chosen="", oob=false) -%}
+<div class="field" id="upload-album"{% if oob %} hx-swap-oob="outerHTML"{% endif %}>
+    <label class="label" for="album">{{ _("Album") }}</label>
+    <select class="input" id="album" name="album" aria-describedby="album-hint" data-upload-album>
+        <option value="" {% if not chosen %}selected{% endif %}>{{ _("None") }}</option>
+        {% for a in albums %}<option value="{{ a.album.id }}" {% if chosen == a.album.id|string %}selected{% endif %}>{{ a.album.name }}</option>{% endfor %}
+        <option value="new">{{ _("New album…") }}</option>
+    </select>
+    <label class="sr-only" for="new-album">{{ _("New album name") }}</label>
+    <input class="input" id="new-album" name="new_album" maxlength="200" placeholder="{{ _('New album name') }}" hidden data-upload-new>
+    <p class="hint" id="album-hint">{{ _("Every photo in this upload goes into the album, including ones already archived.") }}</p>
+    <p class="field-error" role="alert" hidden data-upload-album-empty>{{ _("Give the album a name.") }}</p>
+</div>
+{%- endmacro %}

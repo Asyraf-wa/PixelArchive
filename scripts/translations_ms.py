@@ -861,6 +861,10 @@ MS: dict[str, str] = {
     "These photos have different shapes, so the two halves may not line up. Side by side may be clearer.": "Gambar ini berlainan bentuk, jadi kedua-dua separuh mungkin tidak sejajar. Sebelah-menyebelah mungkin lebih jelas.",
     "Tick photos in the grid and choose Compare, or compare a group on the Duplicates page.": "Tandakan gambar dalam grid dan pilih Banding, atau banding satu kumpulan di halaman Pendua.",
     "Whole-photo sharpness": "Ketajaman seluruh gambar",
+    "Choose an album you can add photos to.": "Pilih album yang anda boleh tambah gambar.",
+    "Every photo in this upload goes into the album, including ones already archived.": "Setiap gambar dalam muat naik ini masuk ke album, termasuk yang sudah diarkibkan.",
+    "None": "Tiada",
+    "Open album": "Buka album",
 }
 
 

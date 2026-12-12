@@ -1,5 +1,6 @@
 {% extends "layout.html" %}
 {% from "_macros.html" import page_header %}
+{% from "upload/_album.html" import album_field %}
 {% block title %}{{ _("Upload") }}{% endblock %}
 {% set crumbs = [(_("Library"), "/photos"), (_("Upload"), None)] %}
 {% block content %}
@@ -38,6 +39,7 @@
                 <p class="hint" id="collection-hint">{{ _("The collection decides how photos are compressed and whether originals go to trash.") }}</p>
             </div>
             {% endif %}
+            {{ album_field(albums) }}
             <div class="progress" role="progressbar" aria-label="{{ _('Upload progress') }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden data-upload-progress><span style="width: 0%"></span></div>
             <div class="row">
                 <button class="btn btn-primary" type="submit">{{ icon("upload") }} {{ _("Upload") }}</button>

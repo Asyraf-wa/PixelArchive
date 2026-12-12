@@ -12,6 +12,10 @@ versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: minor versi
   from the bulk bar, a duplicates group or the viewer (ADR 0017).
 - Quality measures: subject sharpness (a portrait with a soft background is not "blurry"),
   noise, clipped highlights and shadows, and the JPEG quality a photo was saved at.
+- **Upload into an album**: the upload page has an album picker (an existing album or a new
+  one), so a batch of photos goes into the album in one step. Photos already archived go in
+  too, the choice stays for the next batch, and a new album is only made once a photo is in.
+
 ### Notes
 - The quality analyzer is now version 2, so `pixelarchive analyze` measures every photo
   again (quick, no model). Until then the compare page measures photos as it opens.

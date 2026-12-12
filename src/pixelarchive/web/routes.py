@@ -775,7 +775,8 @@ async def duplicates_decide(
 @router.get("/upload", response_class=HTMLResponse)
 def upload_form(request: Request, s: SessionDep, user: Contributor) -> Response:
     cols = list(s.scalars(select(Collection).order_by(Collection.name)))
-    return render(request, "upload/index.html", {"collections": cols}, s=s, user=user)
+    ctx = {"collections": cols, "albums": _manual_albums(s, user)}
+    return render(request, "upload/index.html", ctx, s=s, user=user)
 
 
 @router.post("/upload", dependencies=[Csrf])
@@ -785,15 +786,41 @@ def upload(
     user: Contributor,
     files: list[UploadFile],
     collection: Annotated[str, Form()] = "",
+    album: Annotated[str, Form()] = "",
+    new_album: Annotated[str, Form()] = "",
 ) -> Response:
     collection_id = _parse_collection(state, collection)
+    # Check the album before storing anything, so a bad choice wastes no upload.
+    with session_scope(state.session_factory) as s:
+        try:
+            target = albums_service.upload_album(s, user, album, new_album)
+        except ValueError as e:
+            refused = {"results": [], "album_error": _(str(e))}
+            return render(request, "upload/_results.html", refused, user=user)
     ingestor = Ingestor(state.session_factory, state.storage, state.settings)
     results: list[IngestResult] = []
     for up in files:
         if not up.filename:  # a file input left empty (e.g. the camera button) sends a blank part
             continue
         results.append(_ingest_upload(ingestor, state.settings.work_dir, up, collection_id, user))
-    return render(request, "upload/_results.html", {"results": results}, user=user)
+    ctx: dict[str, Any] = {"results": results}
+    if target is not None:
+        ids = [r.asset_id for r in results if r.asset_id and r.status in ("new", "duplicate")]
+        with session_scope(state.session_factory) as s:
+            added = albums_service.add_uploaded(s, user, target, ids, actor=auth.actor(user))
+            if added is not None:
+                ctx["album"] = added[0]
+                ctx["album_message"] = ngettext(
+                    "%(num)s photo added to %(album)s.",
+                    "%(num)s photos added to %(album)s.",
+                    added[1],
+                    album=added[0].name,
+                )
+            # The picker comes back with the album chosen, so the next batch goes there too
+            # (and a new album is not made twice).
+            ctx["albums"] = _manual_albums(s, user)
+            ctx["album_chosen"] = str(added[0].id) if added else album
+    return render(request, "upload/_results.html", ctx, user=user)
 
 
 def _parse_collection(state: StateDep, raw: str) -> uuid.UUID | None:
