@@ -3,7 +3,9 @@
 All notable changes to PixelArchive. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: minor versions may break things).
 
-## [Unreleased]
+## [0.10.0] - 2026-12-12
+
+Compare photos side by side or with a before/after slider, and upload straight into an album.
 
 ### Added
 - **Compare** two to four photos (`/compare`): a before/after slider with a draggable divider
@@ -19,6 +21,7 @@ versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: minor versi
 ### Notes
 - The quality analyzer is now version 2, so `pixelarchive analyze` measures every photo
   again (quick, no model). Until then the compare page measures photos as it opens.
+- **Upgrade:** no database migration in this release.
 
 ## [0.9.0] - 2026-12-11
 
@@ -266,6 +269,7 @@ compression with a quality gate, web UI (grid, viewer, timeline, map, filters, a
 duplicate review, trash), users and roles, background jobs, audit log, Docker and lite (SQLite)
 mode.
 
+[0.10.0]: https://github.com/Asyraf-wa/PixelArchive/releases/tag/v0.10.0
 [0.9.0]: https://github.com/Asyraf-wa/PixelArchive/releases/tag/v0.9.0
 [0.8.0]: https://github.com/Asyraf-wa/PixelArchive/releases/tag/v0.8.0
 [0.7.0]: https://github.com/Asyraf-wa/PixelArchive/releases/tag/v0.7.0
