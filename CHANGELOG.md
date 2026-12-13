@@ -3,7 +3,9 @@
 All notable changes to PixelArchive. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: minor versions may break things).
 
-## [Unreleased]
+## [0.16.0] - 2026-12-13
+
+Try a new AI model on a few of your own photos before re-indexing everything.
 
 ### Added
 - **Try a new AI model before re-indexing.** After changing the caption, object or text
@@ -388,6 +390,7 @@ compression with a quality gate, web UI (grid, viewer, timeline, map, filters, a
 duplicate review, trash), users and roles, background jobs, audit log, Docker and lite (SQLite)
 mode.
 
+[0.16.0]: https://github.com/Asyraf-wa/PixelArchive/releases/tag/v0.16.0
 [0.15.0]: https://github.com/Asyraf-wa/PixelArchive/releases/tag/v0.15.0
 [0.14.0]: https://github.com/Asyraf-wa/PixelArchive/releases/tag/v0.14.0
 [0.13.1]: https://github.com/Asyraf-wa/PixelArchive/releases/tag/v0.13.1
