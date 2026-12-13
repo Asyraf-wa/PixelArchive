@@ -21,6 +21,7 @@
         <label class="sr-only" for="bulk-tag">{{ _("Tag") }}</label>
         <input class="input" id="bulk-tag" name="tag" maxlength="100" placeholder="{{ _('Tag') }}" autocomplete="off">
         <button class="btn btn-outline" type="submit" formaction="/photos/tags/bulk">{{ icon("tag") }} {{ _("Add tag") }}</button>
+        <button class="btn btn-outline" type="submit" formaction="/photos/tags/bulk-remove">{{ icon("x") }} {{ _("Remove tag") }}</button>
         <button class="btn btn-outline" type="button" data-bulk-compare hidden title="{{ _('Compare two to four photos') }}">{{ icon("columns") }} {{ _("Compare") }}</button>
         <button class="btn btn-outline" type="submit" formaction="/exports">{{ icon("download") }} {{ _("Export") }}</button>
         {% if can("curator") %}<button class="btn btn-outline" type="submit" formaction="/shares/new">{{ icon("link") }} {{ _("Share link") }}</button>{% endif %}
@@ -40,6 +41,16 @@
         </select>
         <button class="btn btn-outline" type="submit" formaction="/concepts/examples" name="kind" value="positive">{{ icon("check") }} {{ _("Example of concept") }}</button>
         <button class="btn btn-outline" type="submit" formaction="/concepts/examples" name="kind" value="negative">{{ icon("x") }} {{ _("Not this concept") }}</button>
+        {% endif %}
+        {% if move_collections is defined and can("admin") %}
+        <label class="sr-only" for="bulk-collection">{{ _("Collection") }}</label>
+        <select class="input" id="bulk-collection" name="collection">
+            <option value="">{{ _("Choose a collection…") }}</option>
+            {% for c in move_collections %}<option value="{{ c.id }}">{{ c.name }} · {{ mode_label(c.compression_mode) }}{% if c.max_edge and c.compression_mode != "archival" %} · {{ _("at most %(num)s px", num=c.max_edge) }}{% endif %}{% if c.remove_originals %} · {{ _("removes originals") }}{% endif %}</option>{% endfor %}
+            <option value="none">{{ _("No collection (archival)") }}</option>
+        </select>
+        <button class="btn btn-outline" type="submit" formaction="/photos/collection"
+                data-confirm="{{ _('Move the selected photos to this collection? They are compressed again under its policy.') }}">{{ icon("archive") }} {{ _("Move to collection") }}</button>
         {% endif %}
         {% if can("curator") %}
         <button class="btn btn-destructive" type="submit" formaction="/photos/trash"

@@ -26,7 +26,7 @@ from pixelarchive.app_state import AppState
 from pixelarchive.config import Settings
 from pixelarchive.db.engine import session_scope
 from pixelarchive.db.migrate import upgrade
-from pixelarchive.db.models import File, FileRole, Role
+from pixelarchive.db.models import CompressionMode, File, FileRole, Role
 from pixelarchive.jobs import Worker
 from pixelarchive.services import albums, collections, fixity, shares, users
 from pixelarchive.services.ingest import Ingestor
@@ -47,6 +47,7 @@ class Library:
     photos: list[uuid.UUID]
     album: uuid.UUID
     collection: uuid.UUID
+    lossy: uuid.UUID
     open_link: str
     locked_link: str
     ended_link: str
@@ -80,6 +81,9 @@ def _build(root: Path) -> tuple[AppState, dict[str, Any]]:
     with session_scope(sf) as s:
         coll = collections.create_collection(s, "Rekod rasmi", actor="t")
         coll_id = coll.id
+        lossy_id = collections.create_collection(
+            s, "Ringan", actor="t", mode=CompressionMode.AGGRESSIVE, remove_originals=True
+        ).id
     ingestor = Ingestor(sf, store, settings)
     photos = []
     for i in range(4):
@@ -124,6 +128,7 @@ def _build(root: Path) -> tuple[AppState, dict[str, Any]]:
             "photos": photos,
             "album": album.id,
             "collection": coll_id,
+            "lossy": lossy_id,
             "open_link": open_link.token,
             "locked_link": locked.token,
             "ended_link": ended.token,
@@ -256,6 +261,29 @@ def test_signed_in_pages(library: Library, browser: Any, scheme: str) -> None:
     with page.expect_navigation():
         page.click("form button[type=submit]")
     found = {path: _visit(page, lib.base, path, errors) for path in paths}
+    # Moving photos to a collection that deletes originals asks first (a POST answer).
+    page.goto(lib.base + "/photos", wait_until="networkidle")
+    errors.clear()
+    with page.expect_navigation(wait_until="networkidle"):
+        page.evaluate(
+            """([ids, collection]) => {
+                const f = document.createElement('form');
+                f.method = 'post';
+                f.action = '/photos/collection';
+                const add = (n, v) => {
+                    const i = document.createElement('input');
+                    i.type = 'hidden'; i.name = n; i.value = v; f.append(i);
+                };
+                add('csrf_token', document.querySelector('meta[name=csrf-token]').content);
+                add('collection', collection);
+                ids.forEach(id => add('ids', id));
+                document.body.append(f);
+                f.submit();
+            }""",
+            [[str(i) for i in lib.photos[:2]], str(lib.lossy)],
+        )
+    assert "Confirm the move" in page.content()
+    found["/photos/collection (confirm)"] = _scan(page) + [f"console: {e}" for e in errors]
     context.close()
     assert not any(found.values()), "accessibility or console problems:\n" + _report(found)
 

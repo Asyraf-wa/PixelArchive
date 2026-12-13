@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-13 06:28+0000\n"
+"POT-Creation-Date: 2026-12-13 08:25+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -31,6 +31,13 @@ msgstr ""
 
 #, python-format
 msgid "%(n)s minutes"
+msgstr ""
+
+#, python-format
+msgid ""
+"%(name)s saves photos in %(mode)s mode and removes the originals. Once "
+"the trash is purged (after %(days)s days), the original pixels of these "
+"photos are gone for good."
 msgstr ""
 
 #, python-format
@@ -176,6 +183,12 @@ msgstr[0] ""
 msgstr[1] ""
 
 #, python-format
+msgid "%(num)s photo moved to %(where)s; it follows that policy now."
+msgid_plural "%(num)s photos moved to %(where)s; they follow that policy now."
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
 msgid "%(num)s photo moved to the trash."
 msgid_plural "%(num)s photos moved to the trash."
 msgstr[0] ""
@@ -287,6 +300,10 @@ msgstr ""
 
 #, python-format
 msgid "%(pct)s smaller than the originals"
+msgstr ""
+
+#, python-format
+msgid "%(photos)s to %(name)s"
 msgstr ""
 
 #, python-format
@@ -729,6 +746,12 @@ msgstr ""
 msgid "Checksum failed"
 msgstr ""
 
+msgid "Choose a collection."
+msgstr ""
+
+msgid "Choose a collection…"
+msgstr ""
+
 msgid "Choose a compression mode."
 msgstr ""
 
@@ -876,6 +899,12 @@ msgid "Concepts, by name"
 msgstr ""
 
 msgid "Confirm that originals in this collection may be deleted for good."
+msgstr ""
+
+msgid "Confirm that originals of the moved photos may be deleted for good."
+msgstr ""
+
+msgid "Confirm the move"
 msgstr ""
 
 msgid "Contributor"
@@ -1709,6 +1738,9 @@ msgstr ""
 msgid "Move"
 msgstr ""
 
+msgid "Move and compress"
+msgstr ""
+
 msgid ""
 "Move the photos that are not ticked to the trash? You can restore them "
 "from the trash."
@@ -1719,7 +1751,15 @@ msgid ""
 "trash."
 msgstr ""
 
+msgid ""
+"Move the selected photos to this collection? They are compressed again "
+"under its policy."
+msgstr ""
+
 msgid "Move to"
+msgstr ""
+
+msgid "Move to collection"
 msgstr ""
 
 msgid "Move to trash"
@@ -1819,6 +1859,9 @@ msgid "No caption yet."
 msgstr ""
 
 msgid "No collection"
+msgstr ""
+
+msgid "No collection (archival)"
 msgstr ""
 
 msgid "No concepts yet"
@@ -1925,6 +1968,9 @@ msgid "None"
 msgstr ""
 
 msgid "None (keep originals, archival compression)"
+msgstr ""
+
+msgid "None of the selected photos has that tag."
 msgstr ""
 
 msgid "None of those photos are in the library."
@@ -2149,6 +2195,10 @@ msgstr ""
 msgid "Photos appear on the map when their EXIF has GPS coordinates."
 msgstr ""
 
+#, python-format
+msgid "Photos are also shrunk to at most %(num)s px on the longest side."
+msgstr ""
+
 msgid "Photos being compared"
 msgstr ""
 
@@ -2291,6 +2341,9 @@ msgid "Remove from album"
 msgstr ""
 
 msgid "Remove originals once a verified archival copy exists"
+msgstr ""
+
+msgid "Remove tag"
 msgstr ""
 
 #, python-format
@@ -2713,6 +2766,12 @@ msgid ""
 msgstr ""
 
 #, python-format
+msgid "Tag removed from %(num)s photo."
+msgid_plural "Tag removed from %(num)s photos."
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
 msgid "Tagging the library with “%(name)s”. Follow it under Jobs."
 msgstr ""
 
@@ -2855,6 +2914,9 @@ msgid ""
 msgstr ""
 
 msgid "The selected photos already have that tag."
+msgstr ""
+
+msgid "The selected photos are already there."
 msgstr ""
 
 msgid "The server cannot read that folder."
@@ -3340,6 +3402,9 @@ msgstr ""
 
 #, python-format
 msgid "last looked %(time)s"
+msgstr ""
+
+msgid "no collection"
 msgstr ""
 
 msgid "nobody (no active admin has an address)"

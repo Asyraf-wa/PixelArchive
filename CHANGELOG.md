@@ -3,6 +3,15 @@
 All notable changes to PixelArchive. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: minor versions may break things).
 
+## [Unreleased]
+
+### Added
+- **Remove a tag** from the selected photos in the bulk bar (contributors and up).
+- **Move to collection** in the bulk bar (admins): the photos follow that collection's
+  compression policy and are compressed again. A collection that deletes originals after a
+  lossy encode asks for confirmation first, naming the trash delay; "No collection" returns
+  photos to archival mode.
+
 ## [0.13.1] - 2026-12-13
 
 Every page checked for accessibility in a real browser, and the problems it found fixed.

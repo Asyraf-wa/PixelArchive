@@ -356,3 +356,97 @@ def test_api_exports_and_reindex(
     assert client.post("/api/v1/reindex", headers=oh, json={"module": "embed"}).status_code == 403
     entries = client.get("/api/v1/audit", headers=h)
     assert entries.status_code == 403  # admin only
+
+
+def test_bulk_remove_tag(
+    client: TestClient, session_factory: sessionmaker[Session], lib: dict[str, uuid.UUID]
+) -> None:
+    csrf = _login(client, session_factory, Role.CONTRIBUTOR)
+    ids = [str(lib["red"]), str(lib["blue"])]
+    with session_scope(session_factory) as s:
+        annotations.add_tag(s, lib["red"], "pantai", actor="t")
+    grid = client.get("/photos").text
+    assert 'formaction="/photos/tags/bulk-remove"' in grid
+    assert 'formaction="/photos/collection"' not in grid  # moving is for admins
+    r = client.post(
+        "/photos/tags/bulk-remove",
+        data={"ids": ids, "tag": "Pantai", "csrf_token": csrf, "next": "/photos"},
+    )
+    assert "Tag removed from 1 photo." in r.text
+    with session_scope(session_factory) as s:
+        assert s.scalar(select(func.count()).select_from(Tag).where(Tag.name == "pantai")) == 0
+        assert s.scalar(select(AuditLog).where(AuditLog.action == "tag.remove")) is not None
+    again = client.post(
+        "/photos/tags/bulk-remove", data={"ids": ids, "tag": "pantai", "csrf_token": csrf}
+    )
+    assert "None of the selected photos has that tag." in again.text
+    assert (
+        client.post(
+            "/photos/collection", data={"ids": ids, "collection": "none", "csrf_token": csrf}
+        ).status_code
+        == 403
+    )
+
+
+def test_bulk_move_to_collection(
+    client: TestClient,
+    session_factory: sessionmaker[Session],
+    app_state: AppState,
+    lib: dict[str, uuid.UUID],
+) -> None:
+    from pixelarchive.db.models import Collection, CompressionMode
+    from pixelarchive.services import collections
+
+    with session_scope(session_factory) as s:
+        kept = collections.create_collection(
+            s, "Simpan", actor="t", mode=CompressionMode.BALANCED, remove_originals=False
+        ).id
+        lossy = collections.create_collection(
+            s, "Ringan", actor="t", mode=CompressionMode.AGGRESSIVE, remove_originals=True
+        ).id
+    csrf = _login(client, session_factory, Role.ADMIN)
+    ids = [str(lib["red"]), str(lib["blue"])]
+    grid = client.get("/photos").text
+    assert 'formaction="/photos/collection"' in grid
+    assert "Ringan" in grid
+    assert "removes originals" in grid
+
+    r = client.post(
+        "/photos/collection", data={"ids": ids, "collection": str(kept), "csrf_token": csrf}
+    )
+    assert "2 photos moved to Simpan" in r.text
+    with session_scope(session_factory) as s:
+        assert {s.get(Asset, i).collection_id for i in (lib["red"], lib["blue"])} == {kept}  # type: ignore[union-attr]
+        compress = s.scalars(
+            select(Job).where(Job.kind == "asset.compress", Job.status == "queued")
+        )
+        assert {j.payload["asset_id"] for j in compress} >= set(ids)
+        moves = s.scalars(select(AuditLog).where(AuditLog.action == "asset.collection")).all()
+        assert len(moves) == 2
+    again = client.post(
+        "/photos/collection", data={"ids": ids, "collection": str(kept), "csrf_token": csrf}
+    )
+    assert "already there" in again.text
+
+    # A policy that deletes original pixels asks first, and nothing moves until confirmed.
+    ask = client.post(
+        "/photos/collection", data={"ids": ids, "collection": str(lossy), "csrf_token": csrf}
+    )
+    assert "Confirm the move" in ask.text
+    assert "gone for good" in ask.text
+    with session_scope(session_factory) as s:
+        assert s.get(Asset, lib["red"]).collection_id == kept  # type: ignore[union-attr]
+    done = client.post(
+        "/photos/collection",
+        data={"ids": ids, "collection": str(lossy), "confirmed": "1", "csrf_token": csrf},
+    )
+    assert "2 photos moved to Ringan" in done.text
+    out = client.post(
+        "/photos/collection", data={"ids": ids[:1], "collection": "none", "csrf_token": csrf}
+    )
+    assert "1 photo moved to no collection" in out.text
+    with session_scope(session_factory) as s:
+        assert s.get(Asset, lib["red"]).collection_id is None  # type: ignore[union-attr]
+        assert s.get(Collection, lossy) is not None
+    bad = client.post("/photos/collection", data={"ids": ids, "collection": "", "csrf_token": csrf})
+    assert "Choose a collection." in bad.text

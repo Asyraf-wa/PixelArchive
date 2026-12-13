@@ -1,5 +1,7 @@
 import re
 import unicodedata
+import uuid
+from collections.abc import Iterable
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -185,3 +187,54 @@ def apply_policy(s: Session, c: Collection | None, *, actor: str) -> int:
         after={"photos": len(ids)},
     )
     return len(ids)
+
+
+def move_assets(
+    s: Session,
+    asset_ids: Iterable[uuid.UUID],
+    target: Collection | None,
+    *,
+    confirmed: bool,
+    actor: str,
+) -> int:
+    """Move photos to another collection (None: no collection) so its compression policy
+    applies to them: each is queued for compression again. A policy that removes originals
+    after a lossy encode must be confirmed. Returns how many photos moved."""
+    from pixelarchive.db.models import Asset, AssetStatus
+    from pixelarchive.jobs import enqueue
+    from pixelarchive.services.search import docs as search_docs
+
+    if (
+        target is not None
+        and deletes_pixels(target.compression_mode, target.remove_originals)
+        and not confirmed
+    ):
+        raise ValueError(N_("Confirm that originals of the moved photos may be deleted for good."))
+    new_id = target.id if target else None
+    run = uuid7()  # one key per request, like apply_policy
+    moved: list[uuid.UUID] = []
+    for asset in s.scalars(select(Asset).where(Asset.id.in_(list(asset_ids)))):
+        if asset.collection_id == new_id:
+            continue
+        before = asset.collection_id
+        asset.collection_id = new_id
+        audit.record(
+            s,
+            actor=actor,
+            action="asset.collection",
+            entity="asset",
+            entity_id=asset.id,
+            before={"collection_id": str(before) if before else None},
+            after={"collection_id": str(new_id) if new_id else None},
+        )
+        if asset.status == AssetStatus.READY:  # others get the new policy when processed
+            enqueue(
+                s,
+                "asset.compress",
+                {"asset_id": str(asset.id)},
+                dedupe_key=f"{asset.id}:move:{run}",
+            )
+        moved.append(asset.id)
+    if moved:
+        search_docs.enqueue_refresh(s, moved)
+    return len(moved)

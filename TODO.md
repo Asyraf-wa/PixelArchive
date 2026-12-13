@@ -121,7 +121,7 @@ Split in two: **1a** media pipeline + CLI (merged), **1b** web UI. 1b landed in 
 - [ ] P1 PaddleOCR provider as its own extra (better on photos of signs; large download)
 - [x] P0 Roles (Admin, Curator, Contributor, Viewer) + album permissions (restricted albums, shared to view or edit; ADR 0010)
 - [x] P0 Bulk bar: tag, album, re-run AI, delete, export
-- [ ] P1 Bulk bar: remove a tag, set compression mode
+- [x] P1 Bulk bar: remove a tag, set compression mode (move to a collection, so its policy applies; a policy that deletes originals asks first; admins)
 - [x] P0 Export: files + XMP sidecars + CSV manifest; Dublin Core; BagIt (zip, kept 7 days)
 - [x] P0 REST API `/api/v1` + API keys with scopes + OpenAPI docs (people, concepts, groups, exports, jobs endpoints follow their features)
 - [x] P0 Webhooks (HMAC signed, retries, delivery log)

@@ -997,6 +997,23 @@ MS: dict[str, str] = {
     "Webhooks get fixity.failed when a file starts failing and fixity.recovered when it passes again.": "Webhook menerima fixity.failed apabila fail mula gagal dan fixity.recovered apabila ia lulus semula.",
     "nobody (no active admin has an address)": "tiada sesiapa (tiada pentadbir aktif yang mempunyai alamat)",
     "User menu": "Menu pengguna",
+    "%(name)s saves photos in %(mode)s mode and removes the originals. Once the trash is purged (after %(days)s days), the original pixels of these photos are gone for good.": "%(name)s menyimpan gambar dalam mod %(mode)s dan membuang fail asal. Setelah tong sampah dikosongkan (selepas %(days)s hari), piksel asal gambar ini hilang buat selama-lamanya.",
+    "%(num)s photo moved to %(where)s; it follows that policy now.": "%(num)s gambar dipindahkan ke %(where)s; kini ia mengikut polisi tersebut.",
+    "%(photos)s to %(name)s": "%(photos)s ke %(name)s",
+    "Choose a collection.": "Pilih satu koleksi.",
+    "Choose a collection…": "Pilih koleksi…",
+    "Confirm that originals of the moved photos may be deleted for good.": "Sahkan bahawa fail asal gambar yang dipindahkan boleh dipadam buat selama-lamanya.",
+    "Confirm the move": "Sahkan pemindahan",
+    "Move and compress": "Pindah dan mampatkan",
+    "Move the selected photos to this collection? They are compressed again under its policy.": "Pindahkan gambar terpilih ke koleksi ini? Gambar akan dimampatkan semula mengikut polisinya.",
+    "Move to collection": "Pindah ke koleksi",
+    "No collection (archival)": "Tiada koleksi (arkib)",
+    "None of the selected photos has that tag.": "Tiada gambar terpilih yang mempunyai tag itu.",
+    "Photos are also shrunk to at most %(num)s px on the longest side.": "Gambar juga dikecilkan kepada paling besar %(num)s px pada sisi terpanjang.",
+    "Remove tag": "Buang tag",
+    "Tag removed from %(num)s photo.": "Tag dibuang daripada %(num)s gambar.",
+    "The selected photos are already there.": "Gambar terpilih sudah berada di situ.",
+    "no collection": "tiada koleksi",
 }
 
 

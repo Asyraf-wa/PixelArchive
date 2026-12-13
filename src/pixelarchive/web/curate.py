@@ -8,11 +8,11 @@ from fastapi.responses import FileResponse, HTMLResponse, Response, StreamingRes
 
 from pixelarchive.analysis.base import AnalyzerUnavailable
 from pixelarchive.api.deps import SessionDep, StateDep
-from pixelarchive.db.models import Export, Role, User
+from pixelarchive.db.models import Collection, Export, Role, User
 from pixelarchive.i18n import gettext as _
 from pixelarchive.i18n import ngettext
 from pixelarchive.services import albums as albums_service
-from pixelarchive.services import analysis, annotations, audit_log, exports, reindex
+from pixelarchive.services import analysis, annotations, audit_log, collections, exports, reindex
 from pixelarchive.services.filters import Filters
 from pixelarchive.web import auth
 from pixelarchive.web.auth import verify_csrf
@@ -78,6 +78,69 @@ async def bulk_tag(request: Request, s: SessionDep, user: Contributor) -> Respon
         else _("The selected photos already have that tag."),
         "success" if added else "info",
     )
+    return _redirect(_back(form), request)
+
+
+@router.post("/photos/tags/bulk-remove", dependencies=[Csrf])
+async def bulk_untag(request: Request, s: SessionDep, user: Contributor) -> Response:
+    ids, form = await _ids(request)
+    name = str(form.get("tag") or "")
+    removed = 0
+    try:
+        for i in ids:
+            removed += annotations.remove_tag(s, i, name, actor=auth.actor(user))
+    except ValueError as e:
+        s.rollback()
+        auth.flash(request, _(str(e)), "warning")
+        return _redirect(_back(form), request)
+    s.commit()
+    auth.flash(
+        request,
+        ngettext("Tag removed from %(num)s photo.", "Tag removed from %(num)s photos.", removed)
+        if removed
+        else _("None of the selected photos has that tag."),
+        "success" if removed else "info",
+    )
+    return _redirect(_back(form), request)
+
+
+@router.post("/photos/collection", dependencies=[Csrf], response_model=None)
+async def bulk_collection(request: Request, s: SessionDep, user: Admin) -> Response:
+    """Move the selected photos to a collection, so its compression policy applies. A policy
+    that deletes original pixels gets its own confirmation page first."""
+    ids, form = await _ids(request)
+    raw = str(form.get("collection") or "")
+    target: Collection | None = None
+    if raw != "none":
+        try:
+            target = s.get(Collection, uuid.UUID(raw))
+        except ValueError:
+            target = None
+        if target is None:
+            auth.flash(request, _("Choose a collection."), "warning")
+            return _redirect(_back(form), request)
+    confirmed = form.get("confirmed") == "1"
+    try:
+        n = collections.move_assets(s, ids, target, confirmed=confirmed, actor=auth.actor(user))
+    except ValueError:
+        s.rollback()
+        days = request.app.state.pixelarchive.settings.compression.trash_days
+        ctx = {"ids": ids, "target": target, "next": _back(form), "trash_days": days}
+        return render(request, "photos/move_confirm.html", ctx, s=s, user=user)
+    s.commit()
+    where = target.name if target else _("no collection")
+    if n:
+        auth.flash(
+            request,
+            ngettext(
+                "%(num)s photo moved to %(where)s; it follows that policy now.",
+                "%(num)s photos moved to %(where)s; they follow that policy now.",
+                n,
+                where=where,
+            ),
+        )
+    else:
+        auth.flash(request, _("The selected photos are already there."), "info")
     return _redirect(_back(form), request)
 
 

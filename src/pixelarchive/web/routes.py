@@ -186,6 +186,11 @@ def photos(request: Request, s: SessionDep, user: UserDep, cursor: str | None = 
             if analysis.installed(request.app.state.pixelarchive.settings, m)
         ],
         concepts=concepts_service.list_all(s) if auth.has_role(user, Role.CURATOR) else [],
+        move_collections=(
+            list(s.scalars(select(Collection).order_by(Collection.name)))
+            if auth.has_role(user, Role.ADMIN)
+            else []
+        ),
         total=library.count(s, f),
         pending=st.assets_by_status.get("ingesting", 0),
         failed=st.assets_by_status.get("failed", 0),
