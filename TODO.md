@@ -55,7 +55,7 @@ Split in two: **1a** media pipeline + CLI (merged), **1b** web UI. 1b landed in 
 - [x] P0 Remove-originals policy: verify → trash (30 days) → purge, all audited; purge re-verifies the archival file; `trash restore` rebuilds purged JPEGs byte-exact
 - [x] P0 `pixelarchive compress --dry-run` and `pixelarchive status` (savings so far)
 - [x] P0 Fixity check job (daily via `io` workers, rolling by `fixity.interval_days`) + `pixelarchive fixity`; failures audited and logged
-- [ ] P1 Fixity alerts by email/webhook (webhooks land in Phase 3)
+- [x] P1 Fixity alerts by email/webhook: once when a file starts failing (missing or changed) and when it passes again; Storage → Fixity lists failing files with Check again; banner for admins (ADR 0020)
 
 **Web UI (CTP design)**
 - [x] P0 Port CTP tokens, fonts, app shell, sidebar, top bar, toasts, command palette to Jinja (CTP files copied unchanged into `static/ctp/`)

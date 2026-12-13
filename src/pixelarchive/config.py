@@ -194,6 +194,28 @@ class ChatSettings(BaseModel):
     timeout: float = Field(30.0, gt=0, le=300, description="Seconds to wait for an answer")
 
 
+class MailSettings(BaseModel):
+    """Email for alerts (a stored file failing its checksum). Off until `host` is set; uses
+    your own mail server, nothing else is contacted."""
+
+    host: str | None = Field(None, description="SMTP server, e.g. smtp.example.org (empty: off)")
+    port: int = Field(587, ge=1, le=65535)
+    username: str | None = None
+    password: SecretStr | None = None
+    sender: str = Field("pixelarchive@localhost", description="From address")
+    security: Literal["starttls", "ssl", "none"] = Field(
+        "starttls", description="starttls (port 587), ssl (port 465) or none (local relay)"
+    )
+    to: list[str] = Field(
+        default_factory=list, description="Who gets alerts; empty: every active admin"
+    )
+    link_base: str | None = Field(
+        None,
+        description="This archive's address for links in emails, e.g. https://photos.example.org",
+    )
+    timeout: float = Field(20.0, gt=0, le=120)
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_prefix="PIXELARCHIVE_",
@@ -223,6 +245,7 @@ class Settings(BaseSettings):
     analysis: AnalysisSettings = AnalysisSettings()
     search: SearchSettings = SearchSettings()
     chat: ChatSettings = ChatSettings()
+    mail: MailSettings = MailSettings()
 
     @classmethod
     def settings_customise_sources(

@@ -3,6 +3,24 @@
 All notable changes to PixelArchive. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: minor versions may break things).
 
+## [Unreleased]
+
+### Added
+- **Fixity alerts.** A stored file that goes missing or whose bytes change is now alerted
+  once, when it starts failing, and again when it passes after a restore from backup:
+  audit row, webhook (`fixity.failed` now says `missing` or `changed`; new
+  `fixity.recovered`) and **one email per check** to the admins, through your own SMTP
+  server (`mail.*` settings, off until set; `pixelarchive mail test`).
+- **Storage → Fixity** lists failing files with their storage path and a Check again button
+  for after a restore; admins see a banner on every page while any file fails.
+
+### Changed
+- `fixity.failed` webhooks are sent when a file starts failing (or fails differently), not
+  again at every weekly re-check.
+
+### Notes
+- **Upgrade:** run the database migration (0018; `docker compose up` does it).
+
 ## [0.12.0] - 2026-12-13
 
 Share links: albums or chosen photos for people without an account.

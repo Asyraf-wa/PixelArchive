@@ -151,6 +151,10 @@ def doctor() -> None:
         table.add_row(
             "secret key", "[yellow]default[/] set PIXELARCHIVE_SECRET_KEY before others log in"
         )
+    if s.mail.host:
+        table.add_row("mail", f"{s.mail.host}:{s.mail.port} ({s.mail.security})")
+    else:
+        table.add_row("mail", "[dim]off[/] set mail.host for alert emails")
     console.print(table)
     raise typer.Exit(0 if ok else 1)
 

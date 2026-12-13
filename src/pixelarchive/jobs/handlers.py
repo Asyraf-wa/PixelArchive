@@ -14,6 +14,7 @@ HANDLER_MODULES = (
     "pixelarchive.services.concepts",
     "pixelarchive.services.people",
     "pixelarchive.services.watch",
+    "pixelarchive.services.mail",
 )
 
 

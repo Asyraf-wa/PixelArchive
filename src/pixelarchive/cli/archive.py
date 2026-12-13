@@ -304,17 +304,26 @@ def fixity(
     ] = False,
 ) -> None:
     """Verify stored files against their SHA-256 now."""
-    from pixelarchive.services.fixity import check_due
+    import uuid
+
+    from pixelarchive.services import fixity as fixity_service
 
     state = _state()
     checked, failed = 0, []
+    newly: list[fixity_service.Change] = []
+    recovered: list[fixity_service.Change] = []
     while True:
         with session_scope(state.session_factory) as s:
-            r = check_due(s, state.storage, state.settings, check_all=check_all)
+            r = fixity_service.check_due(s, state.storage, state.settings, check_all=check_all)
         checked += r.checked
         failed += r.failed
+        newly += r.newly_failed
+        recovered += r.recovered
         if check_all or r.checked < state.settings.fixity.batch_size:
             break
+    with session_scope(state.session_factory) as s:  # same alert email as the daily sweep
+        if fixity_service.notify(s, state.settings, newly, recovered, key=f"cli-{uuid.uuid4()}"):
+            console.print("alert email queued for the worker")
     if failed:
         console.print(f"[red]✕ {len(failed)} of {checked} files failed[/]")
         for line in failed[:50]:

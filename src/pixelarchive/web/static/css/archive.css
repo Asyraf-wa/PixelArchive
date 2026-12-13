@@ -702,3 +702,4 @@
 .pa-share-viewer-stage img { max-width: calc(100% - 120px); max-height: 100%; object-fit: contain; }
 .pa-share-url { flex-wrap: wrap; }
 .pa-share-url .input { flex: 1 1 24rem; }
+.pa-fixity-banner { margin-bottom: 16px; }

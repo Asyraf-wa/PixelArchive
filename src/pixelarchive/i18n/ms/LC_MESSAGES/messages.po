@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PixelArchive VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-13 05:11+0000\n"
+"POT-Creation-Date: 2026-12-13 05:55+0000\n"
 "PO-Revision-Date: 2026-12-09 06:04+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ms\n"
@@ -54,6 +54,21 @@ msgstr[0] "%(num)s wajah belum dalam mana-mana kumpulan"
 msgid "%(num)s file failed its checksum. Restore it from a backup."
 msgid_plural "%(num)s files failed their checksum. Restore them from a backup."
 msgstr[0] "%(num)s fail gagal semakan checksum. Pulihkan daripada sandaran."
+
+#, python-format
+msgid "%(num)s file fails its checksum."
+msgid_plural "%(num)s files fail their checksum."
+msgstr[0] "%(num)s fail gagal semakan checksum."
+
+#, python-format
+msgid "%(num)s file matches its checksum again."
+msgid_plural "%(num)s files match their checksum again."
+msgstr[0] "%(num)s fail sepadan dengan checksum semula."
+
+#, python-format
+msgid "%(num)s file still fails."
+msgid_plural "%(num)s files still fail."
+msgstr[0] "%(num)s fail masih gagal."
 
 #, python-format
 msgid "%(num)s group to review."
@@ -215,8 +230,17 @@ msgid_plural "%(num)s similar photos"
 msgstr[0] "%(num)s gambar yang serupa"
 
 #, python-format
+msgid "%(num)s stored file fails its checksum."
+msgid_plural "%(num)s stored files fail their checksum."
+msgstr[0] "%(num)s fail tersimpan gagal semakan checksum."
+
+#, python-format
 msgid "%(num)s%% of the left photo shown"
 msgstr "%(num)s%% gambar kiri ditunjukkan"
+
+#, python-format
+msgid "%(ok)s now pass, %(bad)s still fail."
+msgstr "%(ok)s kini lulus, %(bad)s masih gagal."
 
 #, python-format
 msgid "%(pct)s smaller than the originals"
@@ -421,6 +445,9 @@ msgstr "Album: %(name)s"
 msgid "Albums"
 msgstr "Album"
 
+msgid "Alerts"
+msgstr "Amaran"
+
 msgid "All"
 msgstr "Semua"
 
@@ -443,6 +470,10 @@ msgstr ""
 
 msgid "An admin can delete it here."
 msgstr "Admin boleh memadamnya di sini."
+
+#, python-format
+msgid "An email goes to %(who)s after each check that finds a change."
+msgstr "Emel dihantar kepada %(who)s selepas setiap semakan yang menemui perubahan."
 
 msgid "An export can hold at most 10,000 photos."
 msgstr "Satu eksport boleh memuatkan paling banyak 10,000 gambar."
@@ -608,6 +639,9 @@ msgstr "Kecerahan"
 msgid "By collection"
 msgstr "Mengikut koleksi"
 
+msgid "Bytes changed"
+msgstr "Bait berubah"
+
 msgid "Camera"
 msgstr "Kamera"
 
@@ -646,6 +680,16 @@ msgstr "Tukar kata laluan"
 
 msgid "Chat is not set up on this server."
 msgstr "Chat belum disediakan pada pelayan ini."
+
+#, python-format
+msgid "Check %(name)s again"
+msgstr "Semak %(name)s semula"
+
+msgid "Check again"
+msgstr "Semak semula"
+
+msgid "Check all again"
+msgstr "Semak semua semula"
 
 msgid "Checked visually"
 msgstr "Disemak secara visual"
@@ -994,6 +1038,13 @@ msgstr "E-mel"
 msgid "Email address"
 msgstr "Alamat e-mel"
 
+msgid ""
+"Email alerts are off. Set mail.host (and the other mail settings) to get one after each check "
+"that finds a change; test with pixelarchive mail test."
+msgstr ""
+"Amaran emel dimatikan. Tetapkan mail.host (dan tetapan mel lain) untuk menerima emel selepas "
+"setiap semakan yang menemui perubahan; uji dengan pixelarchive mail test."
+
 msgid "Enter a full http:// or https:// address."
 msgstr "Masukkan alamat http:// atau https:// yang penuh."
 
@@ -1016,6 +1067,9 @@ msgstr "Setiap %(num)s minit"
 msgid "Every change to the archive, by whom and when. Entries are never edited or removed."
 msgstr "Setiap perubahan pada arkib, oleh siapa dan bila. Catatan tidak pernah diubah atau dibuang."
 
+msgid "Every checked file is intact"
+msgstr "Setiap fail yang disemak masih utuh"
+
 msgid "Every face found is in a group or was skipped."
 msgstr "Setiap wajah yang ditemui sudah dalam kumpulan atau telah dilangkau."
 
@@ -1032,6 +1086,14 @@ msgstr "Semua gambar dalam skop, sekali lagi"
 
 msgid "Every photo in this upload goes into the album, including ones already archived."
 msgstr "Setiap gambar dalam muat naik ini masuk ke album, termasuk yang sudah diarkibkan."
+
+#, python-format
+msgid ""
+"Every stored file is read again at least every %(days)s days and compared with the checksum "
+"recorded when it was stored."
+msgstr ""
+"Setiap fail tersimpan dibaca semula sekurang-kurangnya setiap %(days)s hari dan dibandingkan "
+"dengan checksum yang direkodkan semasa ia disimpan."
 
 msgid "Everyone"
 msgstr "Semua orang"
@@ -1111,6 +1173,9 @@ msgstr ""
 msgid "Failed"
 msgstr "Gagal"
 
+msgid "Failing since"
+msgstr "Gagal sejak"
+
 msgid "Fails the quality bar: the original stays"
 msgstr "Gagal paras kualiti: fail asal dikekalkan"
 
@@ -1131,6 +1196,9 @@ msgstr "Fail"
 
 msgid "Files by kind"
 msgstr "Fail mengikut jenis"
+
+msgid "Files that fail their checksum"
+msgstr "Fail yang gagal semakan checksum"
 
 msgid "Filter"
 msgstr "Tapis"
@@ -1163,6 +1231,9 @@ msgstr "Muat skrin"
 msgid "Fix this group (%(num)s face)"
 msgid_plural "Fix this group (%(num)s faces)"
 msgstr[0] "Betulkan kumpulan ini (%(num)s wajah)"
+
+msgid "Fixity"
+msgstr "Fixity"
 
 msgid "Flicker"
 msgstr "Kelip"
@@ -1604,6 +1675,9 @@ msgstr "Mesej (pilihan)"
 msgid "Minimum resolution"
 msgstr "Resolusi minimum"
 
+msgid "Missing or unreadable"
+msgstr "Hilang atau tidak boleh dibaca"
+
 msgid "Mode"
 msgstr "Mod"
 
@@ -1800,6 +1874,9 @@ msgstr "Tiada gambar contoh yang boleh dibaca."
 
 msgid "No share links yet"
 msgstr "Belum ada pautan kongsi"
+
+msgid "No stored file fails its checksum."
+msgstr "Tiada fail tersimpan yang gagal semakan checksum."
 
 msgid "No tags yet."
 msgstr "Belum ada tag."
@@ -2214,6 +2291,9 @@ msgstr "Respons"
 msgid "Restore"
 msgstr "Pulihkan"
 
+msgid "Restore each one from a backup to the path shown, then choose Check again."
+msgstr "Pulihkan setiap fail daripada sandaran ke laluan yang ditunjukkan, kemudian pilih Semak semula."
+
 msgid "Restricted"
 msgstr "Terhad"
 
@@ -2374,6 +2454,9 @@ msgstr "Lihat semua dalam Gambar"
 
 msgid "See jobs"
 msgstr "Lihat kerja"
+
+msgid "See which files"
+msgstr "Lihat fail mana"
 
 #, python-format
 msgid "Select %(name)s"
@@ -3057,6 +3140,11 @@ msgstr "Webhook dihidupkan."
 msgid "Webhooks"
 msgstr "Webhook"
 
+msgid "Webhooks get fixity.failed when a file starts failing and fixity.recovered when it passes again."
+msgstr ""
+"Webhook menerima fixity.failed apabila fail mula gagal dan fixity.recovered apabila ia lulus "
+"semula."
+
 msgid "Welcome back"
 msgstr "Selamat kembali"
 
@@ -3239,6 +3327,9 @@ msgstr "terakhir %(when)s"
 #, python-format
 msgid "last looked %(time)s"
 msgstr "semakan terakhir %(time)s"
+
+msgid "nobody (no active admin has an address)"
+msgstr "tiada sesiapa (tiada pentadbir aktif yang mempunyai alamat)"
 
 msgid "not scanned yet"
 msgstr "belum diimbas"

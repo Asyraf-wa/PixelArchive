@@ -7,7 +7,7 @@
 {{ page_header(_("Storage"), _("What the archive keeps on disk and what compression saved.")) }}
 
 {% if st.fixity_failures %}
-<div class="alert alert-danger" role="alert">{{ icon("alert-triangle") }}<div>{{ ngettext("%(num)s file failed its checksum. Restore it from a backup.", "%(num)s files failed their checksum. Restore them from a backup.", st.fixity_failures) }} <code>pixelarchive fixity</code></div></div>
+<div class="alert alert-danger" role="alert">{{ icon("alert-triangle") }}<div>{{ ngettext("%(num)s file failed its checksum. Restore it from a backup.", "%(num)s files failed their checksum. Restore them from a backup.", st.fixity_failures) }} {% if can("admin") %}<a href="/storage/fixity">{{ _("See which files") }}</a>{% endif %}</div></div>
 {% endif %}
 
 <div class="grid grid-4">

@@ -38,7 +38,8 @@ EVENTS = (
     "analysis.completed",  # an AI module finished for a photo
     "album.created",
     "duplicate.resolved",
-    "fixity.failed",  # a stored file no longer matches its checksum
+    "fixity.failed",  # a stored file started failing its checksum (missing or changed)
+    "fixity.recovered",  # a failing file matches its checksum again
     "export.ready",
     "concept.applied",  # a custom concept tagged or untagged photos
 )

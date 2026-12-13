@@ -76,7 +76,9 @@ ok = hmac.compare_digest(expected, request.headers["X-PixelArchive-Signature"])
 ```
 
 Events: `asset.ready`, `asset.trashed`, `asset.restored`, `asset.annotated`,
-`analysis.completed`, `album.created`, `duplicate.resolved`, `fixity.failed`, `export.ready`, `concept.applied` (and
+`analysis.completed`, `album.created`, `duplicate.resolved`, `fixity.failed` (with `problem`:
+`missing` or `changed`; sent when a file starts failing), `fixity.recovered`, `export.ready`,
+`concept.applied` (and
 `webhook.test` from the Send test button). A delivery counts as done on any 2xx answer.
 Otherwise it is retried with the job queue's backoff, 6 attempts in all; every attempt is
 logged on the webhook's page. Redirects are not followed.

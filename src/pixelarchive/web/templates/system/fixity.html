@@ -1,0 +1,66 @@
+{% extends "layout.html" %}
+{% from "_macros.html" import page_header, empty_state %}
+{% block title %}{{ _("Fixity") }}{% endblock %}
+{% set crumbs = [(_("System"), None), (_("Storage"), "/storage"), (_("Fixity"), None)] %}
+{% block content %}
+{% call page_header(_("Fixity"), _("Every stored file is read again at least every %(days)s days and compared with the checksum recorded when it was stored.", days=interval)) %}
+    {% if files %}
+    <form method="post" action="/storage/fixity/check">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+        <button class="btn btn-primary" type="submit">{{ icon("refresh") }} {{ _("Check all again") }}</button>
+    </form>
+    {% endif %}
+{% endcall %}
+
+{% if files %}
+<div class="alert alert-danger" role="alert">{{ icon("alert-triangle") }}
+    <div>{{ ngettext("%(num)s file fails its checksum.", "%(num)s files fail their checksum.", files|length) }}
+        {{ _("Restore each one from a backup to the path shown, then choose Check again.") }}</div>
+</div>
+<section class="card">
+    <div class="table-wrap">
+        <table class="table">
+            <caption class="sr-only">{{ _("Files that fail their checksum") }}</caption>
+            <thead><tr>
+                <th scope="col">{{ _("Photo") }}</th>
+                <th scope="col">{{ _("File") }}</th>
+                <th scope="col">{{ _("Problem") }}</th>
+                <th scope="col">{{ _("Failing since") }}</th>
+                <th scope="col"><span class="sr-only">{{ _("Actions") }}</span></th>
+            </tr></thead>
+            <tbody>
+            {% for f in files %}
+            <tr>
+                <td><a href="/photos/{{ f.asset_id }}">{{ f.asset.original_filename }}</a></td>
+                <td><span class="badge badge-outline">{{ f.role }}</span> <code class="small">{{ f.storage_key }}</code></td>
+                <td>{% if f.fixity_problem == "missing" %}{{ icon("x-circle", "icon icon-inline") }} {{ _("Missing or unreadable") }}{% else %}{{ icon("alert-triangle", "icon icon-inline") }} {{ _("Bytes changed") }}{% endif %}</td>
+                <td>{{ f.fixity_failed_at|localtime }}</td>
+                <td>
+                    <form method="post" action="/storage/fixity/check">
+                        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+                        <input type="hidden" name="file_id" value="{{ f.id }}">
+                        <button class="btn btn-ghost btn-sm" type="submit" aria-label="{{ _('Check %(name)s again', name=f.asset.original_filename) }}">{{ icon("refresh") }} {{ _("Check again") }}</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% else %}
+{{ empty_state("shield-check", _("Every checked file is intact"), _("No stored file fails its checksum.")) }}
+{% endif %}
+
+<section class="card pa-narrow" aria-labelledby="alerts-title" style="margin-top: 24px">
+    <div class="card-header"><h2 class="card-title" id="alerts-title">{{ _("Alerts") }}</h2></div>
+    <div class="card-body stack small">
+        <p>{{ icon("bell", "icon icon-inline") }} {{ _("Webhooks get fixity.failed when a file starts failing and fixity.recovered when it passes again.") }} <a href="/webhooks">{{ _("Webhooks") }}</a></p>
+        {% if mail_on %}
+        <p>{{ icon("mail", "icon icon-inline") }} {{ _("An email goes to %(who)s after each check that finds a change.", who=recipients|join(", ") or _("nobody (no active admin has an address)")) }}</p>
+        {% else %}
+        <p>{{ icon("mail", "icon icon-inline") }} {{ _("Email alerts are off. Set mail.host (and the other mail settings) to get one after each check that finds a change; test with pixelarchive mail test.") }}</p>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

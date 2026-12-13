@@ -247,6 +247,7 @@ class File(TimestampMixin, Base):
     details: Mapped[dict[str, Any] | None] = mapped_column(JSONType)
     last_fixity_at: Mapped[datetime | None] = mapped_column(UTCDateTime, index=True)
     fixity_failed_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    fixity_problem: Mapped[str | None] = mapped_column(String(16))  # "missing" or "changed"
     # Set when an original moves to trash; the bytes are deleted by the purge job later.
     trashed_at: Mapped[datetime | None] = mapped_column(UTCDateTime, index=True)
 

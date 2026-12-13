@@ -25,6 +25,7 @@ from pixelarchive.web import collections as web_collections
 from pixelarchive.web import compare as web_compare
 from pixelarchive.web import concepts as web_concepts
 from pixelarchive.web import curate as web_curate
+from pixelarchive.web import fixity as web_fixity
 from pixelarchive.web import integrations as web_integrations
 from pixelarchive.web import media as web_media
 from pixelarchive.web import people as web_people
@@ -149,6 +150,7 @@ def create_app(state: AppState | None = None) -> FastAPI:
     app.include_router(web_people.router)
     app.include_router(web_collections.router)
     app.include_router(web_shares.router)
+    app.include_router(web_fixity.router)
     app.include_router(web_watch.router)
     app.include_router(web_compare.router)
     if mcp is not None:

@@ -115,6 +115,11 @@
         </header>
 
         <main class="content{% block content_class %}{% endblock %}" id="content" tabindex="-1">
+            {% if meter and meter.fixity_failures and can("admin") and not path.startswith("/storage") %}
+            <div class="alert alert-danger pa-fixity-banner" role="alert">{{ icon("alert-triangle") }}
+                <div>{{ ngettext("%(num)s stored file fails its checksum.", "%(num)s stored files fail their checksum.", meter.fixity_failures) }} <a href="/storage/fixity">{{ _("See which files") }}</a></div>
+            </div>
+            {% endif %}
             {% block content %}{% endblock %}
         </main>
 

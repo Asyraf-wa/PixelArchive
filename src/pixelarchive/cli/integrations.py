@@ -1,4 +1,5 @@
-"""`pixelarchive keys …` (API keys) and `pixelarchive mcp` (MCP server on stdio)."""
+"""`pixelarchive keys …` (API keys), `pixelarchive mail test` and `pixelarchive mcp` (MCP
+server on stdio)."""
 
 import os
 from typing import Annotated
@@ -16,7 +17,28 @@ from pixelarchive.services import api_keys
 keys_app = typer.Typer(help="API keys for the REST API and MCP server.", no_args_is_help=True)
 app.add_typer(keys_app, name="keys")
 
+mail_app = typer.Typer(help="Alert email (mail.* settings).", no_args_is_help=True)
+app.add_typer(mail_app, name="mail")
+
 CLI_ACTOR = "cli"
+
+
+@mail_app.command("test")
+def mail_test(to: Annotated[str, typer.Argument(help="Address to send the test to")]) -> None:
+    """Send a test email now, to check the mail settings."""
+    from pixelarchive.services import mail
+
+    settings = _state().settings
+    if not mail.enabled(settings):
+        console.print("[red]✗[/] mail is off: set mail.host (PIXELARCHIVE_MAIL__HOST)")
+        raise typer.Exit(1)
+    body = "This is a test from PixelArchive. Alert emails will arrive like this one.\n"
+    try:
+        mail.send(settings, [to], "[PixelArchive] Test email", body)
+    except Exception as e:  # show the server's answer, whatever went wrong
+        console.print(f"[red]✗[/] could not send: {e}")
+        raise typer.Exit(1) from e
+    console.print(f"[green]✓[/] sent to {to}")
 
 
 def _user(s: Session, email: str) -> User:
