@@ -3,6 +3,14 @@
 All notable changes to PixelArchive. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: minor versions may break things).
 
+## [Unreleased]
+
+### Added
+- **AI re-index by date, collection or search.** The AI re-index page limits a run to photos
+  taken between two dates, in a collection or album, or matching a search (its best 1000
+  results). "Run AI again on these" on a filtered Photos page, an album or a search opens it
+  with that scope, other filters included. The audit log records the scope.
+
 ## [0.14.0] - 2026-12-13
 
 Bulk bar: remove a tag, and move photos to another collection's compression policy.

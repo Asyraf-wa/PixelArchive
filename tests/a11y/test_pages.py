@@ -239,6 +239,7 @@ def test_signed_in_pages(library: Library, browser: Any, scheme: str) -> None:
         f"/shares/new?album={lib.album}",
         f"/shares/{lib.share_id}",
         "/reindex",
+        "/reindex?module=embed&which=all&from=2020-01-01&q=majlis&camera=Canon",
         "/storage",
         f"/storage/collections/{lib.collection}",
         "/storage/fixity",

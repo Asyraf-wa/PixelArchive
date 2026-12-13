@@ -1014,6 +1014,17 @@ MS: dict[str, str] = {
     "Tag removed from %(num)s photo.": "Tag dibuang daripada %(num)s gambar.",
     "The selected photos are already there.": "Gambar terpilih sudah berada di situ.",
     "no collection": "tiada koleksi",
+    "Also limited by filters from the Photos page:": "Turut dihadkan oleh penapis dari halaman Gambar:",
+    "Any album": "Mana-mana album",
+    "Any collection": "Mana-mana koleksi",
+    "Leave everything empty for the whole library.": "Biarkan semuanya kosong untuk seluruh perpustakaan.",
+    "Matching a search": "Sepadan dengan carian",
+    "Optional. Only the best %(num)s results of the search are re-indexed.": "Pilihan. Hanya %(num)s hasil terbaik carian akan diindeks semula.",
+    "Remove them": "Buang penapis itu",
+    "Run AI again on these": "Jalankan AI semula pada gambar ini",
+    "Taken from": "Diambil dari",
+    "Taken until": "Diambil hingga",
+    "The search found more; only its best %(num)s results count.": "Carian menemui lebih banyak; hanya %(num)s hasil terbaiknya dikira.",
 }
 
 

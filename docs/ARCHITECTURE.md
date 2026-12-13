@@ -228,7 +228,7 @@ query text ──┬─▶ text embedding ─▶ vector kNN (top 500)      ─�
 - `jobs` table; workers poll with `SELECT … FOR UPDATE SKIP LOCKED` (Postgres) or a single worker process (SQLite).
 - Queues: `cpu`, `gpu`, `io` (export, webhooks). Exponential backoff, max attempts, dead-letter state visible in the UI.
 - Scheduled jobs: fixity check (default weekly, rolling), trash purge (daily), event rebuild (nightly).
-- **Re-index:** `pixelarchive reanalyze --module caption --where "model_version < 2"` or the UI. Dry run returns count + estimated GPU time. New analysis becomes `is_current` only on success; old results are kept until pruned.
+- **Re-index:** `pixelarchive reanalyze --module caption --where "model_version < 2"` or the UI. Dry run returns count + estimated GPU time. The UI scope is any photo filter (dates, collection, album, camera, place, …) plus an optional search, which takes its best 1000 results (`reindex.SEARCH_SCOPE`); the scope is stored in the `reindex.start` audit row. New analysis becomes `is_current` only on success; old results are kept until pruned.
 - **Audit:** every service method that changes state writes `audit_log` in the same transaction.
 
 ## 12. API, webhooks, MCP

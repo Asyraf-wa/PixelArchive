@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PixelArchive VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-13 08:25+0000\n"
+"POT-Creation-Date: 2026-12-13 09:00+0000\n"
 "PO-Revision-Date: 2026-12-09 06:04+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ms\n"
@@ -480,6 +480,9 @@ msgstr "Sudah diarkib"
 msgid "Already up to date"
 msgstr "Sudah terkini"
 
+msgid "Also limited by filters from the Photos page:"
+msgstr "Turut dihadkan oleh penapis dari halaman Gambar:"
+
 msgid "Also the tag that matching photos get. Photos people already tagged with it count as examples."
 msgstr ""
 "Juga tag yang diberi kepada gambar yang sepadan. Gambar yang sudah ditag dengan nama ini oleh "
@@ -500,6 +503,12 @@ msgstr "Semua"
 
 msgid "Any action"
 msgstr "Sebarang tindakan"
+
+msgid "Any album"
+msgstr "Mana-mana album"
+
+msgid "Any collection"
+msgstr "Mana-mana koleksi"
 
 msgid "Anyone"
 msgstr "Sesiapa"
@@ -1522,6 +1531,9 @@ msgstr "Terakhir digunakan"
 msgid "Leave empty for a key that works until you revoke it."
 msgstr "Biarkan kosong untuk kunci yang berfungsi sehingga anda membatalkannya."
 
+msgid "Leave everything empty for the whole library."
+msgstr "Biarkan semuanya kosong untuk seluruh perpustakaan."
+
 msgid "Left"
 msgstr "Kiri"
 
@@ -1668,6 +1680,9 @@ msgstr "Tanda sekurang-kurangnya 3 gambar yang sudah dianalisis sebagai contoh d
 
 msgid "Matched by hash only"
 msgstr "Dipadankan melalui hash sahaja"
+
+msgid "Matching a search"
+msgstr "Sepadan dengan carian"
 
 msgid "Matching words only. Install the AI module to also search by what is in the photos."
 msgstr "Padanan perkataan sahaja. Pasang modul AI untuk turut mencari mengikut isi gambar."
@@ -2062,6 +2077,10 @@ msgstr "Buka gambar"
 msgid "Open source, MIT licence"
 msgstr "Sumber terbuka, lesen MIT"
 
+#, python-format
+msgid "Optional. Only the best %(num)s results of the search are re-indexed."
+msgstr "Pilihan. Hanya %(num)s hasil terbaik carian akan diindeks semula."
+
 msgid "Optional: look-alikes that are not it. Other photos in the library are used too."
 msgstr "Pilihan: gambar yang mirip tetapi bukan. Gambar lain dalam perpustakaan juga digunakan."
 
@@ -2320,6 +2339,9 @@ msgstr "Buang tag"
 msgid "Remove tag %(tag)s"
 msgstr "Buang tag %(tag)s"
 
+msgid "Remove them"
+msgstr "Buang penapis itu"
+
 msgid "Removed"
 msgstr "Dibuang"
 
@@ -2386,6 +2408,9 @@ msgstr "Peranan untuk %(name)s"
 
 msgid "Run AI again"
 msgstr "Jalankan AI semula"
+
+msgid "Run AI again on these"
+msgstr "Jalankan AI semula pada gambar ini"
 
 msgid ""
 "Run an AI module again, for example after changing its model. Preview first: you see how many "
@@ -2755,6 +2780,12 @@ msgstr "Ambil gambar"
 msgid "Taken"
 msgstr "Diambil"
 
+msgid "Taken from"
+msgstr "Diambil dari"
+
+msgid "Taken until"
+msgstr "Diambil hingga"
+
 msgid ""
 "Teach the archive your own labels, such as a logo, a uniform or a building. Mark a few example "
 "photos, train, check the preview, then apply: matching photos get the concept as a tag. "
@@ -2886,6 +2917,10 @@ msgstr ""
 "pada saiz yang sama, jadi ia menunjukkan kehilangan akibat mampatan; resolusi yang hilang pula "
 "kelihatan apabila anda zum."
 
+#, python-format
+msgid "The search found more; only its best %(num)s results count."
+msgstr "Carian menemui lebih banyak; hanya %(num)s hasil terbaiknya dikira."
+
 msgid "The selected photos already have that tag."
 msgstr "Gambar yang dipilih sudah mempunyai tag itu."
 
@@ -2897,9 +2932,6 @@ msgstr "Pelayan tidak dapat membaca folder itu."
 
 msgid "The threshold must be between 0.05 and 0.99."
 msgstr "Ambang mesti antara 0.05 dan 0.99."
-
-msgid "The whole library"
-msgstr "Seluruh perpustakaan"
 
 msgid "Theme"
 msgstr "Tema"
@@ -3446,4 +3478,7 @@ msgstr "kurang dari seminit"
 
 #~ msgid "Check %(name)s again"
 #~ msgstr "Semak %(name)s semula"
+
+#~ msgid "The whole library"
+#~ msgstr "Seluruh perpustakaan"
 

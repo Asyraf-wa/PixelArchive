@@ -126,7 +126,7 @@ Split in two: **1a** media pipeline + CLI (merged), **1b** web UI. 1b landed in 
 - [x] P0 REST API `/api/v1` + API keys with scopes + OpenAPI docs (people, concepts, groups, exports, jobs endpoints follow their features)
 - [x] P0 Webhooks (HMAC signed, retries, delivery log)
 - [x] P0 Re-index control: by module, outdated or all, library / album / selection, dry run with estimate (web, REST `/reindex`)
-- [ ] P1 Re-index scope by date or search result
+- [x] P1 Re-index scope by date or search result: dates, collection, album and a search (best 1000 results) on the AI re-index page; "Run AI again on these" from filtered Photos and Search
 - [ ] P1 Compare old vs new AI results before switching models
 - [x] P0 Audit log page (filter by user, action, date; export CSV)
 - [x] P0 **Chat with the archive** (LLM tool calling → search; any OpenAI-compatible API: DeepSeek, Ollama, …; only the question leaves the server, ADR 0011)

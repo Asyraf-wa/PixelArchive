@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-13 08:25+0000\n"
+"POT-Creation-Date: 2026-12-13 09:00+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -523,6 +523,9 @@ msgstr ""
 msgid "Already up to date"
 msgstr ""
 
+msgid "Also limited by filters from the Photos page:"
+msgstr ""
+
 msgid ""
 "Also the tag that matching photos get. Photos people already tagged with "
 "it count as examples."
@@ -542,6 +545,12 @@ msgid "Any"
 msgstr ""
 
 msgid "Any action"
+msgstr ""
+
+msgid "Any album"
+msgstr ""
+
+msgid "Any collection"
 msgstr ""
 
 msgid "Anyone"
@@ -1550,6 +1559,9 @@ msgstr ""
 msgid "Leave empty for a key that works until you revoke it."
 msgstr ""
 
+msgid "Leave everything empty for the whole library."
+msgstr ""
+
 msgid "Left"
 msgstr ""
 
@@ -1685,6 +1697,9 @@ msgid "Mark at least 3 analysed photos as examples first."
 msgstr ""
 
 msgid "Matched by hash only"
+msgstr ""
+
+msgid "Matching a search"
 msgstr ""
 
 msgid ""
@@ -2090,6 +2105,10 @@ msgstr ""
 msgid "Open source, MIT licence"
 msgstr ""
 
+#, python-format
+msgid "Optional. Only the best %(num)s results of the search are re-indexed."
+msgstr ""
+
 msgid ""
 "Optional: look-alikes that are not it. Other photos in the library are "
 "used too."
@@ -2350,6 +2369,9 @@ msgstr ""
 msgid "Remove tag %(tag)s"
 msgstr ""
 
+msgid "Remove them"
+msgstr ""
+
 msgid "Removed"
 msgstr ""
 
@@ -2415,6 +2437,9 @@ msgid "Role for %(name)s"
 msgstr ""
 
 msgid "Run AI again"
+msgstr ""
+
+msgid "Run AI again on these"
 msgstr ""
 
 msgid ""
@@ -2787,6 +2812,12 @@ msgstr ""
 msgid "Taken"
 msgstr ""
 
+msgid "Taken from"
+msgstr ""
+
+msgid "Taken until"
+msgstr ""
+
 msgid ""
 "Teach the archive your own labels, such as a logo, a uniform or a "
 "building. Mark a few example photos, train, check the preview, then "
@@ -2913,6 +2944,10 @@ msgid ""
 "resolution is what you see when you zoom in."
 msgstr ""
 
+#, python-format
+msgid "The search found more; only its best %(num)s results count."
+msgstr ""
+
 msgid "The selected photos already have that tag."
 msgstr ""
 
@@ -2923,9 +2958,6 @@ msgid "The server cannot read that folder."
 msgstr ""
 
 msgid "The threshold must be between 0.05 and 0.99."
-msgstr ""
-
-msgid "The whole library"
 msgstr ""
 
 msgid "Theme"

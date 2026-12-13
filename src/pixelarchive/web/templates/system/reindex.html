@@ -21,13 +21,48 @@
             <label class="check"><input type="radio" name="which" value="outdated" {% if form.which != "all" %}checked{% endif %}> {{ _("Only photos without a result from this model and version") }}</label>
             <label class="check"><input type="radio" name="which" value="all" {% if form.which == "all" %}checked{% endif %}> {{ _("Every photo in scope, again") }}</label>
         </fieldset>
-        <div class="field">
-            <label class="label" for="ri-album">{{ _("Scope") }}</label>
-            <select class="input" id="ri-album" name="album">
-                <option value="">{{ _("The whole library") }}</option>
-                {% for a in albums %}<option value="{{ a.album.id }}" {% if form.album == a.album.id|string %}selected{% endif %}>{{ _("Album: %(name)s", name=a.album.name) }}</option>{% endfor %}
-            </select>
-        </div>
+        <fieldset class="field stack">
+            <legend class="label">{{ _("Scope") }}</legend>
+            <div class="field">
+                <label class="label" for="ri-album">{{ _("Album") }}</label>
+                <select class="input" id="ri-album" name="album">
+                    <option value="">{{ _("Any album") }}</option>
+                    {% for a in albums %}<option value="{{ a.album.id }}" {% if f.album == a.album.id %}selected{% endif %}>{{ a.album.name }}</option>{% endfor %}
+                </select>
+            </div>
+            {% if collections %}
+            <div class="field">
+                <label class="label" for="ri-collection">{{ _("Collection") }}</label>
+                <select class="input" id="ri-collection" name="collection">
+                    <option value="">{{ _("Any collection") }}</option>
+                    {% for c in collections %}<option value="{{ c.id }}" {% if f.collection == c.id %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+                </select>
+            </div>
+            {% endif %}
+            <div class="grid grid-2">
+                <div class="field">
+                    <label class="label" for="ri-from">{{ _("Taken from") }}</label>
+                    <input class="input" id="ri-from" name="from" type="date" value="{{ f.date_from.isoformat() if f.date_from else '' }}">
+                </div>
+                <div class="field">
+                    <label class="label" for="ri-to">{{ _("Taken until") }}</label>
+                    <input class="input" id="ri-to" name="to" type="date" value="{{ f.date_to.isoformat() if f.date_to else '' }}">
+                </div>
+            </div>
+            <div class="field">
+                <label class="label" for="ri-q">{{ _("Matching a search") }}</label>
+                <input class="input" id="ri-q" name="q" type="search" maxlength="500" value="{{ form.q }}" aria-describedby="ri-q-help">
+                <p class="small muted" id="ri-q-help">{{ _("Optional. Only the best %(num)s results of the search are re-indexed.", num=search_max) }}</p>
+            </div>
+            {% if extra_filters %}
+            <div class="alert alert-info" role="note">{{ icon("info") }}
+                <div>{{ _("Also limited by filters from the Photos page:") }} {% for k, v in extra_filters.items() %}<span class="badge badge-outline">{{ k }}: {{ v }}</span> {% endfor %}
+                <a href="/reindex{% if form.module %}?module={{ form.module }}{% endif %}">{{ _("Remove them") }}</a></div>
+            </div>
+            {% for k, v in extra_filters.items() %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
+            {% endif %}
+            <p class="small muted">{{ _("Leave everything empty for the whole library.") }}</p>
+        </fieldset>
         <div><button class="btn btn-outline" type="submit">{{ icon("search") }} {{ _("Preview") }}</button></div>
     </form>
 </section>
@@ -37,7 +72,7 @@
     <div class="card-header"><h2 class="card-title" id="plan-title">{{ _("Preview") }}</h2></div>
     <div class="card-body stack">
         <dl class="details">
-            <dt>{{ _("Photos in scope") }}</dt><dd>{{ plan.in_scope }}</dd>
+            <dt>{{ _("Photos in scope") }}</dt><dd>{{ plan.in_scope }}{% if plan.capped %}<div class="small muted">{{ _("The search found more; only its best %(num)s results count.", num=search_max) }}</div>{% endif %}</dd>
             <dt>{{ _("Already up to date") }}</dt><dd>{{ plan.current }}</dd>
             <dt>{{ _("Would run") }}</dt><dd class="strong">{{ plan.to_run }}</dd>
             <dt>{{ _("About") }}</dt><dd>{% if plan.estimated_seconds < 60 %}{{ _("under a minute") }}{% elif plan.estimated_seconds < 3600 %}{{ _("%(n)s minutes", n=(plan.estimated_seconds / 60)|round|int) }}{% else %}{{ _("%(n)s hours", n=(plan.estimated_seconds / 3600)|round(1)) }}{% endif %}
@@ -48,7 +83,7 @@
             <input type="hidden" name="csrf_token" value="{{ csrf }}">
             <input type="hidden" name="module" value="{{ plan.module }}">
             <input type="hidden" name="which" value="{{ plan.which }}">
-            <input type="hidden" name="album" value="{{ form.album or '' }}">
+            {% for k, v in plan.scope %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
             <button class="btn btn-primary" type="submit">{{ icon("refresh") }} {{ ngettext("Run on %(num)s photo", "Run on %(num)s photos", plan.to_run) }}</button>
         </form>
         {% else %}

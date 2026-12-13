@@ -3,8 +3,9 @@
 import uuid
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, Form, HTTPException, Query, Request
+from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import FileResponse, HTMLResponse, Response, StreamingResponse
+from sqlalchemy import select
 
 from pixelarchive.analysis.base import AnalyzerUnavailable
 from pixelarchive.api.deps import SessionDep, StateDep
@@ -269,50 +270,62 @@ def _reindex_ctx(s: SessionDep, state: StateDep, user: User, **extra: Any) -> di
     return {
         "modules": modules,
         "albums": albums_service.list_albums(s, user=user, manual_only=True),
+        "collections": list(s.scalars(select(Collection).order_by(Collection.name))),
+        "search_max": reindex.SEARCH_SCOPE,
         **extra,
     }
 
 
+# The fields the form shows itself; any other filter (camera, place, ...) comes from a link on
+# the Photos or Search page and is carried along as a hidden field.
+SCOPE_FIELDS = {"album", "collection", "from", "to"}
+
+
+def _scope(s: SessionDep, user: User, params: Any) -> tuple[Filters, str]:
+    """The filters and search text that choose the photos, from a query string or a form."""
+    f = Filters.from_query({k: str(params.get(k) or "") for k in params})
+    if f.trash:
+        f = Filters.from_query({**f.to_query(), "trash": ""})  # never re-run AI on the trash
+    if not albums_service.check_filters(s, user, f):
+        raise HTTPException(404, "Album not found")
+    return f, " ".join(str(params.get("q") or "").split())[:500]
+
+
+def _which(raw: object) -> reindex.Which:
+    return "all" if raw == "all" else "outdated"
+
+
 @router.get("/reindex", response_class=HTMLResponse)
-def reindex_page(
-    request: Request,
-    s: SessionDep,
-    state: StateDep,
-    user: Curator,
-    module: Annotated[str | None, Query()] = None,
-    which: Annotated[str, Query()] = "outdated",
-    album: Annotated[str | None, Query()] = None,
-) -> Response:
-    ctx = _reindex_ctx(s, state, user, form={"module": module, "which": which, "album": album})
+def reindex_page(request: Request, s: SessionDep, state: StateDep, user: Curator) -> Response:
+    params = request.query_params
+    f, q = _scope(s, user, params)
+    module = params.get("module") or None
+    which = _which(params.get("which"))
+    form = {"module": module, "which": which, "q": q}
+    extra = {k: v for k, v in f.to_query().items() if k not in SCOPE_FIELDS}
+    ctx = _reindex_ctx(s, state, user, form=form, f=f, extra_filters=extra)
     if module:
         try:
-            f = Filters.from_query({"album": album} if album else {})
-            if not albums_service.check_filters(s, user, f):
-                raise HTTPException(404, "Album not found")
-            ctx["plan"] = reindex.plan(
-                s, state.settings, module, filters=f, which="all" if which == "all" else "outdated"
-            )
+            ctx["plan"] = reindex.plan(s, state.settings, module, filters=f, which=which, query=q)
         except ValueError as e:
             ctx["error"] = _(str(e))
     return render(request, "system/reindex.html", ctx, s=s, user=user)
 
 
 @router.post("/reindex", dependencies=[Csrf])
-def reindex_start(
-    request: Request,
-    s: SessionDep,
-    state: StateDep,
-    user: Curator,
-    module: Annotated[str, Form()] = "",
-    which: Annotated[str, Form()] = "outdated",
-    album: Annotated[str, Form()] = "",
+async def reindex_start(
+    request: Request, s: SessionDep, state: StateDep, user: Curator
 ) -> Response:
+    form = await request.form()
+    f, q = _scope(s, user, form)
     try:
-        f = Filters.from_query({"album": album} if album else {})
-        if not albums_service.check_filters(s, user, f):
-            raise HTTPException(404, "Album not found")
         p = reindex.plan(
-            s, state.settings, module, filters=f, which="all" if which == "all" else "outdated"
+            s,
+            state.settings,
+            str(form.get("module") or ""),
+            filters=f,
+            which=_which(form.get("which")),
+            query=q,
         )
     except ValueError as e:
         auth.flash(request, _(str(e)), "warning")

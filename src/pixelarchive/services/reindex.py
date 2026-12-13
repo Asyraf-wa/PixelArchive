@@ -33,6 +33,9 @@ DEFAULT_SECONDS = {
     "faces": 0.8,
 }
 HISTORY = 50  # recent jobs used for the estimate
+# A search scope takes the best this many results: a search ranks the whole library, and
+# re-running AI on its long tail would be no different from re-running it on everything.
+SEARCH_SCOPE = 1000
 
 
 @dataclass(frozen=True)
@@ -48,6 +51,8 @@ class Plan:
     seconds_per_photo: float
     measured: bool  # estimate from this machine's jobs (else a default)
     asset_ids: tuple[uuid.UUID, ...]
+    scope: tuple[tuple[str, str], ...] = ()  # the filters and search that chose the photos
+    capped: bool = False  # the search found more than SEARCH_SCOPE photos
 
     @property
     def estimated_seconds(self) -> int:
@@ -99,8 +104,10 @@ def plan(
     filters: Filters | None = None,
     asset_ids: Iterable[uuid.UUID] | None = None,
     which: Which = "outdated",
+    query: str = "",
 ) -> Plan:
-    """Dry run. Raises ValueError for an unknown module or one whose extra is missing."""
+    """Dry run. Raises ValueError for an unknown module or one whose extra is missing.
+    `query` limits the scope to the best SEARCH_SCOPE photos a search finds."""
     if module not in analysis.MODULES:
         raise ValueError(N_("Unknown AI module."))
     try:
@@ -108,7 +115,14 @@ def plan(
     except AnalyzerUnavailable as e:
         raise ValueError(N_("That AI module is not installed on this server.")) from e
     ver = analysis.version(settings, a)
-    ids = _scope_ids(s, filters or Filters(), asset_ids)
+    filters = filters or Filters()
+    query = " ".join(query.split())[:500]
+    capped = False
+    if query:
+        found = search_scope(s, settings, query, filters)
+        capped = len(found) >= SEARCH_SCOPE
+        asset_ids = [i for i in found if asset_ids is None or i in set(asset_ids)]
+    ids = _scope_ids(s, filters, asset_ids)
     done: set[uuid.UUID] = set()
     for i in range(0, len(ids), 5000):
         chunk = ids[i : i + 5000]
@@ -138,7 +152,17 @@ def plan(
         seconds_per_photo=secs,
         measured=measured,
         asset_ids=tuple(run),
+        scope=tuple(sorted({**filters.to_query(), **({"q": query} if query else {})}.items())),
+        capped=capped,
     )
+
+
+def search_scope(s: Session, settings: Settings, query: str, filters: Filters) -> list[uuid.UUID]:
+    """The best SEARCH_SCOPE photos a search finds, within the filters."""
+    from pixelarchive.services.search import hybrid
+
+    res = hybrid.search(s, settings, query, filters, limit=SEARCH_SCOPE)
+    return [h.asset.id for h in res.hits]
 
 
 def start(s: Session, settings: Settings, p: Plan, *, actor: str) -> int:
@@ -162,6 +186,7 @@ def start(s: Session, settings: Settings, p: Plan, *, actor: str) -> int:
             "photos": p.to_run,
             "jobs": jobs,
             "estimated_seconds": p.estimated_seconds,
+            "scope": dict(p.scope),
         },
     )
     return jobs

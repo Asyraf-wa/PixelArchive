@@ -64,7 +64,7 @@
     {% if not res.hits %}
         {% call empty_state("search", _("No photos found"), _("Try other words, fewer filters, or a description of what is in the photo.")) %}{% endcall %}
     {% else %}
-    <p class="small muted" aria-live="polite">{{ ngettext("%(num)s result", "%(num)s results", res.total) }}</p>
+    <p class="small muted" aria-live="polite">{{ ngettext("%(num)s result", "%(num)s results", res.total) }}{% if q and can("curator") %} · <a href="/reindex{{ f.qs(q=q) }}">{{ _("Run AI again on these") }}</a>{% endif %}</p>
     <ul class="pa-results" role="list">
         {% for h in res.hits %}
         {% set a = h.asset %}

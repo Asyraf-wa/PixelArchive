@@ -450,3 +450,65 @@ def test_bulk_move_to_collection(
         assert s.get(Collection, lossy) is not None
     bad = client.post("/photos/collection", data={"ids": ids, "collection": "", "csrf_token": csrf})
     assert "Choose a collection." in bad.text
+
+
+def test_reindex_scope_by_date_and_search(
+    client: TestClient,
+    session_factory: sessionmaker[Session],
+    app_state: AppState,
+    lib: dict[str, uuid.UUID],
+) -> None:
+    from datetime import UTC, datetime
+
+    from pixelarchive.services.filters import Filters
+
+    settings = app_state.settings
+    with session_scope(session_factory) as s:
+        for key, year in (("red", 2019), ("blue", 2023), ("photo", 2023)):
+            s.get(Asset, lib[key]).taken_at = datetime(year, 6, 1, tzinfo=UTC)  # type: ignore[union-attr]
+        annotations.add_tag(s, lib["red"], "pantai", actor="t")
+    _work(session_factory, app_state)  # search docs
+    with session_scope(session_factory) as s:
+        f = Filters.from_query({"from": "2023-01-01", "to": "2023-12-31"})
+        p = reindex.plan(s, settings, "caption", filters=f, which="all")
+        assert set(p.asset_ids) == {lib["blue"], lib["photo"]}
+        assert dict(p.scope) == {"from": "2023-01-01", "to": "2023-12-31"}
+        found = reindex.plan(s, settings, "caption", which="all", query="  pantai ")
+        assert lib["red"] in found.asset_ids
+        assert dict(found.scope) == {"q": "pantai"}
+        assert not found.capped
+        both = reindex.plan(s, settings, "caption", filters=f, which="all", query="pantai")
+        assert lib["red"] not in both.asset_ids  # the search stays within the dates
+
+    csrf = _login(client, session_factory, Role.CURATOR)
+    assert 'href="/reindex?from=2023-01-01"' in client.get("/photos?from=2023-01-01").text
+    assert "/reindex?q=pantai" in client.get("/search?q=pantai").text
+    page = client.get(
+        "/reindex",
+        params={"module": "caption", "which": "all", "from": "2023-01-01", "camera": "X100"},
+    ).text
+    assert 'value="2023-01-01"' in page
+    assert "Also limited by filters from the Photos page" in page
+    assert 'name="camera" value="X100"' in page  # carried along
+    preview = client.get(
+        "/reindex",
+        params={"module": "caption", "which": "all", "from": "2023-01-01", "to": "2023-12-31"},
+    ).text
+    assert "Run on 2 photos" in preview
+    r = client.post(
+        "/reindex",
+        data={
+            "module": "caption",
+            "which": "all",
+            "from": "2023-01-01",
+            "to": "2023-12-31",
+            "csrf_token": csrf,
+        },
+        follow_redirects=False,
+    )
+    assert r.headers["location"] == "/jobs"
+    with session_scope(session_factory) as s:
+        row = s.scalar(select(AuditLog).where(AuditLog.action == "reindex.start"))
+        assert row is not None
+        assert row.after["scope"] == {"from": "2023-01-01", "to": "2023-12-31"}
+        assert row.after["photos"] == 2
