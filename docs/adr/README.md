@@ -22,3 +22,4 @@ Short notes on decisions that are expensive to reverse. Copy `0000-template.md`,
 | [0016](0016-watch-folders.md) | Watch folders: server folders imported on a schedule, files only read | Accepted |
 | [0017](0017-compare-view.md) | Compare view: before/after slider, side by side, quality table | Accepted |
 | [0018](0018-collection-size-limit.md) | Collection size limit: lossy collections may shrink photos, previewed first | Accepted |
+| [0019](0019-share-links.md) | Share links: albums or chosen photos for people without an account | Accepted |

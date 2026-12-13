@@ -1,0 +1,9 @@
+{% extends "share/layout.html" %}
+{% block title %}{{ _("Link ended") }}{% endblock %}
+{% block content %}
+{% if status == "expired" %}
+{{ empty_state("clock", _("This link has expired"), _("Ask the person who shared it for a new link.")) }}
+{% else %}
+{{ empty_state("lock", _("This link was turned off"), _("Ask the person who shared it for a new link.")) }}
+{% endif %}
+{% endblock %}

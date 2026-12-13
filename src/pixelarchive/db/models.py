@@ -637,6 +637,38 @@ class Export(Base):
     error: Mapped[str | None] = mapped_column(Text)
 
 
+class ShareLink(Base):
+    """A link that shows an album, or a fixed set of photos, to anyone who has it, without an
+    account (ADR 0019). The token is the link itself, kept as is so it can be copied again;
+    revoking or expiry turns it off at once. Visitors see access-size copies without
+    metadata, ID numbers hidden, optionally faces pixelated and a watermark drawn on."""
+
+    __tablename__ = "share_links"
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid7)
+    token: Mapped[str] = mapped_column(String(64), unique=True)
+    title: Mapped[str] = mapped_column(String(200))
+    message: Mapped[str | None] = mapped_column(Text)
+    # Either an album (shows what it holds now) or the photos chosen when it was made.
+    album_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("albums.id", ondelete="CASCADE"), index=True
+    )
+    asset_ids: Mapped[list[str] | None] = mapped_column(JSONType)
+    password_hash: Mapped[str | None] = mapped_column(String(200))
+    watermark: Mapped[str | None] = mapped_column(String(100))
+    allow_download: Mapped[bool] = mapped_column(Boolean, default=False)
+    blur_faces: Mapped[bool] = mapped_column(Boolean, default=False)
+    expires_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    revoked_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    created_by: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), index=True
+    )
+    actor: Mapped[str] = mapped_column(String(320))
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+    views: Mapped[int] = mapped_column(Integer, default=0)
+    last_viewed_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+
+
 class Concept(Base):
     """A curator's own label, learnt from example photos: logistic regression on the stored
     image embeddings (ADR 0009). Training changes `weights`; applying copies them to the

@@ -43,6 +43,7 @@ from pixelarchive.services import assets as assets_service
 from pixelarchive.services import concepts as concepts_service
 from pixelarchive.services import filters as filters_service
 from pixelarchive.services import quality as quality_service
+from pixelarchive.services import shares as shares_service
 from pixelarchive.services import trash as trash_service
 from pixelarchive.services.collections import MAX_EDGES
 from pixelarchive.services.filters import Filters
@@ -524,6 +525,10 @@ def album_sharing(
         "album": album,
         "owner": owner,
         "shares": albums_service.shares(s, album),
+        "links": [
+            {"link": x, "state": shares_service.state(x), "url": f"{request.base_url}s/{x.token}"}
+            for x in shares_service.list_links(s, album_id=album.id)
+        ],
         "back": albums_service.smart_url(album) if album.smart else f"/photos?album={album.id}",
     }
     return render(request, "albums/sharing.html", ctx, s=s, user=user)

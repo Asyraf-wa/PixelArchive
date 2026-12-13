@@ -1,0 +1,50 @@
+{% extends "layout.html" %}
+{% from "_macros.html" import page_header %}
+{% block title %}{{ _("New share link") }}{% endblock %}
+{% set crumbs = [(_("Curate"), None), (_("Share links"), "/shares"), (_("New"), None)] %}
+{% block content %}
+{% if album %}
+{{ page_header(_("Share “%(name)s”", name=album.name), _("The link shows what the album holds when someone opens it: photos added later appear too.")) }}
+{% else %}
+{{ page_header(_("Share chosen photos"), ngettext("%(num)s photo, fixed when the link is made.", "%(num)s photos, fixed when the link is made.", ids|length)) }}
+{% endif %}
+<section class="card pa-narrow">
+    <form class="card-body stack" method="post" action="/shares">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+        {% if album %}<input type="hidden" name="album_id" value="{{ album.id }}">{% endif %}
+        {% for i in ids %}<input type="hidden" name="ids" value="{{ i }}">{% endfor %}
+        {% if error %}<div class="alert alert-danger" role="alert">{{ icon("alert-triangle", "icon icon-inline") }} {{ error }}</div>{% endif %}
+        <div class="field">
+            <label class="label" for="sh-title">{{ _("Title") }}</label>
+            <input class="input" id="sh-title" name="title" maxlength="200" required value="{{ album.name if album else '' }}">
+        </div>
+        <div class="field">
+            <label class="label" for="sh-message">{{ _("Message (optional)") }}</label>
+            <textarea class="input" id="sh-message" name="message" rows="3" maxlength="2000" placeholder="{{ _('e.g. Photos from the opening ceremony. Please credit the city council.') }}"></textarea>
+        </div>
+        <div class="field">
+            <label class="label" for="sh-expires">{{ _("Link ends after") }}</label>
+            <select class="input" id="sh-expires" name="expires">
+                {% for value, label in expiries %}<option value="{{ value }}" {% if value == default_expiry %}selected{% endif %}>{{ label }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="field">
+            <label class="label" for="sh-password">{{ _("Password (optional)") }}</label>
+            <input class="input" id="sh-password" name="password" type="password" minlength="6" autocomplete="new-password" aria-describedby="sh-password-hint">
+            <p class="small muted" id="sh-password-hint">{{ _("At least 6 characters. Send it separately from the link.") }}</p>
+        </div>
+        <div class="field">
+            <label class="label" for="sh-watermark">{{ _("Watermark (optional)") }}</label>
+            <input class="input" id="sh-watermark" name="watermark" maxlength="100" placeholder="{{ _('e.g. © City Council 2026') }}" aria-describedby="sh-watermark-hint">
+            <p class="small muted" id="sh-watermark-hint">{{ _("Drawn faintly across every photo and clearly in the corner, on what visitors see and download.") }}</p>
+        </div>
+        <label class="check"><input type="checkbox" name="allow_download" value="1"> {{ _("Visitors may download the photos (as JPEG, 2048 px)") }}</label>
+        {% if faces_on %}<label class="check"><input type="checkbox" name="blur_faces" value="1"> {{ _("Blur faces") }}</label>{% endif %}
+        <p class="small muted">{{ icon("info", "icon icon-inline") }} {{ _("Visitors see viewing copies (2048 px), never the originals, without location or camera details. ID numbers read in photos are always hidden.") }}</p>
+        <div class="row">
+            <button class="btn btn-primary" type="submit">{{ icon("link") }} {{ _("Create link") }}</button>
+            <a class="btn btn-ghost" href="{{ '/albums/' ~ album.id ~ '/sharing' if album else '/photos' }}">{{ _("Cancel") }}</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

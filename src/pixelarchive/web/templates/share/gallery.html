@@ -1,0 +1,42 @@
+{% extends "share/layout.html" %}
+{% block title %}{{ link.title }}{% endblock %}
+{% block content %}
+<div class="pa-share-intro">
+    <h1 class="page-title">{{ link.title }}</h1>
+    {% if link.message %}<p class="pa-share-message">{{ link.message }}</p>{% endif %}
+    <p class="small muted">
+        {{ ngettext("%(num)s photo", "%(num)s photos", photos|length) }}
+        {% if link.expires_at %} · {{ icon("clock", "icon icon-inline") }} {{ _("Available until %(date)s", date=link.expires_at|localtime("%d %b %Y")) }}{% endif %}
+    </p>
+</div>
+{% if photos %}
+<ul class="pa-share-grid" role="list" data-share-gallery>
+    {% for p in photos %}
+    <li>
+        <a href="{{ base }}/{{ p.asset.id }}/view" data-share-photo
+           data-caption="{{ _('Photo %(num)s of %(total)s', num=loop.index, total=photos|length) }}{% if p.asset.taken_at %} · {{ p.asset.taken_at|localtime('%d %b %Y') }}{% endif %}"
+           {% if link.allow_download %}data-download="{{ base }}/{{ p.asset.id }}/download"{% endif %}>
+            <img src="{{ base }}/{{ p.asset.id }}/grid" alt="{{ _('Photo %(num)s of %(total)s', num=loop.index, total=photos|length) }}" loading="lazy" decoding="async"
+                 {% if p.width and p.height %}style="aspect-ratio: {{ p.width }} / {{ p.height }}"{% endif %}>
+        </a>
+    </li>
+    {% endfor %}
+</ul>
+<dialog class="pa-share-viewer" data-share-viewer aria-label="{{ _('Photo viewer') }}">
+    <div class="pa-share-viewer-bar">
+        <span class="small" data-share-caption aria-live="polite"></span>
+        <span class="row">
+            <a class="btn btn-outline btn-sm" data-share-download download hidden>{{ icon("download") }} {{ _("Download") }}</a>
+            <button class="btn btn-ghost btn-sm" type="button" data-share-close aria-label="{{ _('Close') }}">{{ icon("x") }}</button>
+        </span>
+    </div>
+    <div class="pa-share-viewer-stage">
+        <button class="btn btn-ghost pa-share-nav" type="button" data-share-prev aria-label="{{ _('Previous photo') }}">{{ icon("chevron-left") }}</button>
+        <img data-share-image alt="">
+        <button class="btn btn-ghost pa-share-nav" type="button" data-share-next aria-label="{{ _('Next photo') }}">{{ icon("chevron-right") }}</button>
+    </div>
+</dialog>
+{% else %}
+{{ empty_state("images", _("No photos here yet"), _("The person who shared this link has not added any photos, or they were removed.")) }}
+{% endif %}
+{% endblock %}

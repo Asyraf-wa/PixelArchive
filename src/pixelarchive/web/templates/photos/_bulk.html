@@ -23,6 +23,7 @@
         <button class="btn btn-outline" type="submit" formaction="/photos/tags/bulk">{{ icon("tag") }} {{ _("Add tag") }}</button>
         <button class="btn btn-outline" type="button" data-bulk-compare hidden title="{{ _('Compare two to four photos') }}">{{ icon("columns") }} {{ _("Compare") }}</button>
         <button class="btn btn-outline" type="submit" formaction="/exports">{{ icon("download") }} {{ _("Export") }}</button>
+        {% if can("curator") %}<button class="btn btn-outline" type="submit" formaction="/shares/new">{{ icon("link") }} {{ _("Share link") }}</button>{% endif %}
         {% if faces_on %}<label class="check small" title="{{ _('ID numbers read in photos are always blacked out in exports.') }}"><input type="checkbox" name="blur_faces" value="1"> {{ _("Blur faces in the export") }}</label>{% endif %}
         {% if can("curator") and ai_modules %}
         <label class="sr-only" for="bulk-module">{{ _("AI module") }}</label>

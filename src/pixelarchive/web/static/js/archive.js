@@ -809,3 +809,66 @@ document.querySelectorAll('[data-policy-form]').forEach(function (form) {
         window.open(preview.dataset.url + '?' + params.toString(), '_blank', 'noopener');
     });
 });
+
+/* ---- Copy buttons: <button data-copy="text" data-copied="Copied">. Falls back to selecting
+   the nearby read-only field when the clipboard is not available (plain http). ---- */
+document.addEventListener('click', function (ev) {
+    var btn = ev.target.closest && ev.target.closest('[data-copy]');
+    if (!btn) return;
+    var text = btn.dataset.copy;
+    var done = function () { if (window.toast) window.toast(btn.dataset.copied || 'Copied'); };
+    if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(done, function () {});
+        return;
+    }
+    var field = document.createElement('textarea');
+    field.value = text;
+    field.setAttribute('readonly', '');
+    field.style.position = 'fixed';
+    field.style.opacity = '0';
+    document.body.appendChild(field);
+    field.select();
+    try { if (document.execCommand('copy')) done(); } catch (e) { /* nothing more to try */ }
+    field.remove();
+});
+
+/* ---- Share link gallery (public page, ADR 0019): a simple viewer in a <dialog>, arrow keys
+   to move, Escape to close. Without JS each tile opens the photo itself. ---- */
+document.querySelectorAll('[data-share-gallery]').forEach(function (grid) {
+    var dialog = document.querySelector('[data-share-viewer]');
+    if (!dialog || typeof dialog.showModal !== 'function') return;
+    var tiles = Array.prototype.slice.call(grid.querySelectorAll('[data-share-photo]'));
+    var img = dialog.querySelector('[data-share-image]');
+    var caption = dialog.querySelector('[data-share-caption]');
+    var download = dialog.querySelector('[data-share-download]');
+    var current = 0;
+    var show = function (i) {
+        current = (i + tiles.length) % tiles.length;
+        var tile = tiles[current];
+        img.src = tile.getAttribute('href');
+        img.alt = tile.dataset.caption;
+        caption.textContent = tile.dataset.caption;
+        if (tile.dataset.download) {
+            download.href = tile.dataset.download;
+            download.hidden = false;
+        } else {
+            download.hidden = true;
+        }
+    };
+    tiles.forEach(function (tile, i) {
+        tile.addEventListener('click', function (ev) {
+            if (ev.metaKey || ev.ctrlKey || ev.shiftKey) return;
+            ev.preventDefault();
+            show(i);
+            dialog.showModal();
+        });
+    });
+    dialog.querySelector('[data-share-prev]').addEventListener('click', function () { show(current - 1); });
+    dialog.querySelector('[data-share-next]').addEventListener('click', function () { show(current + 1); });
+    dialog.querySelector('[data-share-close]').addEventListener('click', function () { dialog.close(); });
+    dialog.addEventListener('keydown', function (ev) {
+        if (ev.key === 'ArrowLeft') { ev.preventDefault(); show(current - 1); }
+        if (ev.key === 'ArrowRight') { ev.preventDefault(); show(current + 1); }
+    });
+    dialog.addEventListener('close', function () { tiles[current].focus(); });
+});

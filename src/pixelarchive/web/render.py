@@ -48,6 +48,7 @@ NAV: list[tuple[str, list[tuple[str, str, str, Role]]]] = [
             ("Duplicates", "/duplicates", "layers", Role.VIEWER),
             ("Concepts", "/concepts", "scan", Role.VIEWER),
             ("Exports", "/exports", "download", Role.CONTRIBUTOR),
+            ("Share links", "/shares", "link", Role.CONTRIBUTOR),
             ("AI re-index", "/reindex", "refresh", Role.CURATOR),
         ],
     ),

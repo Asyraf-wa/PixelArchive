@@ -5,6 +5,14 @@ versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: minor versi
 
 ## [Unreleased]
 
+### Added
+- **Share links**: show an album, or chosen photos, to people without an account at
+  `/s/<link>`. Choose when it ends (1 to 90 days, or never), add a password, a watermark
+  and downloads (JPEG, 2048 px). Visitors see viewing copies only, without location or
+  camera details; ID numbers read in photos are always hidden and faces can be blurred.
+  Make links from an album's Sharing page or the bulk bar; see and turn them off under
+  Curate → Share links (ADR 0019).
+
 ### Fixed
 - Tests no longer download AI models: a CLI test ran the real embedder, detector and
   captioner and fetched their weights on every run. Tests now force the fake providers and
@@ -13,6 +21,9 @@ versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: minor versi
 ### Changed
 - Tests run in parallel with pytest-xdist (`pytest -n auto`); each worker gets its own
   Postgres database. The fast suite went from about 56 to about 8 minutes on 4 cores.
+
+### Notes
+- **Upgrade:** run the database migration (0017; `docker compose up` does it).
 
 ## [0.11.1] - 2026-12-12
 

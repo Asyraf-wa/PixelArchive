@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-12 08:42+0000\n"
+"POT-Creation-Date: 2026-12-13 05:11+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -164,6 +164,12 @@ msgstr[0] ""
 msgstr[1] ""
 
 #, python-format
+msgid "%(num)s photo now"
+msgid_plural "%(num)s photos now"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
 msgid "%(num)s photo queued for analysis. Follow it under Jobs."
 msgid_plural "%(num)s photos queued for analysis. Follow it under Jobs."
 msgstr[0] ""
@@ -216,10 +222,20 @@ msgstr[0] ""
 msgstr[1] ""
 
 #, python-format
+msgid "%(num)s photo, fixed when the link is made."
+msgid_plural "%(num)s photos, fixed when the link is made."
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
 msgid "%(num)s photo, newest first"
 msgid_plural "%(num)s photos, newest first"
 msgstr[0] ""
 msgstr[1] ""
+
+#, python-format
+msgid "%(num)s photos"
+msgstr ""
 
 #, python-format
 msgid "%(num)s result"
@@ -249,7 +265,22 @@ msgstr ""
 msgid "%(size)s can go with nothing lost"
 msgstr ""
 
+msgid "1 day"
+msgstr ""
+
+msgid "1 photo"
+msgstr ""
+
 msgid "1 selected"
+msgstr ""
+
+msgid "30 days"
+msgstr ""
+
+msgid "7 days"
+msgstr ""
+
+msgid "90 days"
 msgstr ""
 
 msgid ""
@@ -268,6 +299,12 @@ msgid ""
 "A file is imported once it has not changed for %(num)s seconds, so copies"
 " still in progress are left for the next scan. Files already in the "
 "archive are skipped."
+msgstr ""
+
+msgid "A link can hold at most 1,000 photos."
+msgstr ""
+
+msgid "A link password needs at least 6 characters."
 msgstr ""
 
 msgid "A maximum size needs the balanced or aggressive mode."
@@ -413,6 +450,9 @@ msgstr ""
 msgid "Album saved."
 msgstr ""
 
+msgid "Album sharing"
+msgstr ""
+
 #, python-format
 msgid "Album: %(name)s"
 msgstr ""
@@ -424,6 +464,9 @@ msgid "All"
 msgstr ""
 
 msgid "All entries for this item"
+msgstr ""
+
+msgid "Allowed"
 msgstr ""
 
 msgid "Already archived"
@@ -450,6 +493,11 @@ msgid "Any action"
 msgstr ""
 
 msgid "Anyone"
+msgstr ""
+
+msgid ""
+"Anyone with the link sees the album's photos as viewing copies, until it "
+"expires or you turn it off."
 msgstr ""
 
 msgid "Appeal"
@@ -513,7 +561,13 @@ msgstr ""
 msgid "Ask the archive"
 msgstr ""
 
+msgid "Ask the person who shared it for a new link."
+msgstr ""
+
 msgid "At least 10 characters."
+msgstr ""
+
+msgid "At least 6 characters. Send it separately from the link."
 msgstr ""
 
 msgid "Attempts"
@@ -523,6 +577,10 @@ msgid "Audit entries, newest first"
 msgstr ""
 
 msgid "Audit log"
+msgstr ""
+
+#, python-format
+msgid "Available until %(date)s"
 msgstr ""
 
 msgid "Back to people"
@@ -561,7 +619,13 @@ msgstr ""
 msgid "Best matches"
 msgstr ""
 
+msgid "Blur faces"
+msgstr ""
+
 msgid "Blur faces in the export"
+msgstr ""
+
+msgid "Blurred"
 msgstr ""
 
 msgid "Blurry or poorly exposed"
@@ -665,6 +729,9 @@ msgstr ""
 msgid "Choose how often to look."
 msgstr ""
 
+msgid "Choose one of the expiry times offered."
+msgstr ""
+
 msgid "Choose one of the sizes offered."
 msgstr ""
 
@@ -705,6 +772,9 @@ msgid "Clear selection"
 msgstr ""
 
 msgid "Clipped to black or white"
+msgstr ""
+
+msgid "Close"
 msgstr ""
 
 msgid ""
@@ -772,6 +842,9 @@ msgid ""
 "new one."
 msgstr ""
 
+msgid "Copy link"
+msgstr ""
+
 msgid "Copyright"
 msgstr ""
 
@@ -779,6 +852,9 @@ msgid "Country"
 msgstr ""
 
 msgid "Create"
+msgstr ""
+
+msgid "Create a link"
 msgstr ""
 
 msgid "Create account"
@@ -794,6 +870,9 @@ msgid "Create collection"
 msgstr ""
 
 msgid "Create key"
+msgstr ""
+
+msgid "Create link"
 msgstr ""
 
 msgid ""
@@ -918,6 +997,11 @@ msgid ""
 "Zoom and pan move every photo together."
 msgstr ""
 
+msgid ""
+"Drawn faintly across every photo and clearly in the corner, on what "
+"visitors see and download."
+msgstr ""
+
 msgid "Duplicates"
 msgstr ""
 
@@ -1009,6 +1093,9 @@ msgstr ""
 msgid "Expired"
 msgstr ""
 
+msgid "Expires"
+msgstr ""
+
 msgid "Expires after (days)"
 msgstr ""
 
@@ -1041,6 +1128,9 @@ msgstr ""
 
 #, python-format
 msgid "Face in %(file)s"
+msgstr ""
+
+msgid "Faces"
 msgstr ""
 
 msgid ""
@@ -1177,6 +1267,9 @@ msgstr ""
 msgid "Give the key a name."
 msgstr ""
 
+msgid "Give the link a title."
+msgstr ""
+
 msgid "Go back"
 msgstr ""
 
@@ -1198,6 +1291,9 @@ msgstr ""
 msgid ""
 "Hand-picked sets of photos, and smart albums that fill themselves from a "
 "saved search. Deleting an album keeps its photos."
+msgstr ""
+
+msgid "Has a password"
 msgstr ""
 
 msgid "Has camera details"
@@ -1369,6 +1465,33 @@ msgstr ""
 msgid "Light"
 msgstr ""
 
+msgid "Link"
+msgstr ""
+
+msgid "Link copied"
+msgstr ""
+
+msgid "Link created: copy it and send it to the people it is for."
+msgstr ""
+
+msgid "Link ended"
+msgstr ""
+
+msgid "Link ends after"
+msgstr ""
+
+msgid "Link turned off. Anyone who opens it now sees that it has ended."
+msgstr ""
+
+msgid "Links for people without an account"
+msgstr ""
+
+msgid ""
+"Links that show an album or chosen photos to people without an account. "
+"Make one from an album's Sharing page, or tick photos and choose Share "
+"link."
+msgstr ""
+
 msgid "Load more"
 msgstr ""
 
@@ -1427,6 +1550,9 @@ msgid "Low"
 msgstr ""
 
 msgid "Machine translated"
+msgstr ""
+
+msgid "Made by"
 msgstr ""
 
 msgid "Main navigation"
@@ -1491,6 +1617,9 @@ msgstr ""
 msgid "Merged: %(num)s faces moved."
 msgstr ""
 
+msgid "Message (optional)"
+msgstr ""
+
 msgid "Minimum resolution"
 msgstr ""
 
@@ -1549,6 +1678,9 @@ msgstr[1] ""
 msgid "Never"
 msgstr ""
 
+msgid "New"
+msgstr ""
+
 msgid "New API key"
 msgstr ""
 
@@ -1576,6 +1708,9 @@ msgstr ""
 msgid "New password"
 msgstr ""
 
+msgid "New share link"
+msgstr ""
+
 msgid "New tag"
 msgstr ""
 
@@ -1583,6 +1718,9 @@ msgid "Newer photo"
 msgstr ""
 
 msgid "Newer training not applied"
+msgstr ""
+
+msgid "Next photo"
 msgstr ""
 
 msgid "No"
@@ -1636,6 +1774,9 @@ msgstr ""
 msgid "No jobs yet"
 msgstr ""
 
+msgid "No links yet."
+msgstr ""
+
 msgid "No location"
 msgstr ""
 
@@ -1657,6 +1798,9 @@ msgstr ""
 msgid "No photos found. Try other words or ask more broadly."
 msgstr ""
 
+msgid "No photos here yet"
+msgstr ""
+
 msgid "No photos match these filters"
 msgstr ""
 
@@ -1676,6 +1820,9 @@ msgid "No results"
 msgstr ""
 
 msgid "No sample photo could be read."
+msgstr ""
+
+msgid "No share links yet"
 msgstr ""
 
 msgid "No tags yet."
@@ -1788,6 +1935,9 @@ msgid ""
 "than the original); the others are measured from the files stored now."
 msgstr ""
 
+msgid "Only curators and admins can share chosen photos."
+msgstr ""
+
 msgid "Only me, admins and people I share it with"
 msgstr ""
 
@@ -1797,6 +1947,9 @@ msgstr ""
 msgid "Only you, admins and the people below can see this album now."
 msgstr ""
 
+msgid "Open"
+msgstr ""
+
 msgid "Open album"
 msgstr ""
 
@@ -1804,6 +1957,11 @@ msgid "Open all in Photos"
 msgstr ""
 
 msgid "Open all in search"
+msgstr ""
+
+msgid ""
+"Open an album and choose Sharing, or tick photos in the grid and choose "
+"Share link."
 msgstr ""
 
 msgid "Open photo"
@@ -1862,6 +2020,9 @@ msgstr ""
 msgid "Password"
 msgstr ""
 
+msgid "Password (optional)"
+msgstr ""
+
 msgid "Password changed."
 msgstr ""
 
@@ -1894,6 +2055,10 @@ msgstr ""
 msgid "Photo"
 msgstr ""
 
+#, python-format
+msgid "Photo %(num)s of %(total)s"
+msgstr ""
+
 msgid "Photo information"
 msgstr ""
 
@@ -1902,6 +2067,9 @@ msgstr ""
 
 #, python-format
 msgid "Photo taken: %(name)s"
+msgstr ""
+
+msgid "Photo viewer"
 msgstr ""
 
 msgid "Photos"
@@ -1964,6 +2132,9 @@ msgstr ""
 
 #, python-format
 msgid "Preview: %(name)s"
+msgstr ""
+
+msgid "Previous photo"
 msgstr ""
 
 msgid "Problem"
@@ -2264,6 +2435,24 @@ msgstr ""
 msgid "Share"
 msgstr ""
 
+msgid "Share chosen photos"
+msgstr ""
+
+msgid "Share link"
+msgstr ""
+
+msgid "Share links"
+msgstr ""
+
+#, python-format
+msgid "Share “%(name)s”"
+msgstr ""
+
+msgid ""
+"Shared from a PixelArchive library. Photos are shown without location or "
+"camera details."
+msgstr ""
+
 #, python-format
 msgid "Shared with %(email)s."
 msgstr ""
@@ -2315,6 +2504,9 @@ msgid "Show tagged photos"
 msgstr ""
 
 msgid "Shown in People."
+msgstr ""
+
+msgid "Shows"
 msgstr ""
 
 msgid "Side by side"
@@ -2492,6 +2684,9 @@ msgstr ""
 msgid "That folder is already watched."
 msgstr ""
 
+msgid "That password is not right."
+msgstr ""
+
 msgid "That picture is too large to search with (30 MB at most)."
 msgstr ""
 
@@ -2543,6 +2738,11 @@ msgstr ""
 msgid "The language model took too long to answer. Try again."
 msgstr ""
 
+msgid ""
+"The link shows what the album holds when someone opens it: photos added "
+"later appear too."
+msgstr ""
+
 msgid "The new passwords do not match."
 msgstr ""
 
@@ -2555,6 +2755,11 @@ msgid "The owner can always see and edit the album."
 msgstr ""
 
 msgid "The page you are looking for does not exist or has been moved."
+msgstr ""
+
+msgid ""
+"The person who shared this link has not added any photos, or they were "
+"removed."
 msgstr ""
 
 msgid "The photo already has that tag."
@@ -2619,6 +2824,21 @@ msgstr ""
 msgid "This is “%(name)s”"
 msgstr ""
 
+msgid "This link has a password. Ask the person who sent it to you."
+msgstr ""
+
+msgid "This link has expired"
+msgstr ""
+
+msgid "This link has expired. Make a new one to share again."
+msgstr ""
+
+msgid "This link was turned off"
+msgstr ""
+
+msgid "This link was turned off. Make a new one to share again."
+msgstr ""
+
 msgid "This person's faces are no longer in any photo."
 msgstr ""
 
@@ -2668,6 +2888,9 @@ msgstr ""
 msgid "Toggle sidebar"
 msgstr ""
 
+msgid "Too many wrong passwords. Wait ten minutes and try again."
+msgstr ""
+
 msgid "Total"
 msgstr ""
 
@@ -2695,7 +2918,18 @@ msgstr ""
 msgid "Try other words, fewer filters, or a description of what is in the photo."
 msgstr ""
 
+msgid "Turn off link"
+msgstr ""
+
+msgid ""
+"Turn off this link? Anyone who opens it will see that it has ended. This "
+"cannot be undone; you can make a new link."
+msgstr ""
+
 msgid "Turn on"
+msgstr ""
+
+msgid "Turned off"
 msgstr ""
 
 msgid "Type a name."
@@ -2787,7 +3021,18 @@ msgstr ""
 msgid "Viewing copy"
 msgstr ""
 
+msgid "Views"
+msgstr ""
+
 msgid "Visibility"
+msgstr ""
+
+msgid "Visitors may download the photos (as JPEG, 2048 px)"
+msgstr ""
+
+msgid ""
+"Visitors see viewing copies (2048 px), never the originals, without "
+"location or camera details. ID numbers read in photos are always hidden."
 msgstr ""
 
 msgid "Watch a folder"
@@ -2810,6 +3055,12 @@ msgid "Watching %(path)s. The first scan starts shortly."
 msgstr ""
 
 msgid "Watching again."
+msgstr ""
+
+msgid "Watermark"
+msgstr ""
+
+msgid "Watermark (optional)"
 msgstr ""
 
 msgid "Webhook created"
@@ -2913,6 +3164,9 @@ msgstr ""
 msgid "You cannot deactivate your own account."
 msgstr ""
 
+msgid "You cannot share this album."
+msgstr ""
+
 msgid "Your API keys"
 msgstr ""
 
@@ -2938,6 +3192,9 @@ msgid ""
 msgstr ""
 
 msgid "Your role does not allow that scope."
+msgstr ""
+
+msgid "Your share links"
 msgstr ""
 
 msgid ""
@@ -2980,10 +3237,20 @@ msgstr ""
 msgid "e.g. Official records, Events 2026"
 msgstr ""
 
+msgid "e.g. Photos from the opening ceremony. Please credit the city council."
+msgstr ""
+
 msgid "e.g. sunset at the beach, kenduri, Kuala Lumpur"
 msgstr ""
 
+msgid "e.g. © City Council 2026"
+msgstr ""
+
 msgid "faces blurred"
+msgstr ""
+
+#, python-format
+msgid "last %(when)s"
 msgstr ""
 
 #, python-format

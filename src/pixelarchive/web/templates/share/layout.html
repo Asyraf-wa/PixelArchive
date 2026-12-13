@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% from "_macros.html" import brand_logo, empty_state %}
+{#- Public pages of a share link: no menu, no account, nothing about the library. -#}
+{% block body %}
+<body class="pa-share">
+<a class="skip-link" href="#content">{{ _("Skip to content") }}</a>
+<header class="pa-share-header">
+    <span class="brand">{{ brand_logo() }}</span>
+    <nav class="row" aria-label="{{ _('Language') }}">
+        {% for code, name in LOCALES.items() if code != locale %}
+            <a class="btn btn-ghost btn-sm" href="?lang={{ code }}" lang="{{ code }}">{{ icon("globe", "icon icon-inline") }} {{ name }}</a>
+        {% endfor %}
+    </nav>
+</header>
+<main class="pa-share-main" id="content" tabindex="-1">
+{% block content %}{% endblock %}
+</main>
+<footer class="pa-share-footer small muted">{{ _("Shared from a PixelArchive library. Photos are shown without location or camera details.") }}</footer>
+<div class="toasts" aria-live="polite" role="status" data-flash='{{ flashes|tojson_attr }}'></div>
+</body>
+{% endblock %}

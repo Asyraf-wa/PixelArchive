@@ -1,0 +1,46 @@
+{% extends "layout.html" %}
+{% from "_macros.html" import page_header %}
+{% from "shares/_state.html" import state_badge %}
+{% block title %}{{ link.title }}{% endblock %}
+{% set crumbs = [(_("Curate"), None), (_("Share links"), "/shares"), (link.title, None)] %}
+{% block content %}
+{% call page_header(link.title, target) %}
+    {% if album %}<a class="btn btn-outline" href="/albums/{{ album.id }}/sharing">{{ icon("arrow-left") }} {{ _("Album sharing") }}</a>{% endif %}
+{% endcall %}
+<section class="card pa-narrow" aria-labelledby="link-title">
+    <div class="card-header row between">
+        <h2 class="card-title" id="link-title">{{ _("Link") }}</h2>
+        {{ state_badge(state) }}
+    </div>
+    <div class="card-body stack">
+        {% if state == "active" %}
+        <div class="row pa-share-url">
+            <label class="sr-only" for="share-url">{{ _("Share link") }}</label>
+            <input class="input pa-mono" id="share-url" value="{{ url }}" readonly data-select-all>
+            <button class="btn btn-primary" type="button" data-copy="{{ url }}" data-copied="{{ _('Link copied') }}">{{ icon("copy") }} {{ _("Copy link") }}</button>
+            <a class="btn btn-outline" href="{{ url }}" target="_blank" rel="noopener">{{ icon("external-link") }} {{ _("Open") }}</a>
+        </div>
+        {% elif state == "expired" %}
+        <p>{{ _("This link has expired. Make a new one to share again.") }}</p>
+        {% else %}
+        <p>{{ _("This link was turned off. Make a new one to share again.") }}</p>
+        {% endif %}
+        <dl class="details">
+            <dt>{{ _("Shows") }}</dt><dd>{{ target }} · {{ ngettext("%(num)s photo now", "%(num)s photos now", count) }}</dd>
+            <dt>{{ _("Expires") }}</dt><dd>{{ link.expires_at|localtime if link.expires_at else _("Never") }}</dd>
+            <dt>{{ _("Password") }}</dt><dd>{% if link.password_hash %}{{ icon("lock", "icon icon-inline") }} {{ _("Yes") }}{% else %}{{ _("No") }}{% endif %}</dd>
+            <dt>{{ _("Watermark") }}</dt><dd>{{ link.watermark or _("None") }}</dd>
+            <dt>{{ _("Download") }}</dt><dd>{{ _("Allowed") if link.allow_download else _("Not allowed") }}</dd>
+            {% if link.blur_faces %}<dt>{{ _("Faces") }}</dt><dd>{{ _("Blurred") }}</dd>{% endif %}
+            <dt>{{ _("Views") }}</dt><dd>{{ link.views }}{% if link.last_viewed_at %} · {{ _("last %(when)s", when=link.last_viewed_at|localtime) }}{% endif %}</dd>
+            <dt>{{ _("Made by") }}</dt><dd>{{ link.actor }} · {{ link.created_at|localtime }}</dd>
+        </dl>
+        {% if state == "active" %}
+        <form method="post" action="/shares/{{ link.id }}/revoke">
+            <input type="hidden" name="csrf_token" value="{{ csrf }}">
+            <button class="btn btn-destructive" type="submit" data-confirm="{{ _('Turn off this link? Anyone who opens it will see that it has ended. This cannot be undone; you can make a new link.') }}">{{ icon("x-circle") }} {{ _("Turn off link") }}</button>
+        </form>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

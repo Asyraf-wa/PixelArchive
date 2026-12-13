@@ -1,4 +1,5 @@
-"""Scheduled housekeeping: fixity sweep and trash purge, enqueued once per day by any worker
+"""Scheduled housekeeping: fixity sweep, trash purge (and expired exports and share-link
+pictures), enqueued once per day by any worker
 that serves the `io` queue (dedupe keys make extra ticks harmless), and watch-folder scans."""
 
 from typing import Any
@@ -8,7 +9,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from pixelarchive.db.engine import session_scope
 from pixelarchive.jobs import JobContext, enqueue, handler
 from pixelarchive.services import assets as assets_service
-from pixelarchive.services import exports, fixity, resources, trash, watch
+from pixelarchive.services import exports, fixity, resources, shares, trash, watch
 from pixelarchive.timeutil import utcnow
 
 
@@ -42,7 +43,10 @@ def purge_trash(ctx: JobContext, payload: dict[str, Any]) -> dict[str, Any]:
     assets_service.delete_files(resources.storage(ctx), assets.storage_keys)  # after the commit
     with session_scope(ctx.session_factory) as s:
         expired = exports.expire_due(s, ctx.settings)
+    with session_scope(ctx.session_factory) as s:
+        share_pictures = shares.sweep(s, ctx.settings)  # drawn copies of ended links
     return {
+        "share_pictures_swept": share_pictures,
         "exports_expired": expired,
         "purged": report.purged,
         "bytes_freed": report.bytes_freed + assets.bytes_freed,

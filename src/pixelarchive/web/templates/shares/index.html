@@ -1,0 +1,45 @@
+{% extends "layout.html" %}
+{% from "_macros.html" import page_header, empty_state %}
+{% from "shares/_state.html" import state_badge %}
+{% block title %}{{ _("Share links") }}{% endblock %}
+{% set crumbs = [(_("Curate"), None), (_("Share links"), None)] %}
+{% block content %}
+{{ page_header(_("Share links"), _("Links that show an album or chosen photos to people without an account. Make one from an album's Sharing page, or tick photos and choose Share link.")) }}
+{% if rows %}
+<section class="card">
+    <div class="table-wrap">
+        <table class="table">
+            <caption class="sr-only">{{ _("Share links") if not mine_only else _("Your share links") }}</caption>
+            <thead><tr>
+                <th scope="col">{{ _("Title") }}</th>
+                <th scope="col">{{ _("Shows") }}</th>
+                <th scope="col">{{ _("Status") }}</th>
+                <th scope="col">{{ _("Expires") }}</th>
+                <th scope="col" class="num">{{ _("Views") }}</th>
+                {% if not mine_only %}<th scope="col">{{ _("Made by") }}</th>{% endif %}
+                <th scope="col"><span class="sr-only">{{ _("Actions") }}</span></th>
+            </tr></thead>
+            <tbody>
+            {% for r in rows %}
+            <tr>
+                <td><a href="/shares/{{ r.link.id }}">{{ r.link.title }}</a>
+                    {% if r.link.password_hash %} <span title="{{ _('Has a password') }}">{{ icon("lock", "icon icon-inline") }}<span class="sr-only">{{ _("Has a password") }}</span></span>{% endif %}</td>
+                <td>{{ r.target }}</td>
+                <td>{{ state_badge(r.state) }}</td>
+                <td>{{ r.link.expires_at|localtime("%d %b %Y") if r.link.expires_at else _("Never") }}</td>
+                <td class="num">{{ r.link.views }}</td>
+                {% if not mine_only %}<td>{{ r.link.actor }}</td>{% endif %}
+                <td class="row">
+                    {% if r.state == "active" %}<button class="btn btn-ghost btn-sm" type="button" data-copy="{{ r.url }}" data-copied="{{ _('Link copied') }}">{{ icon("copy") }} {{ _("Copy link") }}</button>{% endif %}
+                    <a class="btn btn-ghost btn-sm" href="/shares/{{ r.link.id }}">{{ _("Details") }}</a>
+                </td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% else %}
+{{ empty_state("link", _("No share links yet"), _("Open an album and choose Sharing, or tick photos in the grid and choose Share link.")) }}
+{% endif %}
+{% endblock %}

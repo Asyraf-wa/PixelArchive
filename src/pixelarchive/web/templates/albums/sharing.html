@@ -1,5 +1,6 @@
 {% extends "layout.html" %}
 {% from "_macros.html" import page_header, empty_state %}
+{% from "shares/_state.html" import state_badge %}
 {% block title %}{{ _("Sharing: %(name)s", name=album.name) }}{% endblock %}
 {% set crumbs = [(_("Library"), "/photos"), (_("Albums"), "/albums"), (album.name, back), (_("Sharing"), None)] %}
 {% block content %}
@@ -59,6 +60,34 @@
             <p class="small muted" id="share-hint">{{ _("They need an account here. Viewers can only view, whatever is chosen.") }}</p>
             <div><button class="btn btn-outline" type="submit">{{ icon("plus") }} {{ _("Share") }}</button></div>
         </form>
+    </div>
+</section>
+
+<section class="card pa-narrow" aria-labelledby="links-title" style="margin-top: 24px">
+    <div class="card-header row between">
+        <div>
+            <h2 class="card-title" id="links-title">{{ _("Links for people without an account") }}</h2>
+            <p class="card-description">{{ _("Anyone with the link sees the album's photos as viewing copies, until it expires or you turn it off.") }}</p>
+        </div>
+        <a class="btn btn-outline" href="/shares/new?album={{ album.id }}">{{ icon("link") }} {{ _("Create a link") }}</a>
+    </div>
+    <div class="card-body">
+        {% if links %}
+        <ul class="pa-share-list" role="list">
+            {% for r in links %}
+            <li class="row between">
+                <span>{{ icon("link", "icon icon-inline") }} <a href="/shares/{{ r.link.id }}">{{ r.link.title }}</a>
+                    {% if r.link.password_hash %}<span title="{{ _('Has a password') }}">{{ icon("lock", "icon icon-inline") }}<span class="sr-only">{{ _("Has a password") }}</span></span>{% endif %}</span>
+                <span class="row">
+                    {{ state_badge(r.state) }}
+                    {% if r.state == "active" %}<button class="btn btn-ghost btn-sm" type="button" data-copy="{{ r.url }}" data-copied="{{ _('Link copied') }}">{{ icon("copy") }} {{ _("Copy link") }}</button>{% endif %}
+                </span>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p class="small muted">{{ _("No links yet.") }}</p>
+        {% endif %}
     </div>
 </section>
 {% endblock %}

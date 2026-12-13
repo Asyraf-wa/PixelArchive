@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PixelArchive VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-12 08:42+0000\n"
+"POT-Creation-Date: 2026-12-13 05:11+0000\n"
 "PO-Revision-Date: 2026-12-09 06:04+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ms\n"
@@ -142,6 +142,11 @@ msgid_plural "%(num)s photos moved to the trash."
 msgstr[0] "%(num)s gambar dipindahkan ke tong sampah."
 
 #, python-format
+msgid "%(num)s photo now"
+msgid_plural "%(num)s photos now"
+msgstr[0] "%(num)s gambar sekarang"
+
+#, python-format
 msgid "%(num)s photo queued for analysis. Follow it under Jobs."
 msgid_plural "%(num)s photos queued for analysis. Follow it under Jobs."
 msgstr[0] "%(num)s gambar dibariskan untuk analisis. Ikuti di bawah Kerja."
@@ -182,9 +187,18 @@ msgid_plural "%(num)s photos' previews will be rebuilt shortly."
 msgstr[0] "Pratonton %(num)s gambar akan dibina semula sebentar lagi."
 
 #, python-format
+msgid "%(num)s photo, fixed when the link is made."
+msgid_plural "%(num)s photos, fixed when the link is made."
+msgstr[0] "%(num)s gambar, ditetapkan semasa pautan dibuat."
+
+#, python-format
 msgid "%(num)s photo, newest first"
 msgid_plural "%(num)s photos, newest first"
 msgstr[0] "%(num)s gambar, terbaharu dahulu"
+
+#, python-format
+msgid "%(num)s photos"
+msgstr "%(num)s gambar"
 
 #, python-format
 msgid "%(num)s result"
@@ -212,8 +226,23 @@ msgstr "%(pct)s lebih kecil daripada fail asal"
 msgid "%(size)s can go with nothing lost"
 msgstr "%(size)s boleh dibuang tanpa kehilangan apa-apa"
 
+msgid "1 day"
+msgstr "1 hari"
+
+msgid "1 photo"
+msgstr "1 gambar"
+
 msgid "1 selected"
 msgstr "1 dipilih"
+
+msgid "30 days"
+msgstr "30 hari"
+
+msgid "7 days"
+msgstr "7 hari"
+
+msgid "90 days"
+msgstr "90 hari"
 
 msgid ""
 "A collection decides how its photos are compressed and whether originals are kept. Choose it when"
@@ -235,6 +264,12 @@ msgid ""
 msgstr ""
 "Fail diimport setelah ia tidak berubah selama %(num)s saat, jadi salinan yang masih berjalan "
 "ditinggalkan untuk imbasan seterusnya. Fail yang sudah ada dalam arkib dilangkau."
+
+msgid "A link can hold at most 1,000 photos."
+msgstr "Satu pautan boleh memuatkan paling banyak 1,000 gambar."
+
+msgid "A link password needs at least 6 characters."
+msgstr "Kata laluan pautan memerlukan sekurang-kurangnya 6 aksara."
 
 msgid "A maximum size needs the balanced or aggressive mode."
 msgstr "Saiz maksimum memerlukan mod seimbang atau agresif."
@@ -376,6 +411,9 @@ msgstr "Nama album"
 msgid "Album saved."
 msgstr "Album disimpan."
 
+msgid "Album sharing"
+msgstr "Perkongsian album"
+
 #, python-format
 msgid "Album: %(name)s"
 msgstr "Album: %(name)s"
@@ -388,6 +426,9 @@ msgstr "Semua"
 
 msgid "All entries for this item"
 msgstr "Semua catatan untuk item ini"
+
+msgid "Allowed"
+msgstr "Dibenarkan"
 
 msgid "Already archived"
 msgstr "Sudah diarkib"
@@ -414,6 +455,13 @@ msgstr "Sebarang tindakan"
 
 msgid "Anyone"
 msgstr "Sesiapa"
+
+msgid ""
+"Anyone with the link sees the album's photos as viewing copies, until it expires or you turn it "
+"off."
+msgstr ""
+"Sesiapa yang ada pautan boleh melihat gambar album sebagai salinan tontonan, sehingga pautan "
+"tamat tempoh atau anda mematikannya."
 
 msgid "Appeal"
 msgstr "Daya tarikan"
@@ -481,8 +529,14 @@ msgstr ""
 msgid "Ask the archive"
 msgstr "Tanya arkib"
 
+msgid "Ask the person who shared it for a new link."
+msgstr "Minta pautan baharu daripada orang yang berkongsi."
+
 msgid "At least 10 characters."
 msgstr "Sekurang-kurangnya 10 aksara."
+
+msgid "At least 6 characters. Send it separately from the link."
+msgstr "Sekurang-kurangnya 6 aksara. Hantar secara berasingan daripada pautan."
 
 msgid "Attempts"
 msgstr "Cubaan"
@@ -492,6 +546,10 @@ msgstr "Catatan audit, terbaharu dahulu"
 
 msgid "Audit log"
 msgstr "Log audit"
+
+#, python-format
+msgid "Available until %(date)s"
+msgstr "Boleh dilihat sehingga %(date)s"
 
 msgid "Back to people"
 msgstr "Kembali ke senarai orang"
@@ -529,8 +587,14 @@ msgstr "Terbaik"
 msgid "Best matches"
 msgstr "Padanan terbaik"
 
+msgid "Blur faces"
+msgstr "Kaburkan wajah"
+
 msgid "Blur faces in the export"
 msgstr "Kaburkan wajah dalam eksport"
+
+msgid "Blurred"
+msgstr "Dikaburkan"
 
 msgid "Blurry or poorly exposed"
 msgstr "Kabur atau pencahayaan lemah"
@@ -635,6 +699,9 @@ msgstr "Pilih fail"
 msgid "Choose how often to look."
 msgstr "Pilih kekerapan semakan."
 
+msgid "Choose one of the expiry times offered."
+msgstr "Pilih salah satu tempoh tamat yang disediakan."
+
 msgid "Choose one of the sizes offered."
 msgstr "Pilih salah satu saiz yang disediakan."
 
@@ -676,6 +743,9 @@ msgstr "Kosongkan pilihan"
 
 msgid "Clipped to black or white"
 msgstr "Terpotong ke hitam atau putih"
+
+msgid "Close"
+msgstr "Tutup"
 
 msgid "Close to the threshold. Answering Yes or No for these teaches the concept the most."
 msgstr ""
@@ -740,6 +810,9 @@ msgstr "Penyumbang"
 msgid "Copy it now. It is not shown again; if you lose it, revoke it and make a new one."
 msgstr "Salin sekarang. Ia tidak akan ditunjukkan lagi; jika hilang, batalkan dan buat yang baharu."
 
+msgid "Copy link"
+msgstr "Salin pautan"
+
 msgid "Copyright"
 msgstr "Hak cipta"
 
@@ -748,6 +821,9 @@ msgstr "Negara"
 
 msgid "Create"
 msgstr "Cipta"
+
+msgid "Create a link"
+msgstr "Buat pautan"
 
 msgid "Create account"
 msgstr "Cipta akaun"
@@ -763,6 +839,9 @@ msgstr "Cipta koleksi"
 
 msgid "Create key"
 msgstr "Cipta kunci"
+
+msgid "Create link"
+msgstr "Buat pautan"
 
 msgid "Create one above, then mark example photos here or from the selection bar in Photos."
 msgstr "Cipta satu di atas, kemudian tanda gambar contoh di sini atau dari bar pilihan di Gambar."
@@ -882,6 +961,11 @@ msgstr ""
 "Seret pembahagi untuk beralih antara dua gambar, atau letakkannya sebelah-menyebelah. Zum dan "
 "anjak menggerakkan semua gambar bersama."
 
+msgid "Drawn faintly across every photo and clearly in the corner, on what visitors see and download."
+msgstr ""
+"Dilukis samar-samar merentasi setiap gambar dan dengan jelas di penjuru, pada apa yang dilihat "
+"dan dimuat turun oleh pelawat."
+
 msgid "Duplicates"
 msgstr "Pendua"
 
@@ -969,6 +1053,9 @@ msgstr "Contoh"
 msgid "Expired"
 msgstr "Tamat tempoh"
 
+msgid "Expires"
+msgstr "Tamat tempoh"
+
 msgid "Expires after (days)"
 msgstr "Tamat selepas (hari)"
 
@@ -1001,6 +1088,9 @@ msgstr "Dedahan"
 #, python-format
 msgid "Face in %(file)s"
 msgstr "Wajah dalam %(file)s"
+
+msgid "Faces"
+msgstr "Wajah"
 
 msgid ""
 "Faces found in your photos, grouped by who they are. Give people names, merge groups that are the"
@@ -1142,6 +1232,9 @@ msgstr "Beri nama kepada eksport."
 msgid "Give the key a name."
 msgstr "Beri nama kepada kunci."
 
+msgid "Give the link a title."
+msgstr "Beri pautan satu tajuk."
+
 msgid "Go back"
 msgstr "Kembali"
 
@@ -1166,6 +1259,9 @@ msgid ""
 msgstr ""
 "Set gambar pilihan sendiri, dan album pintar yang terisi sendiri daripada carian tersimpan. "
 "Memadam album tidak membuang gambarnya."
+
+msgid "Has a password"
+msgstr "Ada kata laluan"
 
 msgid "Has camera details"
 msgstr "Ada butiran kamera"
@@ -1342,6 +1438,34 @@ msgstr "Pustaka"
 msgid "Light"
 msgstr "Cerah"
 
+msgid "Link"
+msgstr "Pautan"
+
+msgid "Link copied"
+msgstr "Pautan disalin"
+
+msgid "Link created: copy it and send it to the people it is for."
+msgstr "Pautan dibuat: salin dan hantar kepada orang yang berkenaan."
+
+msgid "Link ended"
+msgstr "Pautan tamat"
+
+msgid "Link ends after"
+msgstr "Pautan tamat selepas"
+
+msgid "Link turned off. Anyone who opens it now sees that it has ended."
+msgstr "Pautan dimatikan. Sesiapa yang membukanya sekarang akan melihat bahawa ia telah tamat."
+
+msgid "Links for people without an account"
+msgstr "Pautan untuk orang tanpa akaun"
+
+msgid ""
+"Links that show an album or chosen photos to people without an account. Make one from an album's "
+"Sharing page, or tick photos and choose Share link."
+msgstr ""
+"Pautan yang menunjukkan album atau gambar pilihan kepada orang tanpa akaun. Buat dari halaman "
+"Perkongsian album, atau tanda gambar dan pilih Pautan kongsi."
+
 msgid "Load more"
 msgstr "Muat lagi"
 
@@ -1410,6 +1534,9 @@ msgstr "Rendah"
 msgid "Machine translated"
 msgstr "Terjemahan mesin"
 
+msgid "Made by"
+msgstr "Dibuat oleh"
+
 msgid "Main navigation"
 msgstr "Navigasi utama"
 
@@ -1471,6 +1598,9 @@ msgstr "Gabung dengan…"
 msgid "Merged: %(num)s faces moved."
 msgstr "Digabungkan: %(num)s wajah dipindahkan."
 
+msgid "Message (optional)"
+msgstr "Mesej (pilihan)"
+
 msgid "Minimum resolution"
 msgstr "Resolusi minimum"
 
@@ -1524,6 +1654,9 @@ msgstr[0] "Perlukan sekurang-kurangnya %(num)s gambar contoh."
 msgid "Never"
 msgstr "Tidak pernah"
 
+msgid "New"
+msgstr "Baharu"
+
 msgid "New API key"
 msgstr "Kunci API baharu"
 
@@ -1551,6 +1684,9 @@ msgstr "Kunci baharu"
 msgid "New password"
 msgstr "Kata laluan baharu"
 
+msgid "New share link"
+msgstr "Pautan kongsi baharu"
+
 msgid "New tag"
 msgstr "Tag baharu"
 
@@ -1559,6 +1695,9 @@ msgstr "Gambar lebih baharu"
 
 msgid "Newer training not applied"
 msgstr "Latihan terbaharu belum digunakan"
+
+msgid "Next photo"
+msgstr "Gambar seterusnya"
 
 msgid "No"
 msgstr "Tidak"
@@ -1611,6 +1750,9 @@ msgstr "Tiada orang yang disembunyikan"
 msgid "No jobs yet"
 msgstr "Belum ada kerja"
 
+msgid "No links yet."
+msgstr "Belum ada pautan."
+
 msgid "No location"
 msgstr "Tiada lokasi"
 
@@ -1632,6 +1774,9 @@ msgstr "Tiada gambar dijumpai"
 msgid "No photos found. Try other words or ask more broadly."
 msgstr "Tiada gambar ditemui. Cuba perkataan lain atau tanya dengan lebih umum."
 
+msgid "No photos here yet"
+msgstr "Belum ada gambar di sini"
+
 msgid "No photos match these filters"
 msgstr "Tiada gambar yang sepadan dengan penapis ini"
 
@@ -1652,6 +1797,9 @@ msgstr "Tiada hasil"
 
 msgid "No sample photo could be read."
 msgstr "Tiada gambar contoh yang boleh dibaca."
+
+msgid "No share links yet"
+msgstr "Belum ada pautan kongsi"
 
 msgid "No tags yet."
 msgstr "Belum ada tag."
@@ -1764,6 +1912,9 @@ msgstr ""
 "biasa (seimbang kira-kira 42%%, agresif kira-kira 67%% lebih kecil daripada fail asal); yang lain"
 " diukur daripada fail yang disimpan sekarang."
 
+msgid "Only curators and admins can share chosen photos."
+msgstr "Hanya kurator dan pentadbir boleh berkongsi gambar pilihan."
+
 msgid "Only me, admins and people I share it with"
 msgstr "Hanya saya, admin dan orang yang saya kongsikan"
 
@@ -1773,6 +1924,9 @@ msgstr "Hanya gambar tanpa hasil daripada model dan versi ini"
 msgid "Only you, admins and the people below can see this album now."
 msgstr "Kini hanya anda, admin dan orang di bawah boleh melihat album ini."
 
+msgid "Open"
+msgstr "Buka"
+
 msgid "Open album"
 msgstr "Buka album"
 
@@ -1781,6 +1935,9 @@ msgstr "Buka semua dalam Gambar"
 
 msgid "Open all in search"
 msgstr "Buka semua dalam carian"
+
+msgid "Open an album and choose Sharing, or tick photos in the grid and choose Share link."
+msgstr "Buka album dan pilih Perkongsian, atau tanda gambar dalam grid dan pilih Pautan kongsi."
 
 msgid "Open photo"
 msgstr "Buka gambar"
@@ -1836,6 +1993,9 @@ msgstr "Halaman"
 msgid "Password"
 msgstr "Kata laluan"
 
+msgid "Password (optional)"
+msgstr "Kata laluan (pilihan)"
+
 msgid "Password changed."
 msgstr "Kata laluan ditukar."
 
@@ -1866,6 +2026,10 @@ msgstr "Manusia"
 msgid "Photo"
 msgstr "Gambar"
 
+#, python-format
+msgid "Photo %(num)s of %(total)s"
+msgstr "Gambar %(num)s daripada %(total)s"
+
 msgid "Photo information"
 msgstr "Maklumat gambar"
 
@@ -1875,6 +2039,9 @@ msgstr "Gambar dipulihkan ke pustaka."
 #, python-format
 msgid "Photo taken: %(name)s"
 msgstr "Gambar diambil: %(name)s"
+
+msgid "Photo viewer"
+msgstr "Paparan gambar"
 
 msgid "Photos"
 msgstr "Gambar"
@@ -1941,6 +2108,9 @@ msgstr "Pratonton pada gambar contoh"
 #, python-format
 msgid "Preview: %(name)s"
 msgstr "Pratonton: %(name)s"
+
+msgid "Previous photo"
+msgstr "Gambar sebelumnya"
 
 msgid "Problem"
 msgstr "Masalah"
@@ -2239,6 +2409,22 @@ msgstr "Sediakan arkib anda"
 msgid "Share"
 msgstr "Kongsi"
 
+msgid "Share chosen photos"
+msgstr "Kongsi gambar pilihan"
+
+msgid "Share link"
+msgstr "Pautan kongsi"
+
+msgid "Share links"
+msgstr "Pautan kongsi"
+
+#, python-format
+msgid "Share “%(name)s”"
+msgstr "Kongsi “%(name)s”"
+
+msgid "Shared from a PixelArchive library. Photos are shown without location or camera details."
+msgstr "Dikongsi dari perpustakaan PixelArchive. Gambar dipaparkan tanpa butiran lokasi atau kamera."
+
 #, python-format
 msgid "Shared with %(email)s."
 msgstr "Dikongsi dengan %(email)s."
@@ -2288,6 +2474,9 @@ msgstr "Tunjuk gambar yang ditag"
 
 msgid "Shown in People."
 msgstr "Ditunjukkan dalam Orang."
+
+msgid "Shows"
+msgstr "Menunjukkan"
 
 msgid "Side by side"
 msgstr "Sebelah-menyebelah"
@@ -2471,6 +2660,9 @@ msgstr "Folder itu tidak wujud pada pelayan."
 msgid "That folder is already watched."
 msgstr "Folder itu sudah dipantau."
 
+msgid "That password is not right."
+msgstr "Kata laluan itu salah."
+
 msgid "That picture is too large to search with (30 MB at most)."
 msgstr "Gambar itu terlalu besar untuk carian (maksimum 30 MB)."
 
@@ -2521,6 +2713,11 @@ msgstr "Model bahasa memulangkan ralat. Cuba lagi nanti."
 msgid "The language model took too long to answer. Try again."
 msgstr "Model bahasa terlalu lama menjawab. Cuba lagi."
 
+msgid "The link shows what the album holds when someone opens it: photos added later appear too."
+msgstr ""
+"Pautan menunjukkan kandungan album semasa ia dibuka: gambar yang ditambah kemudian turut "
+"dipaparkan."
+
 msgid "The new passwords do not match."
 msgstr "Kata laluan baharu tidak sepadan."
 
@@ -2536,6 +2733,9 @@ msgstr "Pemilik sentiasa boleh melihat dan menyunting album."
 
 msgid "The page you are looking for does not exist or has been moved."
 msgstr "Halaman yang anda cari tidak wujud atau sudah dipindahkan."
+
+msgid "The person who shared this link has not added any photos, or they were removed."
+msgstr "Orang yang berkongsi pautan ini belum menambah gambar, atau gambar telah dibuang."
 
 msgid "The photo already has that tag."
 msgstr "Gambar ini sudah ada tag itu."
@@ -2605,6 +2805,21 @@ msgstr "Ini rahsia tandatangannya. Salin sekarang; ia tidak akan ditunjukkan lag
 msgid "This is “%(name)s”"
 msgstr "Ini “%(name)s”"
 
+msgid "This link has a password. Ask the person who sent it to you."
+msgstr "Pautan ini ada kata laluan. Tanya orang yang menghantarnya kepada anda."
+
+msgid "This link has expired"
+msgstr "Pautan ini telah tamat tempoh"
+
+msgid "This link has expired. Make a new one to share again."
+msgstr "Pautan ini telah tamat tempoh. Buat pautan baharu untuk berkongsi semula."
+
+msgid "This link was turned off"
+msgstr "Pautan ini telah dimatikan"
+
+msgid "This link was turned off. Make a new one to share again."
+msgstr "Pautan ini telah dimatikan. Buat pautan baharu untuk berkongsi semula."
+
 msgid "This person's faces are no longer in any photo."
 msgstr "Wajah orang ini tiada lagi dalam mana-mana gambar."
 
@@ -2650,6 +2865,9 @@ msgstr "Hingga"
 msgid "Toggle sidebar"
 msgstr "Buka atau tutup bar sisi"
 
+msgid "Too many wrong passwords. Wait ten minutes and try again."
+msgstr "Terlalu banyak kata laluan salah. Tunggu sepuluh minit dan cuba lagi."
+
 msgid "Total"
 msgstr "Jumlah"
 
@@ -2677,8 +2895,21 @@ msgstr "Tong sampah kosong"
 msgid "Try other words, fewer filters, or a description of what is in the photo."
 msgstr "Cuba perkataan lain, kurangkan penapis, atau huraikan isi gambar."
 
+msgid "Turn off link"
+msgstr "Matikan pautan"
+
+msgid ""
+"Turn off this link? Anyone who opens it will see that it has ended. This cannot be undone; you "
+"can make a new link."
+msgstr ""
+"Matikan pautan ini? Sesiapa yang membukanya akan melihat bahawa ia telah tamat. Ini tidak boleh "
+"dibatalkan; anda boleh membuat pautan baharu."
+
 msgid "Turn on"
 msgstr "Hidupkan"
+
+msgid "Turned off"
+msgstr "Dimatikan"
 
 msgid "Type a name."
 msgstr "Taip nama."
@@ -2767,8 +2998,21 @@ msgstr "Salinan tontonan (AVIF)"
 msgid "Viewing copy"
 msgstr "Salinan tontonan"
 
+msgid "Views"
+msgstr "Tontonan"
+
 msgid "Visibility"
 msgstr "Keterlihatan"
+
+msgid "Visitors may download the photos (as JPEG, 2048 px)"
+msgstr "Pelawat boleh memuat turun gambar (sebagai JPEG, 2048 px)"
+
+msgid ""
+"Visitors see viewing copies (2048 px), never the originals, without location or camera details. "
+"ID numbers read in photos are always hidden."
+msgstr ""
+"Pelawat melihat salinan tontonan (2048 px), bukan fail asal, tanpa butiran lokasi atau kamera. "
+"Nombor IC yang dibaca dalam gambar sentiasa disembunyikan."
 
 msgid "Watch a folder"
 msgstr "Pantau folder"
@@ -2791,6 +3035,12 @@ msgstr "Memantau %(path)s. Imbasan pertama bermula sebentar lagi."
 
 msgid "Watching again."
 msgstr "Dipantau semula."
+
+msgid "Watermark"
+msgstr "Tera air"
+
+msgid "Watermark (optional)"
+msgstr "Tera air (pilihan)"
 
 msgid "Webhook created"
 msgstr "Webhook dicipta"
@@ -2895,6 +3145,9 @@ msgstr "Anda"
 msgid "You cannot deactivate your own account."
 msgstr "Anda tidak boleh menyahaktifkan akaun sendiri."
 
+msgid "You cannot share this album."
+msgstr "Anda tidak boleh berkongsi album ini."
+
 msgid "Your API keys"
 msgstr "Kunci API anda"
 
@@ -2923,6 +3176,9 @@ msgstr ""
 
 msgid "Your role does not allow that scope."
 msgstr "Peranan anda tidak membenarkan skop itu."
+
+msgid "Your share links"
+msgstr "Pautan kongsi anda"
 
 msgid "Your words replace the AI caption. Leave empty to show the AI caption again."
 msgstr "Kata-kata anda menggantikan kapsyen AI. Biarkan kosong untuk memaparkan kapsyen AI semula."
@@ -2964,11 +3220,21 @@ msgstr "paling besar %(num)s px"
 msgid "e.g. Official records, Events 2026"
 msgstr "cth. Rekod rasmi, Majlis 2026"
 
+msgid "e.g. Photos from the opening ceremony. Please credit the city council."
+msgstr "cth. Gambar majlis perasmian. Sila nyatakan kredit kepada majlis bandaraya."
+
 msgid "e.g. sunset at the beach, kenduri, Kuala Lumpur"
 msgstr "cth. matahari terbenam di pantai, kenduri, Kuala Lumpur"
 
+msgid "e.g. © City Council 2026"
+msgstr "cth. © Majlis Bandaraya 2026"
+
 msgid "faces blurred"
 msgstr "wajah dikaburkan"
+
+#, python-format
+msgid "last %(when)s"
+msgstr "terakhir %(when)s"
 
 #, python-format
 msgid "last looked %(time)s"

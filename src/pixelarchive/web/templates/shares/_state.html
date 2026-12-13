@@ -1,0 +1,6 @@
+{#- A link's state as a badge: icon plus words, never colour alone. -#}
+{% macro state_badge(state) -%}
+{% if state == "active" %}<span class="badge badge-success">{{ icon("check", "icon icon-inline") }} {{ _("Active") }}</span>
+{% elif state == "expired" %}<span class="badge badge-secondary">{{ icon("clock", "icon icon-inline") }} {{ _("Expired") }}</span>
+{% else %}<span class="badge badge-secondary">{{ icon("lock", "icon icon-inline") }} {{ _("Turned off") }}</span>{% endif %}
+{%- endmacro %}
