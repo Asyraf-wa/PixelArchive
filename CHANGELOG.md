@@ -3,7 +3,9 @@
 All notable changes to PixelArchive. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: minor versions may break things).
 
-## [Unreleased]
+## [0.12.0] - 2026-12-13
+
+Share links: albums or chosen photos for people without an account.
 
 ### Added
 - **Share links**: show an album, or chosen photos, to people without an account at
@@ -319,6 +321,7 @@ compression with a quality gate, web UI (grid, viewer, timeline, map, filters, a
 duplicate review, trash), users and roles, background jobs, audit log, Docker and lite (SQLite)
 mode.
 
+[0.12.0]: https://github.com/Asyraf-wa/PixelArchive/releases/tag/v0.12.0
 [0.11.1]: https://github.com/Asyraf-wa/PixelArchive/releases/tag/v0.11.1
 [0.11.0]: https://github.com/Asyraf-wa/PixelArchive/releases/tag/v0.11.0
 [0.10.0]: https://github.com/Asyraf-wa/PixelArchive/releases/tag/v0.10.0
