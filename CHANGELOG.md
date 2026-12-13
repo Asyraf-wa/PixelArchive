@@ -3,7 +3,9 @@
 All notable changes to PixelArchive. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: minor versions may break things).
 
-## [Unreleased]
+## [0.13.0] - 2026-12-13
+
+Fixity alerts: told once when a stored file fails, and again when it is fixed.
 
 ### Added
 - **Fixity alerts.** A stored file that goes missing or whose bytes change is now alerted
@@ -339,6 +341,7 @@ compression with a quality gate, web UI (grid, viewer, timeline, map, filters, a
 duplicate review, trash), users and roles, background jobs, audit log, Docker and lite (SQLite)
 mode.
 
+[0.13.0]: https://github.com/Asyraf-wa/PixelArchive/releases/tag/v0.13.0
 [0.12.0]: https://github.com/Asyraf-wa/PixelArchive/releases/tag/v0.12.0
 [0.11.1]: https://github.com/Asyraf-wa/PixelArchive/releases/tag/v0.11.1
 [0.11.0]: https://github.com/Asyraf-wa/PixelArchive/releases/tag/v0.11.0
