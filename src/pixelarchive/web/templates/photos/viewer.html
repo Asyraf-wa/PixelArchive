@@ -53,7 +53,7 @@
             {% endif %}
             <div class="pa-zoom" role="toolbar" aria-label="{{ _('Zoom') }}" data-zoom>
                 <button class="btn btn-icon pa-stage-btn" type="button" data-zoom-out aria-label="{{ _('Zoom out') }}" aria-keyshortcuts="-">{{ icon("minus") }}</button>
-                <button class="btn pa-stage-btn pa-zoom-level" type="button" data-zoom-reset aria-label="{{ _('Fit to screen') }}" aria-keyshortcuts="0"><span data-zoom-level>100%</span></button>
+                <button class="btn pa-stage-btn pa-zoom-level" type="button" data-zoom-reset title="{{ _('Fit to screen') }}" aria-keyshortcuts="0"><span data-zoom-level>100%</span><span class="sr-only">, {{ _("Fit to screen") }}</span></button>
                 <button class="btn btn-icon pa-stage-btn" type="button" data-zoom-in aria-label="{{ _('Zoom in') }}" aria-keyshortcuts="+">{{ icon("plus") }}</button>
                 <button class="btn btn-icon pa-stage-btn" type="button" data-fullscreen aria-label="{{ _('Full screen') }}" aria-keyshortcuts="F" aria-pressed="false">{{ icon("maximize") }}</button>
             </div>

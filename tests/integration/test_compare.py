@@ -84,6 +84,7 @@ def test_parse_and_load_keep_order_and_limit(
         pair = [s.get(Asset, lib["sharp"]), s.get(Asset, lib["soft"])]
         assert compare.same_shape(pair)  # type: ignore[arg-type]
         assert not compare.same_shape([*pair, s.get(Asset, lib["wide"])])  # type: ignore[list-item]
+        assert compare.same_shape([])  # nothing left to compare (bad or deleted ids)
 
 
 def test_measures_rank_the_sharper_photo(

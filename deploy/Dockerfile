@@ -40,6 +40,11 @@ RUN --mount=type=cache,target=/root/.cache/uv \
     --mount=type=bind,source=uv.lock,target=uv.lock \
     --mount=type=bind,source=pyproject.toml,target=pyproject.toml \
     uv sync --frozen --no-install-project --all-extras
+# Headless Chromium for the accessibility tests (tests/a11y), dev image only.
+ENV PLAYWRIGHT_BROWSERS_PATH=/opt/playwright
+RUN playwright install --with-deps --only-shell chromium \
+ && chmod -R a+rX /opt/playwright \
+ && rm -rf /var/lib/apt/lists/*
 
 # ---- dev: source is bind-mounted by compose; installed editable -------------------------------
 FROM deps-dev AS dev

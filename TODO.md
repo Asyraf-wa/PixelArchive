@@ -85,7 +85,7 @@ Split in two: **1a** media pipeline + CLI (merged), **1b** web UI. 1b landed in 
 - [x] P0 Storage dashboard + sidebar meter
 - [ ] P2 Compression chart per collection (Chart.js from `static/vendor/`)
 - [x] P0 Jobs page (status counts, failures, retry dead jobs, 5 s htmx polling)
-- [ ] P1 axe-core check in CI (0 violations) and a Playwright smoke test
+- [x] P1 axe-core check in CI (0 violations) and a Playwright smoke test: `tests/a11y` visits every main page signed in and the public share pages, light and dark theme
 
 **Release**
 - [ ] P0 `v0.1.0` on PyPI + Docker image; README with screenshots and 5-minute quick start

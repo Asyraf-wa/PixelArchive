@@ -58,7 +58,7 @@
         {% endif %}
         <div class="row pa-cmp-zoom" role="group" aria-label="{{ _('Zoom') }}">
             <button class="btn btn-icon btn-outline btn-sm" type="button" data-zoom-out aria-label="{{ _('Zoom out') }}" aria-keyshortcuts="-">{{ icon("minus") }}</button>
-            <button class="btn btn-outline btn-sm pa-zoom-level" type="button" data-zoom-reset aria-label="{{ _('Fit to screen') }}" aria-keyshortcuts="0"><span data-zoom-level>100%</span></button>
+            <button class="btn btn-outline btn-sm pa-zoom-level" type="button" data-zoom-reset title="{{ _('Fit to screen') }}" aria-keyshortcuts="0"><span data-zoom-level>100%</span><span class="sr-only">, {{ _("Fit to screen") }}</span></button>
             <button class="btn btn-icon btn-outline btn-sm" type="button" data-zoom-in aria-label="{{ _('Zoom in') }}" aria-keyshortcuts="+">{{ icon("plus") }}</button>
         </div>
     </div>

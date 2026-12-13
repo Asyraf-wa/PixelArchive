@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-13 05:55+0000\n"
+"POT-Creation-Date: 2026-12-13 06:28+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -715,10 +715,6 @@ msgid "Change password"
 msgstr ""
 
 msgid "Chat is not set up on this server."
-msgstr ""
-
-#, python-format
-msgid "Check %(name)s again"
 msgstr ""
 
 msgid "Check again"
@@ -2048,9 +2044,6 @@ msgstr ""
 msgid "Open source, MIT licence"
 msgstr ""
 
-msgid "Open user menu"
-msgstr ""
-
 msgid ""
 "Optional: look-alikes that are not it. Other photos in the library are "
 "used too."
@@ -3076,6 +3069,9 @@ msgid "Use at least 10 characters."
 msgstr ""
 
 msgid "Use the full path, starting with /."
+msgstr ""
+
+msgid "User menu"
 msgstr ""
 
 msgid "Users"

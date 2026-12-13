@@ -72,8 +72,8 @@ def full_size_role(asset: Asset) -> str | None:
 def same_shape(assets: Sequence[Asset]) -> bool:
     """Whether all photos have the same aspect ratio, so a slider lines them up."""
     ratios = [a.width / a.height for a in assets if a.width and a.height]
-    if len(ratios) < len(assets):
-        return True  # unknown sizes: assume they match rather than warn wrongly
+    if not ratios or len(ratios) < len(assets):
+        return True  # none or unknown sizes: assume they match rather than warn wrongly
     return max(ratios) - min(ratios) <= ASPECT_TOLERANCE * min(ratios)
 
 

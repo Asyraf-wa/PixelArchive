@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PixelArchive VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-13 05:55+0000\n"
+"POT-Creation-Date: 2026-12-13 06:28+0000\n"
 "PO-Revision-Date: 2026-12-09 06:04+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ms\n"
@@ -680,10 +680,6 @@ msgstr "Tukar kata laluan"
 
 msgid "Chat is not set up on this server."
 msgstr "Chat belum disediakan pada pelayan ini."
-
-#, python-format
-msgid "Check %(name)s again"
-msgstr "Semak %(name)s semula"
 
 msgid "Check again"
 msgstr "Semak semula"
@@ -2022,9 +2018,6 @@ msgstr "Buka gambar"
 msgid "Open source, MIT licence"
 msgstr "Sumber terbuka, lesen MIT"
 
-msgid "Open user menu"
-msgstr "Buka menu pengguna"
-
 msgid "Optional: look-alikes that are not it. Other photos in the library are used too."
 msgstr "Pilihan: gambar yang mirip tetapi bukan. Gambar lain dalam perpustakaan juga digunakan."
 
@@ -3052,6 +3045,9 @@ msgstr "Gunakan sekurang-kurangnya 10 aksara."
 msgid "Use the full path, starting with /."
 msgstr "Gunakan laluan penuh, bermula dengan /."
 
+msgid "User menu"
+msgstr "Menu pengguna"
+
 msgid "Users"
 msgstr "Pengguna"
 
@@ -3385,4 +3381,7 @@ msgstr "kurang dari seminit"
 #~ "it is masked over MCP, and blacked out in "
 #~ "exports unless you choose otherwise."
 #~ msgstr ""
+
+#~ msgid "Check %(name)s again"
+#~ msgstr "Semak %(name)s semula"
 

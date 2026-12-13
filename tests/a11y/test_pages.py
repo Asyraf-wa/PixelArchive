@@ -1,0 +1,294 @@
+"""Accessibility and smoke test of every main page in a real browser (AGENTS.md: axe-core must
+report 0 violations).
+
+A small library is built (photos, an album, a collection, share links, a file failing its
+checksum), the app is served on a free port, and headless Chromium visits each page signed
+in, then the public pages signed out. On every page axe-core checks WCAG 2.1 A and AA, and
+the console must stay free of errors; both in the light and the dark theme. Skipped when
+Playwright's Chromium is not installed (it is in the dev Docker image).
+"""
+
+import socket
+import threading
+import time
+import uuid
+from collections.abc import Iterator
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+import pytest
+import uvicorn
+from sqlalchemy import select
+
+from pixelarchive.api.app import create_app
+from pixelarchive.app_state import AppState
+from pixelarchive.config import Settings
+from pixelarchive.db.engine import session_scope
+from pixelarchive.db.migrate import upgrade
+from pixelarchive.db.models import File, FileRole, Role
+from pixelarchive.jobs import Worker
+from pixelarchive.services import albums, collections, fixity, shares, users
+from pixelarchive.services.ingest import Ingestor
+from pixelarchive.storage import LocalStorage
+from tests.fixtures.images import CAMERA_TAGS, jpeg
+
+sync_api = pytest.importorskip("playwright.sync_api")
+
+AXE = Path(__file__).parent / "vendor" / "axe.min.js"
+TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]
+EMAIL, PASSWORD = "a11y@example.org", "a11y tester password"
+LINK_PASSWORD = "rahsia123"
+
+
+@dataclass
+class Library:
+    base: str
+    photos: list[uuid.UUID]
+    album: uuid.UUID
+    collection: uuid.UUID
+    open_link: str
+    locked_link: str
+    ended_link: str
+    share_id: uuid.UUID
+
+
+def _free_port() -> int:
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        return int(s.getsockname()[1])
+
+
+def _build(root: Path) -> tuple[AppState, dict[str, Any]]:
+    settings = Settings(
+        library_path=root / "library",
+        database_url=f"sqlite:///{root / 'a11y.db'}",
+        worker={"poll_interval": 0.01, "embedded": "off"},  # type: ignore[arg-type]
+        analysis={
+            "embed_provider": "fake",
+            "detect_provider": "fake",
+            "caption_provider": "fake",
+            "ocr_provider": "fake",
+            "faces_provider": "fake",
+            "translate_provider": "fake",
+        },  # type: ignore[arg-type]
+    )
+    upgrade(settings.resolved_database_url)
+    state = AppState(settings)
+    sf = state.session_factory
+    store = LocalStorage(settings.resolved_storage_path)
+    with session_scope(sf) as s:
+        coll = collections.create_collection(s, "Rekod rasmi", actor="t")
+        coll_id = coll.id
+    ingestor = Ingestor(sf, store, settings)
+    photos = []
+    for i in range(4):
+        src = jpeg(root / f"majlis_{i}.jpg", width=1200 + 40 * i, seed=i * 0.5, tags=CAMERA_TAGS)
+        asset_id = ingestor.ingest_file(src, collection_id=coll_id if i < 2 else None).asset_id
+        assert asset_id is not None
+        photos.append(asset_id)
+    worker = Worker(sf, settings, queues=["cpu", "io"], worker_id="a11y")
+    try:
+        worker.run_until_idle()
+    finally:
+        worker.close()
+    with session_scope(sf) as s:
+        admin = users.create_user(s, EMAIL, PASSWORD, name="A11y", role=Role.ADMIN, actor="t")
+        album = albums.create_album(s, "Majlis", actor="t", user_id=admin.id)
+        albums.add_assets(s, album, photos, actor="t")
+        open_link = shares.create_link(
+            s,
+            user=admin,
+            actor="t",
+            title="",
+            album=album,
+            watermark_text="© Arkib",
+            allow_download=True,
+        )
+        locked = shares.create_link(
+            s,
+            user=admin,
+            actor="t",
+            title="Untuk media",
+            asset_ids=photos[:2],
+            password=LINK_PASSWORD,
+        )
+        ended = shares.create_link(s, user=admin, actor="t", title="Lama", asset_ids=photos[:1])
+        shares.revoke(s, settings, ended, actor="t")
+        thumb = s.scalar(
+            select(File).where(File.asset_id == photos[3], File.role == FileRole.THUMB_S)
+        )
+        assert thumb is not None
+        store.local_path(thumb.storage_key).write_bytes(b"corrupt")
+        ids = {
+            "photos": photos,
+            "album": album.id,
+            "collection": coll_id,
+            "open_link": open_link.token,
+            "locked_link": locked.token,
+            "ended_link": ended.token,
+            "share_id": open_link.id,
+        }
+    with session_scope(sf) as s:
+        fixity.check_due(s, store, settings, check_all=True)
+    return state, ids
+
+
+@pytest.fixture(scope="module")
+def library(tmp_path_factory: pytest.TempPathFactory) -> Iterator[Library]:
+    state, ids = _build(tmp_path_factory.mktemp("a11y"))
+    port = _free_port()
+    server = uvicorn.Server(
+        uvicorn.Config(create_app(state), host="127.0.0.1", port=port, log_level="warning")
+    )
+    thread = threading.Thread(target=server.run, daemon=True)
+    thread.start()
+    deadline = time.monotonic() + 30
+    while not server.started:
+        if time.monotonic() > deadline:
+            raise RuntimeError("test server did not start")
+        time.sleep(0.05)
+    try:
+        yield Library(base=f"http://127.0.0.1:{port}", **ids)
+    finally:
+        server.should_exit = True
+        thread.join(timeout=10)
+
+
+@pytest.fixture(scope="module")
+def browser() -> Iterator[Any]:
+    with sync_api.sync_playwright() as pw:
+        try:
+            chromium = pw.chromium.launch()
+        except sync_api.Error as e:  # browser not installed here
+            pytest.skip(f"Playwright Chromium is not installed: {e}")
+        yield chromium
+        chromium.close()
+
+
+def _scan(page: Any) -> list[str]:
+    """axe-core's WCAG 2.1 A/AA violations on the open page, one line per element."""
+    page.add_script_tag(path=str(AXE))
+    result = page.evaluate(
+        "tags => axe.run(document, "
+        "{runOnly: {type: 'tag', values: tags}, resultTypes: ['violations']})",
+        TAGS,
+    )
+    lines = []
+    for v in result["violations"]:
+        for node in v["nodes"][:5]:
+            lines.append(f"{v['id']} ({v['impact']}): {v['help']} at {' '.join(node['target'])}")
+    return lines
+
+
+def _visit(page: Any, base: str, path: str, errors: list[str]) -> list[str]:
+    errors.clear()
+    response = page.goto(base + path, wait_until="networkidle")
+    problems = []
+    if response is None or response.status >= 500:
+        problems.append(f"HTTP {response.status if response else 'no response'}")
+    problems += _scan(page)
+    problems += [f"console: {e}" for e in errors]
+    return problems
+
+
+def _watch(page: Any) -> list[str]:
+    errors: list[str] = []
+
+    def on_console(m: Any) -> None:
+        # A page answering 401/410 on purpose (wrong link password, ended link) is logged as a
+        # failed load of the document itself: not a broken asset or script.
+        if m.type == "error" and m.location.get("url") != page.url:
+            errors.append(f"{m.text} ({m.location.get('url')})")
+
+    page.on("console", on_console)
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    return errors
+
+
+def _report(found: dict[str, list[str]]) -> str:
+    return "\n".join(f"{path}\n  " + "\n  ".join(lines) for path, lines in found.items() if lines)
+
+
+@pytest.mark.parametrize("scheme", ["light", "dark"])
+def test_signed_in_pages(library: Library, browser: Any, scheme: str) -> None:
+    lib = library
+    a, b = lib.photos[0], lib.photos[1]
+    paths = [
+        "/photos",
+        f"/albums/{lib.album}",
+        "/people/unknown",
+        "/chat",
+        f"/photos/{a}",
+        "/search?q=majlis",
+        "/timeline",
+        "/map",
+        "/albums",
+        f"/albums/{lib.album}/sharing",
+        "/people",
+        "/upload",
+        "/duplicates",
+        "/concepts",
+        "/exports",
+        "/shares",
+        f"/shares/new?album={lib.album}",
+        f"/shares/{lib.share_id}",
+        "/reindex",
+        "/storage",
+        f"/storage/collections/{lib.collection}",
+        "/storage/fixity",
+        f"/compare?ids={a}&ids={b}",
+        "/compare?ids=not-a-photo",
+        f"/storage/collections/{lib.collection}/preview?mode=balanced&max_edge=2048&quality_threshold=",
+        "/watch",
+        "/jobs",
+        "/users",
+        "/webhooks",
+        "/audit",
+        "/account",
+    ]
+    context = browser.new_context(color_scheme=scheme)  # the theme follows it
+    page = context.new_page()
+    errors = _watch(page)
+    page.goto(lib.base + "/login")
+    page.fill("input[name=email]", EMAIL)
+    page.fill("input[name=password]", PASSWORD)
+    with page.expect_navigation():
+        page.click("form button[type=submit]")
+    found = {path: _visit(page, lib.base, path, errors) for path in paths}
+    context.close()
+    assert not any(found.values()), "accessibility or console problems:\n" + _report(found)
+
+
+@pytest.mark.parametrize("scheme", ["light", "dark"])
+def test_public_pages(library: Library, browser: Any, scheme: str) -> None:
+    lib = library
+    context = browser.new_context(color_scheme=scheme)  # the theme follows it
+    page = context.new_page()
+    errors = _watch(page)
+    found = {
+        path: _visit(page, lib.base, path, errors)
+        for path in [
+            "/login",
+            f"/s/{lib.open_link}",
+            f"/s/{lib.locked_link}",
+            f"/s/{lib.ended_link}",
+        ]
+    }
+    # The share viewer, opened on a photo.
+    page.goto(f"{lib.base}/s/{lib.open_link}", wait_until="networkidle")
+    page.click("[data-share-photo]")
+    page.wait_for_selector("[data-share-viewer][open]")
+    found["/s/<link> viewer"] = _scan(page)
+    # The password gate, wrong then right.
+    page.goto(f"{lib.base}/s/{lib.locked_link}")
+    page.fill("input[name=password]", "salah")
+    page.click("form button[type=submit]")
+    page.wait_for_selector("[role=alert]")
+    found["/s/<locked> wrong password"] = _scan(page)
+    page.fill("input[name=password]", LINK_PASSWORD)
+    page.click("form button[type=submit]")
+    page.wait_for_selector("[data-share-gallery]")
+    found["/s/<locked> opened"] = _scan(page) + [f"console: {e}" for e in errors]
+    context.close()
+    assert not any(found.values()), "accessibility or console problems:\n" + _report(found)

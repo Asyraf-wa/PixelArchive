@@ -86,9 +86,10 @@
 
                 {% if user %}
                 <div class="dropdown">
-                    <button class="user-chip" type="button" aria-label="{{ _('Open user menu') }}" aria-haspopup="menu" aria-expanded="false" data-dropdown>
-                        <span class="avatar">{{ user.display_name|initials }}</span>
+                    <button class="user-chip" type="button" aria-haspopup="menu" aria-expanded="false" data-dropdown>
+                        <span class="avatar" aria-hidden="true">{{ user.display_name|initials }}</span>
                         <span class="user-chip-name">{{ user.display_name }}</span>
+                        <span class="sr-only">{{ _("User menu") }}</span>
                         {{ icon("chevron-down", "icon muted") }}
                     </button>
                     <div class="menu" role="menu" hidden>

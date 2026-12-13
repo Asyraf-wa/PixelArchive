@@ -39,7 +39,7 @@
                     <form method="post" action="/storage/fixity/check">
                         <input type="hidden" name="csrf_token" value="{{ csrf }}">
                         <input type="hidden" name="file_id" value="{{ f.id }}">
-                        <button class="btn btn-ghost btn-sm" type="submit" aria-label="{{ _('Check %(name)s again', name=f.asset.original_filename) }}">{{ icon("refresh") }} {{ _("Check again") }}</button>
+                        <button class="btn btn-ghost btn-sm" type="submit" >{{ icon("refresh") }} {{ _("Check again") }}<span class="sr-only">: {{ f.asset.original_filename }}</span></button>
                     </form>
                 </td>
             </tr>

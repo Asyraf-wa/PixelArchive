@@ -61,6 +61,7 @@ uv run pixelarchive serve --reload   # web + API on http://localhost:8070
 uv run pixelarchive worker --queue cpu,gpu,io
 uv run pytest                 # all tests
 uv run pytest -n auto -m "not gpu and not slow"   # fast tests in parallel, run before every commit
+uv run playwright install chromium   # once, for tests/a11y (skipped without it); the dev image has it
 PIXELARCHIVE_TEST_MODELS=1 uv run pytest -m slow   # real models (downloads weights once)
 uv run ruff check --fix && uv run ruff format
 uv run mypy src
@@ -103,7 +104,7 @@ uv run python scripts/translations_ms.py          # fill Malay strings, lists an
 - `static/ctp/` holds CTP-Theme files copied unchanged: never edit them; put PixelArchive styles in `static/css/archive.css` and scripts in `static/js/archive.js`.
 - Every form POST carries `csrf_token` (htmx sends `X-CSRF-Token`); routes check it with `Depends(verify_csrf)`.
 - Every list page needs an empty state; loading uses skeletons; destructive actions need a confirm dialog.
-- Keyboard and screen reader support is required; axe-core must report 0 violations.
+- Keyboard and screen reader support is required; axe-core must report 0 violations. `tests/a11y` checks every main page in headless Chromium (dev image): add a new page's path there. Visible text must be part of a control's accessible name (put extra words in `sr-only`, not `aria-label`).
 - Colour never carries meaning alone: add an icon or label.
 
 ## Tests

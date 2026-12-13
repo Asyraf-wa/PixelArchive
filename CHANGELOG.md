@@ -3,6 +3,20 @@
 All notable changes to PixelArchive. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: minor versions may break things).
 
+## [Unreleased]
+
+### Added
+- **Accessibility tests in a real browser.** `tests/a11y` opens every main page (signed in,
+  and the public share pages) in headless Chromium, in the light and the dark theme, and
+  fails on any axe-core WCAG 2.1 A/AA violation or console error. Runs in CI. The dev image
+  now includes Playwright's Chromium; the runtime image does not.
+
+### Fixed
+- Comparing photos whose ids are wrong or deleted showed a server error instead of the
+  empty compare page.
+- The user menu button, zoom level and Check again buttons now include their visible text in
+  the name read by screen readers and voice control (WCAG 2.5.3).
+
 ## [0.13.0] - 2026-12-13
 
 Fixity alerts: told once when a stored file fails, and again when it is fixed.

@@ -30,3 +30,6 @@ models/
 
 # Tool caches written by containers that mount the checkout
 /.cache/
+
+# Chromium profile data from tests/a11y when HOME is the checkout
+.local/

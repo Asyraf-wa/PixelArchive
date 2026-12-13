@@ -88,6 +88,7 @@ dev = [
     "boto3-stubs[s3]>=1.35",
     "httpx>=0.28",
     "mypy>=1.13",
+    "playwright>=1.49",  # accessibility and smoke tests (tests/a11y)
     "pre-commit>=4.0",
     "pytest>=8.3",
     "pytest-cov>=6.0",

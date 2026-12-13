@@ -996,6 +996,7 @@ MS: dict[str, str] = {
     "See which files": "Lihat fail mana",
     "Webhooks get fixity.failed when a file starts failing and fixity.recovered when it passes again.": "Webhook menerima fixity.failed apabila fail mula gagal dan fixity.recovered apabila ia lulus semula.",
     "nobody (no active admin has an address)": "tiada sesiapa (tiada pentadbir aktif yang mempunyai alamat)",
+    "User menu": "Menu pengguna",
 }
 
 
