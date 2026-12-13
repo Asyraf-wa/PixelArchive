@@ -24,3 +24,4 @@ Short notes on decisions that are expensive to reverse. Copy `0000-template.md`,
 | [0018](0018-collection-size-limit.md) | Collection size limit: lossy collections may shrink photos, previewed first | Accepted |
 | [0019](0019-share-links.md) | Share links: albums or chosen photos for people without an account | Accepted |
 | [0020](0020-fixity-alerts.md) | Fixity alerts: once per change, by webhook, email and banner | Accepted |
+| [0021](0021-model-trial.md) | Try a changed AI model on sample photos before re-indexing | Accepted |

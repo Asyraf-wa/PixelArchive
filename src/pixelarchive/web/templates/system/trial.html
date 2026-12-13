@@ -1,0 +1,8 @@
+{% extends "layout.html" %}
+{% from "_macros.html" import page_header %}
+{% block title %}{{ _("Compare AI results") }}{% endblock %}
+{% set crumbs = [(_("Curate"), None), (_("AI re-index"), "/reindex"), (_("Compare AI results"), None)] %}
+{% block content %}
+{{ page_header(_("Compare AI results"), _("The current %(module)s results next to what %(model)s gives for the same photos. Nothing changes until you re-index.", module=v.module, model=v.model)) }}
+{% include "system/_trial.html" %}
+{% endblock %}

@@ -15,6 +15,7 @@ HANDLER_MODULES = (
     "pixelarchive.services.people",
     "pixelarchive.services.watch",
     "pixelarchive.services.mail",
+    "pixelarchive.services.model_trial",
 )
 
 

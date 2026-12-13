@@ -138,7 +138,7 @@ Providers can be swapped: local models (default) or external APIs (e.g. Claude) 
 - Audit log for every change: who, what, when, before/after (ingest, edit, delete, compression, export, role change).
 - **Re-analyse** by module, model version, album, date or search result, with a **dry run** that shows count and estimated time first.
 - **Human corrections are never overwritten** by re-analysis.
-- Compare old vs new AI results before accepting a model change (P1).
+- Compare old vs new AI results before accepting a model change (P1). Done: a trial on a few sample photos, shown side by side (ADR 0021).
 
 ### 6.10 Identity features ("wow")
 

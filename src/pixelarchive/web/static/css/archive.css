@@ -703,3 +703,20 @@
 .pa-share-url { flex-wrap: wrap; }
 .pa-share-url .input { flex: 1 1 24rem; }
 .pa-fixity-banner { margin-bottom: 16px; }
+
+/* Compare AI results (ADR 0021) */
+.pa-trial { list-style: none; margin: 0; padding: 0; }
+.pa-trial-row {
+    display: grid;
+    grid-template-columns: 160px 1fr 1fr auto;
+    gap: 16px;
+    align-items: start;
+    padding: 16px;
+    border-top: 1px solid var(--border);
+}
+.pa-trial-row img { width: 160px; height: 160px; object-fit: cover; border-radius: var(--radius); }
+.pa-trial-result { min-height: 80px; }
+@media (max-width: 760px) {
+    .pa-trial-row { grid-template-columns: 1fr; }
+    .pa-trial-row img { width: 100%; height: auto; aspect-ratio: 1; }
+}

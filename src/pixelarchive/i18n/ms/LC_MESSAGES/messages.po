@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PixelArchive VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-13 09:00+0000\n"
+"POT-Creation-Date: 2026-12-13 09:22+0000\n"
 "PO-Revision-Date: 2026-12-09 06:04+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ms\n"
@@ -18,6 +18,10 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.19.0\n"
+
+#, python-format
+msgid "%(changed)s of %(num)s photos get a different result."
+msgstr "%(changed)s daripada %(num)s gambar mendapat hasil yang berbeza."
 
 #, python-format
 msgid "%(found)s of %(n)s examples recognised"
@@ -704,6 +708,9 @@ msgstr "Ubah atau kosongkan penapis."
 msgid "Change password"
 msgstr "Tukar kata laluan"
 
+msgid "Changes"
+msgstr "Berubah"
+
 msgid "Chat is not set up on this server."
 msgstr "Chat belum disediakan pada pelayan ini."
 
@@ -841,6 +848,9 @@ msgstr "Baris arahan"
 
 msgid "Compare"
 msgstr "Banding"
+
+msgid "Compare AI results"
+msgstr "Bandingkan hasil AI"
 
 msgid "Compare two to four photos"
 msgstr "Banding dua hingga empat gambar"
@@ -1365,6 +1375,13 @@ msgstr ""
 "Set gambar pilihan sendiri, dan album pintar yang terisi sendiri daripada carian tersimpan. "
 "Memadam album tidak membuang gambarnya."
 
+msgid ""
+"Happy with the new results? Re-index runs the new model on every photo in the scope you chose; "
+"the results above become current then."
+msgstr ""
+"Berpuas hati dengan hasil baharu? Indeks semula menjalankan model baharu pada setiap gambar dalam"
+" skop yang anda pilih; hasil di atas akan menjadi semasa ketika itu."
+
 msgid "Has a password"
 msgstr "Ada kata laluan"
 
@@ -1804,6 +1821,9 @@ msgstr "Perbualan baharu"
 msgid "New key"
 msgstr "Kunci baharu"
 
+msgid "New model"
+msgstr "Model baharu"
+
 msgid "New password"
 msgstr "Kata laluan baharu"
 
@@ -1891,6 +1911,9 @@ msgstr "Tiada gambar lain yang mencapai ambang ini."
 msgid "No people yet"
 msgstr "Belum ada orang"
 
+msgid "No photo in scope would change: nothing to compare."
+msgstr "Tiada gambar dalam skop yang akan berubah: tiada apa untuk dibandingkan."
+
 msgid "No photos"
 msgstr "Tiada gambar"
 
@@ -1917,6 +1940,9 @@ msgstr "Belum ada gambar"
 
 msgid "No preview yet. It appears when processing finishes."
 msgstr "Belum ada pratonton. Pratonton dipaparkan apabila pemprosesan selesai."
+
+msgid "No result"
+msgstr "Tiada hasil"
 
 msgid "No results"
 msgstr "Tiada hasil"
@@ -1979,11 +2005,21 @@ msgstr "Bukan tempat atau kamera dalam pustaka ini, dicari sebagai perkataan: %(
 msgid "Not allowed"
 msgstr "Tidak dibenarkan"
 
+msgid ""
+"Not happy? Change the model in the settings back, or try another one. The trial results are kept "
+"in the history and never shown."
+msgstr ""
+"Tidak berpuas hati? Tukar semula model dalam tetapan, atau cuba model lain. Hasil percubaan "
+"disimpan dalam sejarah dan tidak pernah dipaparkan."
+
 msgid "Not in any album."
 msgstr "Tiada dalam mana-mana album."
 
 msgid "Not known yet"
 msgstr "Belum dikenali"
+
+msgid "Not now"
+msgstr "Bukan sekarang"
 
 msgid "Not stored: rebuilt byte for byte from the archival copy when you download it"
 msgstr "Tidak disimpan: dibina semula bait demi bait daripada salinan arkib apabila anda memuat turunnya"
@@ -2006,6 +2042,9 @@ msgstr "Tiada perubahan."
 
 msgid "Nothing compressed yet"
 msgstr "Belum ada yang dimampatkan"
+
+msgid "Nothing found"
+msgstr "Tiada apa ditemui"
 
 msgid "Nothing matches these filters."
 msgstr "Tiada yang sepadan dengan penapis ini."
@@ -2043,6 +2082,9 @@ msgstr ""
 "Selepas tong sampah dikosongkan; termasuk pratonton. ~ menandakan anggaran daripada gambar JPEG "
 "biasa (seimbang kira-kira 42%%, agresif kira-kira 67%% lebih kecil daripada fail asal); yang lain"
 " diukur daripada fail yang disimpan sekarang."
+
+msgid "Only captions, objects and text can be compared before a re-index."
+msgstr "Hanya kapsyen, objek dan teks boleh dibandingkan sebelum indeks semula."
 
 msgid "Only curators and admins can share chosen photos."
 msgstr "Hanya kurator dan pentadbir boleh berkongsi gambar pilihan."
@@ -2279,6 +2321,14 @@ msgstr "Dalam baris gilir"
 msgid "REST API (documentation at %(url)s):"
 msgstr "API REST (dokumentasi di %(url)s):"
 
+msgid "Re-index"
+msgstr "Indeks semula"
+
+#, python-format
+msgid "Re-index %(num)s photo"
+msgid_plural "Re-index %(num)s photos"
+msgstr[0] "Indeks semula %(num)s gambar"
+
 msgid "Reactivate"
 msgstr "Aktifkan semula"
 
@@ -2435,6 +2485,14 @@ msgstr ""
 
 msgid "Running"
 msgstr "Sedang berjalan"
+
+#, python-format
+msgid "Running the new model on %(num)s photo…"
+msgid_plural "Running the new model on %(num)s photos…"
+msgstr[0] "Menjalankan model baharu pada %(num)s gambar…"
+
+msgid "Same"
+msgstr "Sama"
 
 msgid "Same pixels as the original"
 msgstr "Piksel sama dengan fail asal"
@@ -2808,6 +2866,9 @@ msgstr "Peristiwa ujian dibariskan. Muat semula sebentar lagi untuk melihat hasi
 msgid "Text in the photo"
 msgstr "Teks dalam gambar"
 
+msgid "Text read"
+msgstr "Teks dibaca"
+
 msgid "That AI module is not installed on this server."
 msgstr "Modul AI itu tidak dipasang di pelayan ini."
 
@@ -2838,6 +2899,14 @@ msgid ""
 msgstr ""
 "Koleksi menentukan cara gambar dimampatkan, saiz maksimumnya dan sama ada fail asal dihantar ke "
 "tong sampah."
+
+#, python-format
+msgid ""
+"The current %(module)s results next to what %(model)s gives for the same photos. Nothing changes "
+"until you re-index."
+msgstr ""
+"Hasil %(module)s semasa di sebelah hasil %(model)s bagi gambar yang sama. Tiada apa berubah "
+"sehingga anda mengindeks semula."
 
 msgid "The embedding model changed since this concept was trained. Train it again before applying."
 msgstr "Model embedding telah bertukar sejak konsep ini dilatih. Latih semula sebelum digunakan."
@@ -2933,6 +3002,10 @@ msgstr "Pelayan tidak dapat membaca folder itu."
 msgid "The threshold must be between 0.05 and 0.99."
 msgstr "Ambang mesti antara 0.05 dan 0.99."
 
+#, python-format
+msgid "The trial failed: %(error)s"
+msgstr "Percubaan gagal: %(error)s"
+
 msgid "Theme"
 msgstr "Tema"
 
@@ -2986,6 +3059,9 @@ msgstr "Pautan ini telah dimatikan"
 
 msgid "This link was turned off. Make a new one to share again."
 msgstr "Pautan ini telah dimatikan. Buat pautan baharu untuk berkongsi semula."
+
+msgid "This page updates by itself. The worker must be running."
+msgstr "Halaman ini dikemas kini sendiri. Worker mesti sedang berjalan."
 
 msgid "This person's faces are no longer in any photo."
 msgstr "Wajah orang ini tiada lagi dalam mana-mana gambar."
@@ -3059,8 +3135,20 @@ msgstr "Tong sampah"
 msgid "Trash is empty"
 msgstr "Tong sampah kosong"
 
+#, python-format
+msgid "Try on %(num)s photo first"
+msgid_plural "Try on %(num)s photos first"
+msgstr[0] "Cuba pada %(num)s gambar dahulu"
+
 msgid "Try other words, fewer filters, or a description of what is in the photo."
 msgstr "Cuba perkataan lain, kurangkan penapis, atau huraikan isi gambar."
+
+msgid ""
+"Trying first runs the configured model on a few photos and shows its results next to the current "
+"ones. Nothing anyone sees changes."
+msgstr ""
+"Mencuba dahulu menjalankan model yang ditetapkan pada beberapa gambar dan memaparkan hasilnya di "
+"sebelah hasil semasa. Tiada apa yang dilihat sesiapa berubah."
 
 msgid "Turn off link"
 msgstr "Matikan pautan"

@@ -84,8 +84,14 @@
             <input type="hidden" name="module" value="{{ plan.module }}">
             <input type="hidden" name="which" value="{{ plan.which }}">
             {% for k, v in plan.scope %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
-            <button class="btn btn-primary" type="submit">{{ icon("refresh") }} {{ ngettext("Run on %(num)s photo", "Run on %(num)s photos", plan.to_run) }}</button>
+            <div class="row wrap">
+                <button class="btn btn-primary" type="submit">{{ icon("refresh") }} {{ ngettext("Run on %(num)s photo", "Run on %(num)s photos", plan.to_run) }}</button>
+                {% if plan.module in trial_modules %}
+                <button class="btn btn-outline" type="submit" formaction="/reindex/trial">{{ icon("columns") }} {{ ngettext("Try on %(num)s photo first", "Try on %(num)s photos first", [plan.to_run, trial_samples]|min) }}</button>
+                {% endif %}
+            </div>
         </form>
+        {% if plan.module in trial_modules %}<p class="small muted">{{ _("Trying first runs the configured model on a few photos and shows its results next to the current ones. Nothing anyone sees changes.") }}</p>{% endif %}
         {% else %}
         <p class="muted">{{ _("Nothing to do: every photo in scope is up to date.") }}</p>
         {% endif %}

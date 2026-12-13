@@ -3,6 +3,16 @@
 All notable changes to PixelArchive. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: minor versions may break things).
 
+## [Unreleased]
+
+### Added
+- **Try a new AI model before re-indexing.** After changing the caption, object or text
+  model, the AI re-index preview offers "Try on 8 photos first": the new model runs on
+  sample photos from the chosen scope and a compare page shows each photo's current result
+  next to the new one (captions, tags and objects with confidence, text read), and how many
+  change. The trial results are stored but never made current, so nothing anyone sees
+  changes until you re-index.
+
 ## [0.15.0] - 2026-12-13
 
 Re-run AI on just the photos you mean: by date, collection, album or search.

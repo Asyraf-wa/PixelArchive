@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-13 09:00+0000\n"
+"POT-Creation-Date: 2026-12-13 09:22+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -16,6 +16,10 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.19.0\n"
+
+#, python-format
+msgid "%(changed)s of %(num)s photos get a different result."
+msgstr ""
 
 #, python-format
 msgid "%(found)s of %(n)s examples recognised"
@@ -740,6 +744,9 @@ msgstr ""
 msgid "Change password"
 msgstr ""
 
+msgid "Changes"
+msgstr ""
+
 msgid "Chat is not set up on this server."
 msgstr ""
 
@@ -874,6 +881,9 @@ msgid "Command line"
 msgstr ""
 
 msgid "Compare"
+msgstr ""
+
+msgid "Compare AI results"
 msgstr ""
 
 msgid "Compare two to four photos"
@@ -1399,6 +1409,11 @@ msgid ""
 "saved search. Deleting an album keeps its photos."
 msgstr ""
 
+msgid ""
+"Happy with the new results? Re-index runs the new model on every photo in"
+" the scope you chose; the results above become current then."
+msgstr ""
+
 msgid "Has a password"
 msgstr ""
 
@@ -1831,6 +1846,9 @@ msgstr ""
 msgid "New key"
 msgstr ""
 
+msgid "New model"
+msgstr ""
+
 msgid "New password"
 msgstr ""
 
@@ -1918,6 +1936,9 @@ msgstr ""
 msgid "No people yet"
 msgstr ""
 
+msgid "No photo in scope would change: nothing to compare."
+msgstr ""
+
 msgid "No photos"
 msgstr ""
 
@@ -1943,6 +1964,9 @@ msgid "No photos yet"
 msgstr ""
 
 msgid "No preview yet. It appears when processing finishes."
+msgstr ""
+
+msgid "No result"
 msgstr ""
 
 msgid "No results"
@@ -2006,10 +2030,18 @@ msgstr ""
 msgid "Not allowed"
 msgstr ""
 
+msgid ""
+"Not happy? Change the model in the settings back, or try another one. The"
+" trial results are kept in the history and never shown."
+msgstr ""
+
 msgid "Not in any album."
 msgstr ""
 
 msgid "Not known yet"
+msgstr ""
+
+msgid "Not now"
 msgstr ""
 
 msgid ""
@@ -2034,6 +2066,9 @@ msgid "Nothing changed."
 msgstr ""
 
 msgid "Nothing compressed yet"
+msgstr ""
+
+msgid "Nothing found"
 msgstr ""
 
 msgid "Nothing matches these filters."
@@ -2068,6 +2103,9 @@ msgid ""
 "Once the trash is emptied; previews included. ~ marks an estimate from "
 "typical JPEG photos (balanced about 42%%, aggressive about 67%% smaller "
 "than the original); the others are measured from the files stored now."
+msgstr ""
+
+msgid "Only captions, objects and text can be compared before a re-index."
 msgstr ""
 
 msgid "Only curators and admins can share chosen photos."
@@ -2309,6 +2347,15 @@ msgstr ""
 msgid "REST API (documentation at %(url)s):"
 msgstr ""
 
+msgid "Re-index"
+msgstr ""
+
+#, python-format
+msgid "Re-index %(num)s photo"
+msgid_plural "Re-index %(num)s photos"
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "Reactivate"
 msgstr ""
 
@@ -2461,6 +2508,15 @@ msgid ""
 msgstr ""
 
 msgid "Running"
+msgstr ""
+
+#, python-format
+msgid "Running the new model on %(num)s photo…"
+msgid_plural "Running the new model on %(num)s photos…"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Same"
 msgstr ""
 
 msgid "Same pixels as the original"
@@ -2836,6 +2892,9 @@ msgstr ""
 msgid "Text in the photo"
 msgstr ""
 
+msgid "Text read"
+msgstr ""
+
 msgid "That AI module is not installed on this server."
 msgstr ""
 
@@ -2863,6 +2922,12 @@ msgstr ""
 msgid ""
 "The collection decides how photos are compressed, their maximum size and "
 "whether originals go to trash."
+msgstr ""
+
+#, python-format
+msgid ""
+"The current %(module)s results next to what %(model)s gives for the same "
+"photos. Nothing changes until you re-index."
 msgstr ""
 
 msgid ""
@@ -2960,6 +3025,10 @@ msgstr ""
 msgid "The threshold must be between 0.05 and 0.99."
 msgstr ""
 
+#, python-format
+msgid "The trial failed: %(error)s"
+msgstr ""
+
 msgid "Theme"
 msgstr ""
 
@@ -3008,6 +3077,9 @@ msgid "This link was turned off"
 msgstr ""
 
 msgid "This link was turned off. Make a new one to share again."
+msgstr ""
+
+msgid "This page updates by itself. The worker must be running."
 msgstr ""
 
 msgid "This person's faces are no longer in any photo."
@@ -3086,7 +3158,18 @@ msgstr ""
 msgid "Trash is empty"
 msgstr ""
 
+#, python-format
+msgid "Try on %(num)s photo first"
+msgid_plural "Try on %(num)s photos first"
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "Try other words, fewer filters, or a description of what is in the photo."
+msgstr ""
+
+msgid ""
+"Trying first runs the configured model on a few photos and shows its "
+"results next to the current ones. Nothing anyone sees changes."
 msgstr ""
 
 msgid "Turn off link"

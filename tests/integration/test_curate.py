@@ -512,3 +512,81 @@ def test_reindex_scope_by_date_and_search(
         assert row is not None
         assert row.after["scope"] == {"from": "2023-01-01", "to": "2023-12-31"}
         assert row.after["photos"] == 2
+
+
+def test_try_a_new_model_before_reindexing(
+    client: TestClient,
+    session_factory: sessionmaker[Session],
+    app_state: AppState,
+    lib: dict[str, uuid.UUID],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from pixelarchive.analysis.base import CaptionOut
+    from pixelarchive.analysis.caption.fake import FakeCaptioner
+    from pixelarchive.services import model_trial
+
+    settings = app_state.settings
+    old = FakeCaptioner.analyze
+
+    def v2(self: FakeCaptioner, batch: list) -> list:  # type: ignore[type-arg]
+        out = old(self, batch)
+        for r in out[:1]:  # the new model words the first photo differently
+            r.captions = [CaptionOut("en", "short", "a photo in version two")]
+        return out
+
+    monkeypatch.setattr(FakeCaptioner, "model_version", "2")
+    monkeypatch.setattr(FakeCaptioner, "analyze", v2)
+    with session_scope(session_factory) as s:
+        before = {a: annotations.for_asset(s, a, "en").captions["short"].text for a in lib.values()}
+        p = reindex.plan(s, settings, "caption")
+        assert p.to_run == 3
+        with pytest.raises(ValueError, match="Only captions"):
+            model_trial.start(
+                s, settings, reindex.plan(s, settings, "embed", which="all"), actor="t"
+            )
+    assert model_trial.samples(list(range(20)), 4) == [0, 5, 10, 15]  # type: ignore[arg-type]
+
+    csrf = _login(client, session_factory, Role.CURATOR)
+    preview = client.get("/reindex", params={"module": "caption"}).text
+    assert 'formaction="/reindex/trial"' in preview
+    assert "Try on 3 photos first" in preview
+    r = client.post(
+        "/reindex/trial", data={"module": "caption", "csrf_token": csrf}, follow_redirects=False
+    )
+    url = r.headers["location"]
+    assert url.startswith("/reindex/trial/")
+    waiting = client.get(url).text
+    assert "Running the new model on 3 photos" in waiting
+    assert 'hx-trigger="every 3s"' in waiting
+    _work(session_factory, app_state)
+
+    page = client.get(url).text
+    assert "1 of 3 photos get a different result." in page
+    assert "a photo in version two" in page
+    assert "fake-colour-captions · v2" in page
+    assert "Re-index 3 photos" in page
+    assert "hx-trigger" not in client.get(url, headers={"HX-Request": "true"}).text
+    with session_scope(session_factory) as s:
+        # Nothing anyone sees changed: the trial results are stored but not current.
+        after = {a: annotations.for_asset(s, a, "en").captions["short"].text for a in lib.values()}
+        assert after == before
+        assert reindex.plan(s, settings, "caption").to_run == 3
+        trials = s.scalars(
+            select(Analysis).where(Analysis.module == "caption", Analysis.model_version.like("2%"))
+        ).all()
+        assert len(trials) == 3
+        assert all(not a.is_current and a.params.get("trial") for a in trials)
+        actions = {a.action for a in s.scalars(select(AuditLog))}
+        assert {"analysis.trial", "analysis.trial.done"} <= actions
+        assert not s.scalar(select(Job).where(Job.kind == "search.refresh", Job.status == "queued"))
+    # Accepting is the ordinary re-index.
+    r = client.post(
+        "/reindex",
+        data={"module": "caption", "which": "outdated", "csrf_token": csrf},
+        follow_redirects=False,
+    )
+    assert r.headers["location"] == "/jobs"
+    _work(session_factory, app_state)
+    with session_scope(session_factory) as s:
+        assert reindex.plan(s, settings, "caption").to_run == 0
+    assert client.get("/reindex/trial/" + str(uuid.uuid4())).status_code == 404

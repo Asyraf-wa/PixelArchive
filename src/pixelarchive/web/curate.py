@@ -13,7 +13,15 @@ from pixelarchive.db.models import Collection, Export, Role, User
 from pixelarchive.i18n import gettext as _
 from pixelarchive.i18n import ngettext
 from pixelarchive.services import albums as albums_service
-from pixelarchive.services import analysis, annotations, audit_log, collections, exports, reindex
+from pixelarchive.services import (
+    analysis,
+    annotations,
+    audit_log,
+    collections,
+    exports,
+    model_trial,
+    reindex,
+)
 from pixelarchive.services.filters import Filters
 from pixelarchive.web import auth
 from pixelarchive.web.auth import verify_csrf
@@ -272,6 +280,8 @@ def _reindex_ctx(s: SessionDep, state: StateDep, user: User, **extra: Any) -> di
         "albums": albums_service.list_albums(s, user=user, manual_only=True),
         "collections": list(s.scalars(select(Collection).order_by(Collection.name))),
         "search_max": reindex.SEARCH_SCOPE,
+        "trial_modules": model_trial.MODULES,
+        "trial_samples": model_trial.SAMPLES,
         **extra,
     }
 
@@ -344,3 +354,38 @@ async def reindex_start(
         "success" if jobs else "info",
     )
     return _redirect("/jobs" if jobs else "/reindex", request)
+
+
+@router.post("/reindex/trial", dependencies=[Csrf])
+async def reindex_trial(
+    request: Request, s: SessionDep, state: StateDep, user: Curator
+) -> Response:
+    """Run the configured model on a few photos of the scope, to compare before re-indexing."""
+    form = await request.form()
+    f, q = _scope(s, user, form)
+    try:
+        p = reindex.plan(
+            s,
+            state.settings,
+            str(form.get("module") or ""),
+            filters=f,
+            which=_which(form.get("which")),
+            query=q,
+        )
+        job_id = model_trial.start(s, state.settings, p, actor=auth.actor(user))
+    except ValueError as e:
+        auth.flash(request, _(str(e)), "warning")
+        return _redirect("/reindex", request)
+    s.commit()
+    return _redirect(f"/reindex/trial/{job_id}", request)
+
+
+@router.get("/reindex/trial/{job_id}", response_class=HTMLResponse)
+def reindex_trial_page(
+    request: Request, s: SessionDep, user: Curator, job_id: uuid.UUID
+) -> Response:
+    v = model_trial.view(s, job_id)
+    if v is None:
+        raise HTTPException(404, "Trial not found")
+    template = "system/_trial.html" if request.headers.get("hx-request") else "system/trial.html"
+    return render(request, template, {"v": v}, s=s, user=user)

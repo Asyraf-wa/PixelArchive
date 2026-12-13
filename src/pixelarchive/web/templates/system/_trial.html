@@ -1,0 +1,64 @@
+{%- macro result(r, title) -%}
+<div class="stack pa-trial-result">
+    <h4 class="small strong">{{ title }}</h4>
+    {% if r is none %}
+    <p class="small muted">{{ _("No result") }}</p>
+    {% else %}
+    <p class="small muted">{{ r.model }} · v{{ r.version }}</p>
+    {% for kind, lang, text in r.captions %}<p><span class="badge badge-outline">{{ kind }}{% if lang %} · {{ lang }}{% endif %}</span> {{ text }}</p>{% endfor %}
+    {% if r.labels %}<p class="row wrap">{% for name, conf in r.labels %}<span class="badge badge-secondary">{{ name }} <span class="muted">{{ "%.0f"|format(conf * 100) }}%</span></span>{% endfor %}</p>{% endif %}
+    {% if r.texts %}<p class="small"><span class="muted">{{ _("Text read") }}:</span> {{ r.texts|join(" · ") }}</p>{% endif %}
+    {% if not r.captions and not r.labels and not r.texts %}<p class="small muted">{{ _("Nothing found") }}</p>{% endif %}
+    {% endif %}
+</div>
+{%- endmacro -%}
+<div id="trial" {% if not v.finished %}hx-get="/reindex/trial/{{ v.job.id }}" hx-trigger="every 3s" hx-swap="outerHTML"{% endif %}>
+{% if not v.finished %}
+<div class="alert alert-info" role="status">{{ icon("loader") }}
+    <div>{{ ngettext("Running the new model on %(num)s photo…", "Running the new model on %(num)s photos…", v.rows|length) }}
+    <span class="small muted">{{ _("This page updates by itself. The worker must be running.") }}</span></div>
+</div>
+{% elif v.gave_up %}
+<div class="alert alert-danger" role="alert">{{ icon("x-circle") }}
+    <div>{{ _("The trial failed: %(error)s", error=v.job.last_error or "?") }}</div>
+</div>
+{% else %}
+<div class="alert alert-info" role="status">{{ icon("info") }}
+    <div>{{ _("%(changed)s of %(num)s photos get a different result.", changed=v.changed, num=v.rows|length) }}</div>
+</div>
+{% endif %}
+
+<section class="card" aria-labelledby="trial-title">
+    <div class="card-header"><h2 class="card-title" id="trial-title">{{ _("Sample photos") }}</h2></div>
+    <ul class="pa-trial" role="list">
+        {% for row in v.rows %}
+        <li class="pa-trial-row">
+            <a href="/photos/{{ row.asset.id }}"><img src="/media/{{ row.asset.id }}/thumb_s" alt="{{ row.asset.original_filename }}" loading="lazy" width="160" height="160"></a>
+            {{ result(row.before, _("Now")) }}
+            {% if v.finished %}{{ result(row.after, _("New model")) }}{% else %}<div class="skeleton pa-trial-result" aria-hidden="true"></div>{% endif %}
+            <p class="small">{% if not v.finished %}{% elif row.changed %}{{ icon("refresh", "icon icon-inline") }} {{ _("Changes") }}{% else %}{{ icon("check", "icon icon-inline") }} {{ _("Same") }}{% endif %}</p>
+        </li>
+        {% endfor %}
+    </ul>
+</section>
+
+{% if v.finished and not v.gave_up %}
+<section class="card pa-narrow" style="margin-top: 24px" aria-labelledby="accept-title">
+    <div class="card-header"><h2 class="card-title" id="accept-title">{{ _("Re-index") }}</h2></div>
+    <div class="card-body stack">
+        <p>{{ _("Happy with the new results? Re-index runs the new model on every photo in the scope you chose; the results above become current then.") }}</p>
+        <div class="row">
+            <form method="post" action="/reindex">
+                <input type="hidden" name="csrf_token" value="{{ csrf }}">
+                <input type="hidden" name="module" value="{{ v.module }}">
+                <input type="hidden" name="which" value="{{ v.which }}">
+                {% for k, val in v.scope.items() %}<input type="hidden" name="{{ k }}" value="{{ val }}">{% endfor %}
+                <button class="btn btn-primary" type="submit">{{ icon("refresh") }} {{ ngettext("Re-index %(num)s photo", "Re-index %(num)s photos", v.to_run) }}</button>
+            </form>
+            <a class="btn btn-ghost" href="/reindex">{{ _("Not now") }}</a>
+        </div>
+        <p class="small muted">{{ _("Not happy? Change the model in the settings back, or try another one. The trial results are kept in the history and never shown.") }}</p>
+    </div>
+</section>
+{% endif %}
+</div>

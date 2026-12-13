@@ -28,7 +28,15 @@ from pixelarchive.db.engine import session_scope
 from pixelarchive.db.migrate import upgrade
 from pixelarchive.db.models import CompressionMode, File, FileRole, Role
 from pixelarchive.jobs import Worker
-from pixelarchive.services import albums, collections, fixity, shares, users
+from pixelarchive.services import (
+    albums,
+    collections,
+    fixity,
+    model_trial,
+    reindex,
+    shares,
+    users,
+)
 from pixelarchive.services.ingest import Ingestor
 from pixelarchive.storage import LocalStorage
 from tests.fixtures.images import CAMERA_TAGS, jpeg
@@ -52,6 +60,7 @@ class Library:
     locked_link: str
     ended_link: str
     share_id: uuid.UUID
+    trial: uuid.UUID
 
 
 def _free_port() -> int:
@@ -136,6 +145,13 @@ def _build(root: Path) -> tuple[AppState, dict[str, Any]]:
         }
     with session_scope(sf) as s:
         fixity.check_due(s, store, settings, check_all=True)
+        p = reindex.plan(s, settings, "caption", which="all")
+        ids["trial"] = model_trial.start(s, settings, p, actor="t")
+    worker = Worker(sf, settings, queues=["cpu", "io", "gpu"], worker_id="a11y-trial")
+    try:
+        worker.run_until_idle()
+    finally:
+        worker.close()
     return state, ids
 
 
@@ -240,6 +256,8 @@ def test_signed_in_pages(library: Library, browser: Any, scheme: str) -> None:
         f"/shares/{lib.share_id}",
         "/reindex",
         "/reindex?module=embed&which=all&from=2020-01-01&q=majlis&camera=Canon",
+        "/reindex?module=caption&which=all",
+        f"/reindex/trial/{lib.trial}",
         "/storage",
         f"/storage/collections/{lib.collection}",
         "/storage/fixity",

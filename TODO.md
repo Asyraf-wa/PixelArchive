@@ -127,7 +127,7 @@ Split in two: **1a** media pipeline + CLI (merged), **1b** web UI. 1b landed in 
 - [x] P0 Webhooks (HMAC signed, retries, delivery log)
 - [x] P0 Re-index control: by module, outdated or all, library / album / selection, dry run with estimate (web, REST `/reindex`)
 - [x] P1 Re-index scope by date or search result: dates, collection, album and a search (best 1000 results) on the AI re-index page; "Run AI again on these" from filtered Photos and Search
-- [ ] P1 Compare old vs new AI results before switching models
+- [x] P1 Compare old vs new AI results before switching models: "Try on 8 photos first" on the AI re-index preview (captions, objects, text); trial runs are stored but never current (ADR 0021)
 - [x] P0 Audit log page (filter by user, action, date; export CSV)
 - [x] P0 **Chat with the archive** (LLM tool calling → search; any OpenAI-compatible API: DeepSeek, Ollama, …; only the question leaves the server, ADR 0011)
 - [x] P0 **MCP server** (`search_assets`, `get_asset`, `similar_assets`, `list_albums`, `add_tags`, `create_album`; HTTP at `/mcp` and stdio)

@@ -7,7 +7,7 @@ per worker and kept (`ctx.resources`). Each asset gets a new `analyses` row; it 
 
 import uuid
 from collections.abc import Iterable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any, cast
 
 import numpy as np
@@ -164,11 +164,20 @@ class BatchReport:
     done: int = 0
     skipped: int = 0
     failed: int = 0
+    runs: dict[uuid.UUID, uuid.UUID] = field(default_factory=dict)  # asset -> run stored
 
 
 def run_batch(
-    ctx: JobContext, asset_ids: Sequence[uuid.UUID], module: str, *, force: bool = False
+    ctx: JobContext,
+    asset_ids: Sequence[uuid.UUID],
+    module: str,
+    *,
+    force: bool = False,
+    trial: bool = False,
 ) -> BatchReport:
+    """Run `module` on the assets and make each result current. A `trial` run (ADR 0021)
+    stores its results but leaves them not current, so nothing anyone sees changes: they
+    exist only to be compared with the current results before a re-index."""
     a = analyzer(ctx, module)
     store = resources.storage(ctx)
     report = BatchReport()
@@ -188,7 +197,7 @@ def run_batch(
             if asset is None or asset.status != AssetStatus.READY:
                 report.skipped += 1
                 continue
-            if not force and is_done(s, aid, a, ctx.settings):
+            if not (force or trial) and is_done(s, aid, a, ctx.settings):
                 report.skipped += 1
                 continue
             source = next((f for r in roles if (f := asset.file(r))), None)
@@ -203,7 +212,7 @@ def run_batch(
                 provider=a.provider,
                 model=a.model,
                 model_version=run_version,
-                params={"source": source.role, **run_params},
+                params={"source": source.role, **run_params, **({"trial": True} if trial else {})},
                 status=AnalysisStatus.RUNNING,
             )
             s.add(run)
@@ -233,6 +242,15 @@ def run_batch(
         for item, result in zip(inputs, results, strict=True):
             run_id = runs[item.asset_id]
             _store(s, item.asset_id, run_id, result, getattr(a, "languages", ""))
+            report.runs[item.asset_id] = run_id
+            if trial:
+                s.execute(
+                    update(Analysis)
+                    .where(Analysis.id == run_id)
+                    .values(status=AnalysisStatus.DONE, finished_at=utcnow())
+                )
+                report.done += 1
+                continue
             if result.faces:
                 from pixelarchive.services import people
 
@@ -278,6 +296,16 @@ def run_batch(
                 {"asset_id": item.asset_id, "module": a.module, "model": a.model},
             )
             report.done += 1
+        if trial:
+            audit.record(
+                s,
+                actor=audit.SYSTEM,
+                action="analysis.trial.done",
+                entity="analysis",
+                entity_id=a.module,
+                after={"model": a.model, "version": run_version, "photos": report.done},
+            )
+            return report
         done = [i.asset_id for i in inputs]
         if a.module in SEARCHABLE and report.done:
             search_docs.enqueue_refresh(s, done)
