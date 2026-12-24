@@ -3,6 +3,16 @@
 All notable changes to PixelArchive. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: minor versions may break things).
 
+## [Unreleased]
+
+### Changed
+- **Photo filters moved above the grid**, so photos use the full width. Year, camera, person
+  and collection apply as soon as you choose them; the rest is under "More filters".
+- The side menu no longer shows a scrollbar; it scrolls as before.
+
+### Fixed
+- Filtering inside an album no longer leaves the album.
+
 ## [0.20.0] - 2026-12-24
 
 Safer accounts: a changed password ends old sessions, and people join by invitation. Everyone

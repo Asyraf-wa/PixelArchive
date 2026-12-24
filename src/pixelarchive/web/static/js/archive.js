@@ -122,25 +122,46 @@
     }, true);
 })();
 
-/* ---- Filter panel: the toolbar button shows or hides it; remembered per browser ---- */
-(function () {
-    var btn = document.querySelector('[data-filter-toggle]');
-    var panel = document.getElementById('filters');
-    if (!btn || !panel) return;
-    var set = function (open) {
-        panel.hidden = !open;
-        btn.setAttribute('aria-expanded', String(open));
+/* ---- Photo filters: choosing with the mouse or a finger applies at once. With the keyboard
+   an "Apply" button appears instead, as arrow keys change a closed select step by step. ---- */
+document.querySelectorAll('[data-filters]').forEach(function (form) {
+    var toggle = function (btn, show) {
+        if (!btn) return;
+        btn.addEventListener('click', function () {
+            var open = btn.getAttribute('aria-expanded') !== 'true';
+            btn.setAttribute('aria-expanded', String(open));
+            show(open);
+        });
     };
-    var saved = null;
-    try { saved = localStorage.getItem('filters'); } catch (e) {}
-    // Open when filters are active (no data-filter-panel), otherwise as last left.
-    set(!panel.hasAttribute('data-filter-panel') || saved === 'open');
-    btn.addEventListener('click', function () {
-        var open = panel.hidden;
-        set(open);
-        try { localStorage.setItem('filters', open ? 'open' : 'closed'); } catch (e) {}
+    var more = form.querySelector('#filter-more');
+    toggle(form.querySelector('[data-filter-more]'), function (open) { more.hidden = !open; });
+    toggle(form.querySelector('[data-filter-phone]'), function (open) {
+        form.classList.toggle('is-open', open);
+        more.hidden = !open;
     });
-})();
+
+    var keyboard = false;
+    form.addEventListener('keydown', function () { keyboard = true; });
+    form.addEventListener('pointerdown', function () { keyboard = false; });
+    form.addEventListener('change', function (ev) {
+        var month = form.querySelector('[name="month"]');
+        if (ev.target.name === 'year' && month) month.disabled = true; // a month of another year
+        if (!ev.target.matches('[data-filter-auto]')) return;
+        // On phones every filter is open at once: let people choose several, then apply.
+        if (keyboard || form.classList.contains('is-open')) {
+            form.querySelector('[data-filter-apply]').hidden = false;
+            return;
+        }
+        form.requestSubmit();
+    });
+    // Keep unused filters out of the address.
+    var unused = [];
+    form.addEventListener('submit', function () {
+        unused = Array.prototype.filter.call(form.elements, function (el) { return el.name && !el.value && !el.disabled; });
+        unused.forEach(function (el) { el.disabled = true; });
+    });
+    window.addEventListener('pageshow', function () { unused.forEach(function (el) { el.disabled = false; }); });
+});
 
 /* ---- Map: Leaflet + clustered circle markers, colours from tokens ---- */
 (function () {

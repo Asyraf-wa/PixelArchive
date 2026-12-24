@@ -73,15 +73,15 @@ PixelArchive additions:
 ┌────────────┬──────────────────────────────────────────────────────────┐
 │ </> PIXEL… │ [▤] Library / Album  [🔍 Search photos, text, people… ⌘K] 🔔 🌙 (AW)│
 │            ├──────────────────────────────────────────────────────────┤
-│ LIBRARY    │ [Filter ▾] [2023 ×] [Canon ×] [has text ×] [conf ≥ 0.6]  ⊞ ≡ │ ← chip bar
-│ ▌Photos    │ ┌─filters─┐ ┌────────────── photo grid ──────────────────┐│
-│  Timeline  │ │ Date    │ │ March 2024 · 148                           ││
-│  Map       │ │ Camera  │ │ ▢▢▢▢▢▢▢▢▢▢▢▢                               ││
-│  Albums    │ │ People  │ │ ▢▢▢▢▢▢▢▢▢▢                                 ││
-│  People    │ │ Objects │ │ February 2024 · 62                         ││
-│  Events    │ │ Text    │ │ ▢▢▢▢▢▢▢▢▢▢▢▢▢                              ││
-│ CURATE     │ │ Conf.   │ └────────────────────────────────────────────┘│
-│  Duplicates│ └─────────┘                                               │
+│ LIBRARY    │ [Year ▾] [Camera ▾] [Person ▾] [Collection ▾] [More filters (1)] │ ← filter bar
+│ ▌Photos    │ [2023 ×] [Canon ×] [has text ×]                           │ ← chips
+│  Timeline  │ ┌──────────────────── photo grid ──────────────────────┐ │
+│  Map       │ │ March 2024 · 148                                     │ │
+│  Albums    │ │ ▢▢▢▢▢▢▢▢▢▢▢▢▢▢▢▢▢                                    │ │
+│  People    │ │ ▢▢▢▢▢▢▢▢▢▢▢▢                                         │ │
+│  Events    │ │ February 2024 · 62                                   │ │
+│ CURATE     │ │ ▢▢▢▢▢▢▢▢▢▢▢▢▢                                        │ │
+│  Duplicates│ └──────────────────────────────────────────────────────┘ │
 │  Review    │ ┌ 12 selected  [Tag] [Album] [Re-run AI] [Export] [⋯] ✕ ┐  │ ← bulk bar (sticky bottom)
 │  Concepts  │                                                           │
 │ SYSTEM     │                                                           │
@@ -94,7 +94,7 @@ PixelArchive additions:
 
 - App shell, sidebar (256px / 64px collapsed / drawer < 1024px), top bar and footer exactly as CTP §4.
 - **Photo pages break the 1440px content limit**: the grid uses the full width beside the sidebar. Text pages (settings, audit, jobs) keep 1440px.
-- **Filter panel**: 280px card on the left of the grid at ≥ 1280px; a slide-over sheet below that. Open/closed is remembered.
+- **Filters**: one row above the grid, so photos keep the full width. Year, camera, person and collection apply as soon as they are chosen with a pointer; with the keyboard an "Apply" button appears instead (arrow keys change a closed select step by step). The rest is in a "More filters" panel with its own "Apply"; its button shows how many are active. Below 768px everything is behind one "Filters" button.
 - **Sidebar storage meter** (CTP's storage slot) shows space saved by compression, with bytes in a tooltip.
 - Sidebar groups: **Library** (Photos, Timeline, Map, Albums, People*, Events), **Curate** (Duplicates, Review, Concepts), **System** (Jobs, Audit log, Settings). *People only shows when the face module is on.
 

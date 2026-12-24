@@ -19,6 +19,9 @@
 .sidebar-footer a.usage { display: block; color: inherit; text-decoration: none; }
 .sidebar-footer a.usage:hover { border-color: var(--line-strong); }
 .sidebar-collapsed .sidebar-footer { display: none; }
+/* The menu still scrolls (wheel, touch, keyboard); only the bar is hidden. */
+.sidebar-body { scrollbar-width: none; }
+.sidebar-body::-webkit-scrollbar { display: none; }
 
 .pa-break { overflow-wrap: anywhere; }
 
@@ -188,13 +191,26 @@
 }
 .pa-chip a:hover { background: var(--card); }
 
-/* Filter panel: beside the grid from 1280px, above it below that (DESIGN.md §4). */
-.pa-browse { display: flex; flex-direction: column; gap: 16px; }
-.pa-browse-main { min-width: 0; flex: 1; }
-.pa-filters .card-body { gap: 12px; }
-@media (min-width: 1280px) {
-    .pa-browse { flex-direction: row; align-items: flex-start; }
-    .pa-filters { position: sticky; top: 80px; flex: 0 0 280px; max-height: calc(100vh - 100px); overflow: auto; }
+/* Filters: one row above the grid, the rest in a panel under it; phones get one button (DESIGN.md §4). */
+.pa-browse-main { min-width: 0; }
+.pa-filters { display: flex; flex-direction: column; gap: 12px; }
+.pa-filter-main { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.pa-filter-main .input { width: auto; max-width: 220px; }
+.pa-filter-main .input.is-set { border-color: var(--primary); font-weight: 600; }
+.pa-filter-trash { margin-left: auto; }
+.pa-filter-more { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; padding: 20px; }
+.pa-filter-more[hidden] { display: none; }
+.pa-filter-more .input { min-width: 0; width: 100%; }
+.pa-filter-check { align-self: end; padding-bottom: 8px; }
+.pa-filter-actions { grid-column: 1 / -1; }
+.pa-filter-phone { display: none; align-self: flex-start; }
+@media (max-width: 767px) {
+    .pa-filter-phone { display: inline-flex; }
+    .pa-filter-main, .pa-filter-toggle { display: none; }
+    .pa-filters.is-open .pa-filter-main { display: grid; }
+    .pa-filter-main .input { width: 100%; max-width: none; }
+    .pa-filter-main [data-filter-apply] { display: none; } /* the panel below has one */
+    .pa-filter-trash { margin-left: 0; }
 }
 
 /* ---------- Timeline ---------- */
@@ -282,11 +298,6 @@
 .pa-dup-thumb img { width: 100%; height: 100%; object-fit: contain; }
 .pa-dup-info { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .pa-dup-actions { border-top: 1px solid var(--border); flex-wrap: wrap; }
-/* Date inputs have a wide intrinsic size; let them shrink inside the 280px panel. */
-.pa-filters .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.pa-filters .input { min-width: 0; width: 100%; }
-.pa-filters input[type='date'] { padding-inline: 8px; font-size: 13px; }
-
 /* ---- Grid selection ---- */
 .pa-check {
     position: absolute;

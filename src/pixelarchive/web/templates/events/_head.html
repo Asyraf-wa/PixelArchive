@@ -1,7 +1,6 @@
 {#- Heading, summary and corrections above the photos of one event. Needs `event` (EventRow). -#}
 {% set e = event.event %}
 {% call page_header(event.title, event.dates ~ (" · " ~ e.city if e.city and e.city != event.title else "") ~ " · " ~ ngettext("%(num)s photo", "%(num)s photos", event.photos) ~ ((" · " ~ _("Hidden")) if e.hidden else "")) %}
-    <button class="btn btn-outline" type="button" data-filter-toggle aria-controls="filters" aria-expanded="true">{{ icon("search") }} {{ _("Filters") }}</button>
     {% if can("contributor") %}
     {% if event.photos %}
     <form method="post" action="/events/{{ e.id }}/album">

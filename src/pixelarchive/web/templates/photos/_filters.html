@@ -45,40 +45,57 @@
 {% endif %}
 {%- endmacro %}
 
+{#- One row of common filters that work at once, the rest behind "More filters" (DESIGN.md §4).
+    On phones everything sits behind one button. Without JavaScript all of it shows. -#}
 {% macro panel(f, facets, base) -%}
-<form class="pa-filters card" method="get" action="{{ base }}" id="filters" aria-label="{{ _('Filters') }}" {% if not f.active %}data-filter-panel{% endif %}>
-    <div class="card-header"><h2 class="card-title">{{ _("Filters") }}</h2></div>
-    <div class="card-body stack">
-        {% if f.trash %}<input type="hidden" name="trash" value="1">{% endif %}
-        {% if f.bbox %}<input type="hidden" name="bbox" value="{{ f.to_query()['bbox'] }}">{% endif %}
-        {% if f.event %}<input type="hidden" name="event" value="{{ f.event }}">{% endif %}
-        {% if f.month %}<input type="hidden" name="month" value="{{ f.month }}">{% endif %}
-        <div class="field">
-            <label class="label" for="flt-year">{{ _("Year") }}</label>
-            <select class="input" id="flt-year" name="year">
-                <option value="">{{ _("Any") }}</option>
-                {% for y, n in facets.years %}<option value="{{ y }}" {% if f.year == y %}selected{% endif %}>{{ y }} ({{ n }})</option>{% endfor %}
-            </select>
-        </div>
-        <div class="grid grid-2" style="gap: 8px">
-            <div class="field">
-                <label class="label" for="flt-from">{{ _("From") }}</label>
-                <input class="input" type="date" id="flt-from" name="from" value="{{ f.date_from.isoformat() if f.date_from else '' }}">
-            </div>
-            <div class="field">
-                <label class="label" for="flt-to">{{ _("Until") }}</label>
-                <input class="input" type="date" id="flt-to" name="to" value="{{ f.date_to.isoformat() if f.date_to else '' }}">
-            </div>
-        </div>
+{% set scope = {"album": f.album|string if f.album else "", "event": f.event|string if f.event else ""} %}
+{% set more = [f.date_from, f.date_to, f.orientation, f.quality, f.text is not none, f.sensitive, f.min_mp, f.format, f.country, f.city, f.gps is not none]|select|list|length %}
+{% set all = more + [f.year, f.month, f.camera, f.person, f.collection]|select|list|length %}
+<form class="pa-filters" method="get" action="{{ base }}" id="filters" aria-label="{{ _('Filters') }}" autocomplete="off" data-filters>
+    <noscript><style>.pa-filter-main, .pa-filter-more[hidden] { display: grid !important; } [data-filter-apply][hidden] { display: inline-flex !important; }</style></noscript>
+    {% if f.bbox %}<input type="hidden" name="bbox" value="{{ f.to_query()['bbox'] }}">{% endif %}
+    {% if f.album %}<input type="hidden" name="album" value="{{ f.album }}">{% endif %}
+    {% if f.event %}<input type="hidden" name="event" value="{{ f.event }}">{% endif %}
+    {% if f.month %}<input type="hidden" name="month" value="{{ f.month }}">{% endif %}
+    <button class="btn btn-outline pa-filter-phone" type="button" data-filter-phone aria-controls="filter-main filter-more" aria-expanded="false">{{ icon("filter") }} {{ _("Filters") }}{% if all %} <span class="badge badge-secondary">{{ all }}</span>{% endif %}</button>
+    <div class="pa-filter-main" id="filter-main">
+        <select class="input{{ ' is-set' if f.year }}" id="flt-year" name="year" aria-label="{{ _('Year') }}" data-filter-auto>
+            <option value="">{{ _("Any year") }}</option>
+            {% for y, n in facets.years %}<option value="{{ y }}" {% if f.year == y %}selected{% endif %}>{{ y }} ({{ n }})</option>{% endfor %}
+        </select>
         {% if facets.cameras %}
-        <div class="field">
-            <label class="label" for="flt-camera">{{ _("Camera") }}</label>
-            <select class="input" id="flt-camera" name="camera">
-                <option value="">{{ _("Any") }}</option>
-                {% for c, n in facets.cameras %}<option value="{{ c }}" {% if f.camera == c %}selected{% endif %}>{{ c }} ({{ n }})</option>{% endfor %}
-            </select>
-        </div>
+        <select class="input{{ ' is-set' if f.camera }}" id="flt-camera" name="camera" aria-label="{{ _('Camera') }}" data-filter-auto>
+            <option value="">{{ _("Any camera") }}</option>
+            {% for c, n in facets.cameras %}<option value="{{ c }}" {% if f.camera == c %}selected{% endif %}>{{ c }} ({{ n }})</option>{% endfor %}
+        </select>
         {% endif %}
+        {% if facets.people %}
+        <select class="input{{ ' is-set' if f.person }}" id="flt-person" name="person" aria-label="{{ _('Person') }}" data-filter-auto>
+            <option value="">{{ _("Anyone") }}</option>
+            {% for pid, name, n in facets.people %}<option value="{{ pid }}" {% if f.person == pid %}selected{% endif %}>{{ name }} ({{ n }})</option>{% endfor %}
+        </select>
+        {% endif %}
+        {% if facets.collections %}
+        <select class="input{{ ' is-set' if f.collection }}" id="flt-collection" name="collection" aria-label="{{ _('Collection') }}" data-filter-auto>
+            <option value="">{{ _("Any collection") }}</option>
+            {% for cid, name, n in facets.collections %}<option value="{{ cid }}" {% if f.collection == cid %}selected{% endif %}>{{ name }} ({{ n }})</option>{% endfor %}
+        </select>
+        {% endif %}
+        <button class="btn btn-outline pa-filter-toggle" type="button" data-filter-more aria-controls="filter-more" aria-expanded="false">{{ icon("filter") }} {{ _("More filters") }}{% if more %} <span class="badge badge-secondary">{{ more }}<span class="sr-only"> {{ _("active") }}</span></span>{% endif %}</button>
+        <button class="btn btn-primary" type="submit" data-filter-apply hidden>{{ _("Apply") }}</button>
+        {% if facets.trashed and not f.trash %}
+        <a class="small muted pa-filter-trash" href="/photos?trash=1">{{ icon("trash", "icon icon-inline") }} {{ ngettext("%(num)s photo in the trash", "%(num)s photos in the trash", facets.trashed) }}</a>
+        {% endif %}
+    </div>
+    <div class="card pa-filter-more" id="filter-more" hidden>
+        <div class="field">
+            <label class="label" for="flt-from">{{ _("From") }}</label>
+            <input class="input" type="date" id="flt-from" name="from" value="{{ f.date_from.isoformat() if f.date_from else '' }}">
+        </div>
+        <div class="field">
+            <label class="label" for="flt-to">{{ _("Until") }}</label>
+            <input class="input" type="date" id="flt-to" name="to" value="{{ f.date_to.isoformat() if f.date_to else '' }}">
+        </div>
         <div class="field">
             <label class="label" for="flt-orientation">{{ _("Orientation") }}</label>
             <select class="input" id="flt-orientation" name="orientation">
@@ -93,15 +110,6 @@
                 {% for q in ("good", "low") %}<option value="{{ q }}" {% if f.quality == q %}selected{% endif %}>{{ quality_label(q) }}</option>{% endfor %}
             </select>
         </div>
-        {% if facets.people %}
-        <div class="field">
-            <label class="label" for="flt-person">{{ _("Person") }}</label>
-            <select class="input" id="flt-person" name="person">
-                <option value="">{{ _("Anyone") }}</option>
-                {% for pid, name, n in facets.people %}<option value="{{ pid }}" {% if f.person == pid %}selected{% endif %}>{{ name }} ({{ n }})</option>{% endfor %}
-            </select>
-        </div>
-        {% endif %}
         <div class="field">
             <label class="label" for="flt-text">{{ _("Text in the photo") }}</label>
             <select class="input" id="flt-text" name="text">
@@ -109,9 +117,6 @@
                 <option value="1" {% if f.text is true %}selected{% endif %}>{{ _("Has text") }}</option>
                 <option value="0" {% if f.text is false %}selected{% endif %}>{{ _("No text") }}</option>
             </select>
-        </div>
-        <div class="field">
-            <label class="check"><input type="checkbox" id="flt-sensitive" name="sensitive" value="1" {% if f.sensitive %}checked{% endif %}> {{ icon("lock", "icon icon-inline") }} {{ _("Sensitive data (IC or card number)") }}</label>
         </div>
         <div class="field">
             <label class="label" for="flt-mp">{{ _("Minimum resolution") }}</label>
@@ -126,15 +131,6 @@
             <select class="input" id="flt-format" name="format">
                 <option value="">{{ _("Any") }}</option>
                 {% for fmt, n in facets.formats %}<option value="{{ fmt }}" {% if f.format == fmt %}selected{% endif %}>{{ fmt|upper }} ({{ n }})</option>{% endfor %}
-            </select>
-        </div>
-        {% endif %}
-        {% if facets.collections %}
-        <div class="field">
-            <label class="label" for="flt-collection">{{ _("Collection") }}</label>
-            <select class="input" id="flt-collection" name="collection">
-                <option value="">{{ _("Any") }}</option>
-                {% for cid, name, n in facets.collections %}<option value="{{ cid }}" {% if f.collection == cid %}selected{% endif %}>{{ name }} ({{ n }})</option>{% endfor %}
             </select>
         </div>
         {% endif %}
@@ -162,13 +158,13 @@
                 <option value="0" {% if f.gps is false %}selected{% endif %}>{{ _("No location") }}</option>
             </select>
         </div>
-        <div class="row">
-            <button class="btn btn-primary" type="submit">{{ _("Apply") }}</button>
-            <a class="btn btn-outline" href="{{ base }}">{{ _("Clear") }}</a>
+        <div class="field pa-filter-check">
+            <label class="check"><input type="checkbox" id="flt-sensitive" name="sensitive" value="1" {% if f.sensitive %}checked{% endif %}> {{ icon("lock", "icon icon-inline") }} {{ _("Sensitive data (IC or card number)") }}</label>
         </div>
-        {% if facets.trashed and not f.trash %}
-            <a class="small muted" href="/photos?trash=1">{{ icon("trash", "icon icon-inline") }} {{ ngettext("%(num)s photo in the trash", "%(num)s photos in the trash", facets.trashed) }}</a>
-        {% endif %}
+        <div class="row pa-filter-actions">
+            <button class="btn btn-primary" type="submit">{{ _("Apply") }}</button>
+            <a class="btn btn-outline" href="{{ base }}{{ f.cleared().qs(**scope) }}">{{ _("Clear") }}</a>
+        </div>
     </div>
 </form>
 {%- endmacro %}

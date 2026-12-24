@@ -1124,6 +1124,10 @@ MS: dict[str, str] = {
     "Email is not set up, so copy the link and send it yourself.": "E-mel belum ditetapkan, jadi salin pautan dan hantar sendiri.",
     "Add a user yourself": "Tambah pengguna sendiri",
     "Sign out": "Log keluar",
+    "Any year": "Semua tahun",
+    "Any camera": "Semua kamera",
+    "More filters": "Lagi penapis",
+    "active": "aktif",
 }
 
 

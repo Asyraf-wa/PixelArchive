@@ -353,3 +353,50 @@ def test_public_pages(library: Library, browser: Any, scheme: str) -> None:
     found["/s/<locked> opened"] = _scan(page) + [f"console: {e}" for e in errors]
     context.close()
     assert not any(found.values()), "accessibility or console problems:\n" + _report(found)
+
+
+def test_photo_filters(library: Library, browser: Any) -> None:
+    """The filter bar above the grid: at once with a pointer, "Apply" with the keyboard."""
+    lib = library
+    context = browser.new_context(viewport={"width": 1280, "height": 800})
+    page = context.new_page()
+    errors = _watch(page)
+    page.goto(lib.base + "/login")
+    page.fill("input[name=email]", EMAIL)
+    page.fill("input[name=password]", PASSWORD)
+    with page.expect_navigation():
+        page.click("form button[type=submit]")
+
+    page.goto(lib.base + f"/photos?event={lib.event}", wait_until="networkidle")
+    year = page.locator("#flt-year option").nth(1).get_attribute("value")
+    with page.expect_navigation(wait_until="networkidle"):
+        page.select_option("#flt-year", year)
+    # The event stays, unused filters are left out.
+    query = page.url.split("?", 1)[1]
+    assert sorted(query.split("&")) == [f"event={lib.event}", f"year={year}"]
+
+    page.goto(lib.base + "/photos", wait_until="networkidle")
+    assert not page.is_visible("#filter-more")
+    page.focus("#flt-year")
+    page.keyboard.press("ArrowDown")
+    page.wait_for_selector("[data-filter-apply]", state="visible")
+    assert page.url == lib.base + "/photos"  # nothing jumps while choosing
+    page.click("[data-filter-more]")
+    page.wait_for_selector("#filter-more", state="visible")
+    found = {"/photos more filters": _scan(page)}
+    page.select_option("#flt-orientation", "landscape")
+    with page.expect_navigation(wait_until="networkidle"):
+        page.click("#filter-more button[type=submit]")
+    assert "orientation=landscape" in page.url
+    assert f"year={year}" in page.url
+
+    page.set_viewport_size({"width": 390, "height": 800})
+    page.goto(lib.base + "/photos", wait_until="networkidle")
+    assert not page.is_visible("#flt-year")
+    page.click("[data-filter-phone]")
+    page.wait_for_selector("#flt-year", state="visible")
+    assert page.is_visible("#flt-orientation")
+    assert page.evaluate("document.documentElement.scrollWidth") <= 390
+    found["/photos filters on a phone"] = _scan(page) + [f"console: {e}" for e in errors]
+    context.close()
+    assert not any(found.values()), "accessibility or console problems:\n" + _report(found)

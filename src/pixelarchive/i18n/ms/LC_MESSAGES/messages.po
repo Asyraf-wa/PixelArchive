@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PixelArchive VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 07:05+0000\n"
+"POT-Creation-Date: 2026-12-24 12:15+0000\n"
 "PO-Revision-Date: 2026-12-09 06:04+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ms\n"
@@ -537,8 +537,14 @@ msgstr "Sebarang tindakan"
 msgid "Any album"
 msgstr "Mana-mana album"
 
+msgid "Any camera"
+msgstr "Semua kamera"
+
 msgid "Any collection"
 msgstr "Mana-mana koleksi"
+
+msgid "Any year"
+msgstr "Semua tahun"
 
 msgid "Anyone"
 msgstr "Sesiapa"
@@ -1873,6 +1879,9 @@ msgstr "Mod"
 
 msgid "Module"
 msgstr "Modul"
+
+msgid "More filters"
+msgstr "Lagi penapis"
 
 msgid "More like this"
 msgstr "Lagi seperti ini"
@@ -3692,6 +3701,9 @@ msgstr "Zum keluar"
 
 msgid "access copies"
 msgstr "salinan akses"
+
+msgid "active"
+msgstr "aktif"
 
 msgid "all signed-in users; contributors can add photos"
 msgstr "semua pengguna yang log masuk; contributor boleh menambah gambar"

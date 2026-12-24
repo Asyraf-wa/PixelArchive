@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 07:05+0000\n"
+"POT-Creation-Date: 2026-12-24 12:15+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -583,7 +583,13 @@ msgstr ""
 msgid "Any album"
 msgstr ""
 
+msgid "Any camera"
+msgstr ""
+
 msgid "Any collection"
+msgstr ""
+
+msgid "Any year"
 msgstr ""
 
 msgid "Anyone"
@@ -1886,6 +1892,9 @@ msgid "Mode"
 msgstr ""
 
 msgid "Module"
+msgstr ""
+
+msgid "More filters"
 msgstr ""
 
 msgid "More like this"
@@ -3715,6 +3724,9 @@ msgid "Zoom out"
 msgstr ""
 
 msgid "access copies"
+msgstr ""
+
+msgid "active"
 msgstr ""
 
 msgid "all signed-in users; contributors can add photos"
