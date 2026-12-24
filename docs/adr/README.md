@@ -29,3 +29,4 @@ Short notes on decisions that are expensive to reverse. Copy `0000-template.md`,
 | [0023](0023-saving-space.md) | Saving space: JPEG XL stays the storage format, JPEG and WebP for sending out, archive-wide default policy | Accepted |
 | [0024](0024-sessions-and-invitations.md) | Ending sessions with a per-user key; invitations with a signed one-time link | Accepted |
 | [0025](0025-ai-memory.md) | AI batches sized by free memory; jobs of a killed worker are recovered | Accepted |
+| [0026](0026-backup.md) | Backup: a portable database dump and checksummed files in a folder; restore into an empty archive | Accepted |

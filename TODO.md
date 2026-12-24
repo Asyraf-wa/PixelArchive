@@ -92,6 +92,9 @@ Split in two: **1a** media pipeline + CLI (merged), **1b** web UI. 1b landed in 
 **Release**
 - [x] P0 README with screenshots and quick start; release workflow for the Docker image and PyPI (`docs/releasing.md`)
 - [ ] P0 First public release: push a tag, make the ghcr.io package public, set up PyPI trusted publishing (owner)
+- [x] P0 Backup and restore: checked, incremental, daily, across databases (ADR 0026)
+- [ ] P2 Read the whole backup again on a schedule (now `pixelarchive backup verify` by hand)
+- [ ] P2 Encrypted backups; backups to S3
 - [ ] P2 arm64 image (now x86-64 only)
 
 ## Phase 2: AI search

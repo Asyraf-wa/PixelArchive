@@ -14,6 +14,7 @@ x-app: &app
     PIXELARCHIVE_LIBRARY_PATH: /data
   volumes:
     - library:/data
+    # - /mnt/usb/pixelarchive:/backup  # backups, see the README
 
 services:
   db:

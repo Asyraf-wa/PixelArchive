@@ -20,7 +20,7 @@ from sqlalchemy.orm import Session
 from pixelarchive import __version__
 from pixelarchive.db.models import Role, User
 from pixelarchive.i18n import LOCALES, N_, current_locale, gettext, ngettext
-from pixelarchive.services import chat
+from pixelarchive.services import backup, chat
 from pixelarchive.services.stats import archive_stats, human_bytes
 from pixelarchive.web import auth
 from pixelarchive.web.icons import icon
@@ -188,5 +188,8 @@ def render(
     }
     if s is not None and user is not None and not request.headers.get("hx-request"):
         context["meter"] = archive_stats(s)
+        state = getattr(request.app.state, "pixelarchive", None)
+        if state is not None and auth.has_role(user, Role.ADMIN):
+            context["backup_warning"] = backup.warning(s, state.settings)
     context.update(ctx or {})
     return templates.TemplateResponse(request, name, context, status_code=status_code)

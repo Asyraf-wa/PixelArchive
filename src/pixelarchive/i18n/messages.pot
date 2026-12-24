@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 12:15+0000\n"
+"POT-Creation-Date: 2026-12-24 14:24+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -63,6 +63,18 @@ msgstr[1] ""
 #, python-format
 msgid "%(num)s face not in any group yet"
 msgid_plural "%(num)s faces not in any group yet"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(num)s file"
+msgid_plural "%(num)s files"
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(num)s file could not be copied."
+msgid_plural "%(num)s files could not be copied."
 msgstr[0] ""
 msgstr[1] ""
 
@@ -367,6 +379,9 @@ msgid "A concept can have at most 500 example photos."
 msgstr ""
 
 msgid "A concept with that name already exists."
+msgstr ""
+
+msgid "A copy of the database and every file, on another disk."
 msgstr ""
 
 #, python-format
@@ -681,6 +696,12 @@ msgstr ""
 msgid "Audit log"
 msgstr ""
 
+msgid "Automatic backups are off. The README explains how to turn them on."
+msgstr ""
+
+msgid "Automatic backups start after the first one: run pixelarchive backup run."
+msgstr ""
+
 #, python-format
 msgid "Available until %(date)s"
 msgstr ""
@@ -703,6 +724,9 @@ msgstr ""
 msgid ""
 "Background work: processing, compression, checksums. Updates every 5 "
 "seconds."
+msgstr ""
+
+msgid "Backup"
 msgstr ""
 
 msgid ""
@@ -1698,6 +1722,10 @@ msgstr ""
 msgid "Largest file"
 msgstr ""
 
+#, python-format
+msgid "Last finished: %(time)s"
+msgstr ""
+
 msgid "Last used"
 msgstr ""
 
@@ -2035,6 +2063,9 @@ msgid "No album"
 msgstr ""
 
 msgid "No albums yet"
+msgstr ""
+
+msgid "No backup has been made yet."
 msgstr ""
 
 msgid "No caption yet."
@@ -2685,6 +2716,12 @@ msgid_plural "Running the new model on %(num)s photos…"
 msgstr[0] ""
 msgstr[1] ""
 
+#, python-format
+msgid "Runs every %(num)s hour into:"
+msgid_plural "Runs every %(num)s hours into:"
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "Same"
 msgstr ""
 
@@ -2781,6 +2818,9 @@ msgid "See all in Photos"
 msgstr ""
 
 msgid "See jobs"
+msgstr ""
+
+msgid "See the backup"
 msgstr ""
 
 msgid "See which files"
@@ -3169,6 +3209,15 @@ msgid "The language model returned an error. Try again later."
 msgstr ""
 
 msgid "The language model took too long to answer. Try again."
+msgstr ""
+
+msgid "The last backup failed."
+msgstr ""
+
+msgid "The last backup is missing some files."
+msgstr ""
+
+msgid "The last backup is too old."
 msgstr ""
 
 msgid "The link is sent by email."

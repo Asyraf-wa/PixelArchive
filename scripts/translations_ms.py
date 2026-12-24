@@ -1128,6 +1128,19 @@ MS: dict[str, str] = {
     "Any camera": "Semua kamera",
     "More filters": "Lagi penapis",
     "active": "aktif",
+    "Backup": "Sandaran",
+    "A copy of the database and every file, on another disk.": "Salinan pangkalan data dan setiap fail, pada cakera lain.",
+    "Last finished: %(time)s": "Terakhir siap: %(time)s",
+    "No backup has been made yet.": "Belum ada sandaran dibuat.",
+    "Automatic backups are off. The README explains how to turn them on.": "Sandaran automatik dimatikan. README menerangkan cara menghidupkannya.",
+    "Automatic backups start after the first one: run pixelarchive backup run.": "Sandaran automatik bermula selepas sandaran pertama: jalankan pixelarchive backup run.",
+    "See the backup": "Lihat sandaran",
+    "The last backup failed.": "Sandaran terakhir gagal.",
+    "The last backup is missing some files.": "Sandaran terakhir kekurangan beberapa fail.",
+    "The last backup is too old.": "Sandaran terakhir sudah terlalu lama.",
+    "%(num)s file": "%(num)s fail",
+    "%(num)s file could not be copied.": "%(num)s fail tidak dapat disalin.",
+    "Runs every %(num)s hour into:": "Berjalan setiap %(num)s jam ke:",
 }
 
 

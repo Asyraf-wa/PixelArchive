@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PixelArchive VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 12:15+0000\n"
+"POT-Creation-Date: 2026-12-24 14:24+0000\n"
 "PO-Revision-Date: 2026-12-09 06:04+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ms\n"
@@ -65,6 +65,16 @@ msgstr[0] "%(num)s wajah dipindahkan."
 msgid "%(num)s face not in any group yet"
 msgid_plural "%(num)s faces not in any group yet"
 msgstr[0] "%(num)s wajah belum dalam mana-mana kumpulan"
+
+#, python-format
+msgid "%(num)s file"
+msgid_plural "%(num)s files"
+msgstr[0] "%(num)s fail"
+
+#, python-format
+msgid "%(num)s file could not be copied."
+msgid_plural "%(num)s files could not be copied."
+msgstr[0] "%(num)s fail tidak dapat disalin."
 
 #, python-format
 msgid "%(num)s file failed its checksum. Restore it from a backup."
@@ -324,6 +334,9 @@ msgstr "Satu konsep boleh mempunyai paling banyak 500 gambar contoh."
 
 msgid "A concept with that name already exists."
 msgstr "Konsep dengan nama itu sudah wujud."
+
+msgid "A copy of the database and every file, on another disk."
+msgstr "Salinan pangkalan data dan setiap fail, pada cakera lain."
 
 #, python-format
 msgid ""
@@ -642,6 +655,12 @@ msgstr "Catatan audit, terbaharu dahulu"
 msgid "Audit log"
 msgstr "Log audit"
 
+msgid "Automatic backups are off. The README explains how to turn them on."
+msgstr "Sandaran automatik dimatikan. README menerangkan cara menghidupkannya."
+
+msgid "Automatic backups start after the first one: run pixelarchive backup run."
+msgstr "Sandaran automatik bermula selepas sandaran pertama: jalankan pixelarchive backup run."
+
 #, python-format
 msgid "Available until %(date)s"
 msgstr "Boleh dilihat sehingga %(date)s"
@@ -663,6 +682,9 @@ msgstr "Kembali ke polisi"
 
 msgid "Background work: processing, compression, checksums. Updates every 5 seconds."
 msgstr "Kerja latar: pemprosesan, pemampatan, checksum. Dikemas kini setiap 5 saat."
+
+msgid "Backup"
+msgstr "Sandaran"
 
 msgid ""
 "Balanced and aggressive only. Larger photos are shrunk so their longest side is at most this; "
@@ -1676,6 +1698,10 @@ msgstr "Bahasa"
 msgid "Largest file"
 msgstr "Fail terbesar"
 
+#, python-format
+msgid "Last finished: %(time)s"
+msgstr "Terakhir siap: %(time)s"
+
 msgid "Last used"
 msgstr "Terakhir digunakan"
 
@@ -2013,6 +2039,9 @@ msgstr "Tiada album"
 
 msgid "No albums yet"
 msgstr "Belum ada album"
+
+msgid "No backup has been made yet."
+msgstr "Belum ada sandaran dibuat."
 
 msgid "No caption yet."
 msgstr "Belum ada kapsyen."
@@ -2660,6 +2689,11 @@ msgid "Running the new model on %(num)s photo…"
 msgid_plural "Running the new model on %(num)s photos…"
 msgstr[0] "Menjalankan model baharu pada %(num)s gambar…"
 
+#, python-format
+msgid "Runs every %(num)s hour into:"
+msgid_plural "Runs every %(num)s hours into:"
+msgstr[0] "Berjalan setiap %(num)s jam ke:"
+
 msgid "Same"
 msgstr "Sama"
 
@@ -2759,6 +2793,9 @@ msgstr "Lihat semua dalam Gambar"
 
 msgid "See jobs"
 msgstr "Lihat kerja"
+
+msgid "See the backup"
+msgstr "Lihat sandaran"
 
 msgid "See which files"
 msgstr "Lihat fail mana"
@@ -3139,6 +3176,15 @@ msgstr "Model bahasa memulangkan ralat. Cuba lagi nanti."
 
 msgid "The language model took too long to answer. Try again."
 msgstr "Model bahasa terlalu lama menjawab. Cuba lagi."
+
+msgid "The last backup failed."
+msgstr "Sandaran terakhir gagal."
+
+msgid "The last backup is missing some files."
+msgstr "Sandaran terakhir kekurangan beberapa fail."
+
+msgid "The last backup is too old."
+msgstr "Sandaran terakhir sudah terlalu lama."
 
 msgid "The link is sent by email."
 msgstr "Pautan dihantar melalui e-mel."

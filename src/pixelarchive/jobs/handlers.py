@@ -7,6 +7,7 @@ HANDLER_MODULES = (
     "pixelarchive.services.pipeline",
     "pixelarchive.services.renditions",
     "pixelarchive.services.maintenance",
+    "pixelarchive.services.backup",
     "pixelarchive.services.analysis",
     "pixelarchive.services.search.docs",
     "pixelarchive.services.webhooks",

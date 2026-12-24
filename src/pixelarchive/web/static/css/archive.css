@@ -747,3 +747,7 @@
 
 /* ---- Accounts ---- */
 .pa-end-row { justify-content: flex-end; flex-wrap: nowrap; }
+
+/* ---- Storage: backup ---- */
+.pa-backup { display: grid; gap: 12px; }
+.pa-backup > * { margin: 0; }

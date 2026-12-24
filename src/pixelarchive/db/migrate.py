@@ -20,6 +20,10 @@ def upgrade(database_url: str, revision: str = "head") -> None:
     command.upgrade(alembic_config(database_url), revision)
 
 
+def downgrade(database_url: str, revision: str) -> None:
+    command.downgrade(alembic_config(database_url), revision)
+
+
 def current(database_url: str) -> str | None:
     from alembic.runtime.migration import MigrationContext
 

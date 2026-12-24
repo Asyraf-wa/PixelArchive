@@ -105,7 +105,9 @@ def worker(
         state.settings,
         queues=queues,
         # Workers on the io queue also enqueue the daily fixity sweep and trash purge.
-        maintenance=(lambda: schedule(state.session_factory)) if "io" in queues else None,
+        maintenance=(lambda: schedule(state.session_factory, state.settings))
+        if "io" in queues
+        else None,
     )
     signal.signal(signal.SIGTERM, lambda *_: w.stop())
     signal.signal(signal.SIGINT, lambda *_: w.stop())
@@ -230,6 +232,7 @@ def jobs_list(limit: int = 20) -> None:
 
 # Archive commands (ingest, compress, fixity, trash, ...) register themselves on `app`.
 from pixelarchive.cli import archive as _archive  # noqa: E402, F401
+from pixelarchive.cli import backup as _backup  # noqa: E402, F401
 from pixelarchive.cli import events as _events  # noqa: E402, F401
 from pixelarchive.cli import integrations as _integrations  # noqa: E402, F401
 from pixelarchive.cli import people as _people  # noqa: E402, F401

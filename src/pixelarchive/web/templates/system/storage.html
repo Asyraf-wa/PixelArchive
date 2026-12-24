@@ -82,6 +82,26 @@
 </div>
 
 {% if can("admin") %}
+<section class="card" id="backup">
+    <div class="card-header"><div><h2 class="card-title">{{ _("Backup") }}</h2><p class="card-description">{{ _("A copy of the database and every file, on another disk.") }}</p></div></div>
+    <div class="card-body pa-backup">
+        {% if backup_warning %}
+        <div class="alert alert-danger" role="alert">{{ icon("alert-triangle") }}<div>{{ _(backup_warning) }}{% if backup.error %} <span class="small" lang="en">{{ backup.error }}</span>{% endif %}
+            {% if backup.problems %} {{ ngettext("%(num)s file could not be copied.", "%(num)s files could not be copied.", backup.problems) }}{% endif %}</div></div>
+        {% endif %}
+        {% if backup.success %}
+        <p>{{ icon("check-circle", "icon icon-inline") }} {{ _("Last finished: %(time)s", time=backup.success|localtime) }} · {{ ngettext("%(num)s file", "%(num)s files", backup.files) }}</p>
+        {% else %}
+        <p>{{ icon("info", "icon icon-inline") }} {{ _("No backup has been made yet.") }}</p>
+        {% endif %}
+        {% if backup_cfg.path %}
+        <p class="small muted">{{ ngettext("Runs every %(num)s hour into:", "Runs every %(num)s hours into:", backup_cfg.interval_hours) }} <code>{{ backup_cfg.path }}</code></p>
+        {% else %}
+        <p class="small muted">{{ _("Automatic backups are off. The README explains how to turn them on.") }}</p>
+        {% endif %}
+    </div>
+</section>
+
 <section class="card">
     <div class="card-header"><div><h2 class="card-title">{{ _("New collection") }}</h2><p class="card-description">{{ _("A collection decides how its photos are compressed and whether originals are kept. Choose it when you upload.") }}</p></div></div>
     <form class="card-body pa-collection-new" method="post" action="/storage/collections" data-policy-form>

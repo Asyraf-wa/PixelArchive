@@ -1,24 +1,26 @@
 """Scheduled housekeeping: fixity sweep, trash purge (and expired exports and share-link
-pictures) and the event rebuild, enqueued once per day by any worker
+pictures), the backup and the event rebuild, enqueued once per day by any worker
 that serves the `io` queue (dedupe keys make extra ticks harmless), and watch-folder scans."""
 
 from typing import Any
 
 from sqlalchemy.orm import Session, sessionmaker
 
+from pixelarchive.config import Settings
 from pixelarchive.db.engine import session_scope
 from pixelarchive.jobs import JobContext, enqueue, handler
 from pixelarchive.services import assets as assets_service
-from pixelarchive.services import exports, fixity, resources, shares, trash, watch
+from pixelarchive.services import backup, exports, fixity, resources, shares, trash, watch
 from pixelarchive.timeutil import utcnow
 
 
-def schedule(session_factory: sessionmaker[Session]) -> None:
+def schedule(session_factory: sessionmaker[Session], settings: Settings) -> None:
     day = utcnow().strftime("%Y-%m-%d")
     with session_scope(session_factory) as s:
         enqueue(s, "maintenance.fixity", {}, dedupe_key=f"maintenance:fixity:{day}")
         enqueue(s, "maintenance.purge_trash", {}, dedupe_key=f"maintenance:purge:{day}")
         enqueue(s, "events.rebuild", {}, queue="cpu", dedupe_key=f"events:rebuild:{day}")
+        backup.schedule(s, settings)
     watch.schedule(session_factory)  # every tick: each folder has its own interval
 
 

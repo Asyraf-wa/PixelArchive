@@ -32,6 +32,7 @@ from pixelarchive.services import albums as albums_service
 from pixelarchive.services import (
     analysis,
     annotations,
+    backup,
     duplicates,
     invites,
     job_admin,
@@ -909,6 +910,8 @@ def storage(request: Request, s: SessionDep, state: StateDep, user: UserDep) -> 
         "max_edges": MAX_EDGES,
         "stale": renditions.stale(s, state.settings.media),
         "media": state.settings.media,
+        "backup": backup.status(s),
+        "backup_cfg": state.settings.backup,
     }
     return render(request, "system/storage.html", ctx, s=s, user=user)
 

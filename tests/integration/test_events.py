@@ -238,8 +238,8 @@ def test_schedule_runs_once_a_day(
 ) -> None:
     with session_scope(session_factory) as s:
         [_photo(s, h) for h in (0, 1, 2)]
-    maintenance.schedule(session_factory)
-    maintenance.schedule(session_factory)
+    maintenance.schedule(session_factory, settings)
+    maintenance.schedule(session_factory, settings)
     worker = Worker(session_factory, settings, queues=["cpu", "io"], worker_id="t")
     try:
         worker.run_until_idle()

@@ -66,12 +66,45 @@ Database migrations run by themselves. To stay on one version, set `PIXELARCHIVE
 
 ### Back up
 
-Back up **both** the database and the library volume; one is not useful without the other.
+A backup holds the database and every stored file, checked while they are copied. Put it on
+**another disk**:
+
+1. Make a folder there that user id 1000 can write to, e.g. `/mnt/usb/pixelarchive`.
+2. In `docker-compose.yml`, add `- /mnt/usb/pixelarchive:/backup` under `volumes:`, below
+   `- library:/data`.
+3. In `.env`, add `PIXELARCHIVE_BACKUP__PATH=/backup`.
+4. Make the first backup, which takes the longest:
 
 ```bash
-docker compose exec -T db pg_dump -U pixelarchive pixelarchive | gzip > pixelarchive-db.sql.gz
-docker compose cp app:/data ./library-backup
+docker compose up -d
+docker compose exec app pixelarchive backup run
 ```
+
+From then on the worker makes one every day and copies only new files. Admins see a warning
+(and get an email, if mail is set up) when it fails. The newest 14 are kept. Now and then, read
+the whole backup again to be sure it is still good:
+
+```bash
+docker compose exec app pixelarchive backup verify
+```
+
+The backup is **not encrypted**: it holds your photos, face data, password hashes and webhook
+secrets. Keep it as safe as the server. It does not hold `.env`; keep a copy of that file too.
+
+### Restore
+
+Restoring fills a new, empty installation; it never overwrites an existing archive. Set up the
+new server with the same `.env` and the backup folder mounted as above, but do not create an
+account. Then:
+
+```bash
+docker compose up -d --wait db
+docker compose run --rm app pixelarchive restore
+docker compose up -d
+```
+
+`--snapshot` picks an older one (`pixelarchive backup list` shows them). A backup also moves an
+archive between SQLite and PostgreSQL.
 
 ## Import many photos
 

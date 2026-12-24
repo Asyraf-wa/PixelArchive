@@ -3,6 +3,17 @@
 All notable changes to PixelArchive. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: minor versions may break things).
 
+## [Unreleased]
+
+### Added
+- **Backup and restore.** `pixelarchive backup run` copies the database and every stored file
+  into a folder on another disk; later runs copy only what is new. Set `backup.path` and the
+  worker does it daily. `backup verify` reads it all again, and `pixelarchive restore` fills a
+  new, empty archive from it (ADR 0026).
+- Admins see a warning on every page, and get an email, when the backup fails; the Storage page
+  shows the last one.
+- A backup can move an archive between SQLite and PostgreSQL.
+
 ## [0.21.0] - 2026-12-24
 
 AI that fits in the memory there is.

@@ -96,6 +96,19 @@ class FixitySettings(BaseModel):
     batch_size: int = Field(500, ge=1)
 
 
+class BackupSettings(BaseModel):
+    """Copies of the database and every stored file in another place (ADR 0026)."""
+
+    path: Path | None = Field(
+        None,
+        description="Backup folder on another disk; empty: no automatic backups. Make the "
+        "first one with `pixelarchive backup run`",
+    )
+    interval_hours: int = Field(24, ge=1, description="Hours between automatic backups")
+    keep: int = Field(14, ge=1, description="Snapshots kept; older ones are removed")
+    warn_days: int = Field(3, ge=1, description="Warn admins when the last backup is older")
+
+
 class EventSettings(BaseModel):
     """How photos are grouped into events (ADR 0022). Changes apply at the next rebuild."""
 
@@ -260,6 +273,7 @@ class Settings(BaseSettings):
     compression: CompressionSettings = CompressionSettings()
     ingest: IngestSettings = IngestSettings()
     fixity: FixitySettings = FixitySettings()
+    backup: BackupSettings = BackupSettings()
     events: EventSettings = EventSettings()
     map: MapSettings = MapSettings()
     analysis: AnalysisSettings = AnalysisSettings()
