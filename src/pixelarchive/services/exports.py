@@ -2,7 +2,7 @@
 
 Layout (with `bagit`, everything below sits under `data/` and the BagIt tag files are added):
 
-    photos/<file>           the original (or the access copy), names made unique
+    photos/<file>           the original, a JPEG or WebP, or the access copy; names unique
     photos/<file>.xmp       XMP sidecar: Dublin Core, places, captions and tags
     manifest.csv            one row per photo: identifiers, checksums, descriptive metadata
     dublin_core.xml         the same records as simple Dublin Core
@@ -10,6 +10,9 @@ Layout (with `bagit`, everything below sits under `data/` and the BagIt tag file
 Photos holding an ID number (read by OCR) go out as a JPEG copy with those lines blacked out,
 unless the export asks for them as they are; faces can be pixelated too (ADR 0013). Such a
 copy has no metadata and the manifest's `redacted` column says what was hidden.
+
+"jpeg" and "webp" convert each photo at full size with its metadata, for programs that cannot
+open JPEG XL. RAW files and animations, which cannot be converted, go out as stored.
 
 Exports are copies: nothing in the library changes. The zip is written to a temporary name
 and renamed when complete, so a crash never leaves a half file behind as "ready". Built by
@@ -42,8 +45,9 @@ from pixelarchive.db.models import Asset, AssetStatus, Export, File, FileRole, U
 from pixelarchive.i18n import N_
 from pixelarchive.jobs import JobContext, PermanentError, enqueue, handler
 from pixelarchive.media import redact
+from pixelarchive.media.convert import FORMATS, Converted
 from pixelarchive.media.tools import MediaError
-from pixelarchive.services import annotations, audit, resources, sensitive, trash, webhooks
+from pixelarchive.services import annotations, audit, convert, resources, sensitive, trash, webhooks
 from pixelarchive.services.csvutil import cell
 from pixelarchive.storage.base import Storage, materialize, sha256_file
 from pixelarchive.timeutil import utcnow
@@ -52,7 +56,7 @@ log = structlog.get_logger(__name__)
 
 MAX_ASSETS = 10_000
 KEEP_DAYS = 7
-FILE_CHOICES = ("original", "access")
+FILE_CHOICES = ("original", "jpeg", "webp", "access")
 CHUNK = 1024 * 1024
 MANIFEST_COLUMNS = (
     "id",
@@ -110,7 +114,7 @@ def create_export(
 ) -> Export:
     """Queue an export of these library photos (trashed ones are left out)."""
     if files not in FILE_CHOICES:
-        raise ValueError(N_("Choose originals or access copies."))
+        raise ValueError(N_("Choose originals, JPEG, WebP or access copies."))
     wanted = list(dict.fromkeys(asset_ids))
     if not wanted:
         raise ValueError(N_("Choose at least one photo."))
@@ -450,6 +454,15 @@ def _rebuilt(
         return _copy(z, arcname, path.open("rb"))
 
 
+def _converted(ctx: JobContext, store: Storage, a: Asset, fmt: str) -> Converted | None:
+    """None: this photo cannot be converted, so it goes out as it is stored."""
+    try:
+        return convert.as_format(store, ctx.settings, a, fmt)
+    except MediaError as e:
+        log.info("export.not_converted", asset_id=str(a.id), format=fmt, reason=str(e))
+        return None
+
+
 def _batches(ids: list[str], size: int = 200) -> Iterator[list[uuid.UUID]]:
     for i in range(0, len(ids), size):
         yield [uuid.UUID(x) for x in ids[i : i + size]]
@@ -533,14 +546,22 @@ def _write(
                         faces=bool(opts.get("blur_faces")),
                     )
                     fname = a.original_filename
-                    if hide:
+                    made = None
+                    if not hide and opts.get("files") in FORMATS:
+                        made = _converted(ctx, store, a, opts["files"])
+                    if made is not None:
+                        if a.format != made.format:  # else the original's own name fits
+                            fname = f"{fname.rsplit('.', 1)[0]}.{made.extension}"
+                    elif hide:
                         fname = fname.rsplit(".", 1)[0] + ".jpg"
                     elif rebuild:
                         pass  # the original's own name and bytes
                     elif f.role != FileRole.ORIGINAL:
                         fname = fname.rsplit(".", 1)[0] + "." + f.storage_key.rsplit(".", 1)[-1]
                     rel = (payload / "photos" / _unique(fname, taken)).as_posix()
-                    if hide:
+                    if made is not None:
+                        digest, size = _put(z, f"{root}/{rel}", made.data, deflate=False)
+                    elif hide:
                         data = _redacted(store, f, hide)
                         digest, size = _put(z, f"{root}/{rel}", data, deflate=False)
                     elif rebuild:
@@ -552,7 +573,9 @@ def _write(
                     sums.append((digest, rel))
                     payload_bytes += size
                     rec = _record(s, a, rel, f)
-                    if rebuild and not hide:
+                    if made is not None:
+                        rec.sha256, rec.bytes, rec.format = digest, size, made.format
+                    elif rebuild and not hide:
                         rec.sha256, rec.bytes, rec.format = digest, size, a.format or "jpeg"
                     if hide:
                         rec.sha256, rec.bytes, rec.format = digest, size, "jpeg"

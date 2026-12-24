@@ -7,6 +7,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from pixelarchive.db.models import Asset, Collection, File, FileRole, Job
+from pixelarchive.services.collections import DefaultPolicy
 
 
 @dataclass
@@ -25,7 +26,13 @@ class CollectionUsage:
 # What each mode keeps of a typical phone or camera JPEG, measured on real photos
 # (ADR 0015): lossless JPEG XL about 85%, balanced 56-61%, aggressive 29-36%.
 SIZE_RATIO = {"archival": 0.85, "balanced": 0.58, "aggressive": 0.33}
+EXAMPLE_PHOTO = 5 * 1024 * 1024  # shown when choosing a mode
 LOSSLESS = ("bytes", "pixels")
+
+
+def example_sizes() -> dict[str, float]:
+    """What a 5 MB phone photo takes in each mode."""
+    return {mode: EXAMPLE_PHOTO * ratio for mode, ratio in SIZE_RATIO.items()}
 
 
 @dataclass(frozen=True)
@@ -78,7 +85,7 @@ class ArchiveStats:
 
 
 def archive_stats(
-    s: Session, *, with_collections: bool = False, remove_default: bool = True
+    s: Session, *, with_collections: bool = False, default: DefaultPolicy | None = None
 ) -> ArchiveStats:
     st = ArchiveStats()
     st.assets_by_status = dict(
@@ -119,11 +126,13 @@ def archive_stats(
         s.scalar(select(func.count()).where(File.fixity_failed_at.is_not(None))) or 0
     )
     if with_collections:
-        st.collections = collection_usage(s, remove_default)
+        st.collections = collection_usage(s, default)
     return st
 
 
-def collection_usage(s: Session, remove_default: bool = True) -> list[CollectionUsage]:
+def collection_usage(s: Session, default: DefaultPolicy | None = None) -> list[CollectionUsage]:
+    """`default` is the policy of photos in no collection; given, it is always listed."""
+    fallback = default or DefaultPolicy()
     rows = s.execute(
         select(Asset.collection_id, func.count(), func.sum(Asset.bytes_original)).group_by(
             Asset.collection_id
@@ -141,6 +150,8 @@ def collection_usage(s: Session, remove_default: bool = True) -> list[Collection
     counted: list[tuple[uuid.UUID | None, int, int]] = [(r[0], r[1], r[2]) for r in rows]
     seen = {r[0] for r in counted}
     counted += [(cid, 0, 0) for cid in names if cid not in seen]
+    if default is not None and None not in seen:
+        counted.append((None, 0, 0))
     out = []
     for cid, n, orig in counted:
         c = names.get(cid) if cid else None
@@ -149,8 +160,8 @@ def collection_usage(s: Session, remove_default: bool = True) -> list[Collection
                 id=c.id if c else None,
                 name=c.name if c else "",
                 slug=c.slug if c else None,
-                mode=c.compression_mode if c else "archival",
-                remove_originals=c.remove_originals if c else remove_default,
+                mode=(c or fallback).compression_mode,
+                remove_originals=(c or fallback).remove_originals,
                 assets=n,
                 original_bytes=int(orig or 0),
                 stored_bytes=int(stored.get(cid) or 0),

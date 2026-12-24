@@ -3,6 +3,21 @@
 All notable changes to PixelArchive. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: minor versions may break things).
 
+## [Unreleased]
+
+### Added
+- **Export and download as JPEG or WebP.** Photos in a space-saving mode are stored as JPEG XL,
+  which many programs cannot open. Exports and the photo page now offer full-size JPEG and
+  WebP copies with the metadata kept (API: `files: "jpeg"` or `"webp"`).
+- **A default policy for the whole archive.** Photos in no collection can now be stored in any
+  mode, with a size limit and a preview: Storage → No collection → Policy, or
+  `pixelarchive collections default --mode balanced --yes`. Until changed, nothing is
+  different: archival, nothing lost (ADR 0023).
+
+### Changed
+- The compression modes say what they do ("Keep the original", "Save space", "Save the most
+  space") and what a 5 MB photo then takes.
+
 ## [0.18.0] - 2026-12-24
 
 Photos group themselves into events.

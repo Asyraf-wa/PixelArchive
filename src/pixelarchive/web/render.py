@@ -113,9 +113,9 @@ def _month_label(key: str) -> str:
 
 
 _MODE_LABELS = {
-    "archival": N_("Archival (lossless)"),
-    "balanced": N_("Balanced"),
-    "aggressive": N_("Aggressive"),
+    "archival": N_("Keep the original (archival)"),
+    "balanced": N_("Save space (balanced)"),
+    "aggressive": N_("Save the most space (aggressive)"),
 }
 
 

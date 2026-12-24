@@ -496,7 +496,10 @@ class ExportIn(BaseModel):
     name: str = Field("Export", min_length=1, max_length=200)
     asset_ids: list[uuid.UUID] = Field(default_factory=list, max_length=10_000)
     album_id: uuid.UUID | None = Field(None, description="Export an album instead of asset_ids")
-    files: Literal["original", "access"] = "original"
+    files: Literal["original", "jpeg", "webp", "access"] = Field(
+        "original",
+        description="As stored, converted at full size, or the viewing copy",
+    )
     xmp: bool = Field(True, description="An XMP sidecar per photo")
     bagit: bool = Field(True, description="Pack as a BagIt bag with checksums")
     hide_ids: bool = Field(

@@ -1,17 +1,18 @@
 {% extends "layout.html" %}
 {% from "_macros.html" import page_header, empty_state %}
 {% set letters = "ABCD" %}
-{% block title %}{% if trial %}{{ _("Preview: %(name)s", name=trial.collection.name) }}{% else %}{{ _("Compare") }}{% endif %}{% endblock %}
+{% if trial %}{% set trial_name = trial.collection.name or _("Photos in no collection") %}{% set trial_url = "/storage/collections/" ~ (trial.collection.id or "default") %}{% endif %}
+{% block title %}{% if trial %}{{ _("Preview: %(name)s", name=trial.collection.name or _("Photos in no collection")) }}{% else %}{{ _("Compare") }}{% endif %}{% endblock %}
 {% block content_class %} content-wide{% endblock %}
 {% if trial %}
-{% set crumbs = [(_("System"), None), (_("Storage"), "/storage"), (trial.collection.name, "/storage/collections/" ~ trial.collection.id), (_("Preview"), None)] %}
+{% set crumbs = [(_("System"), None), (_("Storage"), "/storage"), (trial_name, trial_url), (_("Preview"), None)] %}
 {% else %}
 {% set crumbs = [(_("Photos"), "/photos"), (_("Compare"), None)] %}
 {% endif %}
 {% block content %}
 {% if trial %}
-{% call page_header(_("Preview: %(name)s", name=trial.collection.name), _("The original on the left, what this policy would store on the right. Nothing is saved: zoom in to check detail before you apply it.")) %}
-    <a class="btn btn-outline" href="/storage/collections/{{ trial.collection.id }}">{{ icon("arrow-left") }} {{ _("Back to the policy") }}</a>
+{% call page_header(_("Preview: %(name)s", name=trial_name), _("The original on the left, what this policy would store on the right. Nothing is saved: zoom in to check detail before you apply it.")) %}
+    <a class="btn btn-outline" href="{{ trial_url }}">{{ icon("arrow-left") }} {{ _("Back to the policy") }}</a>
 {% endcall %}
 <p class="small muted">{{ mode_label(trial.mode) }}{% if trial.max_edge %} · {{ _("at most %(num)s px", num=trial.max_edge) }}{% endif %}</p>
 {% if trial.samples|length > 1 %}

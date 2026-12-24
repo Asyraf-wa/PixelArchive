@@ -129,12 +129,19 @@ async def bulk_collection(request: Request, s: SessionDep, user: Admin) -> Respo
             auth.flash(request, _("Choose a collection."), "warning")
             return _redirect(_back(form), request)
     confirmed = form.get("confirmed") == "1"
+    settings = request.app.state.pixelarchive.settings
     try:
-        n = collections.move_assets(s, ids, target, confirmed=confirmed, actor=auth.actor(user))
+        n = collections.move_assets(
+            s, ids, target, settings=settings, confirmed=confirmed, actor=auth.actor(user)
+        )
     except ValueError:
         s.rollback()
-        days = request.app.state.pixelarchive.settings.compression.trash_days
-        ctx = {"ids": ids, "target": target, "next": _back(form), "trash_days": days}
+        ctx = {
+            "ids": ids,
+            "target": target or collections.default_policy(s, settings),
+            "next": _back(form),
+            "trash_days": settings.compression.trash_days,
+        }
         return render(request, "photos/move_confirm.html", ctx, s=s, user=user)
     s.commit()
     where = target.name if target else _("no collection")

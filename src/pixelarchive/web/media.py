@@ -18,8 +18,9 @@ from starlette.background import BackgroundTask
 from pixelarchive.api.deps import SessionDep, StateDep
 from pixelarchive.app_state import AppState
 from pixelarchive.db.models import Asset, FileRole
+from pixelarchive.media.convert import FORMATS, MEDIA_TYPES
 from pixelarchive.media.tools import MediaError
-from pixelarchive.services import trash
+from pixelarchive.services import convert, trash
 from pixelarchive.storage.local import LocalStorage
 from pixelarchive.web.auth import UserDep
 
@@ -55,6 +56,28 @@ def media(
     if asset is None:
         raise HTTPException(404)
     return serve_file(request, state, asset, role, download=download)
+
+
+@router.get("/media/{asset_id}/convert/{fmt}")
+def media_converted(
+    s: SessionDep, state: StateDep, user: UserDep, asset_id: uuid.UUID, fmt: str
+) -> Response:
+    """Download the photo as JPEG or WebP, for programs that cannot open JPEG XL."""
+    asset = s.get(Asset, asset_id)
+    if asset is None or fmt not in FORMATS:
+        raise HTTPException(404)
+    try:
+        made = convert.as_format(state.storage, state.settings, asset, fmt)
+    except (ValueError, MediaError) as e:
+        raise HTTPException(422, "This photo cannot be converted.") from e
+    stem = asset.original_filename.rsplit(".", 1)[0] or "image"
+    name = quote(f"{stem}.{made.extension}")
+    headers = {
+        "Cache-Control": "private, no-store",
+        "Content-Disposition": f"attachment; filename*=utf-8''{name}",
+        "X-Content-Type-Options": "nosniff",
+    }
+    return Response(made.data, media_type=MEDIA_TYPES[made.format], headers=headers)
 
 
 def _rebuilt_original(

@@ -43,6 +43,7 @@ Split in two: **1a** media pipeline + CLI (merged), **1b** web UI. 1b landed in 
 
 **Media**
 - [x] P0 Thumbnails (`thumb_s` 384, `thumb_m` 1024) + access copy (2560) as AVIF with pyvips, metadata stripped
+- [x] P1 Archive-wide default policy; export and download as JPEG or WebP (ADR 0023)
 - [ ] P2 WebP fallback for access copies (only if a supported browser lacks AVIF)
 - [x] P0 Perceptual hash (pHash + dHash) and near-duplicate groups (`pixelarchive duplicates`, ≤ 10 bits)
 

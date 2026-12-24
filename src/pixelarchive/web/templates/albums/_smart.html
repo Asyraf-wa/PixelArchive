@@ -1,11 +1,13 @@
 {#- Smart albums: the banner shown on the page a smart album opens, and the form that saves
     the current search and filters as one. -#}
+{% from "curate/_export_format.html" import export_format %}
 {% macro export_album(album) -%}
 {%- if can("contributor") %}
-<form method="post" action="/exports">
+<form class="row pa-export-album" method="post" action="/exports">
     <input type="hidden" name="csrf_token" value="{{ csrf }}">
     <input type="hidden" name="album_id" value="{{ album.id }}">
     <input type="hidden" name="name" value="{{ album.name }}">
+    {{ export_format("album-files") }}
     <button class="btn btn-outline btn-sm" type="submit">{{ icon("download") }} {{ _("Export album") }}</button>
 </form>
 {%- endif %}

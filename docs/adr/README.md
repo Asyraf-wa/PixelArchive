@@ -26,3 +26,4 @@ Short notes on decisions that are expensive to reverse. Copy `0000-template.md`,
 | [0020](0020-fixity-alerts.md) | Fixity alerts: once per change, by webhook, email and banner | Accepted |
 | [0021](0021-model-trial.md) | Try a changed AI model on sample photos before re-indexing | Accepted |
 | [0022](0022-events.md) | Events: photos grouped by time, place and look; corrections by people are kept | Accepted |
+| [0023](0023-saving-space.md) | Saving space: JPEG XL stays the storage format, JPEG and WebP for sending out, archive-wide default policy | Accepted |

@@ -27,11 +27,11 @@
                 </label>
                 <p class="field-error" role="alert" hidden data-upload-empty>{{ _("Choose at least one photo.") }}</p>
             </div>
-            {% if collections %}
+            {% if collections or default_policy.compression_mode != "archival" %}
             <div class="field">
                 <label class="label" for="collection">{{ _("Collection") }}</label>
                 <select class="input" id="collection" name="collection" aria-describedby="collection-hint">
-                    <option value="">{{ _("None (keep originals, archival compression)") }}</option>
+                    <option value="" data-policy="{{ mode_label(default_policy.compression_mode) }}{% if default_policy.max_edge and default_policy.compression_mode != 'archival' %} · {{ _('at most %(num)s px', num=default_policy.max_edge) }}{% endif %} · {{ _('originals removed') if default_policy.remove_originals else _('originals kept') }}">{{ _("No collection") }} · {{ mode_label(default_policy.compression_mode) }}{% if default_policy.max_edge and default_policy.compression_mode != "archival" %} · {{ _("at most %(num)s px", num=default_policy.max_edge) }}{% endif %}</option>
                     {% for c in collections %}
                         <option value="{{ c.id }}" data-policy="{{ mode_label(c.compression_mode) }}{% if c.max_edge and c.compression_mode != 'archival' %} · {{ _('at most %(num)s px', num=c.max_edge) }}{% endif %} · {{ _('originals removed') if c.remove_originals else _('originals kept') }}">{{ c.name }} · {{ mode_label(c.compression_mode) }}{% if c.max_edge and c.compression_mode != "archival" %} · {{ _("at most %(num)s px", num=c.max_edge) }}{% endif %}{% if c.remove_originals %} · {{ _("removes originals") }}{% endif %}</option>
                     {% endfor %}

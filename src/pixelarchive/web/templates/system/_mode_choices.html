@@ -1,0 +1,16 @@
+{#- What to keep of each photo: the three compression modes in plain words, with what a
+    typical phone photo then takes (ADR 0023). `sizes` maps mode to bytes for a 5 MB photo. -#}
+{% macro mode_choices(sizes, chosen="archival") -%}
+<fieldset class="field pa-modes">
+    <legend class="label">{{ _("What to keep") }}</legend>
+    <label class="check"><input type="radio" name="mode" value="archival" {% if chosen == "archival" %}checked{% endif %}>
+        <span><strong>{{ mode_label("archival") }}</strong> · {{ _("Nothing is lost: the original can be rebuilt byte for byte. For records and heritage.") }}
+            <span class="small muted pa-mode-size">{{ _("A 5 MB phone photo takes about %(size)s.", size=human_bytes(sizes["archival"])) }}</span></span></label>
+    <label class="check"><input type="radio" name="mode" value="balanced" {% if chosen == "balanced" %}checked{% endif %}>
+        <span><strong>{{ mode_label("balanced") }}</strong> · {{ _("Looks the same to the eye, at full resolution. Every photo is checked; one that scores under 85 keeps its original.") }}
+            <span class="small muted pa-mode-size">{{ _("A 5 MB phone photo takes about %(size)s.", size=human_bytes(sizes["balanced"])) }}</span></span></label>
+    <label class="check"><input type="radio" name="mode" value="aggressive" {% if chosen == "aggressive" %}checked{% endif %}>
+        <span><strong>{{ mode_label("aggressive") }}</strong> · {{ _("Good quality, longest side at most 3840 px; small losses may show when zoomed in. For everyday photos.") }}
+            <span class="small muted pa-mode-size">{{ _("A 5 MB phone photo takes about %(size)s.", size=human_bytes(sizes["aggressive"])) }}</span></span></label>
+</fieldset>
+{%- endmacro %}

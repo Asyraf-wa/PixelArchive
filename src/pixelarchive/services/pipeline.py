@@ -13,13 +13,11 @@ import structlog
 from sqlalchemy import delete
 from sqlalchemy.orm import Session, selectinload
 
-from pixelarchive.config import Settings
 from pixelarchive.db.engine import session_scope
 from pixelarchive.db.models import (
     Asset,
     AssetMetadata,
     AssetStatus,
-    Collection,
     CompressionMode,
     File,
     FileRole,
@@ -32,7 +30,15 @@ from pixelarchive.media.metadata import extract_preview, to_metadata, write_xmp_
 from pixelarchive.media.probe import probe
 from pixelarchive.media.renditions import make_renditions
 from pixelarchive.media.tools import MediaError
-from pixelarchive.services import analysis, audit, renditions, resources, trash, webhooks
+from pixelarchive.services import (
+    analysis,
+    audit,
+    collections,
+    renditions,
+    resources,
+    trash,
+    webhooks,
+)
 from pixelarchive.services.places import place_fields
 from pixelarchive.services.search import docs as search_docs
 from pixelarchive.storage import cas_key, materialize, sha256_file
@@ -191,7 +197,7 @@ def process_asset(ctx: JobContext, payload: dict[str, Any]) -> dict[str, Any]:
         asset.phash, asset.dhash = hashes
         asset.status, asset.error, asset.processed_at = AssetStatus.READY, None, utcnow()
         webhooks.emit(s, "asset.ready", {"asset_id": asset.id, "filename": asset.original_filename})
-        mode = _mode(s, asset)
+        mode = collections.policy_for(s, ctx.settings, asset.collection_id).compression_mode
         enqueue(
             s,
             "asset.compress",
@@ -205,13 +211,6 @@ def process_asset(ctx: JobContext, payload: dict[str, Any]) -> dict[str, Any]:
     return {"renditions": len(stored), "taken_at": str(md.taken_at), "phash": hashes[0]}
 
 
-def _mode(s: Session, asset: Asset) -> CompressionMode:
-    if asset.collection_id is None:
-        return CompressionMode.ARCHIVAL
-    c = s.get(Collection, asset.collection_id)
-    return CompressionMode(c.compression_mode) if c else CompressionMode.ARCHIVAL
-
-
 @handler("asset.compress", queue="cpu")
 def compress_asset(ctx: JobContext, payload: dict[str, Any]) -> dict[str, Any]:
     asset_id = payload["asset_id"]
@@ -219,11 +218,11 @@ def compress_asset(ctx: JobContext, payload: dict[str, Any]) -> dict[str, Any]:
     media = ctx.settings.media
     with session_scope(ctx.session_factory) as s:
         asset = _load(s, asset_id)
-        mode = _mode(s, asset)
-        collection = s.get(Collection, asset.collection_id) if asset.collection_id else None
-        remove = removes_originals(ctx.settings, collection)
-        threshold = collection.quality_threshold if collection else None
-        max_edge = size_limit(collection)
+        policy = collections.policy_for(s, ctx.settings, asset.collection_id)
+        mode = CompressionMode(policy.compression_mode)
+        remove, threshold = policy.remove_originals, policy.quality_threshold
+        # Archival keeps every pixel, whatever limit is left over from another mode.
+        max_edge = None if mode is CompressionMode.ARCHIVAL else policy.max_edge
         original = asset.file(FileRole.ORIGINAL)
         current = asset.file(FileRole.ARCHIVAL)
         made = current.details or {} if current is not None else {}
@@ -307,23 +306,6 @@ def compress_asset(ctx: JobContext, payload: dict[str, Any]) -> dict[str, Any]:
         ):
             _trash_original(ctx, s, asset, original, result.exactness)
     return details
-
-
-def size_limit(collection: Collection | None) -> int | None:
-    """The longest side photos are shrunk to: the collection's limit, in lossy modes only."""
-    if collection is None or not collection.max_edge:
-        return None
-    if CompressionMode(collection.compression_mode) is CompressionMode.ARCHIVAL:
-        return None
-    return collection.max_edge
-
-
-def removes_originals(settings: Settings, collection: Collection | None) -> bool:
-    """Whether originals go to trash once a verified archival file exists: the collection's
-    choice, or the library default for photos in no collection."""
-    if collection is None:
-        return settings.compression.remove_originals
-    return collection.remove_originals
 
 
 def _trash_original(

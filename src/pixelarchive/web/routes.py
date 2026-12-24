@@ -21,7 +21,6 @@ from pixelarchive.db.models import (
     Asset,
     AssetStatus,
     Collection,
-    CompressionMode,
     FileRole,
     Role,
     User,
@@ -46,11 +45,11 @@ from pixelarchive.services import filters as filters_service
 from pixelarchive.services import quality as quality_service
 from pixelarchive.services import shares as shares_service
 from pixelarchive.services import trash as trash_service
-from pixelarchive.services.collections import MAX_EDGES
+from pixelarchive.services.collections import MAX_EDGES, default_policy
 from pixelarchive.services.filters import Filters
 from pixelarchive.services.ingest import Ingestor, IngestResult
 from pixelarchive.services.search import hybrid
-from pixelarchive.services.stats import archive_stats
+from pixelarchive.services.stats import archive_stats, example_sizes
 from pixelarchive.web import auth
 from pixelarchive.web.auth import UserDep, verify_csrf
 from pixelarchive.web.render import render
@@ -192,6 +191,7 @@ def photos(request: Request, s: SessionDep, user: UserDep, cursor: str | None = 
             if auth.has_role(user, Role.ADMIN)
             else []
         ),
+        default_policy=default_policy(s, request.app.state.pixelarchive.settings),
         total=library.count(s, f),
         pending=st.assets_by_status.get("ingesting", 0),
         failed=st.assets_by_status.get("failed", 0),
@@ -812,7 +812,11 @@ async def duplicates_decide(
 @router.get("/upload", response_class=HTMLResponse)
 def upload_form(request: Request, s: SessionDep, user: Contributor) -> Response:
     cols = list(s.scalars(select(Collection).order_by(Collection.name)))
-    ctx = {"collections": cols, "albums": _manual_albums(s, user)}
+    ctx = {
+        "collections": cols,
+        "albums": _manual_albums(s, user),
+        "default_policy": default_policy(s, request.app.state.pixelarchive.settings),
+    }
     return render(request, "upload/index.html", ctx, s=s, user=user)
 
 
@@ -894,14 +898,12 @@ def _ingest_upload(
 
 @router.get("/storage", response_class=HTMLResponse)
 def storage(request: Request, s: SessionDep, state: StateDep, user: UserDep) -> Response:
-    st = archive_stats(
-        s, with_collections=True, remove_default=state.settings.compression.remove_originals
-    )
+    st = archive_stats(s, with_collections=True, default=default_policy(s, state.settings))
     from pixelarchive.services import renditions
 
     ctx = {
         "st": st,
-        "modes": [m.value for m in CompressionMode],
+        "sizes": example_sizes(),
         "max_edges": MAX_EDGES,
         "stale": renditions.stale(s, state.settings.media),
         "media": state.settings.media,

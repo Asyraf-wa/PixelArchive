@@ -725,3 +725,11 @@
 .pa-event-about { max-width: 48rem; margin-bottom: 16px; }
 .pa-event-about p { margin: 0; overflow-wrap: anywhere; white-space: pre-line; }
 .pa-event-lines { margin: 4px 0 0; padding-left: 18px; }
+
+/* ---- Storage choice and export format ---- */
+.pa-modes { display: grid; gap: 10px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.pa-modes legend { margin-bottom: 8px; padding: 0; }
+.pa-full-row { grid-column: 1 / -1; }
+.pa-mode-size { display: block; }
+.pa-export-album { flex-wrap: nowrap; gap: 6px; }
+.pa-export-album select { width: auto; }

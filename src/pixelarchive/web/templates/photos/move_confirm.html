@@ -3,16 +3,17 @@
 {% block title %}{{ _("Confirm the move") }}{% endblock %}
 {% set crumbs = [(_("Photos"), "/photos"), (_("Confirm the move"), None)] %}
 {% block content %}
-{{ page_header(_("Confirm the move"), _("%(photos)s to %(name)s", photos=ngettext("%(num)s photo", "%(num)s photos", ids|length), name=target.name)) }}
+{% set where = target.name or _("no collection") %}
+{{ page_header(_("Confirm the move"), _("%(photos)s to %(name)s", photos=ngettext("%(num)s photo", "%(num)s photos", ids|length), name=where)) }}
 <section class="card pa-narrow">
     <div class="card-body stack">
         <div class="alert alert-danger" role="alert">{{ icon("alert-triangle") }}
-            <div>{{ _("%(name)s saves photos in %(mode)s mode and removes the originals. Once the trash is purged (after %(days)s days), the original pixels of these photos are gone for good.", name=target.name, mode=mode_label(target.compression_mode), days=trash_days) }}
+            <div>{{ _("%(name)s saves photos in %(mode)s mode and removes the originals. Once the trash is purged (after %(days)s days), the original pixels of these photos are gone for good.", name=where, mode=mode_label(target.compression_mode), days=trash_days) }}
             {% if target.max_edge %}{{ _("Photos are also shrunk to at most %(num)s px on the longest side.", num=target.max_edge) }}{% endif %}</div>
         </div>
         <form method="post" action="/photos/collection" class="stack">
             <input type="hidden" name="csrf_token" value="{{ csrf }}">
-            <input type="hidden" name="collection" value="{{ target.id }}">
+            <input type="hidden" name="collection" value="{{ target.id or "none" }}">
             <input type="hidden" name="next" value="{{ next }}">
             <input type="hidden" name="confirmed" value="1">
             {% for i in ids %}<input type="hidden" name="ids" value="{{ i }}">{% endfor %}

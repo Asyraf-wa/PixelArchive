@@ -267,6 +267,7 @@ def test_signed_in_pages(library: Library, browser: Any, scheme: str) -> None:
         f"/reindex/trial/{lib.trial}",
         "/storage",
         f"/storage/collections/{lib.collection}",
+        "/storage/collections/default",
         "/storage/fixity",
         f"/compare?ids={a}&ids={b}",
         "/compare?ids=not-a-photo",

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PixelArchive VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 05:25+0000\n"
+"POT-Creation-Date: 2026-12-24 05:58+0000\n"
 "PO-Revision-Date: 2026-12-09 06:04+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ms\n"
@@ -304,6 +304,10 @@ msgstr "7 hari"
 msgid "90 days"
 msgstr "90 hari"
 
+#, python-format
+msgid "A 5 MB phone photo takes about %(size)s."
+msgstr "Gambar telefon 5 MB mengambil kira-kira %(size)s."
+
 msgid ""
 "A collection decides how its photos are compressed and whether originals are kept. Choose it when"
 " you upload."
@@ -456,9 +460,6 @@ msgstr "Selepas"
 msgid "Against now"
 msgstr "Berbanding sekarang"
 
-msgid "Aggressive"
-msgstr "Agresif"
-
 msgid "Album"
 msgstr "Album"
 
@@ -554,11 +555,13 @@ msgstr "Digunakan"
 msgid "Apply"
 msgstr "Guna"
 
-msgid "Apply default"
-msgstr "Guna tetapan lalai"
-
 msgid "Apply to the library"
 msgstr "Guna pada perpustakaan"
+
+msgid "Apply to the photos already in no collection (recompress and remove originals as the policy says)"
+msgstr ""
+"Gunakan pada gambar sedia ada yang tiada koleksi (mampat semula dan buang gambar asal mengikut "
+"dasar)"
 
 msgid ""
 "Apply to the photos already in this collection (recompress and remove originals as the policy "
@@ -566,9 +569,6 @@ msgid ""
 msgstr ""
 "Guna pada gambar yang sudah ada dalam koleksi ini (mampat semula dan buang fail asal mengikut "
 "dasar)"
-
-msgid "Archival (lossless)"
-msgstr "Arkib (tanpa kehilangan)"
 
 msgid "Archival copies (JPEG XL)"
 msgstr "Salinan arkib (JPEG XL)"
@@ -593,6 +593,9 @@ msgstr ""
 
 msgid "Artist"
 msgstr "Jurugambar"
+
+msgid "As stored"
+msgstr "Seperti disimpan"
 
 msgid "Ask"
 msgstr "Tanya"
@@ -650,9 +653,6 @@ msgstr "Kembali ke polisi"
 
 msgid "Background work: processing, compression, checksums. Updates every 5 seconds."
 msgstr "Kerja latar: pemprosesan, pemampatan, checksum. Dikemas kini setiap 5 saat."
-
-msgid "Balanced"
-msgstr "Seimbang"
 
 msgid ""
 "Balanced and aggressive only. Larger photos are shrunk so their longest side is at most this; "
@@ -817,8 +817,8 @@ msgstr "Pilih salah satu saiz yang disediakan."
 msgid "Choose one or more faces first."
 msgstr "Pilih satu atau lebih wajah dahulu."
 
-msgid "Choose originals or access copies."
-msgstr "Pilih fail asal atau salinan akses."
+msgid "Choose originals, JPEG, WebP or access copies."
+msgstr "Pilih gambar asal, JPEG, WebP atau salinan paparan."
 
 msgid "Choose positive or negative."
 msgstr "Pilih positif atau negatif."
@@ -887,9 +887,6 @@ msgstr "Banding dua hingga empat gambar"
 
 msgid "Compare with next photo"
 msgstr "Banding dengan gambar seterusnya"
-
-msgid "Compression"
-msgstr "Pemampatan"
 
 msgid "Concept"
 msgstr "Konsep"
@@ -1071,6 +1068,9 @@ msgstr "Muat turun"
 
 msgid "Download CSV"
 msgstr "Muat turun CSV"
+
+msgid "Download as"
+msgstr "Muat turun sebagai"
 
 msgid ""
 "Drag the divider to sweep between two photos, or set them side by side. Zoom and pan move every "
@@ -1275,6 +1275,9 @@ msgstr "Sederhana"
 msgid "File"
 msgstr "Fail"
 
+msgid "File format"
+msgstr "Format fail"
+
 msgid "File name"
 msgstr "Nama fail"
 
@@ -1417,6 +1420,13 @@ msgstr "Baik"
 msgid "Good quality"
 msgstr "Kualiti baik"
 
+msgid ""
+"Good quality, longest side at most 3840 px; small losses may show when zoomed in. For everyday "
+"photos."
+msgstr ""
+"Kualiti baik, sisi terpanjang paling banyak 3840 px; sedikit kehilangan mungkin nampak apabila "
+"dizum. Untuk gambar harian."
+
 msgid "Grid"
 msgstr "Grid"
 
@@ -1492,17 +1502,15 @@ msgstr "Cara koleksi ini dimampatkan, dan sama ada fail asal disimpan."
 msgid "How to use it"
 msgstr "Cara menggunakannya"
 
+msgid "I understand: when saving space, removed originals cannot be rebuilt"
+msgstr "Saya faham: dalam mod jimat ruang, gambar asal yang dibuang tidak boleh dibina semula"
+
 msgid ""
 "I understand: with balanced or aggressive (or a maximum size) and originals removed, the original"
 " photos cannot be rebuilt once the trash is purged."
 msgstr ""
 "Saya faham: dengan mod seimbang atau agresif (atau saiz maksimum) dan fail asal dibuang, gambar "
 "asal tidak boleh dibina semula selepas tong sampah dikosongkan."
-
-msgid "I understand: with balanced or aggressive (or a maximum size), removed originals cannot be rebuilt"
-msgstr ""
-"Saya faham: dengan mod seimbang atau agresif (atau saiz maksimum), fail asal yang dibuang tidak "
-"boleh dibina semula"
 
 msgid "IC number"
 msgstr "Nombor IC"
@@ -1561,6 +1569,9 @@ msgstr "Simpan sekurang-kurangnya satu gambar."
 
 msgid "Keep every photo safe, small and easy to find."
 msgstr "Simpan setiap gambar dengan selamat, kecil dan mudah dicari."
+
+msgid "Keep the original (archival)"
+msgstr "Simpan yang asal (arkib)"
 
 msgid "Keep ticked, trash the rest"
 msgstr "Simpan yang ditanda, buang yang lain"
@@ -1691,21 +1702,12 @@ msgstr ""
 msgid "Looks like “%(q)s”"
 msgstr "Kelihatan seperti “%(q)s”"
 
-#, python-format
 msgid ""
-"Looks the same to the eye (quality score at least 85; otherwise the original stays). About 40%% "
-"smaller than a phone JPEG."
+"Looks the same to the eye, at full resolution. Every photo is checked; one that scores under 85 "
+"keeps its original."
 msgstr ""
-"Kelihatan sama pada mata (skor kualiti sekurang-kurangnya 85; jika tidak, fail asal kekal). Kira-"
-"kira 40%% lebih kecil daripada JPEG telefon."
-
-#, python-format
-msgid ""
-"Lossless JPEG XL. The original can be rebuilt byte for byte (about 15%% smaller for JPEG, much "
-"more for TIFF and PNG). For records and heritage."
-msgstr ""
-"JPEG XL tanpa kehilangan. Fail asal boleh dibina semula bait demi bait (kira-kira 15%% lebih "
-"kecil untuk JPEG, jauh lebih banyak untuk TIFF dan PNG). Untuk rekod dan warisan."
+"Nampak sama pada mata kasar, pada resolusi penuh. Setiap gambar disemak; gambar dengan skor bawah"
+" 85 kekal dalam bentuk asal."
 
 msgid ""
 "Lossy modes only: the lowest SSIMULACRA2 score a copy may have. Empty: 85 for balanced, 70 for "
@@ -1942,9 +1944,6 @@ msgstr "Belum ada kapsyen."
 msgid "No collection"
 msgstr "Tiada koleksi"
 
-msgid "No collection (archival)"
-msgstr "Tiada koleksi (arkib)"
-
 msgid "No concepts yet"
 msgstr "Belum ada konsep"
 
@@ -2057,9 +2056,6 @@ msgstr "Hingar"
 msgid "None"
 msgstr "Tiada"
 
-msgid "None (keep originals, archival compression)"
-msgstr "Tiada (simpan fail asal, pemampatan arkib)"
-
 msgid "None of the selected photos has that tag."
 msgstr "Tiada gambar terpilih yang mempunyai tag itu."
 
@@ -2121,6 +2117,9 @@ msgstr "Belum ada yang dimampatkan"
 
 msgid "Nothing found"
 msgstr "Tiada apa ditemui"
+
+msgid "Nothing is lost: the original can be rebuilt byte for byte. For records and heritage."
+msgstr "Tiada apa yang hilang: gambar asal boleh dibina semula bait demi bait. Untuk rekod dan warisan."
 
 msgid "Nothing matches these filters."
 msgstr "Tiada yang sepadan dengan penapis ini."
@@ -2313,12 +2312,8 @@ msgstr "Gambar juga dikecilkan kepada paling besar %(num)s px pada sisi terpanja
 msgid "Photos being compared"
 msgstr "Gambar yang dibandingkan"
 
-msgid ""
-"Photos in no collection follow the library default: archival, originals removed when rebuilt "
-"exactly (compression.remove_originals)."
-msgstr ""
-"Gambar tanpa koleksi mengikut tetapan lalai pustaka: arkib, fail asal dibuang apabila boleh "
-"dibina semula dengan tepat (compression.remove_originals)."
+msgid "Photos in no collection"
+msgstr "Gambar tanpa koleksi"
 
 msgid "Photos in scope"
 msgstr "Gambar dalam skop"
@@ -2608,6 +2603,12 @@ msgstr "Simpan sebagai album pintar"
 msgid "Save name"
 msgstr "Simpan nama"
 
+msgid "Save space (balanced)"
+msgstr "Jimat ruang (seimbang)"
+
+msgid "Save the most space (aggressive)"
+msgstr "Paling jimat ruang (agresif)"
+
 msgid "Saved"
 msgstr "Dijimatkan"
 
@@ -2813,14 +2814,6 @@ msgstr "Dilangkau"
 msgid "Slider"
 msgstr "Peluncur"
 
-#, python-format
-msgid ""
-"Small losses may show, long edge at most 3840 px (score at least 70). About 65%% smaller. For "
-"everyday photos."
-msgstr ""
-"Kehilangan kecil mungkin kelihatan, sisi terpanjang paling banyak 3840 px (skor sekurang-"
-"kurangnya 70). Kira-kira 65%% lebih kecil. Untuk gambar harian."
-
 msgid "Smart"
 msgstr "Pintar"
 
@@ -2991,6 +2984,9 @@ msgstr "Gambar itu terlalu besar untuk carian (maksimum 30 MB)."
 msgid "The archive needs at least one active admin."
 msgstr "Arkib memerlukan sekurang-kurangnya seorang pentadbir aktif."
 
+msgid "The archive's default: how photos are stored when nobody chose a collection for them."
+msgstr "Tetapan lalai arkib: cara gambar disimpan apabila tiada koleksi dipilih untuknya."
+
 msgid ""
 "The collection decides how photos are compressed, their maximum size and whether originals go to "
 "trash."
@@ -3005,6 +3001,9 @@ msgid ""
 msgstr ""
 "Hasil %(module)s semasa di sebelah hasil %(model)s bagi gambar yang sama. Tiada apa berubah "
 "sehingga anda mengindeks semula."
+
+msgid "The default for new photos"
+msgstr "Tetapan lalai untuk gambar baharu"
 
 msgid "The embedding model changed since this concept was trained. Train it again before applying."
 msgstr "Model embedding telah bertukar sejak konsep ini dilatih. Latih semula sebelum digunakan."
@@ -3446,6 +3445,9 @@ msgstr "Apa yang disimpan arkib pada cakera dan berapa yang dijimatkan oleh pema
 msgid "What this policy would store"
 msgstr "Apa yang akan disimpan oleh polisi ini"
 
+msgid "What to keep"
+msgstr "Apa yang disimpan"
+
 msgid "What to run"
 msgstr "Apa yang hendak dijalankan"
 
@@ -3673,4 +3675,49 @@ msgstr "kurang dari seminit"
 
 #~ msgid "The whole library"
 #~ msgstr "Seluruh perpustakaan"
+
+#~ msgid "Aggressive"
+#~ msgstr "Agresif"
+
+#~ msgid "Apply default"
+#~ msgstr "Guna tetapan lalai"
+
+#~ msgid "Archival (lossless)"
+#~ msgstr "Arkib (tanpa kehilangan)"
+
+#~ msgid "Balanced"
+#~ msgstr "Seimbang"
+
+#~ msgid "Compression"
+#~ msgstr "Pemampatan"
+
+#~ msgid ""
+#~ "Looks the same to the eye (quality score at"
+#~ " least 85; otherwise the original stays). About "
+#~ "40%% smaller than a phone JPEG."
+#~ msgstr ""
+#~ "Kelihatan sama pada mata (skor kualiti sekurang-"
+#~ "kurangnya 85; jika tidak, fail asal kekal). Kira-"
+#~ "kira 40%% lebih kecil daripada JPEG telefon."
+
+#~ msgid "No collection (archival)"
+#~ msgstr "Tiada koleksi (arkib)"
+
+#~ msgid ""
+#~ "Photos in no collection follow the library default:"
+#~ " archival, originals removed when rebuilt exactly "
+#~ "(compression.remove_originals)."
+#~ msgstr ""
+#~ "Gambar tanpa koleksi mengikut tetapan lalai pustaka: "
+#~ "arkib, fail asal dibuang apabila boleh dibina semula"
+#~ " dengan tepat (compression.remove_originals)."
+
+#~ msgid ""
+#~ "Small losses may show, long edge at most 3840"
+#~ " px (score at least 70). About 65%% smaller. "
+#~ "For everyday photos."
+#~ msgstr ""
+#~ "Kehilangan kecil mungkin kelihatan, sisi terpanjang paling"
+#~ " banyak 3840 px (skor sekurang-kurangnya 70). "
+#~ "Kira-kira 65%% lebih kecil. Untuk gambar harian."
 

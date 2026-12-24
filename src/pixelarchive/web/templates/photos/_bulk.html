@@ -1,5 +1,6 @@
 {#- Bar for the selected photos. Tile checkboxes join this form with form="bulk", so pages
     loaded later by infinite scroll take part too. -#}
+{% from "curate/_export_format.html" import export_format %}
 <form class="pa-bulk" id="bulk" method="post" action="/albums/add" data-bulk hidden aria-labelledby="bulk-count">
     <input type="hidden" name="csrf_token" value="{{ csrf }}">
     <input type="hidden" name="next" value="{{ request.url.path }}{{ f.qs() }}">
@@ -26,6 +27,7 @@
         <button class="btn btn-outline" type="submit" formaction="/photos/tags/bulk">{{ icon("tag") }} {{ _("Add tag") }}</button>
         <button class="btn btn-outline" type="submit" formaction="/photos/tags/bulk-remove">{{ icon("x") }} {{ _("Remove tag") }}</button>
         <button class="btn btn-outline" type="button" data-bulk-compare hidden title="{{ _('Compare two to four photos') }}">{{ icon("columns") }} {{ _("Compare") }}</button>
+        {{ export_format("bulk-files") }}
         <button class="btn btn-outline" type="submit" formaction="/exports">{{ icon("download") }} {{ _("Export") }}</button>
         {% if can("curator") %}<button class="btn btn-outline" type="submit" formaction="/shares/new">{{ icon("link") }} {{ _("Share link") }}</button>{% endif %}
         {% if faces_on %}<label class="check small" title="{{ _('ID numbers read in photos are always blacked out in exports.') }}"><input type="checkbox" name="blur_faces" value="1"> {{ _("Blur faces in the export") }}</label>{% endif %}
@@ -50,7 +52,7 @@
         <select class="input" id="bulk-collection" name="collection">
             <option value="">{{ _("Choose a collection…") }}</option>
             {% for c in move_collections %}<option value="{{ c.id }}">{{ c.name }} · {{ mode_label(c.compression_mode) }}{% if c.max_edge and c.compression_mode != "archival" %} · {{ _("at most %(num)s px", num=c.max_edge) }}{% endif %}{% if c.remove_originals %} · {{ _("removes originals") }}{% endif %}</option>{% endfor %}
-            <option value="none">{{ _("No collection (archival)") }}</option>
+            <option value="none">{{ _("No collection") }} · {{ mode_label(default_policy.compression_mode) }}{% if default_policy.max_edge and default_policy.compression_mode != "archival" %} · {{ _("at most %(num)s px", num=default_policy.max_edge) }}{% endif %}</option>
         </select>
         <button class="btn btn-outline" type="submit" formaction="/photos/collection"
                 data-confirm="{{ _('Move the selected photos to this collection? They are compressed again under its policy.') }}">{{ icon("archive") }} {{ _("Move to collection") }}</button>

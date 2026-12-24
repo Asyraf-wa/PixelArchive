@@ -121,7 +121,7 @@ An export is a zip, built in the background and kept for 7 days:
 ```
 <name>/
   bagit.txt  bag-info.txt  manifest-sha256.txt  tagmanifest-sha256.txt   (BagIt 1.0, RFC 8493)
-  data/photos/<file>        originals (or access copies), checked against their stored checksum
+  data/photos/<file>        originals (or JPEG, WebP, access copies), checked against their stored checksum
   data/photos/<file>.xmp    Dublin Core, places, people's and AI captions and tags
   data/manifest.csv         one row per photo (UTF-8; cells that look like formulas get a ')
   data/dublin_core.xml      the same records as simple Dublin Core
@@ -131,6 +131,12 @@ Make one from the bulk bar (Export), an album page (Export album), `POST /api/v1
 the MCP tool `start_export`. When a photo's original was removed because its lossless JPEG XL
 rebuilds it byte for byte (the default, ADR 0014), the export holds the rebuilt original,
 checked against its checksum; `GET /media/{id}/original` serves it the same way.
+
+`files` chooses what goes in: `original` (default, as stored: the original, or the JPEG XL that
+stands in for it), `jpeg` or `webp` (converted at full size with metadata, for programs that
+cannot open JPEG XL; a JPEG original goes out byte for byte with `jpeg`), or `access` (the
+smaller viewing copy). RAW files and animations are never converted. `GET
+/media/{id}/convert/jpeg` or `/webp` does the same for one photo, signed in.
 
 A photo with an IC or card number read in it goes out as a JPEG copy with that line blacked
 out (no metadata; the manifest's `redacted` column says what was hidden). REST can turn this

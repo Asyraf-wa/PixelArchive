@@ -50,6 +50,8 @@ You need [Docker](https://docs.docker.com/get-docker/) with Compose on an x86-64
 
 The first photos take longer to analyse, because the worker downloads about 2 GB of AI models once. Follow it under **System → Jobs**. With less memory, add `PIXELARCHIVE_ANALYSIS__BATCH_SIZE=1` to `.env`, or the worker may be killed while writing captions. To run without AI, add `PIXELARCHIVE_ANALYSIS__ENABLED=false`.
 
+By default every original can be rebuilt byte for byte. To save space instead, sign in as admin and open **Storage → No collection → Policy**: "Save space" takes roughly 40% less than a phone JPEG and looks the same to the eye.
+
 Before other people use it, put it behind a reverse proxy with HTTPS and set `PIXELARCHIVE_SECURE_COOKIES=true`. All settings are in [.env.example](https://github.com/Asyraf-wa/PixelArchive/blob/main/.env.example).
 
 ### Update

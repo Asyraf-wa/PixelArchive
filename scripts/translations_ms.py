@@ -1076,6 +1076,23 @@ MS: dict[str, str] = {
     "Events need at least %(num)s photo with a capture date, taken close together.": "Acara memerlukan sekurang-kurangnya %(num)s gambar yang mempunyai tarikh tangkapan dan diambil berdekatan.",
     "%(num)s photo moved here.": "%(num)s gambar dipindahkan ke sini.",
     "%(num)s photo removed from the event.": "%(num)s gambar dikeluarkan daripada acara.",
+    "Keep the original (archival)": "Simpan yang asal (arkib)",
+    "Save space (balanced)": "Jimat ruang (seimbang)",
+    "Save the most space (aggressive)": "Paling jimat ruang (agresif)",
+    "What to keep": "Apa yang disimpan",
+    "Nothing is lost: the original can be rebuilt byte for byte. For records and heritage.": "Tiada apa yang hilang: gambar asal boleh dibina semula bait demi bait. Untuk rekod dan warisan.",
+    "Looks the same to the eye, at full resolution. Every photo is checked; one that scores under 85 keeps its original.": "Nampak sama pada mata kasar, pada resolusi penuh. Setiap gambar disemak; gambar dengan skor bawah 85 kekal dalam bentuk asal.",
+    "Good quality, longest side at most 3840 px; small losses may show when zoomed in. For everyday photos.": "Kualiti baik, sisi terpanjang paling banyak 3840 px; sedikit kehilangan mungkin nampak apabila dizum. Untuk gambar harian.",
+    "A 5 MB phone photo takes about %(size)s.": "Gambar telefon 5 MB mengambil kira-kira %(size)s.",
+    "The default for new photos": "Tetapan lalai untuk gambar baharu",
+    "I understand: when saving space, removed originals cannot be rebuilt": "Saya faham: dalam mod jimat ruang, gambar asal yang dibuang tidak boleh dibina semula",
+    "Photos in no collection": "Gambar tanpa koleksi",
+    "The archive's default: how photos are stored when nobody chose a collection for them.": "Tetapan lalai arkib: cara gambar disimpan apabila tiada koleksi dipilih untuknya.",
+    "Apply to the photos already in no collection (recompress and remove originals as the policy says)": "Gunakan pada gambar sedia ada yang tiada koleksi (mampat semula dan buang gambar asal mengikut dasar)",
+    "File format": "Format fail",
+    "As stored": "Seperti disimpan",
+    "Download as": "Muat turun sebagai",
+    "Choose originals, JPEG, WebP or access copies.": "Pilih gambar asal, JPEG, WebP atau salinan paparan.",
 }
 
 

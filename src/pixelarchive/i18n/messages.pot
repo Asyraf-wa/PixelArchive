@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 05:25+0000\n"
+"POT-Creation-Date: 2026-12-24 05:58+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -350,6 +350,10 @@ msgstr ""
 msgid "90 days"
 msgstr ""
 
+#, python-format
+msgid "A 5 MB phone photo takes about %(size)s."
+msgstr ""
+
 msgid ""
 "A collection decides how its photos are compressed and whether originals "
 "are kept. Choose it when you upload."
@@ -502,9 +506,6 @@ msgstr ""
 msgid "Against now"
 msgstr ""
 
-msgid "Aggressive"
-msgstr ""
-
 msgid "Album"
 msgstr ""
 
@@ -598,18 +599,17 @@ msgstr ""
 msgid "Apply"
 msgstr ""
 
-msgid "Apply default"
+msgid "Apply to the library"
 msgstr ""
 
-msgid "Apply to the library"
+msgid ""
+"Apply to the photos already in no collection (recompress and remove "
+"originals as the policy says)"
 msgstr ""
 
 msgid ""
 "Apply to the photos already in this collection (recompress and remove "
 "originals as the policy says)"
-msgstr ""
-
-msgid "Archival (lossless)"
 msgstr ""
 
 msgid "Archival copies (JPEG XL)"
@@ -631,6 +631,9 @@ msgid ""
 msgstr ""
 
 msgid "Artist"
+msgstr ""
+
+msgid "As stored"
 msgstr ""
 
 msgid "Ask"
@@ -690,9 +693,6 @@ msgstr ""
 msgid ""
 "Background work: processing, compression, checksums. Updates every 5 "
 "seconds."
-msgstr ""
-
-msgid "Balanced"
 msgstr ""
 
 msgid ""
@@ -854,7 +854,7 @@ msgstr ""
 msgid "Choose one or more faces first."
 msgstr ""
 
-msgid "Choose originals or access copies."
+msgid "Choose originals, JPEG, WebP or access copies."
 msgstr ""
 
 msgid "Choose positive or negative."
@@ -923,9 +923,6 @@ msgid "Compare two to four photos"
 msgstr ""
 
 msgid "Compare with next photo"
-msgstr ""
-
-msgid "Compression"
 msgstr ""
 
 msgid "Concept"
@@ -1115,6 +1112,9 @@ msgid "Download"
 msgstr ""
 
 msgid "Download CSV"
+msgstr ""
+
+msgid "Download as"
 msgstr ""
 
 msgid ""
@@ -1319,6 +1319,9 @@ msgstr ""
 msgid "File"
 msgstr ""
 
+msgid "File format"
+msgstr ""
+
 msgid "File name"
 msgstr ""
 
@@ -1459,6 +1462,11 @@ msgstr ""
 msgid "Good quality"
 msgstr ""
 
+msgid ""
+"Good quality, longest side at most 3840 px; small losses may show when "
+"zoomed in. For everyday photos."
+msgstr ""
+
 msgid "Grid"
 msgstr ""
 
@@ -1528,15 +1536,13 @@ msgstr ""
 msgid "How to use it"
 msgstr ""
 
+msgid "I understand: when saving space, removed originals cannot be rebuilt"
+msgstr ""
+
 msgid ""
 "I understand: with balanced or aggressive (or a maximum size) and "
 "originals removed, the original photos cannot be rebuilt once the trash "
 "is purged."
-msgstr ""
-
-msgid ""
-"I understand: with balanced or aggressive (or a maximum size), removed "
-"originals cannot be rebuilt"
 msgstr ""
 
 msgid "IC number"
@@ -1594,6 +1600,9 @@ msgid "Keep at least one photo."
 msgstr ""
 
 msgid "Keep every photo safe, small and easy to find."
+msgstr ""
+
+msgid "Keep the original (archival)"
 msgstr ""
 
 msgid "Keep ticked, trash the rest"
@@ -1720,16 +1729,9 @@ msgstr ""
 msgid "Looks like “%(q)s”"
 msgstr ""
 
-#, python-format
 msgid ""
-"Looks the same to the eye (quality score at least 85; otherwise the "
-"original stays). About 40%% smaller than a phone JPEG."
-msgstr ""
-
-#, python-format
-msgid ""
-"Lossless JPEG XL. The original can be rebuilt byte for byte (about 15%% "
-"smaller for JPEG, much more for TIFF and PNG). For records and heritage."
+"Looks the same to the eye, at full resolution. Every photo is checked; "
+"one that scores under 85 keeps its original."
 msgstr ""
 
 msgid ""
@@ -1975,9 +1977,6 @@ msgstr ""
 msgid "No collection"
 msgstr ""
 
-msgid "No collection (archival)"
-msgstr ""
-
 msgid "No concepts yet"
 msgstr ""
 
@@ -2090,9 +2089,6 @@ msgstr ""
 msgid "None"
 msgstr ""
 
-msgid "None (keep originals, archival compression)"
-msgstr ""
-
 msgid "None of the selected photos has that tag."
 msgstr ""
 
@@ -2153,6 +2149,11 @@ msgid "Nothing compressed yet"
 msgstr ""
 
 msgid "Nothing found"
+msgstr ""
+
+msgid ""
+"Nothing is lost: the original can be rebuilt byte for byte. For records "
+"and heritage."
 msgstr ""
 
 msgid "Nothing matches these filters."
@@ -2349,9 +2350,7 @@ msgstr ""
 msgid "Photos being compared"
 msgstr ""
 
-msgid ""
-"Photos in no collection follow the library default: archival, originals "
-"removed when rebuilt exactly (compression.remove_originals)."
+msgid "Photos in no collection"
 msgstr ""
 
 msgid "Photos in scope"
@@ -2639,6 +2638,12 @@ msgstr ""
 msgid "Save name"
 msgstr ""
 
+msgid "Save space (balanced)"
+msgstr ""
+
+msgid "Save the most space (aggressive)"
+msgstr ""
+
 msgid "Saved"
 msgstr ""
 
@@ -2851,12 +2856,6 @@ msgstr ""
 msgid "Slider"
 msgstr ""
 
-#, python-format
-msgid ""
-"Small losses may show, long edge at most 3840 px (score at least 70). "
-"About 65%% smaller. For everyday photos."
-msgstr ""
-
 msgid "Smart"
 msgstr ""
 
@@ -3024,6 +3023,11 @@ msgid "The archive needs at least one active admin."
 msgstr ""
 
 msgid ""
+"The archive's default: how photos are stored when nobody chose a "
+"collection for them."
+msgstr ""
+
+msgid ""
 "The collection decides how photos are compressed, their maximum size and "
 "whether originals go to trash."
 msgstr ""
@@ -3032,6 +3036,9 @@ msgstr ""
 msgid ""
 "The current %(module)s results next to what %(model)s gives for the same "
 "photos. Nothing changes until you re-index."
+msgstr ""
+
+msgid "The default for new photos"
 msgstr ""
 
 msgid ""
@@ -3470,6 +3477,9 @@ msgid "What the archive keeps on disk and what compression saved."
 msgstr ""
 
 msgid "What this policy would store"
+msgstr ""
+
+msgid "What to keep"
 msgstr ""
 
 msgid "What to run"

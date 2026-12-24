@@ -60,7 +60,7 @@ def has_source(asset: Asset) -> bool:
     return asset.file(FileRole.ORIGINAL) is not None or trash.rebuildable(asset) is not None
 
 
-def samples(s: Session, collection_id: uuid.UUID, n: int = SAMPLES) -> list[Asset]:
+def samples(s: Session, collection_id: uuid.UUID | None, n: int = SAMPLES) -> list[Asset]:
     """The largest photos in the collection whose original can be read: they show the most
     about what a size limit or lossy mode costs."""
     rows = s.scalars(

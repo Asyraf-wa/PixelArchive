@@ -10,11 +10,13 @@ from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse, Resp
 from sqlalchemy import func, select
 
 from pixelarchive.api.deps import SessionDep, StateDep
+from pixelarchive.app_state import AppState
 from pixelarchive.db.models import Asset, Collection, CompressionMode, Role, User
 from pixelarchive.i18n import gettext as _
 from pixelarchive.i18n import ngettext
 from pixelarchive.services import collections as collections_service
 from pixelarchive.services import compare, renditions, stats, trial
+from pixelarchive.services.collections import Policy
 from pixelarchive.web import auth
 from pixelarchive.web.auth import verify_csrf
 from pixelarchive.web.render import render
@@ -23,14 +25,25 @@ from pixelarchive.web.routes import _redirect
 router = APIRouter(include_in_schema=False)
 Csrf = Depends(verify_csrf)
 Admin = Annotated[User, Depends(auth.require(Role.ADMIN))]
+DEFAULT = "default"
 MODES = [m.value for m in CompressionMode]
 
 
-def _collection(s: SessionDep, collection_id: uuid.UUID) -> Collection:
-    c = s.get(Collection, collection_id)
+def _policy(s: SessionDep, state: AppState, key: str) -> Policy:
+    """The collection with this id, or for "default" the policy of photos in none."""
+    if key == DEFAULT:
+        return collections_service.default_policy(s, state.settings)
+    try:
+        c = s.get(Collection, uuid.UUID(key))
+    except ValueError:
+        c = None
     if c is None:
         raise HTTPException(404, "Collection not found")
     return c
+
+
+def _url(c: Policy) -> str:
+    return f"/storage/collections/{c.id or DEFAULT}"
 
 
 def _threshold(raw: Any) -> float | None:
@@ -64,14 +77,14 @@ def _applied(request: Request, n: int) -> None:
     )
 
 
-@router.get("/storage/collections/{collection_id}", response_class=HTMLResponse)
+@router.get("/storage/collections/{key}", response_class=HTMLResponse)
 def collection_page(
-    request: Request, s: SessionDep, state: StateDep, user: Admin, collection_id: uuid.UUID
+    request: Request, s: SessionDep, state: StateDep, user: Admin, key: str
 ) -> Response:
-    c = _collection(s, collection_id)
+    c = _policy(s, state, key)
     ctx = {
         "c": c,
-        "modes": MODES,
+        "sizes": stats.example_sizes(),
         "trash_days": state.settings.compression.trash_days,
         "photos": s.scalar(select(func.count()).where(Asset.collection_id == c.id)) or 0,
         "projections": stats.projections(
@@ -86,32 +99,47 @@ def collection_page(
     return render(request, "system/collection.html", ctx, s=s, user=user)
 
 
-@router.post("/storage/collections/{collection_id}", dependencies=[Csrf])
+@router.post("/storage/collections/{key}", dependencies=[Csrf])
 async def collection_save(
-    request: Request, s: SessionDep, user: Admin, collection_id: uuid.UUID
+    request: Request, s: SessionDep, state: StateDep, user: Admin, key: str
 ) -> Response:
-    c = _collection(s, collection_id)
+    c = _policy(s, state, key)
     form = await request.form()
     try:
-        changed = collections_service.update_policy(
-            s,
-            c,
-            name=str(form.get("name") or ""),
-            description=str(form.get("description") or ""),
-            mode=str(form.get("mode") or ""),
-            remove_originals=form.get("remove_originals") == "1",
-            quality_threshold=_threshold(form.get("quality_threshold")),
-            confirmed=form.get("confirm") == "1",
-            actor=auth.actor(user),
-            max_edge=_max_edge(form.get("max_edge")),
-        )
+        if isinstance(c, Collection):
+            changed = collections_service.update_policy(
+                s,
+                c,
+                name=str(form.get("name") or ""),
+                description=str(form.get("description") or ""),
+                mode=str(form.get("mode") or ""),
+                remove_originals=form.get("remove_originals") == "1",
+                quality_threshold=_threshold(form.get("quality_threshold")),
+                confirmed=form.get("confirm") == "1",
+                actor=auth.actor(user),
+                max_edge=_max_edge(form.get("max_edge")),
+            )
+        else:
+            changed = collections_service.set_default_policy(
+                s,
+                state.settings,
+                mode=str(form.get("mode") or ""),
+                remove_originals=form.get("remove_originals") == "1",
+                quality_threshold=_threshold(form.get("quality_threshold")),
+                max_edge=_max_edge(form.get("max_edge")),
+                confirmed=form.get("confirm") == "1",
+                actor=auth.actor(user),
+            )
     except ValueError as err:
         s.rollback()
         auth.flash(request, _(str(err)), "warning")
-        return _redirect(f"/storage/collections/{c.id}", request)
+        return _redirect(_url(c), request)
+    s.flush()
+    target = c if isinstance(c, Collection) else None
     n = 0
-    if changed and form.get("apply") == "1":
-        n = collections_service.apply_policy(s, c, actor=auth.actor(user))
+    # Unchanged is fine for the default: it may have been set from the command line.
+    if (changed or target is None) and form.get("apply") == "1":
+        n = collections_service.apply_policy(s, target, actor=auth.actor(user))
     s.commit()
     if n:
         _applied(request, n)
@@ -152,7 +180,7 @@ async def collection_create(request: Request, s: SessionDep, user: Admin) -> Res
         return _redirect("/storage", request)
     s.commit()
     auth.flash(request, _("Collection created: choose it when you upload."))
-    return _redirect(f"/storage/collections/{c.id}", request)
+    return _redirect(_url(c), request)
 
 
 def _free_slug(s: SessionDep, slug: str) -> str:
@@ -164,14 +192,6 @@ def _free_slug(s: SessionDep, slug: str) -> str:
         n += 1
         candidate = f"{slug}-{n}"
     return candidate
-
-
-@router.post("/storage/default/apply", dependencies=[Csrf])
-async def default_apply(request: Request, s: SessionDep, user: Admin) -> Response:
-    n = collections_service.apply_policy(s, None, actor=auth.actor(user))
-    s.commit()
-    _applied(request, n)
-    return _redirect("/storage", request)
 
 
 @router.post("/storage/renditions", dependencies=[Csrf])
@@ -220,28 +240,29 @@ def _trial_qs(mode: str, edge: int | None, threshold: float | None) -> str:
     )
 
 
-def _sample(s: SessionDep, c: Collection, asset_id: uuid.UUID) -> Asset:
+def _sample(s: SessionDep, c: Policy, asset_id: uuid.UUID) -> Asset:
     asset = s.get(Asset, asset_id)
     if asset is None or asset.collection_id != c.id or not trial.has_source(asset):
         raise HTTPException(404, "Photo not found")
     return asset
 
 
-def _original_url(c: Collection, a: Asset, qs: str) -> str:
+def _original_url(c: Policy, a: Asset, qs: str) -> str:
     if (a.format or "").lower() in trial.VIEWABLE:
         return f"/media/{a.id}/original"
-    return f"/storage/collections/{c.id}/preview/{a.id}/original?{qs}"
+    return f"{_url(c)}/preview/{a.id}/original?{qs}"
 
 
-@router.get("/storage/collections/{collection_id}/preview", response_class=HTMLResponse)
+@router.get("/storage/collections/{key}/preview", response_class=HTMLResponse)
 def preview_page(
     request: Request,
     s: SessionDep,
+    state: StateDep,
     user: Admin,
-    collection_id: uuid.UUID,
+    key: str,
     sample: int = 0,
 ) -> Response:
-    c = _collection(s, collection_id)
+    c = _policy(s, state, key)
     mode, edge, threshold = _trial_params(request)
     qs = _trial_qs(mode, edge, threshold)
     found = trial.samples(s, c.id)
@@ -261,7 +282,7 @@ def preview_page(
     }
     if found:
         a = found[ctx["trial"]["sample"]]
-        base = f"/storage/collections/{c.id}/preview/{a.id}"
+        base = f"{_url(c)}/preview/{a.id}"
         photos = [
             compare.Photo(a, _original_url(c, a, qs), None, _("Original"), f"/photos/{a.id}"),
             compare.Photo(
@@ -271,16 +292,16 @@ def preview_page(
         ctx.update(
             photos=photos,
             photos_json=compare.photos_json(photos),
-            measures_url=f"/storage/collections/{c.id}/preview/summary?{qs}",
+            measures_url=f"{_url(c)}/preview/summary?{qs}",
         )
     return render(request, "photos/compare.html", ctx, s=s, user=user)
 
 
-@router.get("/storage/collections/{collection_id}/preview/summary", response_class=HTMLResponse)
+@router.get("/storage/collections/{key}/preview/summary", response_class=HTMLResponse)
 def preview_summary(
-    request: Request, s: SessionDep, state: StateDep, user: Admin, collection_id: uuid.UUID
+    request: Request, s: SessionDep, state: StateDep, user: Admin, key: str
 ) -> Response:
-    c = _collection(s, collection_id)
+    c = _policy(s, state, key)
     mode, edge, threshold = _trial_params(request)
     rows = []
     for a in trial.samples(s, c.id):
@@ -296,19 +317,19 @@ def preview_summary(
     return render(request, "system/_preview_summary.html", ctx, s=s, user=user)
 
 
-@router.get("/storage/collections/{collection_id}/preview/{asset_id}/{which}")
+@router.get("/storage/collections/{key}/preview/{asset_id}/{which}")
 def preview_image(
     request: Request,
     s: SessionDep,
     state: StateDep,
     user: Admin,
-    collection_id: uuid.UUID,
+    key: str,
     asset_id: uuid.UUID,
     which: str,
 ) -> Response:
     if which not in ("original", "proposed"):
         raise HTTPException(404)
-    c = _collection(s, collection_id)
+    c = _policy(s, state, key)
     a = _sample(s, c, asset_id)
     mode, edge, threshold = _trial_params(request)
     try:

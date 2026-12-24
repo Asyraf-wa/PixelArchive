@@ -215,6 +215,54 @@ def collections_create(
         raise typer.Exit(1) from e
 
 
+@collections_app.command("default")
+def collections_default(
+    mode: Annotated[
+        CompressionMode | None, typer.Option(help="Compression mode; leave out to only show it")
+    ] = None,
+    remove_originals: Annotated[
+        bool, typer.Option(help="Move originals to trash once a verified copy exists")
+    ] = True,
+    max_edge: Annotated[
+        int | None, typer.Option(help="Longest side in px (4000, 3000 or 2048), lossy modes only")
+    ] = None,
+    quality_threshold: Annotated[
+        float | None, typer.Option(min=0, max=100, help="Minimum SSIMULACRA2 for lossy modes")
+    ] = None,
+    yes: Annotated[
+        bool, typer.Option("--yes", help="Originals may be deleted for good in lossy modes")
+    ] = False,
+) -> None:
+    """Show or set how photos in no collection are stored. Photos already here change only
+    when the policy is applied on the Storage page."""
+    from pixelarchive.services.collections import default_policy, set_default_policy
+
+    state = _state()
+    try:
+        with session_scope(state.session_factory) as s:
+            if mode is not None:
+                set_default_policy(
+                    s,
+                    state.settings,
+                    mode=mode,
+                    remove_originals=remove_originals,
+                    quality_threshold=quality_threshold,
+                    max_edge=max_edge,
+                    confirmed=yes,
+                    actor=CLI_ACTOR,
+                )
+                s.flush()
+            p = default_policy(s, state.settings)
+    except ValueError as e:
+        console.print(f"[red]{e}[/]" + ("" if yes else " (--yes)"))
+        raise typer.Exit(1) from e
+    size = f", at most {p.max_edge} px" if p.max_edge else ""
+    console.print(
+        f"default: {p.compression_mode}{size}, "
+        f"remove originals: {'yes' if p.remove_originals else 'no'}"
+    )
+
+
 @collections_app.command("list")
 def collections_list() -> None:
     """List collections."""
@@ -244,7 +292,8 @@ def compress(
 ) -> None:
     """Queue compression for ready assets that have no archival file yet."""
     from pixelarchive.jobs import enqueue
-    from pixelarchive.services.pipeline import COMPRESS_VERSION, _mode
+    from pixelarchive.services.collections import policy_for
+    from pixelarchive.services.pipeline import COMPRESS_VERSION
 
     state = _state()
     queued, pending_bytes = 0, 0
@@ -263,7 +312,8 @@ def compress(
             queued += 1
             pending_bytes += a.bytes_original
             if not dry_run:
-                key = f"{a.id}:compress:{_mode(s, a)}:v{COMPRESS_VERSION}"
+                mode = policy_for(s, state.settings, a.collection_id).compression_mode
+                key = f"{a.id}:compress:{mode}:v{COMPRESS_VERSION}"
                 if retry_rejected:
                     key += f":retry:{uuid.uuid4().hex[:8]}"
                 enqueue(s, "asset.compress", {"asset_id": str(a.id)}, dedupe_key=key)

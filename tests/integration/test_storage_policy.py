@@ -230,9 +230,13 @@ def test_policy_pages(
     policy = client.get(f"/storage/collections/{cid}").text
     assert "Storage for these 0 photos" in policy
     assert 'aria-current="true"' in policy
-    assert "about 15% smaller" in policy
+    assert "(balanced about 42%, aggressive" in policy
     assert "{}maller" not in policy  # a bare % in a translated string
-    r = client.post("/storage/default/apply", data={"csrf_token": token[1]}, follow_redirects=False)
+    r = client.post(
+        "/storage/collections/default",
+        data={"csrf_token": token[1], "mode": "archival", "remove_originals": "1", "apply": "1"},
+        follow_redirects=False,
+    )
     assert r.status_code == 303
     with session_scope(session_factory) as s:
         assert s.scalar(select(func.count()).select_from(Job)) == 0  # no photos, nothing queued

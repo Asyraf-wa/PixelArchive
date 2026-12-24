@@ -294,5 +294,5 @@ def test_size_is_easy_to_find(admin: TestClient, session_factory: sessionmaker[S
     policy = admin.get(made).text
     assert 'id="col-edge-off" data-size-off hidden' in policy  # lossy: no "why off" line
     upload = admin.get("/upload").text
-    assert "Balanced · at most 2048 px · originals removed" in upload
+    assert "Save space (balanced) · at most 2048 px · originals removed" in upload
     assert "data-upload-policy" in upload

@@ -2,11 +2,13 @@ import re
 import unicodedata
 import uuid
 from collections.abc import Iterable
+from dataclasses import dataclass
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from pixelarchive.db.models import Collection, CompressionMode
+from pixelarchive.config import Settings
+from pixelarchive.db.models import Collection, CompressionMode, Setting
 from pixelarchive.i18n import N_
 from pixelarchive.ids import uuid7
 from pixelarchive.services import audit
@@ -70,6 +72,7 @@ def get_collection(session: Session, slug: str) -> Collection:
 
 # ---------- policy ----------
 
+DEFAULT_KEY = "compression.default"  # in the settings table
 LOSSY = (CompressionMode.BALANCED, CompressionMode.AGGRESSIVE)
 # Longest side a collection may shrink photos to (ADR 0018). 2048 matches the viewing copy.
 MAX_EDGES = (4000, 3000, 2048)
@@ -96,6 +99,105 @@ def shrinks(mode: str, remove_originals: bool, max_edge: int | None) -> bool:
     return deletes_pixels(mode, remove_originals) and max_edge is not None
 
 
+@dataclass(frozen=True)
+class DefaultPolicy:
+    """What happens to photos in no collection (ADR 0023). Has the fields of a Collection that
+    make up its policy, so both can be used alike; `id` is None like their collection_id."""
+
+    compression_mode: str = CompressionMode.ARCHIVAL
+    remove_originals: bool = True
+    quality_threshold: float | None = None
+    max_edge: int | None = None
+    id: None = None
+    name: str = ""
+    description: str | None = None
+
+
+Policy = Collection | DefaultPolicy
+
+
+def default_policy(s: Session, settings: Settings) -> DefaultPolicy:
+    """Set on the Storage page; until then archival, with `compression.remove_originals`."""
+    row = s.get(Setting, DEFAULT_KEY)
+    if row is None:
+        return DefaultPolicy(remove_originals=settings.compression.remove_originals)
+    v = row.value
+    return DefaultPolicy(
+        compression_mode=CompressionMode(v["mode"]),
+        remove_originals=bool(v["remove_originals"]),
+        quality_threshold=v.get("quality_threshold"),
+        max_edge=v.get("max_edge"),
+    )
+
+
+def policy_for(s: Session, settings: Settings, collection_id: uuid.UUID | None) -> Policy:
+    c = s.get(Collection, collection_id) if collection_id else None
+    return c or default_policy(s, settings)
+
+
+def set_default_policy(
+    s: Session,
+    settings: Settings,
+    *,
+    mode: str,
+    remove_originals: bool,
+    quality_threshold: float | None,
+    max_edge: int | None,
+    confirmed: bool,
+    actor: str,
+) -> bool:
+    """Change the policy of photos in no collection. Returns whether anything changed."""
+    old = default_policy(s, settings)
+    try:
+        new_mode = CompressionMode(mode)
+    except ValueError as e:
+        raise ValueError(N_("Choose a compression mode.")) from e
+    _check_threshold(quality_threshold)
+    _check_change(old, new_mode, remove_originals, max_edge, confirmed)
+    new = DefaultPolicy(
+        compression_mode=new_mode,
+        remove_originals=remove_originals,
+        quality_threshold=quality_threshold if new_mode in LOSSY else None,
+        max_edge=max_edge,
+    )
+    if new == old:
+        return False
+    value = {k: v for k, v in _policy(new).items() if k != "name"}
+    row = s.get(Setting, DEFAULT_KEY)
+    if row is None:
+        s.add(Setting(key=DEFAULT_KEY, value=value))
+    else:
+        row.value = value
+    audit.record(
+        s,
+        actor=actor,
+        action="storage.default",
+        entity="setting",
+        entity_id=DEFAULT_KEY,
+        before=_policy(old),
+        after=_policy(new),
+    )
+    return True
+
+
+def _check_threshold(value: float | None) -> None:
+    if value is not None and not 0 <= value <= 100:
+        raise ValueError(N_("The quality bar is a score from 0 to 100."))
+
+
+def _check_change(
+    old: Policy, mode: str, remove_originals: bool, max_edge: int | None, confirmed: bool
+) -> None:
+    """A change that lets original pixels be deleted for good must be confirmed."""
+    check_size(mode, max_edge)
+    was_lossy = deletes_pixels(old.compression_mode, old.remove_originals)
+    newly_lossy = deletes_pixels(mode, remove_originals) and not was_lossy
+    smaller = max_edge is not None and (old.max_edge is None or max_edge < old.max_edge)
+    newly_shrinks = shrinks(mode, remove_originals, max_edge) and (smaller or not was_lossy)
+    if (newly_lossy or newly_shrinks) and not confirmed:
+        raise ValueError(N_("Confirm that originals in this collection may be deleted for good."))
+
+
 def update_policy(
     s: Session,
     c: Collection,
@@ -118,18 +220,8 @@ def update_policy(
         new_mode = CompressionMode(mode)
     except ValueError as e:
         raise ValueError(N_("Choose a compression mode.")) from e
-    if quality_threshold is not None and not 0 <= quality_threshold <= 100:
-        raise ValueError(N_("The quality bar is a score from 0 to 100."))
-    check_size(new_mode, max_edge)
-    newly_lossy = deletes_pixels(new_mode, remove_originals) and not deletes_pixels(
-        c.compression_mode, c.remove_originals
-    )
-    smaller = max_edge is not None and (c.max_edge is None or max_edge < c.max_edge)
-    newly_shrinks = shrinks(new_mode, remove_originals, max_edge) and (
-        smaller or not deletes_pixels(c.compression_mode, c.remove_originals)
-    )
-    if (newly_lossy or newly_shrinks) and not confirmed:
-        raise ValueError(N_("Confirm that originals in this collection may be deleted for good."))
+    _check_threshold(quality_threshold)
+    _check_change(c, new_mode, remove_originals, max_edge, confirmed)
     before = _policy(c)
     c.name, c.description = clean, (description or "").strip()[:2000] or None
     c.compression_mode, c.remove_originals = new_mode, remove_originals
@@ -150,7 +242,7 @@ def update_policy(
     }
 
 
-def _policy(c: Collection) -> dict[str, object]:
+def _policy(c: Policy) -> dict[str, object]:
     return {
         "name": c.name,
         "mode": str(c.compression_mode),
@@ -194,6 +286,7 @@ def move_assets(
     asset_ids: Iterable[uuid.UUID],
     target: Collection | None,
     *,
+    settings: Settings,
     confirmed: bool,
     actor: str,
 ) -> int:
@@ -204,11 +297,8 @@ def move_assets(
     from pixelarchive.jobs import enqueue
     from pixelarchive.services.search import docs as search_docs
 
-    if (
-        target is not None
-        and deletes_pixels(target.compression_mode, target.remove_originals)
-        and not confirmed
-    ):
+    policy = target or default_policy(s, settings)
+    if deletes_pixels(policy.compression_mode, policy.remove_originals) and not confirmed:
         raise ValueError(N_("Confirm that originals of the moved photos may be deleted for good."))
     new_id = target.id if target else None
     run = uuid7()  # one key per request, like apply_policy
