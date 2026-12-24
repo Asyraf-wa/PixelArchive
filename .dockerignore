@@ -12,3 +12,7 @@ library
 models
 htmlcov
 dist
+.cache
+.local
+.claude
+.coverage

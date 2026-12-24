@@ -1,0 +1,80 @@
+# A pushed tag vX.Y.Z publishes the Docker image to ghcr.io and, once enabled, the package to
+# PyPI. PyPI needs a one-time setup by the owner (docs/releasing.md): a trusted publisher and
+# the repository variable PUBLISH_PYPI=true. No tokens are stored.
+name: Release
+
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - name: Tag matches the package version
+        run: test "v$(uv version --short)" = "$GITHUB_REF_NAME"
+      - run: uv build
+      - run: uvx twine check --strict dist/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  image:
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: deploy/Dockerfile
+          target: runtime
+          load: true
+          tags: ghcr.io/asyraf-wa/pixelarchive:latest
+          cache-from: type=gha
+      - name: Start the install stack and wait until it answers
+        run: |
+          printf 'POSTGRES_PASSWORD=%s\nPIXELARCHIVE_SECRET_KEY=%s\n' \
+            "$(openssl rand -hex 24)" "$(openssl rand -hex 32)" > deploy/.env
+          docker compose --project-directory deploy -f deploy/docker-compose.yml up -d --wait --pull missing app
+          curl -fsS http://localhost:8070/api/v1/health
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: Push the image that was just tested
+        run: |
+          image=ghcr.io/asyraf-wa/pixelarchive
+          version="${GITHUB_REF_NAME#v}"
+          for tag in "$version" "${version%.*}" latest; do
+            docker tag "$image:latest" "$image:$tag"
+            docker push "$image:$tag"
+          done
+
+  pypi:
+    needs: [package, image]
+    if: vars.PUBLISH_PYPI == 'true'
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1

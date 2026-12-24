@@ -88,7 +88,9 @@ Split in two: **1a** media pipeline + CLI (merged), **1b** web UI. 1b landed in 
 - [x] P1 axe-core check in CI (0 violations) and a Playwright smoke test: `tests/a11y` visits every main page signed in and the public share pages, light and dark theme
 
 **Release**
-- [ ] P0 `v0.1.0` on PyPI + Docker image; README with screenshots and 5-minute quick start
+- [x] P0 README with screenshots and quick start; release workflow for the Docker image and PyPI (`docs/releasing.md`)
+- [ ] P0 First public release: push a tag, make the ghcr.io package public, set up PyPI trusted publishing (owner)
+- [ ] P2 arm64 image (now x86-64 only)
 
 ## Phase 2: AI search
 

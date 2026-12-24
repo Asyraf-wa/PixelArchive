@@ -55,11 +55,17 @@ EXPOSE 8070
 CMD ["pixelarchive", "serve", "--host", "0.0.0.0"]
 
 # ---- runtime ---------------------------------------------------------------------------------
+# Only what the package needs is copied: no tests, docs or local files in the published image.
 FROM deps-runtime AS runtime
-COPY . /app
+COPY pyproject.toml uv.lock README.md LICENSE /app/
+COPY src /app/src
 RUN --mount=type=cache,target=/root/.cache/uv uv sync --frozen --no-dev --all-extras --no-editable
 USER pixelarchive
 ENV PIXELARCHIVE_LIBRARY_PATH=/data
+LABEL org.opencontainers.image.title="PixelArchive" \
+      org.opencontainers.image.description="Self-hosted digital image archive" \
+      org.opencontainers.image.source="https://github.com/Asyraf-wa/PixelArchive" \
+      org.opencontainers.image.licenses="MIT"
 VOLUME ["/data"]
 EXPOSE 8070
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s \

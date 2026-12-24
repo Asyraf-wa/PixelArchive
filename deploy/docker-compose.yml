@@ -1,0 +1,58 @@
+# Run PixelArchive from the published image: no clone, no build. Put this file in an empty
+# folder with a .env next to it (see the README), then: docker compose up -d
+name: pixelarchive-server  # not "pixelarchive": that is the development stack
+
+x-app: &app
+  image: ghcr.io/asyraf-wa/pixelarchive:${PIXELARCHIVE_VERSION:-latest}
+  restart: unless-stopped
+  env_file:
+    - path: .env
+      required: false
+  environment:
+    PIXELARCHIVE_DATABASE_URL: postgresql+psycopg://pixelarchive:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/pixelarchive
+    PIXELARCHIVE_SECRET_KEY: ${PIXELARCHIVE_SECRET_KEY:?set PIXELARCHIVE_SECRET_KEY in .env}
+    PIXELARCHIVE_LIBRARY_PATH: /data
+  volumes:
+    - library:/data
+
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: pixelarchive
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: pixelarchive
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pixelarchive -d pixelarchive"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    <<: *app
+    command: ["pixelarchive", "db", "upgrade"]
+    restart: "no"
+    depends_on:
+      db: { condition: service_healthy }
+
+  app:
+    <<: *app
+    ports:
+      - "${PIXELARCHIVE_PORT:-8070}:8070"
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  worker:
+    <<: *app
+    # gpu = AI work; without a GPU it runs on the CPU.
+    command: ["pixelarchive", "worker", "--queue", "cpu,io,gpu"]
+    healthcheck: { disable: true }  # the image's check asks the web app, which is not here
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+volumes:
+  db-data:
+  library:

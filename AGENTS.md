@@ -14,7 +14,8 @@ src/pixelarchive/
   api/  web/  cli/  mcp/  i18n/
 tests/  unit/  integration/  fixtures/images/
 docs/   PRD.md  ARCHITECTURE.md  DESIGN.md  adr/
-deploy/ docker-compose.yml  Dockerfile  Dockerfile.gpu
+docker-compose.yml   development stack
+deploy/ docker-compose.yml (install from the published image)  Dockerfile  initdb/
 ```
 
 - **Business logic lives in `services/`.** `api/`, `web/`, `cli/` and `mcp/` only parse input, call a service and format output. Never put logic in a router, template or CLI command.

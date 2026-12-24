@@ -3,6 +3,18 @@
 All notable changes to PixelArchive. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: minor versions may break things).
 
+## [Unreleased]
+
+### Added
+- **Install without cloning.** `deploy/docker-compose.yml` runs the published image
+  `ghcr.io/asyraf-wa/pixelarchive`; it refuses to start until a database password and secret
+  key are set. A pushed version tag builds, tests and publishes the image, and the PyPI
+  package once enabled (`docs/releasing.md`).
+- README rewritten: screenshots, quick start, updates, backups and privacy.
+
+### Changed
+- The runtime image contains only the package: no tests, docs or other repository files.
+
 ## [0.16.0] - 2026-12-13
 
 Try a new AI model on a few of your own photos before re-indexing everything.
