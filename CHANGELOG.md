@@ -3,7 +3,9 @@
 All notable changes to PixelArchive. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: minor versions may break things).
 
-## [Unreleased]
+## [0.22.0] - 2026-12-24
+
+Backups you can restore.
 
 ### Added
 - **Backup and restore.** `pixelarchive backup run` copies the database and every stored file
@@ -494,6 +496,7 @@ compression with a quality gate, web UI (grid, viewer, timeline, map, filters, a
 duplicate review, trash), users and roles, background jobs, audit log, Docker and lite (SQLite)
 mode.
 
+[0.22.0]: https://github.com/Asyraf-wa/PixelArchive/releases/tag/v0.22.0
 [0.21.0]: https://github.com/Asyraf-wa/PixelArchive/releases/tag/v0.21.0
 [0.20.1]: https://github.com/Asyraf-wa/PixelArchive/releases/tag/v0.20.1
 [0.20.0]: https://github.com/Asyraf-wa/PixelArchive/releases/tag/v0.20.0
