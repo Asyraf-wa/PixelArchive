@@ -3,7 +3,9 @@
 All notable changes to PixelArchive. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: minor versions may break things).
 
-## [Unreleased]
+## [0.17.0] - 2026-12-24
+
+The first version with a published Docker image: install it without cloning the repository.
 
 ### Added
 - **Install without cloning.** `deploy/docker-compose.yml` runs the published image
@@ -402,6 +404,7 @@ compression with a quality gate, web UI (grid, viewer, timeline, map, filters, a
 duplicate review, trash), users and roles, background jobs, audit log, Docker and lite (SQLite)
 mode.
 
+[0.17.0]: https://github.com/Asyraf-wa/PixelArchive/releases/tag/v0.17.0
 [0.16.0]: https://github.com/Asyraf-wa/PixelArchive/releases/tag/v0.16.0
 [0.15.0]: https://github.com/Asyraf-wa/PixelArchive/releases/tag/v0.15.0
 [0.14.0]: https://github.com/Asyraf-wa/PixelArchive/releases/tag/v0.14.0
