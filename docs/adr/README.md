@@ -27,3 +27,4 @@ Short notes on decisions that are expensive to reverse. Copy `0000-template.md`,
 | [0021](0021-model-trial.md) | Try a changed AI model on sample photos before re-indexing | Accepted |
 | [0022](0022-events.md) | Events: photos grouped by time, place and look; corrections by people are kept | Accepted |
 | [0023](0023-saving-space.md) | Saving space: JPEG XL stays the storage format, JPEG and WebP for sending out, archive-wide default policy | Accepted |
+| [0024](0024-sessions-and-invitations.md) | Ending sessions with a per-user key; invitations with a signed one-time link | Accepted |

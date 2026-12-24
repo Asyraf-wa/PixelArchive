@@ -80,13 +80,18 @@ def send(settings: Settings, to: list[str], subject: str, body: str) -> None:
     log.info("mail.sent", to=len(to), subject=subject)
 
 
+def deliver(settings: Settings, to: list[str], subject: str, body: str) -> None:
+    """`send` for jobs: a refused login fails at once, other errors are retried."""
+    try:
+        send(settings, to, subject, body)
+    except smtplib.SMTPAuthenticationError as e:
+        raise PermanentError(f"mail login refused: {e.smtp_code}") from e
+
+
 @handler("mail.send", queue="io")
 def send_job(ctx: JobContext, payload: dict[str, Any]) -> dict[str, Any]:
     to = [str(a) for a in payload.get("to") or []]
     if not to:
         return {"sent": 0}
-    try:
-        send(ctx.settings, to, str(payload["subject"]), str(payload["body"]))
-    except smtplib.SMTPAuthenticationError as e:  # wrong password: retrying will not help
-        raise PermanentError(f"mail login refused: {e.smtp_code}") from e
+    deliver(ctx.settings, to, str(payload["subject"]), str(payload["body"]))
     return {"sent": len(to)}

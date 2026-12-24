@@ -1,8 +1,11 @@
 """Sessions, the signed-in user, roles and CSRF for the web UI.
 
 The session is a signed cookie (Starlette SessionMiddleware, keyed by `secret_key`) holding the
-user id and a CSRF token. Every unsafe request must echo the token, as a `csrf_token` form field
-or an `X-CSRF-Token` header (htmx sends the header, see static/js/archive.js).
+user id, the user's `session_key` and a CSRF token. A cookie whose key is not the current one is
+signed out: that is how sessions are ended from elsewhere (ADR 0024).
+
+Every unsafe request must echo the token, as a `csrf_token` form field or an `X-CSRF-Token`
+header (htmx sends the header, see static/js/archive.js).
 """
 
 import secrets
@@ -44,6 +47,7 @@ async def verify_csrf(request: Request) -> None:
 def sign_in(request: Request, user: User) -> None:
     request.session.clear()  # new session on login (no fixation)
     request.session["uid"] = str(user.id)
+    request.session["key"] = user.session_key
     request.session["csrf"] = secrets.token_urlsafe(32)
 
 
@@ -56,9 +60,13 @@ def optional_user(request: Request, s: SessionDep) -> User | None:
     if not raw:
         return None
     try:
-        return users.get_user(s, uuid.UUID(raw))
+        user = users.get_user(s, uuid.UUID(raw))
     except ValueError:
         return None
+    key = str(request.session.get("key") or "")
+    if user is None or not key or not secrets.compare_digest(key, user.session_key):
+        return None
+    return user
 
 
 def current_user(user: Annotated[User | None, Depends(optional_user)]) -> User:

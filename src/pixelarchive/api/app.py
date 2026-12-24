@@ -20,6 +20,7 @@ from pixelarchive.i18n import LOCALES, current_locale, pick_locale
 from pixelarchive.i18n import gettext as _
 from pixelarchive.jobs.embedded import start_embedded_worker
 from pixelarchive.logs import configure_logging
+from pixelarchive.web import accounts as web_accounts
 from pixelarchive.web import chat as web_chat
 from pixelarchive.web import collections as web_collections
 from pixelarchive.web import compare as web_compare
@@ -151,6 +152,7 @@ def create_app(state: AppState | None = None) -> FastAPI:
     app.include_router(web_events.router)
     app.include_router(web_people.router)
     app.include_router(web_collections.router)
+    app.include_router(web_accounts.router)
     app.include_router(web_shares.router)
     app.include_router(web_fixity.router)
     app.include_router(web_watch.router)

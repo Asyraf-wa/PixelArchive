@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 05:58+0000\n"
+"POT-Creation-Date: 2026-12-24 07:05+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -35,6 +35,10 @@ msgstr ""
 
 #, python-format
 msgid "%(n)s minutes"
+msgstr ""
+
+#, python-format
+msgid "%(name)s is signed out on every device."
 msgstr ""
 
 #, python-format
@@ -467,7 +471,7 @@ msgstr ""
 msgid "Add a tag…"
 msgstr ""
 
-msgid "Add a user"
+msgid "Add a user yourself"
 msgstr ""
 
 msgid "Add a webhook"
@@ -1163,6 +1167,9 @@ msgid ""
 "test."
 msgstr ""
 
+msgid "Email is not set up, so copy the link and send it yourself."
+msgstr ""
+
 msgid "Enter a full http:// or https:// address."
 msgstr ""
 
@@ -1217,6 +1224,9 @@ msgid "Every hour"
 msgid_plural "Every %(num)s hours"
 msgstr[0] ""
 msgstr[1] ""
+
+msgid "Every other device is signed out when you change it."
+msgstr ""
 
 msgid "Every photo in scope, again"
 msgstr ""
@@ -1453,6 +1463,9 @@ msgstr ""
 msgid "Go to photos"
 msgstr ""
 
+msgid "Go to sign in"
+msgstr ""
+
 msgid "Go to…"
 msgstr ""
 
@@ -1490,6 +1503,19 @@ msgid "Has location"
 msgstr ""
 
 msgid "Has text"
+msgstr ""
+
+#, python-format
+msgid ""
+"Hello,\n"
+"\n"
+"%(by)s invited you to a photo archive (PixelArchive). Choose your "
+"password here to create your account:\n"
+"\n"
+"%(link)s\n"
+"\n"
+"The link works once, for %(days)s days. If you did not expect this, "
+"ignore this email.\n"
 msgstr ""
 
 msgid "Hidden"
@@ -1568,6 +1594,31 @@ msgid "Include sub-folders"
 msgstr ""
 
 msgid "Install the ai extra to analyse photos."
+msgstr ""
+
+msgid "Invitation"
+msgstr ""
+
+#, python-format
+msgid "Invitation on its way to %(email)s."
+msgstr ""
+
+#, python-format
+msgid "Invitation ready. Copy the link and send it to %(email)s."
+msgstr ""
+
+msgid "Invitation withdrawn. Its link no longer works."
+msgstr ""
+
+msgid "Invite"
+msgstr ""
+
+msgid "Invite someone"
+msgstr ""
+
+msgid ""
+"It was already used, withdrawn or has expired. Ask the person who invited"
+" you for a new one."
 msgstr ""
 
 msgid "JPEG quality"
@@ -1737,6 +1788,12 @@ msgstr ""
 msgid ""
 "Lossy modes only: the lowest SSIMULACRA2 score a copy may have. Empty: 85"
 " for balanced, 70 for aggressive."
+msgstr ""
+
+msgid ""
+"Lost a phone, or used a shared computer? Sign out everywhere except here."
+" If someone may know your password, change it instead. API keys keep "
+"working until you revoke them."
 msgstr ""
 
 msgid "Low"
@@ -2010,6 +2067,9 @@ msgstr ""
 msgid "No location"
 msgstr ""
 
+msgid "No longer valid"
+msgstr ""
+
 msgid "No longer watched. Photos already imported stay."
 msgstr ""
 
@@ -2228,6 +2288,9 @@ msgid ""
 "Share link."
 msgstr ""
 
+msgid "Open invitations"
+msgstr ""
+
 msgid "Open photo"
 msgstr ""
 
@@ -2288,7 +2351,7 @@ msgstr ""
 msgid "Password (optional)"
 msgstr ""
 
-msgid "Password changed."
+msgid "Password changed. You are signed out everywhere else."
 msgstr ""
 
 msgid "Pause"
@@ -2832,6 +2895,24 @@ msgstr ""
 msgid "Side by side"
 msgstr ""
 
+#, python-format
+msgid ""
+"Sign %(name)s out on every device? They can sign in again with their "
+"password."
+msgstr ""
+
+msgid "Sign out"
+msgstr ""
+
+msgid "Sign out other devices"
+msgstr ""
+
+msgid "Signed out everywhere else."
+msgstr ""
+
+msgid "Signed-in devices"
+msgstr ""
+
 msgid "Signing secret"
 msgstr ""
 
@@ -3081,6 +3162,9 @@ msgstr ""
 msgid "The language model took too long to answer. Try again."
 msgstr ""
 
+msgid "The link is sent by email."
+msgstr ""
+
 msgid ""
 "The link shows what the album holds when someone opens it: photos added "
 "later appear too."
@@ -3154,6 +3238,12 @@ msgstr ""
 msgid "These take effect when the album is restricted."
 msgstr ""
 
+#, python-format
+msgid ""
+"They choose their own password through a link that works once, for "
+"%(days)s days."
+msgstr ""
+
 msgid "They need an account here. Viewers can only view, whatever is chosen."
 msgstr ""
 
@@ -3166,6 +3256,9 @@ msgid ""
 msgstr ""
 
 msgid "This group has changed. Reload the page and try again."
+msgstr ""
+
+msgid "This invitation no longer works"
 msgstr ""
 
 msgid "This is its signing secret. Copy it now; it is not shown again."
@@ -3457,6 +3550,9 @@ msgid ""
 "fixity.recovered when it passes again."
 msgstr ""
 
+msgid "Welcome"
+msgstr ""
+
 msgid "Welcome back"
 msgstr ""
 
@@ -3510,6 +3606,13 @@ msgstr ""
 msgid "With this policy"
 msgstr ""
 
+msgid "Withdraw"
+msgstr ""
+
+#, python-format
+msgid "Withdraw the invitation for %(email)s? Its link stops working."
+msgstr ""
+
 msgid ""
 "Words in file names, places, albums and camera details always work. "
 "Visual search needs the AI module and finds photos by meaning."
@@ -3549,13 +3652,24 @@ msgstr ""
 msgid "You cannot share this album."
 msgstr ""
 
+msgid ""
+"You have been invited to this photo archive. Choose a password to create "
+"your account."
+msgstr ""
+
 msgid "Your API keys"
+msgstr ""
+
+msgid "Your account is ready. Welcome!"
 msgstr ""
 
 msgid "Your archive is ready. Upload your first photos."
 msgstr ""
 
 msgid "Your current password is not correct."
+msgstr ""
+
+msgid "Your invitation to the photo archive"
 msgstr ""
 
 msgid "Your name"

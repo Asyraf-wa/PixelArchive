@@ -236,7 +236,6 @@ def test_keep_all_and_viewer_cannot_decide(
     assert r.status_code == 403
 
     with session_scope(session_factory) as s:
-        users.set_password(s, "viewer@example.org", PASSWORD, actor="test")
         u = s.scalar(select(users.User).where(users.User.email == "viewer@example.org"))
         assert u is not None
         u.role = Role.CURATOR

@@ -1,5 +1,6 @@
 """Accounts and passwords (Argon2id)."""
 
+import secrets
 import uuid
 
 from argon2 import PasswordHasher
@@ -19,16 +20,22 @@ def count_users(s: Session) -> int:
     return int(s.scalar(select(func.count()).select_from(User)) or 0)
 
 
+def clean_email(s: Session, email: str) -> str:
+    """The address as we store it; ValueError when it is not one or is taken."""
+    email = email.strip().lower()
+    if "@" not in email or any(c.isspace() for c in email):
+        raise ValueError(N_("Enter a valid email address."))
+    if s.scalar(select(User).where(User.email == email)):
+        raise ValueError(N_("That email is already registered."))
+    return email
+
+
 def create_user(
     s: Session, email: str, password: str, *, name: str, role: Role, actor: str
 ) -> User:
-    email = email.strip().lower()
-    if "@" not in email:
-        raise ValueError(N_("Enter a valid email address."))
+    email = clean_email(s, email)
     if len(password) < MIN_PASSWORD:
         raise ValueError(N_("Use at least 10 characters."))
-    if s.scalar(select(User).where(User.email == email)):
-        raise ValueError(N_("That email is already registered."))
     user = User(
         email=email,
         display_name=name.strip() or email,
@@ -69,13 +76,26 @@ def get_user(s: Session, user_id: uuid.UUID) -> User | None:
     return user if user and user.is_active else None
 
 
+def _replace_password(user: User, password: str) -> None:
+    """Whoever knew the old password is signed out everywhere (ADR 0024)."""
+    user.password_hash = _hasher.hash(password)
+    user.session_key = secrets.token_urlsafe(24)
+
+
+def end_sessions(s: Session, user: User, *, actor: str) -> None:
+    """Sign the user out in every browser. API keys keep working: they are listed and revoked
+    on their own page."""
+    user.session_key = secrets.token_urlsafe(24)
+    audit.record(s, actor=actor, action="user.sessions", entity="user", entity_id=user.id)
+
+
 def set_password(s: Session, email: str, password: str, *, actor: str) -> User:
     user = s.scalar(select(User).where(User.email == email.strip().lower()))
     if user is None:
         raise ValueError(N_("No account with that email."))
     if len(password) < MIN_PASSWORD:
         raise ValueError(N_("Use at least 10 characters."))
-    user.password_hash = _hasher.hash(password)
+    _replace_password(user, password)
     audit.record(s, actor=actor, action="user.password", entity="user", entity_id=user.id)
     return user
 
@@ -99,7 +119,7 @@ def change_password(s: Session, user: User, current: str, new: str) -> None:
         raise ValueError(N_("Your current password is not correct."))
     if len(new) < MIN_PASSWORD:
         raise ValueError(N_("Use at least 10 characters."))
-    user.password_hash = _hasher.hash(new)
+    _replace_password(user, new)
     audit.record(
         s, actor=f"user:{user.id}", action="user.password", entity="user", entity_id=user.id
     )
@@ -141,6 +161,7 @@ def set_active(s: Session, target: User, active: bool, *, actor: str, by: User) 
             raise ValueError(N_("You cannot deactivate your own account."))
         _keeps_an_admin(s, target)
     target.is_active = active
+    target.session_key = secrets.token_urlsafe(24)  # old sessions stay ended when reactivated
     audit.record(
         s,
         actor=actor,

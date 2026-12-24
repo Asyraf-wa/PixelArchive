@@ -33,6 +33,7 @@ from pixelarchive.services import (
     collections,
     events,
     fixity,
+    invites,
     model_trial,
     reindex,
     shares,
@@ -59,6 +60,7 @@ class Library:
     lossy: uuid.UUID
     open_link: str
     locked_link: str
+    invite: str
     ended_link: str
     share_id: uuid.UUID
     trial: uuid.UUID
@@ -109,6 +111,7 @@ def _build(root: Path) -> tuple[AppState, dict[str, Any]]:
         worker.close()
     with session_scope(sf) as s:
         admin = users.create_user(s, EMAIL, PASSWORD, name="A11y", role=Role.ADMIN, actor="t")
+        invite = invites.create(s, "new@example.org", name="", role=Role.VIEWER, by=admin)
         album = albums.create_album(s, "Majlis", actor="t", user_id=admin.id)
         albums.add_assets(s, album, photos, actor="t")
         open_link = shares.create_link(
@@ -142,6 +145,7 @@ def _build(root: Path) -> tuple[AppState, dict[str, Any]]:
             "lossy": lossy_id,
             "open_link": open_link.token,
             "locked_link": locked.token,
+            "invite": invites.token(settings, invite),
             "ended_link": ended.token,
             "share_id": open_link.id,
         }
@@ -328,6 +332,8 @@ def test_public_pages(library: Library, browser: Any, scheme: str) -> None:
             f"/s/{lib.open_link}",
             f"/s/{lib.locked_link}",
             f"/s/{lib.ended_link}",
+            f"/invite/{lib.invite}",
+            "/invite/wrong",
         ]
     }
     # The share viewer, opened on a photo.

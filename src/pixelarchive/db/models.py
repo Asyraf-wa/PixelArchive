@@ -3,6 +3,7 @@
 See docs/ARCHITECTURE.md §5 for the full data model.
 """
 
+import secrets
 import uuid
 from datetime import datetime
 from enum import StrEnum
@@ -88,6 +89,25 @@ class User(TimestampMixin, Base):
     password_hash: Mapped[str | None] = mapped_column(String(255))
     role: Mapped[str] = mapped_column(String(20), default=Role.VIEWER)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
+    # Copied into the session cookie at sign-in; changing it ends every session (ADR 0024).
+    session_key: Mapped[str] = mapped_column(
+        String(64), default=lambda: secrets.token_urlsafe(24), server_default=""
+    )
+
+
+class Invite(Base):
+    """An invitation to create an account, until it is accepted or withdrawn (ADR 0024)."""
+
+    __tablename__ = "invites"
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid7)
+    email: Mapped[str] = mapped_column(String(320), unique=True)
+    display_name: Mapped[str] = mapped_column(String(200))
+    role: Mapped[str] = mapped_column(String(20))
+    nonce: Mapped[str] = mapped_column(String(64))  # part of what the link's signature covers
+    invited_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+    expires_at: Mapped[datetime] = mapped_column(UTCDateTime)
 
 
 class Collection(TimestampMixin, Base):

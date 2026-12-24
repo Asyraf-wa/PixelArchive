@@ -3,6 +3,25 @@
 All notable changes to PixelArchive. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: minor versions may break things).
 
+## [Unreleased]
+
+Everyone signs in once more after this upgrade.
+
+### Security
+- **Changing a password signs out every other device.** Before, a session already open
+  elsewhere stayed signed in. A reset with `pixelarchive users passwd`, and deactivating an
+  account, end its sessions too.
+
+### Added
+- **Sign out other devices** under Account; admins can sign a user out everywhere on the Users
+  page, or with `pixelarchive users logout`.
+- **Invitations.** Admins invite someone by email address and role; the person sets their own
+  password through a link that works once, for 7 days. It is emailed when `mail.host` is set,
+  and can always be copied (ADR 0024).
+
+### Upgrade notes
+- Migration 0020 adds the `invites` table and `users.session_key`.
+
 ## [0.19.0] - 2026-12-24
 
 Save space across the whole archive, and send photos out as JPEG or WebP.

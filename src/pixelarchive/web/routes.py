@@ -33,8 +33,10 @@ from pixelarchive.services import (
     analysis,
     annotations,
     duplicates,
+    invites,
     job_admin,
     library,
+    mail,
     sensitive,
     users,
 )
@@ -961,13 +963,30 @@ def account_password(
         ctx = {"error": _(str(e))}
         return render(request, "system/account.html", ctx, s=s, user=user, status_code=422)
     s.commit()
-    auth.flash(request, _("Password changed."))
+    auth.sign_in(request, user)  # this browser stays, the others are signed out
+    auth.flash(request, _("Password changed. You are signed out everywhere else."))
     return _redirect("/account", request)
+
+
+def _users_context(request: Request, s: SessionDep) -> dict[str, Any]:
+    settings = request.app.state.pixelarchive.settings
+    base = str(request.base_url)
+    rows = [
+        {"invite": i, "usable": invites.usable(s, i), "url": invites.link(settings, i, base)}
+        for i in invites.list_open(s)
+    ]
+    return {
+        "users": users.list_users(s),
+        "roles": list(Role),
+        "invites": rows,
+        "invite_days": invites.EXPIRES_DAYS,
+        "mail_on": mail.enabled(settings),
+    }
 
 
 @router.get("/users", response_class=HTMLResponse)
 def users_page(request: Request, s: SessionDep, user: Admin) -> Response:
-    ctx = {"users": users.list_users(s), "roles": list(Role)}
+    ctx = _users_context(request, s)
     return render(request, "system/users.html", ctx, s=s, user=user)
 
 
@@ -988,8 +1007,7 @@ def users_create(
     except ValueError as e:
         s.rollback()
         ctx = {
-            "users": users.list_users(s),
-            "roles": list(Role),
+            **_users_context(request, s),
             "error": _(str(e)),
             "form": {"name": name, "email": email, "role": role},
         }

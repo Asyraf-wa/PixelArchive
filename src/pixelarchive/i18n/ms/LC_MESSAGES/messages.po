@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PixelArchive VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 05:58+0000\n"
+"POT-Creation-Date: 2026-12-24 07:05+0000\n"
 "PO-Revision-Date: 2026-12-09 06:04+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ms\n"
@@ -38,6 +38,10 @@ msgstr "%(n)s kerja dibaris gilir semula."
 #, python-format
 msgid "%(n)s minutes"
 msgstr "%(n)s minit"
+
+#, python-format
+msgid "%(name)s is signed out on every device."
+msgstr "%(name)s telah dilog keluar pada semua peranti."
 
 #, python-format
 msgid ""
@@ -421,8 +425,8 @@ msgstr "Tambah folder di bawah; gambarnya diimport dalam beberapa minit."
 msgid "Add a tag…"
 msgstr "Tambah tag…"
 
-msgid "Add a user"
-msgstr "Tambah pengguna"
+msgid "Add a user yourself"
+msgstr "Tambah pengguna sendiri"
 
 msgid "Add a webhook"
 msgstr "Tambah webhook"
@@ -1122,6 +1126,9 @@ msgstr ""
 "Amaran emel dimatikan. Tetapkan mail.host (dan tetapan mel lain) untuk menerima emel selepas "
 "setiap semakan yang menemui perubahan; uji dengan pixelarchive mail test."
 
+msgid "Email is not set up, so copy the link and send it yourself."
+msgstr "E-mel belum ditetapkan, jadi salin pautan dan hantar sendiri."
+
 msgid "Enter a full http:// or https:// address."
 msgstr "Masukkan alamat http:// atau https:// yang penuh."
 
@@ -1170,6 +1177,9 @@ msgstr "Setiap fail yang disimpan arkib, mengikut jenis."
 msgid "Every hour"
 msgid_plural "Every %(num)s hours"
 msgstr[0] "Setiap %(num)s jam"
+
+msgid "Every other device is signed out when you change it."
+msgstr "Semua peranti lain akan dilog keluar apabila anda menukarnya."
 
 msgid "Every photo in scope, again"
 msgstr "Semua gambar dalam skop, sekali lagi"
@@ -1411,6 +1421,9 @@ msgstr "Kembali"
 msgid "Go to photos"
 msgstr "Pergi ke gambar"
 
+msgid "Go to sign in"
+msgstr "Ke halaman log masuk"
+
 msgid "Go to…"
 msgstr "Pergi ke…"
 
@@ -1455,6 +1468,27 @@ msgstr "Ada lokasi"
 
 msgid "Has text"
 msgstr "Ada teks"
+
+#, python-format
+msgid ""
+"Hello,\n"
+"\n"
+"%(by)s invited you to a photo archive (PixelArchive). Choose your password here to create your "
+"account:\n"
+"\n"
+"%(link)s\n"
+"\n"
+"The link works once, for %(days)s days. If you did not expect this, ignore this email.\n"
+msgstr ""
+"Salam,\n"
+"\n"
+"%(by)s menjemput anda ke sebuah arkib gambar (PixelArchive). Pilih kata laluan anda di sini untuk"
+" mencipta akaun:\n"
+"\n"
+"%(link)s\n"
+"\n"
+"Pautan ini boleh digunakan sekali sahaja, dalam masa %(days)s hari. Jika anda tidak menjangkakan "
+"e-mel ini, abaikan sahaja.\n"
 
 msgid "Hidden"
 msgstr "Disembunyikan"
@@ -1537,6 +1571,31 @@ msgstr "Termasuk subfolder"
 
 msgid "Install the ai extra to analyse photos."
 msgstr "Pasang extra ai untuk menganalisis gambar."
+
+msgid "Invitation"
+msgstr "Jemputan"
+
+#, python-format
+msgid "Invitation on its way to %(email)s."
+msgstr "Jemputan sedang dihantar kepada %(email)s."
+
+#, python-format
+msgid "Invitation ready. Copy the link and send it to %(email)s."
+msgstr "Jemputan sudah sedia. Salin pautan dan hantar kepada %(email)s."
+
+msgid "Invitation withdrawn. Its link no longer works."
+msgstr "Jemputan ditarik balik. Pautannya tidak lagi berfungsi."
+
+msgid "Invite"
+msgstr "Jemput"
+
+msgid "Invite someone"
+msgstr "Jemput seseorang"
+
+msgid "It was already used, withdrawn or has expired. Ask the person who invited you for a new one."
+msgstr ""
+"Ia sudah digunakan, ditarik balik atau tamat tempoh. Minta jemputan baharu daripada orang yang "
+"menjemput anda."
 
 msgid "JPEG quality"
 msgstr "Kualiti JPEG"
@@ -1715,6 +1774,14 @@ msgid ""
 msgstr ""
 "Mod berkehilangan sahaja: skor SSIMULACRA2 paling rendah yang dibenarkan. Kosong: 85 untuk "
 "seimbang, 70 untuk agresif."
+
+msgid ""
+"Lost a phone, or used a shared computer? Sign out everywhere except here. If someone may know "
+"your password, change it instead. API keys keep working until you revoke them."
+msgstr ""
+"Hilang telefon, atau pernah guna komputer kongsi? Log keluar di semua tempat kecuali di sini. "
+"Jika ada orang mungkin tahu kata laluan anda, tukar kata laluan. Kunci API terus berfungsi "
+"sehingga anda membatalkannya."
 
 msgid "Low"
 msgstr "Rendah"
@@ -1977,6 +2044,9 @@ msgstr "Belum ada pautan."
 msgid "No location"
 msgstr "Tiada lokasi"
 
+msgid "No longer valid"
+msgstr "Tidak lagi sah"
+
 msgid "No longer watched. Photos already imported stay."
 msgstr "Tidak lagi dipantau. Gambar yang sudah diimport kekal."
 
@@ -2194,6 +2264,9 @@ msgstr "Buka semua dalam carian"
 msgid "Open an album and choose Sharing, or tick photos in the grid and choose Share link."
 msgstr "Buka album dan pilih Perkongsian, atau tanda gambar dalam grid dan pilih Pautan kongsi."
 
+msgid "Open invitations"
+msgstr "Jemputan terbuka"
+
 msgid "Open photo"
 msgstr "Buka gambar"
 
@@ -2252,8 +2325,8 @@ msgstr "Kata laluan"
 msgid "Password (optional)"
 msgstr "Kata laluan (pilihan)"
 
-msgid "Password changed."
-msgstr "Kata laluan ditukar."
+msgid "Password changed. You are signed out everywhere else."
+msgstr "Kata laluan ditukar. Anda telah dilog keluar di semua tempat lain."
 
 msgid "Pause"
 msgstr "Jeda"
@@ -2790,6 +2863,22 @@ msgstr "Menunjukkan"
 msgid "Side by side"
 msgstr "Sebelah-menyebelah"
 
+#, python-format
+msgid "Sign %(name)s out on every device? They can sign in again with their password."
+msgstr "Log keluarkan %(name)s pada semua peranti? Mereka boleh log masuk semula dengan kata laluan."
+
+msgid "Sign out"
+msgstr "Log keluar"
+
+msgid "Sign out other devices"
+msgstr "Log keluar peranti lain"
+
+msgid "Signed out everywhere else."
+msgstr "Anda telah dilog keluar di semua tempat lain."
+
+msgid "Signed-in devices"
+msgstr "Peranti yang log masuk"
+
 msgid "Signing secret"
 msgstr "Rahsia tandatangan"
 
@@ -3042,6 +3131,9 @@ msgstr "Model bahasa memulangkan ralat. Cuba lagi nanti."
 msgid "The language model took too long to answer. Try again."
 msgstr "Model bahasa terlalu lama menjawab. Cuba lagi."
 
+msgid "The link is sent by email."
+msgstr "Pautan dihantar melalui e-mel."
+
 msgid "The link shows what the album holds when someone opens it: photos added later appear too."
 msgstr ""
 "Pautan menunjukkan kandungan album semasa ia dibuka: gambar yang ditambah kemudian turut "
@@ -3119,6 +3211,12 @@ msgstr ""
 msgid "These take effect when the album is restricted."
 msgstr "Ini berkuat kuasa apabila album ditetapkan sebagai terhad."
 
+#, python-format
+msgid "They choose their own password through a link that works once, for %(days)s days."
+msgstr ""
+"Mereka memilih kata laluan sendiri melalui pautan yang boleh digunakan sekali sahaja, dalam masa "
+"%(days)s hari."
+
 msgid "They need an account here. Viewers can only view, whatever is chosen."
 msgstr "Mereka perlu ada akaun di sini. Viewer hanya boleh melihat, walau apa pun yang dipilih."
 
@@ -3134,6 +3232,9 @@ msgstr ""
 
 msgid "This group has changed. Reload the page and try again."
 msgstr "Kumpulan ini sudah berubah. Muat semula halaman dan cuba lagi."
+
+msgid "This invitation no longer works"
+msgstr "Jemputan ini tidak lagi berfungsi"
 
 msgid "This is its signing secret. Copy it now; it is not shown again."
 msgstr "Ini rahsia tandatangannya. Salin sekarang; ia tidak akan ditunjukkan lagi."
@@ -3423,6 +3524,9 @@ msgstr ""
 "Webhook menerima fixity.failed apabila fail mula gagal dan fixity.recovered apabila ia lulus "
 "semula."
 
+msgid "Welcome"
+msgstr "Selamat datang"
+
 msgid "Welcome back"
 msgstr "Selamat kembali"
 
@@ -3476,6 +3580,13 @@ msgstr "Sebab hasil ini"
 msgid "With this policy"
 msgstr "Dengan polisi ini"
 
+msgid "Withdraw"
+msgstr "Tarik balik"
+
+#, python-format
+msgid "Withdraw the invitation for %(email)s? Its link stops working."
+msgstr "Tarik balik jemputan untuk %(email)s? Pautannya akan berhenti berfungsi."
+
 msgid ""
 "Words in file names, places, albums and camera details always work. Visual search needs the AI "
 "module and finds photos by meaning."
@@ -3517,14 +3628,23 @@ msgstr "Anda tidak boleh menyahaktifkan akaun sendiri."
 msgid "You cannot share this album."
 msgstr "Anda tidak boleh berkongsi album ini."
 
+msgid "You have been invited to this photo archive. Choose a password to create your account."
+msgstr "Anda dijemput ke arkib gambar ini. Pilih kata laluan untuk mencipta akaun anda."
+
 msgid "Your API keys"
 msgstr "Kunci API anda"
+
+msgid "Your account is ready. Welcome!"
+msgstr "Akaun anda sudah sedia. Selamat datang!"
 
 msgid "Your archive is ready. Upload your first photos."
 msgstr "Arkib anda sudah sedia. Muat naik gambar pertama anda."
 
 msgid "Your current password is not correct."
 msgstr "Kata laluan semasa anda tidak betul."
+
+msgid "Your invitation to the photo archive"
+msgstr "Jemputan anda ke arkib gambar"
 
 msgid "Your name"
 msgstr "Nama anda"
@@ -3720,4 +3840,7 @@ msgstr "kurang dari seminit"
 #~ "Kehilangan kecil mungkin kelihatan, sisi terpanjang paling"
 #~ " banyak 3840 px (skor sekurang-kurangnya 70). "
 #~ "Kira-kira 65%% lebih kecil. Untuk gambar harian."
+
+#~ msgid "Password changed."
+#~ msgstr "Kata laluan ditukar."
 

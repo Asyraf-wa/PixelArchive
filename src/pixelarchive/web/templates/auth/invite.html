@@ -1,0 +1,36 @@
+{% extends "auth/layout.html" %}
+{% block title %}{{ _("Invitation") }}{% endblock %}
+{% block form %}
+{% if not invite %}
+<div>
+    <h1>{{ _("This invitation no longer works") }}</h1>
+    <p class="page-description">{{ _("It was already used, withdrawn or has expired. Ask the person who invited you for a new one.") }}</p>
+</div>
+<a class="btn btn-outline btn-block" href="/login">{{ _("Go to sign in") }}</a>
+{% else %}
+<div>
+    <h1>{{ _("Welcome") }}</h1>
+    <p class="page-description">{{ _("You have been invited to this photo archive. Choose a password to create your account.") }}</p>
+</div>
+{% if error %}
+<div class="alert alert-danger" role="alert">{{ icon("x-circle") }}<div>{{ error }}</div></div>
+{% endif %}
+<form class="stack" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <div class="field">
+        <label class="label" for="email">{{ _("Email") }}</label>
+        <div class="input-group">{{ icon("mail") }}<input class="input" id="email" type="email" autocomplete="username" value="{{ invite.email }}" readonly></div>
+    </div>
+    <div class="field">
+        <label class="label" for="name">{{ _("Your name") }}</label>
+        <div class="input-group">{{ icon("user") }}<input class="input" id="name" name="name" autocomplete="name" maxlength="200" value="{{ name }}" required></div>
+    </div>
+    <div class="field">
+        <label class="label" for="password">{{ _("Password") }}</label>
+        <div class="input-group">{{ icon("lock") }}<input class="input" id="password" name="password" type="password" autocomplete="new-password" minlength="10" required aria-describedby="password-hint"></div>
+        <p class="hint" id="password-hint">{{ _("At least 10 characters.") }}</p>
+    </div>
+    <button class="btn btn-primary btn-lg btn-block" type="submit">{{ _("Create account") }}</button>
+</form>
+{% endif %}
+{% endblock %}

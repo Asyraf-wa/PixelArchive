@@ -33,6 +33,13 @@
             </td>
             <td class="pa-end">
                 {% if u.id != user.id %}
+                <div class="row pa-end-row">
+                {% if u.is_active %}
+                <form method="post" action="/users/{{ u.id }}/sessions">
+                    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+                    <button class="btn btn-ghost btn-sm" type="submit" data-confirm="{{ _('Sign %(name)s out on every device? They can sign in again with their password.', name=u.display_name) }}">{{ _("Sign out") }}<span class="sr-only">: {{ u.display_name }}</span></button>
+                </form>
+                {% endif %}
                 <form method="post" action="/users/{{ u.id }}/active">
                     <input type="hidden" name="csrf_token" value="{{ csrf }}">
                     {% if u.is_active %}
@@ -42,6 +49,7 @@
                     <button class="btn btn-outline btn-sm" type="submit">{{ _("Reactivate") }}</button>
                     {% endif %}
                 </form>
+                </div>
                 {% else %}<span class="small muted">{{ _("You") }}</span>{% endif %}
             </td>
         </tr>
@@ -51,10 +59,67 @@
     </div>
 </div>
 
-<section class="card pa-narrow" id="new-user" aria-labelledby="new-user-title" style="margin-top: 24px">
+{% if invites %}
+<section class="card" aria-labelledby="open-invites">
+    <div class="card-header"><h2 class="card-title" id="open-invites">{{ _("Open invitations") }}</h2></div>
+    <div class="table-wrap">
+    <table class="table">
+        <caption class="sr-only">{{ _("Open invitations") }}</caption>
+        <thead><tr><th scope="col">{{ _("Email") }}</th><th scope="col">{{ _("Role") }}</th><th scope="col">{{ _("Status") }}</th><th scope="col"><span class="sr-only">{{ _("Actions") }}</span></th></tr></thead>
+        <tbody>
+        {% for r in invites %}
+        <tr>
+            <td><div class="strong">{{ r.invite.email }}</div>{% if r.invite.display_name %}<div class="small muted">{{ r.invite.display_name }}</div>{% endif %}</td>
+            <td>{{ role_label(r.invite.role) }}</td>
+            <td>{% if r.usable %}<span class="badge badge-secondary">{{ icon("clock") }} {{ _("Until %(date)s", date=r.invite.expires_at|localtime("%d %b %Y")) }}</span>
+                {% else %}<span class="badge badge-warning">{{ icon("alert-triangle") }} {{ _("No longer valid") }}</span>{% endif %}</td>
+            <td class="pa-end">
+                <div class="row pa-end-row">
+                {% if r.usable %}<button class="btn btn-outline btn-sm" type="button" data-copy="{{ r.url }}" data-copied="{{ _('Link copied') }}">{{ icon("copy") }} {{ _("Copy link") }}<span class="sr-only">: {{ r.invite.email }}</span></button>{% endif %}
+                <form method="post" action="/users/invites/{{ r.invite.id }}/withdraw">
+                    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+                    <button class="btn btn-ghost btn-sm" type="submit" data-confirm="{{ _('Withdraw the invitation for %(email)s? Its link stops working.', email=r.invite.email) }}">{{ _("Withdraw") }}<span class="sr-only">: {{ r.invite.email }}</span></button>
+                </form>
+                </div>
+            </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    </div>
+</section>
+{% endif %}
+
+<section class="card pa-narrow" aria-labelledby="invite-title">
+    <div class="card-header"><div>
+        <h2 class="card-title" id="invite-title">{{ _("Invite someone") }}</h2>
+        <p class="card-description">{{ _("They choose their own password through a link that works once, for %(days)s days.", days=invite_days) }}
+        {% if mail_on %}{{ _("The link is sent by email.") }}{% else %}{{ _("Email is not set up, so copy the link and send it yourself.") }}{% endif %}</p>
+    </div></div>
+    <form class="card-body stack" method="post" action="/users/invites">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+        <div class="field">
+            <label class="label" for="in-email">{{ _("Email") }}</label>
+            <input class="input" id="in-email" name="email" type="email" autocomplete="off" required>
+        </div>
+        <div class="field">
+            <label class="label" for="in-name">{{ _("Name (optional)") }}</label>
+            <input class="input" id="in-name" name="name" autocomplete="off" maxlength="200">
+        </div>
+        <div class="field">
+            <label class="label" for="in-role">{{ _("Role") }}</label>
+            <select class="input" id="in-role" name="role">
+                {% for r in roles %}<option value="{{ r }}" {% if r == "viewer" %}selected{% endif %}>{{ role_label(r) }}</option>{% endfor %}
+            </select>
+        </div>
+        <div><button class="btn btn-primary" type="submit">{{ icon("mail") }} {{ _("Invite") }}</button></div>
+    </form>
+</section>
+
+<section class="card pa-narrow" id="new-user" aria-labelledby="new-user-title">
     <div class="card-header">
         <div>
-            <h2 class="card-title" id="new-user-title">{{ _("Add a user") }}</h2>
+            <h2 class="card-title" id="new-user-title">{{ _("Add a user yourself") }}</h2>
             <p class="card-description">{{ _("Set a first password and give it to them in person. They can change it under Account.") }}</p>
         </div>
     </div>
@@ -80,7 +145,7 @@
                 {% for r in roles %}<option value="{{ r }}" {% if (form.role if form else "viewer") == r %}selected{% endif %}>{{ role_label(r) }}</option>{% endfor %}
             </select>
         </div>
-        <div><button class="btn btn-primary" type="submit">{{ icon("plus") }} {{ _("Add user") }}</button></div>
+        <div><button class="btn btn-outline" type="submit">{{ icon("plus") }} {{ _("Add user") }}</button></div>
     </form>
 </section>
 {% endblock %}

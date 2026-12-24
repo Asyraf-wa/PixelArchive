@@ -56,6 +56,18 @@ def passwd(
     console.print("[green]✓[/] password changed")
 
 
+@users_app.command("logout")
+def logout(email: str) -> None:
+    """Sign an account out in every browser (API keys keep working)."""
+    with session_scope(_state().session_factory) as s:
+        user = next((u for u in users.list_users(s) if u.email == email.strip().lower()), None)
+        if user is None:
+            console.print("[red]✗[/] No account with that email.")
+            raise typer.Exit(1)
+        users.end_sessions(s, user, actor=CLI_ACTOR)
+    console.print("[green]✓[/] signed out everywhere")
+
+
 @users_app.command("list")
 def list_() -> None:
     """List accounts."""

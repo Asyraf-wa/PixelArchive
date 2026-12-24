@@ -8,7 +8,8 @@
 {% endcall %}
 <section class="card pa-narrow" aria-labelledby="pw-title">
     <div class="card-header">
-        <h2 class="card-title" id="pw-title">{{ _("Change password") }}</h2>
+        <div><h2 class="card-title" id="pw-title">{{ _("Change password") }}</h2>
+        <p class="card-description">{{ _("Every other device is signed out when you change it.") }}</p></div>
     </div>
     <form class="card-body stack" method="post" action="/account/password">
         <input type="hidden" name="csrf_token" value="{{ csrf }}">
@@ -29,6 +30,17 @@
             <input class="input" id="pw-confirm" name="confirm" type="password" autocomplete="new-password" minlength="10" required>
         </div>
         <div><button class="btn btn-primary" type="submit">{{ _("Change password") }}</button></div>
+    </form>
+</section>
+
+<section class="card pa-narrow" aria-labelledby="ses-title">
+    <div class="card-header">
+        <div><h2 class="card-title" id="ses-title">{{ _("Signed-in devices") }}</h2>
+        <p class="card-description">{{ _("Lost a phone, or used a shared computer? Sign out everywhere except here. If someone may know your password, change it instead. API keys keep working until you revoke them.") }}</p></div>
+    </div>
+    <form class="card-body" method="post" action="/account/sessions">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+        <button class="btn btn-outline" type="submit">{{ icon("lock") }} {{ _("Sign out other devices") }}</button>
     </form>
 </section>
 {% endblock %}
