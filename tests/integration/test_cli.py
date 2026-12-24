@@ -40,6 +40,19 @@ def test_init_then_doctor(tmp_path: Path) -> None:
     assert "ok (revision" in r.stdout
 
 
+def test_doctor_warns_about_memory(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from pixelarchive.analysis import memory
+
+    assert runner.invoke(app, ["init", "lib"]).exit_code == 0
+    get_settings.cache_clear()
+    monkeypatch.setattr(memory, "required", lambda _names: 2 * 2**30)
+    for total, word in ((2**30, "low"), (4 * 2**30, "ok")):
+        monkeypatch.setattr(memory, "total", lambda total=total: total)
+        r = runner.invoke(app, ["doctor"])
+        assert r.exit_code == 0, r.stdout  # a warning, not a failure
+        assert f"{word} needs about 2.0 GB" in " ".join(r.stdout.split())
+
+
 def test_ingest_process_status(tmp_path: Path) -> None:
     from tests.fixtures.images import jpeg
 

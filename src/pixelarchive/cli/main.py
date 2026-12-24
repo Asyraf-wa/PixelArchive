@@ -155,8 +155,30 @@ def doctor() -> None:
         table.add_row("mail", f"{s.mail.host}:{s.mail.port} ({s.mail.security})")
     else:
         table.add_row("mail", "[dim]off[/] set mail.host for alert emails")
+    if (row := _memory_row(s)) is not None:
+        table.add_row("AI memory", row)
     console.print(table)
     raise typer.Exit(0 if ok else 1)
+
+
+def _memory_row(s: Settings) -> str | None:
+    """Whether the AI models fit; a warning only, as the worker may run somewhere else."""
+    from pixelarchive.analysis import memory
+
+    cfg = s.analysis
+    if not cfg.enabled:
+        return "[dim]off[/] AI analysis is disabled"
+    need = memory.required([f"{m}.{getattr(cfg, f'{m}_provider')}" for m in cfg.modules])
+    total = memory.total()
+    if not need or total is None:
+        return None
+    text = f"needs about {need / 2**30:.1f} GB, this system has {total / 2**30:.1f} GB"
+    if total >= need:
+        return f"[green]ok[/] {text}"
+    return (
+        f"[yellow]low[/] {text}; the worker may be killed. Give it more memory or leave out "
+        "a module (PIXELARCHIVE_ANALYSIS__MODULES)"
+    )
 
 
 @jobs_app.command("ping")

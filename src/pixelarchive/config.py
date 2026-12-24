@@ -180,7 +180,12 @@ class AnalysisSettings(BaseModel):
         description="Average cosine similarity for unknown faces to form a new person",
     )
     device: Literal["auto", "cpu", "cuda"] = "auto"
-    batch_size: int = Field(16, ge=1, le=256)
+    batch_size: int = Field(
+        16,
+        ge=1,
+        le=256,
+        description="Most photos given to a model at once; fewer when memory is short",
+    )
     queue: str = Field("gpu", description="Job queue for model work; any worker may serve it")
     model_dir: Path | None = Field(None, description="Weights cache; default <library>/models")
 

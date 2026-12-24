@@ -48,7 +48,7 @@ You need [Docker](https://docs.docker.com/get-docker/) with Compose on an x86-64
 
 4. Open http://localhost:8070, create the first admin account, and drop some photos on **Upload**.
 
-The first photos take longer to analyse, because the worker downloads about 2 GB of AI models once. Follow it under **System → Jobs**. With less memory, add `PIXELARCHIVE_ANALYSIS__BATCH_SIZE=1` to `.env`, or the worker may be killed while writing captions. To run without AI, add `PIXELARCHIVE_ANALYSIS__ENABLED=false`.
+The first photos take longer to analyse, because the worker downloads about 2 GB of AI models once. Follow it under **System → Jobs**. The AI models need about 2.5 GB of memory; `docker compose exec app pixelarchive doctor` tells you if you have too little. To run without AI, add `PIXELARCHIVE_ANALYSIS__ENABLED=false`.
 
 By default every original can be rebuilt byte for byte. To save space instead, sign in as admin and open **Storage → No collection → Policy**: "Save space" takes roughly 40% less than a phone JPEG and looks the same to the eye.
 

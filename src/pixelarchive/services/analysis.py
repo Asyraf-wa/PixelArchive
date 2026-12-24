@@ -15,7 +15,7 @@ import structlog
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
-from pixelarchive.analysis import registry
+from pixelarchive.analysis import memory, registry
 from pixelarchive.analysis.base import (
     AnalysisResult,
     Analyzer,
@@ -159,6 +159,35 @@ def is_done(s: Session, asset_id: uuid.UUID, a: Analyzer, settings: Settings) ->
     )
 
 
+def analyze_in_parts(
+    ctx: JobContext, a: Analyzer, inputs: list[ImageInput]
+) -> list[AnalysisResult]:
+    """`a.analyze`, with as many photos at once as fit in memory (ADR 0025)."""
+    name = f"{a.module}.{a.provider}"
+    key = f"batch:{name}"  # the most that worked, kept for this worker's later jobs
+    most: int = ctx.resources.get(key, ctx.settings.analysis.batch_size)
+    # A worker killed for its memory leaves no error, only a job on its second attempt.
+    most = max(1, most // 4 ** (ctx.attempt - 1))
+    on_gpu = str(getattr(a, "_device", "cpu")).startswith("cuda")  # has its own memory
+    results: list[AnalysisResult] = []
+    while len(results) < len(inputs):
+        size = most if on_gpu else memory.batch_size(name, most, free=memory.available())
+        part = inputs[len(results) : len(results) + size]
+        failed: Exception | None = None
+        try:
+            results += a.analyze(part)
+        except Exception as e:
+            if len(part) == 1 or not memory.is_out_of_memory(e):
+                raise
+            failed = e
+        if failed is not None:  # outside `except`: the traceback holds on to the memory
+            most = ctx.resources[key] = max(1, len(part) // 2)
+            log.warning("analysis.out_of_memory", analyzer=name, photos=len(part), retry=most)
+            failed = None
+            memory.release()
+    return results
+
+
 @dataclass
 class BatchReport:
     done: int = 0
@@ -224,7 +253,7 @@ def run_batch(
 
     # 2. Run the model outside any transaction.
     try:
-        results = a.analyze(inputs)
+        results = analyze_in_parts(ctx, a, inputs)
         if a.module == "caption":
             _translate_captions(ctx, results)
     except Exception as e:

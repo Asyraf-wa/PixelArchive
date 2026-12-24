@@ -101,6 +101,8 @@ Split in two: **1a** media pipeline + CLI (merged), **1b** web UI. 1b landed in 
 - [x] P0 Embedding module (SigLIP 2 multilingual) + pgvector HNSW per model / numpy on SQLite (ADR 0007); `pixelarchive analyze`
 - [x] P0 Caption module (Florence-2 base, local), short + detailed, English
 - [x] P0 Malay captions: English captions translated locally with Helsinki-NLP/opus-mt-en-mul (Apache-2.0); opt-in (`analysis.caption_languages`), off by default for fair quality; run version records the languages ("2+ms")
+- [x] P1 Batch size follows free memory; jobs of a killed worker are recovered (ADR 0025)
+- [ ] P2 Unload idle models when another one needs the memory
 - [ ] P1 Better Malay captions: a permissive model with good Malay (re-check licences; Mesolitica if it gets a licence)
 - [ ] P1 Caption provider: Claude API / OpenAI-compatible endpoint (opt-in, shown as "sends data out")
 - [x] P0 Object detection (RT-DETR v2) with boxes + confidence; objects become tags (Malay names for COCO labels)

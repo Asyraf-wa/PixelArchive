@@ -36,7 +36,6 @@ def start_embedded_worker(state: AppState) -> EmbeddedWorker:
         state.session_factory,
         state.settings,
         queues=queues,
-        worker_id="embedded",
         maintenance=lambda: schedule(state.session_factory),
     )
     thread = threading.Thread(target=worker.run_forever, name="pixelarchive-worker", daemon=True)

@@ -44,8 +44,24 @@ class JobContext:
         return self.resources[name]
 
 
+LOST = (
+    "The worker stopped in the middle of this job. It may have been killed because the system "
+    "ran out of memory (see `pixelarchive doctor`)."
+)
+
+
 def default_worker_id() -> str:
     return f"{socket.gethostname()}:{os.getpid()}"
+
+
+def _alive(pid: int) -> bool:
+    try:
+        os.kill(pid, 0)  # signal 0 only asks
+    except ProcessLookupError:
+        return False
+    except OSError:  # someone else's process
+        return True
+    return True
 
 
 class Worker:
@@ -68,6 +84,34 @@ class Worker:
         self.stop_event = threading.Event()
         self.resources: dict[str, Any] = {}
         self.maintenance = maintenance
+
+    # -- recover -------------------------------------------------------------------------------
+
+    def recover(self) -> int:
+        """Put back jobs a killed worker left "running": Linux kills a process that takes too
+        much memory without a word. Only jobs of this machine whose process is gone, or had our
+        process id (a restarted container gets the same one). Call before the first claim."""
+        host = socket.gethostname()
+        if self.worker_id != default_worker_id():
+            return 0  # a shared name such as "cli" does not say which process it was
+        now, n = utcnow(), 0
+        with session_scope(self.session_factory) as s:
+            q = select(Job).where(Job.status == JobStatus.RUNNING, Job.locked_by.is_not(None))
+            for job in s.scalars(q):
+                owner, _, pid = (job.locked_by or "").rpartition(":")
+                if owner != host or not pid.isdigit():
+                    continue
+                if int(pid) != os.getpid() and _alive(int(pid)):
+                    continue
+                last = job.attempts >= job.max_attempts
+                job.status = JobStatus.DEAD if last else JobStatus.QUEUED
+                job.locked_by = None
+                job.run_after = now
+                job.finished_at = now if last else None
+                job.last_error = LOST
+                n += 1
+                log.warning("job.recovered", job_id=str(job.id), kind=job.kind, dead=last)
+        return n
 
     # -- claim ---------------------------------------------------------------------------------
 
@@ -172,6 +216,10 @@ class Worker:
     def run_forever(self) -> None:
         log.info("worker.start", worker=self.worker_id, queues=self.queues)
         next_maintenance = time.monotonic()
+        try:
+            self.recover()
+        except Exception:  # database not ready yet: the loop below keeps trying
+            log.exception("worker.recover_error")
         try:
             while not self.stop_event.is_set():
                 if self.maintenance and time.monotonic() >= next_maintenance:

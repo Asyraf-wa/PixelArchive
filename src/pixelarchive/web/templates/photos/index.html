@@ -71,7 +71,7 @@
 <div class="row between pa-toolbar">
     {{ views(f, "grid") }}
 </div>
-{% if not f.trash and (page.assets or f.active) %}{{ panel(f, facets, "/photos") }}{% endif %}
+{% if not f.trash and (page.assets or f.active or facets.trashed) %}{{ panel(f, facets, "/photos") }}{% endif %}
 {% if f.active %}<div class="row pa-toolbar">
     {{ chips(f, "/photos", collection_names, album.name if album else none, person_name=person_name, event_name=event.label if event else none) }}
     {% if not album and not event and not smart %}{{ save_smart("", f, "/photos" ~ f.qs()) }}{% endif %}

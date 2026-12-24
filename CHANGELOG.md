@@ -3,6 +3,20 @@
 All notable changes to PixelArchive. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: minor versions may break things).
 
+## [Unreleased]
+
+### Added
+- **AI fits itself to the memory there is.** The number of photos a model takes at once now
+  follows the free memory, a Docker limit included, and is halved when memory still runs out.
+  `analysis.batch_size` is the most it will use, so setting it to 1 on small machines is no
+  longer needed (ADR 0025).
+- `pixelarchive doctor` warns when there is too little memory for the AI modules you use.
+
+### Fixed
+- Jobs a killed worker left "running" are put back when it starts again. Before, they stayed
+  that way and their photos were never analysed.
+- The link to the trash no longer disappears when every photo is in it.
+
 ## [0.20.1] - 2026-12-24
 
 A tidier photo page.
