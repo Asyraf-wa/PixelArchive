@@ -3,7 +3,9 @@
 All notable changes to PixelArchive. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: minor versions may break things).
 
-## [Unreleased]
+## [0.19.0] - 2026-12-24
+
+Save space across the whole archive, and send photos out as JPEG or WebP.
 
 ### Added
 - **Export and download as JPEG or WebP.** Photos in a space-saving mode are stored as JPEG XL,
@@ -433,6 +435,7 @@ compression with a quality gate, web UI (grid, viewer, timeline, map, filters, a
 duplicate review, trash), users and roles, background jobs, audit log, Docker and lite (SQLite)
 mode.
 
+[0.19.0]: https://github.com/Asyraf-wa/PixelArchive/releases/tag/v0.19.0
 [0.18.0]: https://github.com/Asyraf-wa/PixelArchive/releases/tag/v0.18.0
 [0.17.0]: https://github.com/Asyraf-wa/PixelArchive/releases/tag/v0.17.0
 [0.16.0]: https://github.com/Asyraf-wa/PixelArchive/releases/tag/v0.16.0
