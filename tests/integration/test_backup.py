@@ -126,7 +126,8 @@ def _wipe(state: AppState) -> None:
 def _same(folder: Path, first: str, second: str) -> None:
     a, b = _rows(folder, first), _rows(folder, second)
     # The restore itself is audited, and drops nothing else.
-    b["audit_log"] = [r for r in b["audit_log"] if "backup.restored" not in r]
+    for rows in (a, b):
+        rows["audit_log"] = [r for r in rows["audit_log"] if "backup.restored" not in r]
     assert a.keys() == b.keys()
     for table in a:
         assert a[table] == b[table], table
@@ -147,17 +148,21 @@ def test_round_trip(lib: AppState, tmp_path: Path) -> None:
     assert (again.copied, again.files) == (0, first.files)  # only new files are copied
     assert backup.verify(folder).problems == []
 
-    # Into another SQLite archive (from Postgres too), and into the same kind of database.
+    # Into another SQLite archive (from Postgres too). On Postgres, then back from the snapshot
+    # that SQLite archive made: both directions between the databases.
     targets = [_new(lib.settings, tmp_path, "new")]
     if not lib.settings.is_sqlite:
         _wipe(lib)
         targets.append(_new(lib.settings, tmp_path, "new-pg", lib.settings.database_url))
+    source = first.snapshot
     for target in targets:
-        report = _restore(target, folder, snapshot=first.snapshot)
+        assert backup.manifest(folder, source)["database"] != "postgresql" or target is targets[0]
+        report = _restore(target, folder, snapshot=source)
         assert (report.photos, report.files, report.problems) == (2, first.files, [])
         after = _run(target, folder)  # the same archive, so the folder accepts it
         assert (after.copied, after.problems) == (0, [])
         _same(folder, first.snapshot, after.snapshot)
+        source = after.snapshot
         with session_scope(target.session_factory) as s:
             for f in s.scalars(select(File)):
                 assert target.storage.exists(f.storage_key)
