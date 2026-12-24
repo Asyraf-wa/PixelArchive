@@ -220,7 +220,7 @@ query text ──┬─▶ text embedding ─▶ vector kNN (top 500)      ─�
 - **Near-duplicate:** pHash Hamming distance ≤ 10 (numpy brute force in Phase 1; BK-tree later), confirmed by embedding cosine ≥ 0.95 from Phase 2.
 - **Similar:** embedding cosine ≥ `search.similar_min_score` (0.75), ranked, shown as "more like this", not grouped by default.
 - **Keep best score:** `0.35·resolution + 0.25·sharpness + 0.15·exposure + 0.15·metadata completeness + 0.10·file size` (weights configurable).
-- **Events:** split the timeline where gaps exceed 3 h or places differ by > 5 km, then merge neighbours with similar embeddings; an LLM writes title and summary from captions.
+- **Events:** split the timeline where gaps exceed 3 h or places differ by > 5 km, then join look-alike neighbours (embeddings) within 12 h. Rebuilt nightly by `events.rebuild`; names and corrections by people are kept. Titles, topics and highlights come from places, tags and captions when shown; no language model is involved ([ADR 0022](adr/0022-events.md)).
 - **Custom concepts (ADR 0009):** a curator marks positives (and optional negatives); people's tags with the same name count too. Logistic regression on the current embeddings with background negatives, previewed with a threshold before it is applied. `concept.apply` writes append-only runs (module `concept:<id>`) with `tags(source=concept)` and re-runs after each embed batch. Retrain in about a second.
 
 ## 11. Jobs, re-index and audit

@@ -41,6 +41,7 @@ from pixelarchive.services import (
 )
 from pixelarchive.services import assets as assets_service
 from pixelarchive.services import concepts as concepts_service
+from pixelarchive.services import events as events_service
 from pixelarchive.services import filters as filters_service
 from pixelarchive.services import quality as quality_service
 from pixelarchive.services import shares as shares_service
@@ -197,6 +198,7 @@ def photos(request: Request, s: SessionDep, user: UserDep, cursor: str | None = 
         facets=facets,
         collection_names={str(cid): name for cid, name, _ in facets.collections},
         person_name=_person_name(s, f),
+        **_event_ctx(request, s, f),
     )
     return render(request, "photos/index.html", ctx, s=s, user=user)
 
@@ -216,6 +218,29 @@ def _people_names(s: SessionDep) -> list[str]:
     from pixelarchive.services import filters as filters_service
 
     return [name for _, name, _ in filters_service.named_people(s)]
+
+
+def _event_ctx(request: Request, s: SessionDep, f: Filters) -> dict[str, Any]:
+    """What the grid shows above the photos of an event."""
+    event = events_service.get(s, f.event) if f.event else None
+    if event is None:
+        return {"event": None}
+    settings, lang = request.app.state.pixelarchive.settings, current_locale.get()
+    return {
+        "event": events_service.rows_for(s, settings, [event], lang)[0],
+        "event_summary": events_service.summary(s, event, lang),
+        "event_others": events_service.rows_for(
+            s, settings, events_service.neighbours(s, event), lang
+        ),
+    }
+
+
+def _viewer_event(request: Request, s: SessionDep, asset_id: uuid.UUID) -> Any:
+    event = events_service.event_of(s, asset_id)
+    if event is None:
+        return None
+    settings = request.app.state.pixelarchive.settings
+    return events_service.rows_for(s, settings, [event], current_locale.get())[0]
 
 
 def _person_name(s: SessionDep, f: Filters) -> str | None:
@@ -256,6 +281,7 @@ def viewer(request: Request, s: SessionDep, user: UserDep, asset_id: uuid.UUID) 
         "history": library.history(s, asset.id),
         "collection": s.get(Collection, asset.collection_id) if asset.collection_id else None,
         "has_access": asset.file(FileRole.ACCESS) is not None,
+        "event": _viewer_event(request, s, asset.id),
         "in_albums": albums_service.albums_of(s, asset.id, user),
         "albums": _manual_albums(s, user),
         "notes": (notes := annotations.for_asset(s, asset.id, current_locale.get())),

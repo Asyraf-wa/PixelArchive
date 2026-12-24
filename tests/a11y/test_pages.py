@@ -26,11 +26,12 @@ from pixelarchive.app_state import AppState
 from pixelarchive.config import Settings
 from pixelarchive.db.engine import session_scope
 from pixelarchive.db.migrate import upgrade
-from pixelarchive.db.models import CompressionMode, File, FileRole, Role
+from pixelarchive.db.models import CompressionMode, Event, File, FileRole, Role
 from pixelarchive.jobs import Worker
 from pixelarchive.services import (
     albums,
     collections,
+    events,
     fixity,
     model_trial,
     reindex,
@@ -61,6 +62,7 @@ class Library:
     ended_link: str
     share_id: uuid.UUID
     trial: uuid.UUID
+    event: uuid.UUID
 
 
 def _free_port() -> int:
@@ -146,6 +148,8 @@ def _build(root: Path) -> tuple[AppState, dict[str, Any]]:
     with session_scope(sf) as s:
         fixity.check_due(s, store, settings, check_all=True)
         p = reindex.plan(s, settings, "caption", which="all")
+        assert events.rebuild(s, settings).created == 1  # all four carry the same EXIF date
+        ids["event"] = s.scalar(select(Event.id))
         ids["trial"] = model_trial.start(s, settings, p, actor="t")
     worker = Worker(sf, settings, queues=["cpu", "io", "gpu"], worker_id="a11y-trial")
     try:
@@ -238,6 +242,9 @@ def test_signed_in_pages(library: Library, browser: Any, scheme: str) -> None:
     paths = [
         "/photos",
         f"/albums/{lib.album}",
+        "/events",
+        "/events?hidden=1",
+        f"/photos?event={lib.event}",
         "/people/unknown",
         "/chat",
         f"/photos/{a}",

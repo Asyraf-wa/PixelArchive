@@ -136,7 +136,8 @@ Split in two: **1a** media pipeline + CLI (merged), **1b** web UI. 1b landed in 
 - [x] P0 MCP `start_export` and REST `/exports`
 - [x] P0 **Custom concepts** (few-shot trainer UI, logistic regression on embeddings, preview, apply; REST `/concepts`)
 - [ ] P2 MCP tools for concepts (list, mark examples)
-- [ ] P1 Event detection + AI summaries; Events page
+- [x] P1 Event detection; Events page with topics and caption highlights (ADR 0022)
+- [ ] P2 Event summaries written by a language model (local models only: captions stay on the machine)
 - [x] P1 Share links (expiry, password, watermark): album or chosen photos, ID numbers always hidden, optional face blur and JPEG download (ADR 0019)
 - [ ] P2 Share links: download all as one zip; create and list links over the REST API and MCP
 - [ ] P1 OIDC SSO

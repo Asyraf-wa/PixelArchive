@@ -1,7 +1,7 @@
 """Build `search_docs`: the words that describe each asset, for full-text search.
 
 Rebuilt by the `search.refresh` job whenever its sources change (processing, place names,
-albums, collections), captions, tags, OCR text and the names of people in the photo.
+albums, collections, event names), captions, tags, OCR text and the names of people in the photo.
 """
 
 import re
@@ -14,7 +14,15 @@ from sqlalchemy import delete, select, text
 from sqlalchemy.orm import Session, selectinload
 
 from pixelarchive.db.engine import session_scope
-from pixelarchive.db.models import Album, AlbumAsset, Asset, Collection, SearchDoc
+from pixelarchive.db.models import (
+    Album,
+    AlbumAsset,
+    Asset,
+    Collection,
+    Event,
+    EventAsset,
+    SearchDoc,
+)
 from pixelarchive.jobs import JobContext, enqueue, handler
 from pixelarchive.timeutil import utcnow
 
@@ -63,6 +71,13 @@ def build_fields(s: Session, asset: Asset) -> dict[str, str]:
     names = people.names_in(s, asset.id)
     if names:
         fields["people"] = " · ".join(names)
+    event = s.scalar(
+        select(Event.name)
+        .join(EventAsset, EventAsset.event_id == Event.id)
+        .where(EventAsset.asset_id == asset.id, Event.hidden.is_(False))
+    )
+    if event:
+        fields["event"] = event
     if asset.taken_at:
         months = {format_date(asset.taken_at, "LLLL", locale=loc) for loc in LOCALES}
         fields["date"] = " ".join([*sorted(months), str(asset.taken_at.year)])

@@ -39,6 +39,7 @@ docker compose exec app pixelarchive fixity            # check stored files now 
 docker compose exec app pixelarchive mail test you@example.org   # check mail.* settings for alert emails
 docker compose exec app pixelarchive geocode          # place names for photos with GPS
 docker compose exec app pixelarchive renditions       # rebuild previews after changing media.access*
+docker compose exec app pixelarchive events rebuild  # group photos into events now (also nightly)
 docker compose exec app pixelarchive albums list
 docker compose exec app pixelarchive people list     # faces module is opt-in: add "faces" to analysis modules
 docker compose exec app pixelarchive people purge    # delete all face data (asks first)

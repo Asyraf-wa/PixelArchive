@@ -25,3 +25,4 @@ Short notes on decisions that are expensive to reverse. Copy `0000-template.md`,
 | [0019](0019-share-links.md) | Share links: albums or chosen photos for people without an account | Accepted |
 | [0020](0020-fixity-alerts.md) | Fixity alerts: once per change, by webhook, email and banner | Accepted |
 | [0021](0021-model-trial.md) | Try a changed AI model on sample photos before re-indexing | Accepted |
+| [0022](0022-events.md) | Events: photos grouped by time, place and look; corrections by people are kept | Accepted |

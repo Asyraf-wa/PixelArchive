@@ -1,0 +1,66 @@
+{#- Heading, summary and corrections above the photos of one event. Needs `event` (EventRow). -#}
+{% set e = event.event %}
+{% call page_header(event.title, event.dates ~ (" · " ~ e.city if e.city and e.city != event.title else "") ~ " · " ~ ngettext("%(num)s photo", "%(num)s photos", event.photos) ~ ((" · " ~ _("Hidden")) if e.hidden else "")) %}
+    <button class="btn btn-outline" type="button" data-filter-toggle aria-controls="filters" aria-expanded="true">{{ icon("search") }} {{ _("Filters") }}</button>
+    {% if can("contributor") %}
+    {% if event.photos %}
+    <form method="post" action="/events/{{ e.id }}/album">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+        <button class="btn btn-outline" type="submit">{{ icon("folder") }} {{ _("Save as album") }}</button>
+    </form>
+    {% endif %}
+    <details class="pa-menu">
+        <summary class="btn btn-outline">{{ icon("pencil") }} {{ _("Edit event") }}</summary>
+        <div class="card pa-menu-body">
+            <form class="card-body stack" method="post" action="/events/{{ e.id }}/edit">
+                <input type="hidden" name="csrf_token" value="{{ csrf }}">
+                <div class="field">
+                    <label class="label" for="event-name">{{ _("Name") }}</label>
+                    <input class="input" id="event-name" name="name" value="{{ e.name or '' }}" maxlength="200" placeholder="{{ event.label }}">
+                </div>
+                <div class="field">
+                    <label class="label" for="event-description">{{ _("Description") }}</label>
+                    <textarea class="textarea" id="event-description" name="description" rows="3">{{ e.description or "" }}</textarea>
+                </div>
+                <div><button class="btn btn-primary" type="submit">{{ _("Save") }}</button></div>
+            </form>
+            {% if event_others %}
+            <form class="card-body stack" method="post" action="/events/{{ e.id }}/merge">
+                <input type="hidden" name="csrf_token" value="{{ csrf }}">
+                <div class="field">
+                    <label class="label" for="event-other">{{ _("Merge with another event") }}</label>
+                    <select class="input" id="event-other" name="other" required>
+                        <option value="">{{ _("Choose an event…") }}</option>
+                        {% for r in event_others %}<option value="{{ r.event.id }}">{{ r.title }}, {{ r.dates }} ({{ r.photos }})</option>{% endfor %}
+                    </select>
+                </div>
+                <div><button class="btn btn-outline" type="submit" data-confirm="{{ _('Move all photos of the chosen event into this one? The other event is removed.') }}">{{ icon("layers") }} {{ _("Merge") }}</button></div>
+            </form>
+            {% endif %}
+            <form class="card-body" method="post" action="/events/{{ e.id }}/hide">
+                <input type="hidden" name="csrf_token" value="{{ csrf }}">
+                <input type="hidden" name="hidden" value="{{ '0' if e.hidden else '1' }}">
+                <button class="btn btn-outline" type="submit">{{ icon("eye" if e.hidden else "x") }} {{ _("Show in Events") if e.hidden else _("Hide from Events") }}</button>
+            </form>
+        </div>
+    </details>
+    {% endif %}
+{% endcall %}
+{% if e.description or event_summary or event.topics %}
+<section class="pa-event-about stack" aria-label="{{ _('About this event') }}">
+    {% if e.description %}<p>{{ e.description }}</p>{% endif %}
+    {% if event.topics %}
+    <ul class="pa-tags" aria-label="{{ _('Often in these photos') }}">
+        {% for t in event.topics %}<li><span class="badge badge-secondary">{{ icon("tag") }} {{ t }}</span></li>{% endfor %}
+    </ul>
+    {% endif %}
+    {% if event_summary and not e.description %}
+    <div>
+        <h2 class="pa-info-title">{{ _("From the captions") }}</h2>
+        <ul class="pa-event-lines">
+            {% for line in event_summary %}<li><a href="/photos/{{ line.asset_id }}{{ f.qs() }}">{{ line.text }}</a>{% if line.ai %} <span class="badge badge-info">{{ icon("sparkles") }} {{ _("AI") }}</span>{% endif %}</li>{% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+</section>
+{% endif %}

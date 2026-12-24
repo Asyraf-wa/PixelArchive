@@ -13,11 +13,11 @@ package goes to PyPI only when that is switched on (below). Images are built for
 
 The workflow stops if the tag and the package version differ.
 
-## Once: make the image public
+## The image is public
 
-GitHub creates the container package as private. After the first run: your profile → Packages →
-`pixelarchive` → Package settings → Change visibility → Public. Until then the README's quick
-start fails with "denied". Making a package public cannot be undone.
+The container package `pixelarchive` was public from its first release (v0.17.0), so the README's
+quick start works for everyone. If a pull ever fails with "denied", check your profile →
+Packages → `pixelarchive` → Package settings → Change visibility.
 
 ## Once: PyPI
 

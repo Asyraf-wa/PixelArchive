@@ -141,6 +141,20 @@ class PersonOut(BaseModel):
     faces: int
 
 
+class EventOut(BaseModel):
+    id: uuid.UUID
+    title: str = Field(description="The name, or the place or main subject")
+    name: str | None = Field(description="Given by a person; null for automatic titles")
+    description: str | None
+    starts_at: datetime
+    ends_at: datetime
+    city: str | None
+    country: str | None
+    topics: list[str]
+    photos: int
+    hidden: bool
+
+
 class PersonIn(BaseModel):
     name: str | None = Field(None, max_length=200, description="Empty string clears the name")
     hidden: bool | None = None

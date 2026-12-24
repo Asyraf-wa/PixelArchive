@@ -2,10 +2,12 @@
 {% from "_macros.html" import page_header, empty_state %}
 {% from "photos/_filters.html" import chips, panel, views %}
 {% from "albums/_smart.html" import smart_banner, save_smart, export_album with context %}
-{% block title %}{{ album.name if album else (_("Trash") if f.trash else _("Photos")) }}{% endblock %}
+{% block title %}{{ album.name if album else event.label if event else (_("Trash") if f.trash else _("Photos")) }}{% endblock %}
 {% block content_class %} content-wide{% endblock %}
 {% if album %}
 {% set crumbs = [(_("Library"), "/photos"), (_("Albums"), "/albums"), (album.name, None)] %}
+{% elif event %}
+{% set crumbs = [(_("Library"), "/photos"), (_("Events"), "/events"), (event.title, None)] %}
 {% else %}
 {% set crumbs = [(_("Library"), "/photos"), (_("Trash") if f.trash else _("Photos"), None)] %}
 {% endif %}
@@ -42,6 +44,8 @@
         </details>
         {% endif %}
     {% endcall %}
+{% elif event %}
+    {% include "events/_head.html" %}
 {% elif f.trash %}
     {% call page_header(_("Trash"), ngettext("%(num)s photo removed from the library. Nothing is deleted: open one to restore it.", "%(num)s photos removed from the library. Nothing is deleted: open one to restore them.", total)) %}
         <a class="btn btn-outline" href="/photos">{{ icon("arrow-left") }} {{ _("Back to photos") }}</a>
@@ -68,9 +72,9 @@
 {% if smart %}{{ smart_banner(smart) }}{% endif %}
 <div class="row between pa-toolbar">
     {{ views(f, "grid") }}
-    {{ chips(f, "/photos", collection_names, album.name if album else none, person_name=person_name) }}
+    {{ chips(f, "/photos", collection_names, album.name if album else none, person_name=person_name, event_name=event.label if event else none) }}
 </div>
-{% if f.active and not album and not smart %}<div class="pa-toolbar">{{ save_smart("", f, "/photos" ~ f.qs()) }}</div>{% endif %}
+{% if f.active and not album and not event and not smart %}<div class="pa-toolbar">{{ save_smart("", f, "/photos" ~ f.qs()) }}</div>{% endif %}
 
 <div class="pa-browse">
     {% if not f.trash %}{{ panel(f, facets, "/photos") }}{% endif %}

@@ -1,5 +1,5 @@
 """Scheduled housekeeping: fixity sweep, trash purge (and expired exports and share-link
-pictures), enqueued once per day by any worker
+pictures) and the event rebuild, enqueued once per day by any worker
 that serves the `io` queue (dedupe keys make extra ticks harmless), and watch-folder scans."""
 
 from typing import Any
@@ -18,6 +18,7 @@ def schedule(session_factory: sessionmaker[Session]) -> None:
     with session_scope(session_factory) as s:
         enqueue(s, "maintenance.fixity", {}, dedupe_key=f"maintenance:fixity:{day}")
         enqueue(s, "maintenance.purge_trash", {}, dedupe_key=f"maintenance:purge:{day}")
+        enqueue(s, "events.rebuild", {}, queue="cpu", dedupe_key=f"events:rebuild:{day}")
     watch.schedule(session_factory)  # every tick: each folder has its own interval
 
 

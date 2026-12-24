@@ -60,7 +60,7 @@
     <div class="table-wrap">
     <table class="table">
         <caption class="sr-only">{{ _("Recent deliveries to %(url)s", url=h.url) }}</caption>
-        <thead><tr><th scope="col">{{ _("Event") }}</th><th scope="col">{{ _("Status") }}</th><th scope="col">{{ _("Attempts") }}</th><th scope="col">{{ _("Response") }}</th><th scope="col">{{ _("Time") }}</th></tr></thead>
+        <thead><tr><th scope="col">{{ _("Webhook event") }}</th><th scope="col">{{ _("Status") }}</th><th scope="col">{{ _("Attempts") }}</th><th scope="col">{{ _("Response") }}</th><th scope="col">{{ _("Time") }}</th></tr></thead>
         <tbody>
         {% for d in log %}
         <tr>
@@ -94,7 +94,7 @@
             <input class="input" id="hook-url" name="url" type="url" required maxlength="2000" placeholder="https://example.org/pixelarchive" value="{{ form.url if form else '' }}" autocomplete="off">
         </div>
         <fieldset class="field">
-            <legend class="label">{{ _("Events") }}</legend>
+            <legend class="label">{{ _("Webhook events") }}</legend>
             {% set chosen = form.events if form else [] %}
             {% for e in events %}
             <label class="check"><input type="checkbox" name="events" value="{{ e }}" {% if e in chosen %}checked{% endif %}> <code>{{ e }}</code></label>

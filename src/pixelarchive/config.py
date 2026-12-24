@@ -96,6 +96,20 @@ class FixitySettings(BaseModel):
     batch_size: int = Field(500, ge=1)
 
 
+class EventSettings(BaseModel):
+    """How photos are grouped into events (ADR 0022). Changes apply at the next rebuild."""
+
+    gap_hours: float = Field(3.0, gt=0, le=240, description="A longer pause starts a new event")
+    distance_km: float = Field(5.0, gt=0, description="Photos farther apart are another event")
+    merge_hours: float = Field(
+        12.0, ge=0, le=240, description="Look-alike neighbours this close in time are one event"
+    )
+    merge_similarity: float = Field(
+        0.85, ge=0, le=1, description="How alike (cosine) neighbours must look to be joined"
+    )
+    min_photos: int = Field(3, ge=2, description="Fewer photos than this are not an event")
+
+
 class MapSettings(BaseModel):
     # The browser loads tiles from here, which tells the tile server which areas are viewed.
     # Point it at your own tile server for full privacy, or leave it empty to show points only.
@@ -241,6 +255,7 @@ class Settings(BaseSettings):
     compression: CompressionSettings = CompressionSettings()
     ingest: IngestSettings = IngestSettings()
     fixity: FixitySettings = FixitySettings()
+    events: EventSettings = EventSettings()
     map: MapSettings = MapSettings()
     analysis: AnalysisSettings = AnalysisSettings()
     search: SearchSettings = SearchSettings()

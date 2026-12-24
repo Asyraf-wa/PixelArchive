@@ -3,6 +3,18 @@
 All notable changes to PixelArchive. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: minor versions may break things).
 
+## [Unreleased]
+
+### Added
+- **Events.** Photos taken around the same time and place are grouped every night, or with
+  "Find events now" (`pixelarchive events rebuild`). Each event shows its place, dates, common
+  subjects and a few captions. Name it, merge it, take photos out, hide it, or save it as an
+  album; a rebuild never undoes that. API: `GET /api/v1/events` and `GET /assets?event=`.
+  Settings: `events.*`. Migration 0019 (ADR 0022).
+
+### Fixed
+- `docs/releasing.md` said the published image starts private; it is public at once.
+
 ## [0.17.0] - 2026-12-24
 
 The first version with a published Docker image: install it without cloning the repository.

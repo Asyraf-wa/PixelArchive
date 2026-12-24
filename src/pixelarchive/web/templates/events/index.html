@@ -1,0 +1,42 @@
+{% extends "layout.html" %}
+{% from "_macros.html" import page_header, empty_state %}
+{% block title %}{{ _("Events") }}{% endblock %}
+{% block content_class %} content-wide{% endblock %}
+{% set crumbs = [(_("Library"), "/photos"), (_("Events"), None)] %}
+{% block content %}
+{% call page_header(_("Hidden events") if show_hidden else _("Events"), _("Photos taken around the same time and place, grouped every night. Names and corrections you make are kept.")) %}
+    {% if show_hidden %}<a class="btn btn-outline" href="/events">{{ icon("arrow-left") }} {{ _("Back to events") }}</a>
+    {% elif hidden_count %}<a class="btn btn-outline" href="/events?hidden=1">{{ ngettext("%(num)s hidden", "%(num)s hidden", hidden_count) }}</a>{% endif %}
+    {% if can("curator") and not show_hidden %}
+    <form method="post" action="/events/rebuild">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+        <button class="btn btn-outline" type="submit">{{ icon("refresh") }} {{ _("Find events now") }}</button>
+    </form>
+    {% endif %}
+{% endcall %}
+
+{% if not rows %}
+    {% call empty_state("calendar", _("No events yet"), ngettext("Events need at least %(num)s photo with a capture date, taken close together.", "Events need at least %(num)s photos with a capture date, taken close together.", min_photos)) %}{% endcall %}
+{% else %}
+<ul class="pa-albums" role="list">
+    {% for r in rows %}
+    <li>
+        <a class="pa-album" href="/photos?event={{ r.event.id }}">
+            <span class="pa-album-cover">
+                {% if r.cover %}<img src="/media/{{ r.cover }}/thumb_m" alt="" loading="lazy">{% else %}{{ icon("images") }}{% endif %}
+            </span>
+            <span class="pa-album-name">{{ r.title }}</span>
+            <span class="small muted">{{ r.dates }} · {{ ngettext("%(num)s photo", "%(num)s photos", r.photos) }}</span>
+            {% if r.topics %}<span class="small muted">{{ r.topics|join(", ") }}</span>{% endif %}
+        </a>
+    </li>
+    {% endfor %}
+</ul>
+{% if page > 1 or has_next %}
+<nav class="row" aria-label="{{ _('Pages') }}">
+    {% if page > 1 %}<a class="btn btn-outline" href="/events?page={{ page - 1 }}{{ '&hidden=1' if show_hidden else '' }}">{{ _("Newer") }}</a>{% endif %}
+    {% if has_next %}<a class="btn btn-outline" href="/events?page={{ page + 1 }}{{ '&hidden=1' if show_hidden else '' }}">{{ _("Older") }}</a>{% endif %}
+</nav>
+{% endif %}
+{% endif %}
+{% endblock %}

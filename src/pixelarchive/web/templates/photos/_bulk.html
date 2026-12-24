@@ -18,6 +18,9 @@
         {% if album %}
         <button class="btn btn-outline" type="submit" formaction="/albums/{{ album.id }}/remove">{{ icon("x") }} {{ _("Remove from album") }}</button>
         {% endif %}
+        {% if event %}
+        <button class="btn btn-outline" type="submit" formaction="/events/{{ event.event.id }}/remove">{{ icon("x") }} {{ _("Remove from event") }}</button>
+        {% endif %}
         <label class="sr-only" for="bulk-tag">{{ _("Tag") }}</label>
         <input class="input" id="bulk-tag" name="tag" maxlength="100" placeholder="{{ _('Tag') }}" autocomplete="off">
         <button class="btn btn-outline" type="submit" formaction="/photos/tags/bulk">{{ icon("tag") }} {{ _("Add tag") }}</button>

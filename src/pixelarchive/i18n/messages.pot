@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-13 09:22+0000\n"
+"POT-Creation-Date: 2026-12-24 05:25+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -89,6 +89,12 @@ msgstr[1] ""
 #, python-format
 msgid "%(num)s group to review."
 msgid_plural "%(num)s groups to review."
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(num)s hidden"
+msgid_plural "%(num)s hidden"
 msgstr[0] ""
 msgstr[1] ""
 
@@ -187,6 +193,12 @@ msgstr[0] ""
 msgstr[1] ""
 
 #, python-format
+msgid "%(num)s photo moved here."
+msgid_plural "%(num)s photos moved here."
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
 msgid "%(num)s photo moved to %(where)s; it follows that policy now."
 msgid_plural "%(num)s photos moved to %(where)s; they follow that policy now."
 msgstr[0] ""
@@ -213,6 +225,12 @@ msgstr[1] ""
 #, python-format
 msgid "%(num)s photo removed from the album."
 msgid_plural "%(num)s photos removed from the album."
+msgstr[0] ""
+msgstr[1] ""
+
+#, python-format
+msgid "%(num)s photo removed from the event."
+msgid_plural "%(num)s photos removed from the event."
 msgstr[0] ""
 msgstr[1] ""
 
@@ -397,6 +415,9 @@ msgstr ""
 msgid "About"
 msgstr ""
 
+msgid "About this event"
+msgstr ""
+
 msgid "Access"
 msgstr ""
 
@@ -485,6 +506,9 @@ msgid "Aggressive"
 msgstr ""
 
 msgid "Album"
+msgstr ""
+
+msgid "Album created from this event."
 msgstr ""
 
 msgid "Album created. Select photos in the grid to add them."
@@ -648,6 +672,9 @@ msgstr ""
 msgid "Available until %(date)s"
 msgstr ""
 
+msgid "Back to events"
+msgstr ""
+
 msgid "Back to people"
 msgstr ""
 
@@ -784,6 +811,12 @@ msgid "Choose an album you can add photos to."
 msgstr ""
 
 msgid "Choose an album…"
+msgstr ""
+
+msgid "Choose an event…"
+msgstr ""
+
+msgid "Choose another event to merge with."
 msgstr ""
 
 msgid "Choose at least one event."
@@ -1115,6 +1148,9 @@ msgstr ""
 msgid "Edit description"
 msgstr ""
 
+msgid "Edit event"
+msgstr ""
+
 msgid "Email"
 msgstr ""
 
@@ -1139,8 +1175,24 @@ msgstr ""
 msgid "Event"
 msgstr ""
 
+msgid "Event hidden."
+msgstr ""
+
+msgid "Event shown again."
+msgstr ""
+
 msgid "Events"
 msgstr ""
+
+#, python-format
+msgid ""
+"Events need at least %(num)s photo with a capture date, taken close "
+"together."
+msgid_plural ""
+"Events need at least %(num)s photos with a capture date, taken close "
+"together."
+msgstr[0] ""
+msgstr[1] ""
 
 #, python-format
 msgid "Every %(num)s minutes"
@@ -1294,6 +1346,9 @@ msgstr ""
 msgid "Filters"
 msgstr ""
 
+msgid "Find events now"
+msgstr ""
+
 msgid "Find more in Photos"
 msgstr ""
 
@@ -1360,6 +1415,9 @@ msgid "From recent jobs on this server."
 msgstr ""
 
 msgid "From tag"
+msgstr ""
+
+msgid "From the captions"
 msgstr ""
 
 msgid "Full screen"
@@ -1429,7 +1487,13 @@ msgstr ""
 msgid "Hidden"
 msgstr ""
 
+msgid "Hidden events"
+msgstr ""
+
 msgid "Hidden from People."
+msgstr ""
+
+msgid "Hide from Events"
 msgstr ""
 
 msgid "Hide from People"
@@ -1637,6 +1701,9 @@ msgstr ""
 msgid "Log out"
 msgstr ""
 
+msgid "Looking for events. Refresh this page in a moment."
+msgstr ""
+
 #, python-format
 msgid "Looks %(pct)s%% similar"
 msgstr ""
@@ -1737,6 +1804,9 @@ msgstr ""
 msgid "Merge the chosen groups into this person? This cannot be undone here."
 msgstr ""
 
+msgid "Merge with another event"
+msgstr ""
+
 msgid "Merge with…"
 msgstr ""
 
@@ -1766,6 +1836,11 @@ msgid "More results"
 msgstr ""
 
 msgid "Move"
+msgstr ""
+
+msgid ""
+"Move all photos of the chosen event into this one? The other event is "
+"removed."
 msgstr ""
 
 msgid "Move and compress"
@@ -1808,6 +1883,9 @@ msgid "Name (optional)"
 msgstr ""
 
 msgid "Name for the new person"
+msgstr ""
+
+msgid "Names can be at most 200 characters."
 msgstr ""
 
 #, python-format
@@ -1858,6 +1936,9 @@ msgstr ""
 msgid "New tag"
 msgstr ""
 
+msgid "Newer"
+msgstr ""
+
 msgid "Newer photo"
 msgstr ""
 
@@ -1904,6 +1985,9 @@ msgid "No duplicates to review"
 msgstr ""
 
 msgid "No entries"
+msgstr ""
+
+msgid "No events yet"
 msgstr ""
 
 msgid "No exports yet"
@@ -2084,6 +2168,12 @@ msgid "Nothing to show"
 msgstr ""
 
 msgid "Now"
+msgstr ""
+
+msgid "Often in these photos"
+msgstr ""
+
+msgid "Older"
 msgstr ""
 
 msgid "Older entries"
@@ -2276,6 +2366,11 @@ msgid "Photos tagged"
 msgstr ""
 
 msgid ""
+"Photos taken around the same time and place, grouped every night. Names "
+"and corrections you make are kept."
+msgstr ""
+
+msgid ""
 "Photos that look the same (perceptual hash). Removed photos go to the "
 "trash and can be restored."
 msgstr ""
@@ -2406,6 +2501,9 @@ msgstr ""
 msgid "Remove from album"
 msgstr ""
 
+msgid "Remove from event"
+msgstr ""
+
 msgid "Remove originals once a verified archival copy exists"
 msgstr ""
 
@@ -2530,6 +2628,9 @@ msgid "Sample photos"
 msgstr ""
 
 msgid "Save"
+msgstr ""
+
+msgid "Save as album"
 msgstr ""
 
 msgid "Save as smart album"
@@ -2703,6 +2804,9 @@ msgstr[0] ""
 msgstr[1] ""
 
 msgid "Show all photos"
+msgstr ""
+
+msgid "Show in Events"
 msgstr ""
 
 msgid "Show in People"
@@ -3324,6 +3428,12 @@ msgid "Webhook created"
 msgstr ""
 
 msgid "Webhook deleted."
+msgstr ""
+
+msgid "Webhook event"
+msgstr ""
+
+msgid "Webhook events"
 msgstr ""
 
 msgid "Webhook paused."

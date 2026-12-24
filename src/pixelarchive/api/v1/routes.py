@@ -24,6 +24,7 @@ from pixelarchive.services import (
     webhooks,
 )
 from pixelarchive.services import assets as assets_service
+from pixelarchive.services import events as events_service
 from pixelarchive.services import quality as quality_service
 from pixelarchive.services.api_keys import Caller
 from pixelarchive.services.filters import Filters
@@ -60,6 +61,7 @@ def filters(
     person: Annotated[
         uuid.UUID | None, Query(description="Only photos showing this person")
     ] = None,
+    event: Annotated[uuid.UUID | None, Query(description="Only photos of this event")] = None,
     trash: Annotated[bool, Query(description="The trash instead of the library (Curator)")] = False,
 ) -> Filters:
     if trash and not caller.at_least(Role.CURATOR):
@@ -82,6 +84,7 @@ def filters(
         "quality": quality,
         "text": None if text is None else ("1" if text else "0"),
         "person": str(person) if person else None,
+        "event": event,
         "trash": "1" if trash else None,
     }
     f = Filters.from_query({k: str(v) for k, v in raw.items() if v is not None})
@@ -391,6 +394,38 @@ def merge_people(
         raise HTTPException(400, str(e)) from e
     s.commit()
     return _person_out(s, p)
+
+
+# ---------- events ----------
+
+
+@router.get("/events", response_model=list[out.EventOut], tags=["events"])
+def list_events(
+    s: SessionDep,
+    state: StateDep,
+    caller: Reader,
+    page: Annotated[int, Query(ge=1, description="60 events a page")] = 1,
+    hidden: Annotated[bool, Query()] = False,
+) -> list[out.EventOut]:
+    """Photos grouped by time and place, newest first. Photos of one event:
+    `GET /assets?event={id}`."""
+    rows = events_service.list_events(s, state.settings, "en", hidden=hidden, page=page)
+    return [
+        out.EventOut(
+            id=r.event.id,
+            title=r.title,
+            name=r.event.name,
+            description=r.event.description,
+            starts_at=r.event.starts_at,
+            ends_at=r.event.ends_at,
+            city=r.event.city,
+            country=r.event.country,
+            topics=r.topics,
+            photos=r.photos,
+            hidden=r.event.hidden,
+        )
+        for r in rows
+    ]
 
 
 # ---------- albums ----------

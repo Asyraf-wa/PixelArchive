@@ -720,3 +720,8 @@
     .pa-trial-row { grid-template-columns: 1fr; }
     .pa-trial-row img { width: 100%; height: auto; aspect-ratio: 1; }
 }
+
+/* ---- Events ---- */
+.pa-event-about { max-width: 48rem; margin-bottom: 16px; }
+.pa-event-about p { margin: 0; overflow-wrap: anywhere; white-space: pre-line; }
+.pa-event-lines { margin: 4px 0 0; padding-left: 18px; }

@@ -20,6 +20,7 @@ from pixelarchive.db.models import (
     AssetMetadata,
     AssetStatus,
     Collection,
+    EventAsset,
     Face,
     OcrBlock,
     Person,
@@ -58,6 +59,7 @@ class Filters:
     text: bool | None = None  # text was read in the photo (OCR)
     sensitive: bool = False  # an IC or card number was read in the photo
     person: uuid.UUID | None = None  # a face of this person is in the photo
+    event: uuid.UUID | None = None  # photos of this event
     trash: bool = False
 
     # ---------- query string ----------
@@ -83,6 +85,7 @@ class Filters:
             text={"1": True, "0": False}.get(q.get("text") or ""),
             sensitive=q.get("sensitive") == "1",
             person=_uuid(q.get("person")),
+            event=_uuid(q.get("event")),
             trash=q.get("trash") == "1",
         )
 
@@ -124,6 +127,8 @@ class Filters:
             out["sensitive"] = "1"
         if self.person:
             out["person"] = str(self.person)
+        if self.event:
+            out["event"] = str(self.event)
         if self.trash:
             out["trash"] = "1"
         return out
@@ -209,6 +214,9 @@ class Filters:
                 .where(Face.person_id == self.person)
             )
             q = q.where(Asset.id.in_(seen))
+        if self.event:
+            members = select(EventAsset.asset_id).where(EventAsset.event_id == self.event)
+            q = q.where(Asset.id.in_(members))
         return q
 
 

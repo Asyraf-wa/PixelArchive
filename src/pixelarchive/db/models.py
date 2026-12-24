@@ -544,6 +544,38 @@ class Face(Base):
     assigned_by: Mapped[str | None] = mapped_column(String(16), nullable=True)  # cluster|human
 
 
+class Event(TimestampMixin, Base):
+    """Photos taken around the same time and place (ADR 0022). Found by services/events.py and
+    rebuilt nightly; once `curated` (someone named, merged, corrected or hid it) a rebuild may
+    add photos but never removes the event or takes photos out of it."""
+
+    __tablename__ = "events"
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid7)
+    name: Mapped[str | None] = mapped_column(String(200))  # by people only; None: place + date
+    description: Mapped[str | None] = mapped_column(Text)
+    starts_at: Mapped[datetime] = mapped_column(UTCDateTime, index=True)
+    ends_at: Mapped[datetime] = mapped_column(UTCDateTime)
+    city: Mapped[str | None] = mapped_column(String(200))  # most common place in the photos
+    country: Mapped[str | None] = mapped_column(String(100))
+    curated: Mapped[bool] = mapped_column(Boolean, default=False)
+    hidden: Mapped[bool] = mapped_column(Boolean, default=False)
+
+
+class EventAsset(Base):
+    """The one event a photo belongs to. `event_id` empty: someone took the photo out of its
+    event, and a rebuild leaves it out."""
+
+    __tablename__ = "event_assets"
+
+    asset_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("assets.id", ondelete="CASCADE"), primary_key=True
+    )
+    event_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("events.id", ondelete="CASCADE"), index=True
+    )
+
+
 class QualityScore(Base):
     """How technically good a photo is, all values 0-1 (higher is better). `aesthetic` comes
     from the image embedding and is None when there is none yet."""

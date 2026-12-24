@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PixelArchive VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-13 09:22+0000\n"
+"POT-Creation-Date: 2026-12-24 05:25+0000\n"
 "PO-Revision-Date: 2026-12-09 06:04+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ms\n"
@@ -88,6 +88,11 @@ msgid_plural "%(num)s groups to review."
 msgstr[0] "%(num)s kumpulan untuk disemak."
 
 #, python-format
+msgid "%(num)s hidden"
+msgid_plural "%(num)s hidden"
+msgstr[0] "%(num)s tersembunyi"
+
+#, python-format
 msgid "%(num)s hidden person"
 msgid_plural "%(num)s hidden people"
 msgstr[0] "%(num)s orang disembunyikan"
@@ -164,6 +169,11 @@ msgid_plural "%(num)s photos marked as “%(name)s”."
 msgstr[0] "%(num)s gambar ditanda sebagai “%(name)s”."
 
 #, python-format
+msgid "%(num)s photo moved here."
+msgid_plural "%(num)s photos moved here."
+msgstr[0] "%(num)s gambar dipindahkan ke sini."
+
+#, python-format
 msgid "%(num)s photo moved to %(where)s; it follows that policy now."
 msgid_plural "%(num)s photos moved to %(where)s; they follow that policy now."
 msgstr[0] "%(num)s gambar dipindahkan ke %(where)s; kini ia mengikut polisi tersebut."
@@ -187,6 +197,11 @@ msgstr[0] "%(num)s gambar dibariskan untuk analisis. Ikuti di bawah Kerja."
 msgid "%(num)s photo removed from the album."
 msgid_plural "%(num)s photos removed from the album."
 msgstr[0] "%(num)s gambar dikeluarkan daripada album."
+
+#, python-format
+msgid "%(num)s photo removed from the event."
+msgid_plural "%(num)s photos removed from the event."
+msgstr[0] "%(num)s gambar dikeluarkan daripada acara."
 
 #, python-format
 msgid "%(num)s photo removed from the library. Nothing is deleted: open one to restore it."
@@ -356,6 +371,9 @@ msgstr "Kunci API"
 msgid "About"
 msgstr "Lebih kurang"
 
+msgid "About this event"
+msgstr "Tentang acara ini"
+
 msgid "Access"
 msgstr "Akses"
 
@@ -443,6 +461,9 @@ msgstr "Agresif"
 
 msgid "Album"
 msgstr "Album"
+
+msgid "Album created from this event."
+msgstr "Album dibuat daripada acara ini."
 
 msgid "Album created. Select photos in the grid to add them."
 msgstr "Album dicipta. Pilih gambar dalam grid untuk menambahnya."
@@ -612,6 +633,9 @@ msgstr "Log audit"
 msgid "Available until %(date)s"
 msgstr "Boleh dilihat sehingga %(date)s"
 
+msgid "Back to events"
+msgstr "Kembali ke acara"
+
 msgid "Back to people"
 msgstr "Kembali ke senarai orang"
 
@@ -749,6 +773,12 @@ msgstr "Pilih album yang anda boleh tambah gambar."
 
 msgid "Choose an album…"
 msgstr "Pilih album…"
+
+msgid "Choose an event…"
+msgstr "Pilih acara…"
+
+msgid "Choose another event to merge with."
+msgstr "Pilih acara lain untuk digabungkan."
 
 msgid "Choose at least one event."
 msgstr "Pilih sekurang-kurangnya satu peristiwa."
@@ -1076,6 +1106,9 @@ msgstr "Sunting kapsyen"
 msgid "Edit description"
 msgstr "Sunting huraian"
 
+msgid "Edit event"
+msgstr "Sunting acara"
+
 msgid "Email"
 msgstr "E-mel"
 
@@ -1099,10 +1132,23 @@ msgid "Enter the folder's path on the server."
 msgstr "Masukkan laluan folder pada pelayan."
 
 msgid "Event"
-msgstr "Peristiwa"
+msgstr "Acara"
+
+msgid "Event hidden."
+msgstr "Acara disembunyikan."
+
+msgid "Event shown again."
+msgstr "Acara dipaparkan semula."
 
 msgid "Events"
-msgstr "Peristiwa"
+msgstr "Acara"
+
+#, python-format
+msgid "Events need at least %(num)s photo with a capture date, taken close together."
+msgid_plural "Events need at least %(num)s photos with a capture date, taken close together."
+msgstr[0] ""
+"Acara memerlukan sekurang-kurangnya %(num)s gambar yang mempunyai tarikh tangkapan dan diambil "
+"berdekatan."
 
 #, python-format
 msgid "Every %(num)s minutes"
@@ -1256,6 +1302,9 @@ msgstr "Tapis log audit"
 msgid "Filters"
 msgstr "Penapis"
 
+msgid "Find events now"
+msgstr "Cari acara sekarang"
+
 msgid "Find more in Photos"
 msgstr "Cari lagi di Gambar"
 
@@ -1325,6 +1374,9 @@ msgstr "Daripada kerja terkini di pelayan ini."
 
 msgid "From tag"
 msgstr "Daripada tag"
+
+msgid "From the captions"
+msgstr "Daripada kapsyen"
 
 msgid "Full screen"
 msgstr "Skrin penuh"
@@ -1397,8 +1449,14 @@ msgstr "Ada teks"
 msgid "Hidden"
 msgstr "Disembunyikan"
 
+msgid "Hidden events"
+msgstr "Acara tersembunyi"
+
 msgid "Hidden from People."
 msgstr "Disembunyikan daripada Orang."
+
+msgid "Hide from Events"
+msgstr "Sembunyikan daripada Acara"
 
 msgid "Hide from People"
 msgstr "Sembunyikan daripada Orang"
@@ -1612,6 +1670,9 @@ msgstr "Log masuk ke arkib anda."
 msgid "Log out"
 msgstr "Log keluar"
 
+msgid "Looking for events. Refresh this page in a moment."
+msgstr "Sedang mencari acara. Muat semula halaman ini sebentar lagi."
+
 #, python-format
 msgid "Looks %(pct)s%% similar"
 msgstr "%(pct)s%% serupa"
@@ -1719,6 +1780,9 @@ msgstr "Gabung"
 msgid "Merge the chosen groups into this person? This cannot be undone here."
 msgstr "Gabungkan kumpulan yang dipilih ke dalam orang ini? Tindakan ini tidak boleh dibatalkan di sini."
 
+msgid "Merge with another event"
+msgstr "Gabung dengan acara lain"
+
 msgid "Merge with…"
 msgstr "Gabung dengan…"
 
@@ -1749,6 +1813,9 @@ msgstr "Lebih banyak hasil"
 
 msgid "Move"
 msgstr "Pindah"
+
+msgid "Move all photos of the chosen event into this one? The other event is removed."
+msgstr "Pindahkan semua gambar acara yang dipilih ke acara ini? Acara yang satu lagi akan dibuang."
 
 msgid "Move and compress"
 msgstr "Pindah dan mampatkan"
@@ -1785,6 +1852,9 @@ msgstr "Nama (pilihan)"
 
 msgid "Name for the new person"
 msgstr "Nama untuk orang baharu"
+
+msgid "Names can be at most 200 characters."
+msgstr "Nama boleh mengandungi paling banyak 200 aksara."
 
 #, python-format
 msgid "Needs at least %(num)s example photo."
@@ -1833,6 +1903,9 @@ msgstr "Pautan kongsi baharu"
 msgid "New tag"
 msgstr "Tag baharu"
 
+msgid "Newer"
+msgstr "Lebih baharu"
+
 msgid "Newer photo"
 msgstr "Gambar lebih baharu"
 
@@ -1880,6 +1953,9 @@ msgstr "Tiada pendua untuk disemak"
 
 msgid "No entries"
 msgstr "Tiada catatan"
+
+msgid "No events yet"
+msgstr "Belum ada acara"
 
 msgid "No exports yet"
 msgstr "Belum ada eksport"
@@ -2060,6 +2136,12 @@ msgstr "Tiada apa untuk dipaparkan"
 
 msgid "Now"
 msgstr "Sekarang"
+
+msgid "Often in these photos"
+msgstr "Kerap dalam gambar ini"
+
+msgid "Older"
+msgstr "Lebih lama"
 
 msgid "Older entries"
 msgstr "Catatan lebih lama"
@@ -2251,6 +2333,13 @@ msgstr ""
 msgid "Photos tagged"
 msgstr "Gambar ditag"
 
+msgid ""
+"Photos taken around the same time and place, grouped every night. Names and corrections you make "
+"are kept."
+msgstr ""
+"Gambar yang diambil pada masa dan tempat yang berdekatan, dikumpulkan setiap malam. Nama dan "
+"pembetulan anda dikekalkan."
+
 msgid "Photos that look the same (perceptual hash). Removed photos go to the trash and can be restored."
 msgstr ""
 "Gambar yang kelihatan sama (cincang persepsi). Gambar yang dibuang masuk ke tong sampah dan boleh"
@@ -2379,6 +2468,9 @@ msgstr "Buang penapis"
 msgid "Remove from album"
 msgstr "Keluarkan dari album"
 
+msgid "Remove from event"
+msgstr "Keluarkan daripada acara"
+
 msgid "Remove originals once a verified archival copy exists"
 msgstr "Buang fail asal setelah salinan arkib disahkan"
 
@@ -2506,6 +2598,9 @@ msgstr "Gambar contoh"
 
 msgid "Save"
 msgstr "Simpan"
+
+msgid "Save as album"
+msgstr "Simpan sebagai album"
 
 msgid "Save as smart album"
 msgstr "Simpan sebagai album pintar"
@@ -2672,6 +2767,9 @@ msgstr[0] "Tunjuk %(num)s objek"
 
 msgid "Show all photos"
 msgstr "Papar semua gambar"
+
+msgid "Show in Events"
+msgstr "Papar dalam Acara"
 
 msgid "Show in People"
 msgstr "Tunjuk dalam Orang"
@@ -3305,6 +3403,12 @@ msgstr "Webhook dicipta"
 
 msgid "Webhook deleted."
 msgstr "Webhook dipadam."
+
+msgid "Webhook event"
+msgstr "Peristiwa webhook"
+
+msgid "Webhook events"
+msgstr "Peristiwa webhook"
 
 msgid "Webhook paused."
 msgstr "Webhook dijeda."

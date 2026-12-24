@@ -248,6 +248,12 @@
         </div>
         {% endif %}
 
+        {% if event %}
+        <div class="card-body pa-info-section">
+            <h2 class="pa-info-title">{{ _("Event") }}</h2>
+            <a class="badge badge-secondary" href="/photos?event={{ event.event.id }}">{{ icon("clock") }} {{ event.label }}</a>
+        </div>
+        {% endif %}
         {% if in_albums or (albums and asset.status == "ready") %}
         <div class="card-body pa-info-section">
             <h2 class="pa-info-title">{{ _("Albums") }}</h2>
