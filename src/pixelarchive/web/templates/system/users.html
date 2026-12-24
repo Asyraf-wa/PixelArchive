@@ -35,6 +35,10 @@
                 {% if u.id != user.id %}
                 <div class="row pa-end-row">
                 {% if u.is_active %}
+                <form method="post" action="/users/{{ u.id }}/reset">
+                    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+                    <button class="btn btn-ghost btn-sm" type="submit">{{ _("Reset link") }}<span class="sr-only">: {{ u.display_name }}</span></button>
+                </form>
                 <form method="post" action="/users/{{ u.id }}/sessions">
                     <input type="hidden" name="csrf_token" value="{{ csrf }}">
                     <button class="btn btn-ghost btn-sm" type="submit" data-confirm="{{ _('Sign %(name)s out on every device? They can sign in again with their password.', name=u.display_name) }}">{{ _("Sign out") }}<span class="sr-only">: {{ u.display_name }}</span></button>

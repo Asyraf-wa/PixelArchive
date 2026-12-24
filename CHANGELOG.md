@@ -3,6 +3,13 @@
 All notable changes to PixelArchive. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: minor versions may break things).
 
+## [Unreleased]
+
+### Added
+- **Password reset links.** Admins make one for a user on the Users page; it works once, for 24
+  hours. With email set up (`mail.host` and `mail.link_base`), "Forgot your password?" on the
+  sign-in page sends one that lasts an hour (ADR 0027).
+
 ## [0.22.0] - 2026-12-24
 
 Backups you can restore.

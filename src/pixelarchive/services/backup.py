@@ -54,7 +54,7 @@ STATUS_KEY = "backup.status"
 _CHUNK = 1024 * 1024
 _EXT = re.compile(r"^\.[a-z0-9]{1,8}$")
 # Not sent again from a restored copy, perhaps weeks later or from a test machine.
-_SENDS = ("mail.send", "invite.mail", "webhook.deliver")
+_SENDS = ("mail.send", "invite.mail", "reset.mail", "webhook.deliver")
 
 Progress = Callable[[int, int], None]  # files done, files in all
 

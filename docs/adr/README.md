@@ -30,3 +30,4 @@ Short notes on decisions that are expensive to reverse. Copy `0000-template.md`,
 | [0024](0024-sessions-and-invitations.md) | Ending sessions with a per-user key; invitations with a signed one-time link | Accepted |
 | [0025](0025-ai-memory.md) | AI batches sized by free memory; jobs of a killed worker are recovered | Accepted |
 | [0026](0026-backup.md) | Backup: a portable database dump and checksummed files in a folder; restore into an empty archive | Accepted |
+| [0027](0027-password-reset.md) | Password reset with a signed one-time link, from an admin or by email | Accepted |

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 14:24+0000\n"
+"POT-Creation-Date: 2026-12-24 14:58+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -670,6 +670,9 @@ msgstr ""
 msgid "Ask about your photos"
 msgstr ""
 
+msgid "Ask an admin of this archive for a reset link. They find it under Users."
+msgstr ""
+
 msgid ""
 "Ask in your own words, in Malay or English. Follow-up questions refine "
 "the last search."
@@ -719,6 +722,9 @@ msgid "Back to the album"
 msgstr ""
 
 msgid "Back to the policy"
+msgstr ""
+
+msgid "Back to users"
 msgstr ""
 
 msgid ""
@@ -833,6 +839,12 @@ msgid "Choose a compression mode."
 msgstr ""
 
 msgid "Choose a concept."
+msgstr ""
+
+msgid "Choose a new password"
+msgstr ""
+
+msgid "Choose a new password for the photo archive"
 msgstr ""
 
 msgid "Choose an album or type a name for a new one."
@@ -1209,6 +1221,9 @@ msgstr ""
 msgid "Enter the folder's path on the server."
 msgstr ""
 
+msgid "Enter your email address. We send you a link to choose a new password."
+msgstr ""
+
 msgid "Event"
 msgstr ""
 
@@ -1439,7 +1454,7 @@ msgid ""
 "in Kuala Lumpur”, “portrait photos from my iPhone in 2023”."
 msgstr ""
 
-msgid "Forgot your password? An admin can reset it with"
+msgid "Forgot your password?"
 msgstr ""
 
 msgid "Found by AI"
@@ -1469,6 +1484,9 @@ msgstr ""
 msgid "Full size"
 msgstr ""
 
+msgid "Get a new link"
+msgstr ""
+
 msgid "Give the album a name."
 msgstr ""
 
@@ -1485,6 +1503,10 @@ msgid "Give the key a name."
 msgstr ""
 
 msgid "Give the link a title."
+msgstr ""
+
+#, python-format
+msgid "Give this link to %(email)s only. They choose a new password with it."
 msgstr ""
 
 msgid "Go back"
@@ -1546,6 +1568,19 @@ msgid ""
 "\n"
 "The link works once, for %(days)s days. If you did not expect this, "
 "ignore this email.\n"
+msgstr ""
+
+#, python-format
+msgid ""
+"Hello,\n"
+"\n"
+"Someone, hopefully you, asked for a new password for the photo archive "
+"(PixelArchive). Choose it here:\n"
+"\n"
+"%(link)s\n"
+"\n"
+"The link works once, for one hour. If it was not you, ignore this email: "
+"your password stays the same.\n"
 msgstr ""
 
 msgid "Hidden"
@@ -1610,6 +1645,11 @@ msgstr ""
 msgid "ID numbers read in photos are always blacked out in exports."
 msgstr ""
 
+msgid ""
+"If there is an account with that address, an email with a link is on its "
+"way. The link works once, for one hour."
+msgstr ""
+
 #, python-format
 msgid ""
 "In Photos, select pictures and use the concept buttons in the selection "
@@ -1646,10 +1686,19 @@ msgstr ""
 msgid "Invite someone"
 msgstr ""
 
+msgid "It was already used or has expired. Ask for a new one."
+msgstr ""
+
 msgid ""
 "It was already used, withdrawn or has expired. Ask the person who invited"
 " you for a new one."
 msgstr ""
+
+#, python-format
+msgid "It works once, for %(num)s hour, and is not shown again."
+msgid_plural "It works once, for %(num)s hours, and is not shown again."
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "JPEG quality"
 msgstr ""
@@ -2242,6 +2291,11 @@ msgstr ""
 msgid "Not “%(name)s”"
 msgstr ""
 
+msgid ""
+"Nothing after ten minutes? Look in the spam folder, then try again or ask"
+" an admin."
+msgstr ""
+
 msgid "Nothing changed."
 msgstr ""
 
@@ -2556,6 +2610,9 @@ msgstr[1] ""
 msgid "Reactivate"
 msgstr ""
 
+msgid "Reactivate the account first."
+msgstr ""
+
 msgid "Read"
 msgstr ""
 
@@ -2626,6 +2683,13 @@ msgid "Removed, rebuilds exactly"
 msgstr ""
 
 msgid "Repeat new password"
+msgstr ""
+
+msgid "Reset link"
+msgstr ""
+
+#, python-format
+msgid "Reset link for %(name)s"
 msgstr ""
 
 msgid "Response"
@@ -2753,6 +2817,9 @@ msgstr ""
 msgid "Save the most space (aggressive)"
 msgstr ""
 
+msgid "Save the password"
+msgstr ""
+
 msgid "Saved"
 msgstr ""
 
@@ -2842,6 +2909,9 @@ msgid "Self-hosted image archive"
 msgstr ""
 
 msgid "Send test"
+msgstr ""
+
+msgid "Send the link"
 msgstr ""
 
 msgid "Sensitive data"
@@ -3335,6 +3405,9 @@ msgstr ""
 msgid "This link has expired. Make a new one to share again."
 msgstr ""
 
+msgid "This link no longer works"
+msgstr ""
+
 msgid "This link was turned off"
 msgstr ""
 
@@ -3655,6 +3728,12 @@ msgstr ""
 msgid "Who is this?"
 msgstr ""
 
+msgid ""
+"Whoever has the link can enter the account. Make sure the request really "
+"came from them. To cancel the link, choose Sign out next to their name "
+"under Users."
+msgstr ""
+
 msgid "Whole-photo sharpness"
 msgstr ""
 
@@ -3704,6 +3783,9 @@ msgstr ""
 msgid "You"
 msgstr ""
 
+msgid "You are then signed in here, and signed out on every other device."
+msgstr ""
+
 msgid "You cannot deactivate your own account."
 msgstr ""
 
@@ -3731,6 +3813,9 @@ msgid "Your invitation to the photo archive"
 msgstr ""
 
 msgid "Your name"
+msgstr ""
+
+msgid "Your new password is saved."
 msgstr ""
 
 msgid "Your photos are being processed"

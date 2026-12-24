@@ -1,0 +1,33 @@
+{% extends "auth/layout.html" %}
+{% block title %}{{ _("New password") }}{% endblock %}
+{% block form %}
+{% if not account %}
+<div>
+    <h1>{{ _("This link no longer works") }}</h1>
+    <p class="page-description">{{ _("It was already used or has expired. Ask for a new one.") }}</p>
+</div>
+<a class="btn btn-primary btn-block" href="/forgot">{{ _("Get a new link") }}</a>
+<a class="btn btn-outline btn-block" href="/login">{{ _("Go to sign in") }}</a>
+{% else %}
+<div>
+    <h1>{{ _("Choose a new password") }}</h1>
+    <p class="page-description">{{ _("You are then signed in here, and signed out on every other device.") }}</p>
+</div>
+{% if error %}
+<div class="alert alert-danger" role="alert">{{ icon("x-circle") }}<div>{{ error }}</div></div>
+{% endif %}
+<form class="stack" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <div class="field">
+        <label class="label" for="email">{{ _("Email") }}</label>
+        <div class="input-group">{{ icon("mail") }}<input class="input" id="email" type="email" autocomplete="username" value="{{ account.email }}" readonly></div>
+    </div>
+    <div class="field">
+        <label class="label" for="password">{{ _("New password") }}</label>
+        <div class="input-group">{{ icon("lock") }}<input class="input" id="password" name="password" type="password" autocomplete="new-password" minlength="10" required aria-describedby="password-hint"{% if error %} aria-invalid="true"{% endif %}></div>
+        <p class="hint" id="password-hint">{{ _("At least 10 characters.") }}</p>
+    </div>
+    <button class="btn btn-primary btn-lg btn-block" type="submit">{{ _("Save the password") }}</button>
+</form>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "auth/layout.html" %}
+{% block title %}{{ _("Forgot your password?") }}{% endblock %}
+{% block form %}
+<div>
+    <h1>{{ _("Forgot your password?") }}</h1>
+    {% if sent %}
+    <p class="page-description" role="status">{{ _("If there is an account with that address, an email with a link is on its way. The link works once, for one hour.") }}</p>
+    {% elif self_service %}
+    <p class="page-description">{{ _("Enter your email address. We send you a link to choose a new password.") }}</p>
+    {% else %}
+    <p class="page-description">{{ _("Ask an admin of this archive for a reset link. They find it under Users.") }}</p>
+    {% endif %}
+</div>
+{% if sent %}
+<p class="small muted">{{ _("Nothing after ten minutes? Look in the spam folder, then try again or ask an admin.") }}</p>
+{% elif self_service %}
+<form class="stack" method="post" action="/forgot">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <div class="field">
+        <label class="label" for="email">{{ _("Email") }}</label>
+        <div class="input-group">{{ icon("mail") }}<input class="input" id="email" name="email" type="email" autocomplete="username" maxlength="320" required autofocus></div>
+    </div>
+    <button class="btn btn-primary btn-lg btn-block" type="submit">{{ _("Send the link") }}</button>
+</form>
+{% endif %}
+<a class="btn btn-outline btn-block" href="/login">{{ _("Go to sign in") }}</a>
+{% endblock %}

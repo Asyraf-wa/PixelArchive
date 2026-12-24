@@ -17,6 +17,7 @@ HANDLER_MODULES = (
     "pixelarchive.services.events",
     "pixelarchive.services.watch",
     "pixelarchive.services.invites",
+    "pixelarchive.services.resets",
     "pixelarchive.services.mail",
     "pixelarchive.services.model_trial",
 )

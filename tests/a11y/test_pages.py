@@ -36,6 +36,7 @@ from pixelarchive.services import (
     invites,
     model_trial,
     reindex,
+    resets,
     shares,
     users,
 )
@@ -61,6 +62,7 @@ class Library:
     open_link: str
     locked_link: str
     invite: str
+    reset: str
     ended_link: str
     share_id: uuid.UUID
     trial: uuid.UUID
@@ -111,6 +113,7 @@ def _build(root: Path) -> tuple[AppState, dict[str, Any]]:
         worker.close()
     with session_scope(sf) as s:
         admin = users.create_user(s, EMAIL, PASSWORD, name="A11y", role=Role.ADMIN, actor="t")
+        users.create_user(s, "siti@example.org", PASSWORD, name="Siti", role=Role.VIEWER, actor="t")
         invite = invites.create(s, "new@example.org", name="", role=Role.VIEWER, by=admin)
         album = albums.create_album(s, "Majlis", actor="t", user_id=admin.id)
         albums.add_assets(s, album, photos, actor="t")
@@ -146,6 +149,7 @@ def _build(root: Path) -> tuple[AppState, dict[str, Any]]:
             "open_link": open_link.token,
             "locked_link": locked.token,
             "invite": invites.token(settings, invite),
+            "reset": resets.token(settings, admin, 4102444800),  # 2100
             "ended_link": ended.token,
             "share_id": open_link.id,
         }
@@ -315,6 +319,11 @@ def test_signed_in_pages(library: Library, browser: Any, scheme: str) -> None:
         )
     assert "Confirm the move" in page.content()
     found["/photos/collection (confirm)"] = _scan(page) + [f"console: {e}" for e in errors]
+    # A password reset link, shown once in the answer to a form.
+    page.goto(lib.base + "/users", wait_until="networkidle")
+    page.click('form[action$="/reset"] button')
+    page.wait_for_selector("#reset-link")
+    found["/users/<id>/reset"] = _scan(page)
     context.close()
     assert not any(found.values()), "accessibility or console problems:\n" + _report(found)
 
@@ -334,6 +343,9 @@ def test_public_pages(library: Library, browser: Any, scheme: str) -> None:
             f"/s/{lib.ended_link}",
             f"/invite/{lib.invite}",
             "/invite/wrong",
+            "/forgot",
+            f"/reset/{lib.reset}",
+            "/reset/wrong",
         ]
     }
     # The share viewer, opened on a photo.

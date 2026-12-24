@@ -1,0 +1,21 @@
+{% extends "layout.html" %}
+{% from "_macros.html" import page_header %}
+{% block title %}{{ _("Reset link") }}{% endblock %}
+{% set crumbs = [(_("System"), None), (_("Users"), "/users"), (_("Reset link"), None)] %}
+{% block content %}
+{{ page_header(_("Reset link for %(name)s", name=target.display_name), _("Give this link to %(email)s only. They choose a new password with it.", email=target.email)) }}
+<section class="card pa-narrow">
+    <div class="card-body stack">
+        <div class="field">
+            <label class="label" for="reset-link">{{ _("Link") }}</label>
+            <input class="input" id="reset-link" value="{{ url }}" readonly aria-describedby="reset-hint">
+            <p class="hint" id="reset-hint">{{ ngettext("It works once, for %(num)s hour, and is not shown again.", "It works once, for %(num)s hours, and is not shown again.", hours) }}</p>
+        </div>
+        <div class="alert alert-warning">{{ icon("alert-triangle") }}<div>{{ _("Whoever has the link can enter the account. Make sure the request really came from them. To cancel the link, choose Sign out next to their name under Users.") }}</div></div>
+        <div class="row">
+            <button class="btn btn-primary" type="button" data-copy="{{ url }}" data-copied="{{ _('Link copied') }}">{{ icon("copy") }} {{ _("Copy link") }}</button>
+            <a class="btn btn-outline" href="/users">{{ _("Back to users") }}</a>
+        </div>
+    </div>
+</section>
+{% endblock %}
