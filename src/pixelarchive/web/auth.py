@@ -1,6 +1,6 @@
 """Sessions, the signed-in user, roles and CSRF for the web UI.
 
-The session is a signed cookie (Starlette SessionMiddleware, keyed by `secret_key`) holding the
+The session is a signed cookie (web/sessions.py, keyed by `secret_key`) holding the
 user id, the user's `session_key` and a CSRF token. A cookie whose key is not the current one is
 signed out: that is how sessions are ended from elsewhere (ADR 0024).
 

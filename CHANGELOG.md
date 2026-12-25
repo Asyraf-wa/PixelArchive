@@ -13,6 +13,9 @@ versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: minor versi
 - The current password asked for when changing it is limited the same way.
 - Behind a reverse proxy, set `FORWARDED_ALLOW_IPS` so visitors are told apart (see the README).
 
+### Fixed
+- Setting the server's clock back, even by a second, no longer signs people out.
+
 ## [0.23.0] - 2026-12-25
 
 A way back in for people who forgot their password.

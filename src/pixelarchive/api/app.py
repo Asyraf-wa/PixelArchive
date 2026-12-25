@@ -9,7 +9,6 @@ from fastapi.exception_handlers import http_exception_handler
 from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
-from starlette.middleware.sessions import SessionMiddleware
 from starlette.routing import Route
 
 from pixelarchive import __version__
@@ -36,6 +35,7 @@ from pixelarchive.web import shares as web_shares
 from pixelarchive.web import watch as web_watch
 from pixelarchive.web.auth import LoginRequired
 from pixelarchive.web.render import render, set_display_timezone
+from pixelarchive.web.sessions import PatientSessionMiddleware
 
 WEB_DIR = Path(__file__).resolve().parent.parent / "web"
 SESSION_DAYS = 14
@@ -136,11 +136,10 @@ def create_app(state: AppState | None = None) -> FastAPI:
 
     # Added after the http middleware so it runs first and request.session exists everywhere.
     app.add_middleware(
-        SessionMiddleware,
+        PatientSessionMiddleware,
         secret_key=settings.secret_key.get_secret_value(),
         session_cookie="pixelarchive_session",
         max_age=SESSION_DAYS * 86400,
-        same_site="lax",
         https_only=settings.secure_cookies,
     )
     app.include_router(health.router, prefix="/api/v1")
