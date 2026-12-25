@@ -147,7 +147,8 @@ Split in two: **1a** media pipeline + CLI (merged), **1b** web UI. 1b landed in 
 - [x] P1 Event detection; Events page with topics and caption highlights (ADR 0022)
 - [ ] P2 Event summaries written by a language model (local models only: captions stay on the machine)
 - [x] P1 Share links (expiry, password, watermark): album or chosen photos, ID numbers always hidden, optional face blur and JPEG download (ADR 0019)
-- [ ] P2 Share links: download all as one zip; create and list links over the REST API and MCP
+- [x] P2 Share links: download all as one zip (ADR 0029)
+- [ ] P2 Share links: create and list them over the REST API and MCP
 - [ ] P1 OIDC SSO
 - [x] P0 `v0.3.0`
 

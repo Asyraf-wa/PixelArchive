@@ -3,14 +3,16 @@ without an account see at /s/<token>."""
 
 import uuid
 from typing import Annotated, Any
+from urllib.parse import quote
 
 from fastapi import APIRouter, Depends, HTTPException, Request
-from fastapi.responses import FileResponse, HTMLResponse, Response
+from fastapi.responses import FileResponse, HTMLResponse, Response, StreamingResponse
+from starlette.types import Receive, Scope, Send
 
 from pixelarchive.api.deps import SessionDep, StateDep
 from pixelarchive.db.models import Album, Asset, Role, ShareLink, User
 from pixelarchive.i18n import gettext as _
-from pixelarchive.services import albums, shares
+from pixelarchive.services import albums, exports, share_zip, shares
 from pixelarchive.web import auth
 from pixelarchive.web.auth import verify_csrf
 from pixelarchive.web.media import serve_file
@@ -244,6 +246,56 @@ async def unlock(request: Request, s: SessionDep, token: str) -> Response:
     return _redirect(f"/s/{token}")
 
 
+class ZipResponse(StreamingResponse):
+    """Gives up the zip's place when the visitor leaves halfway, too."""
+
+    def __init__(self, source: share_zip.ShareZip, filename: str) -> None:
+        plain = "".join(c if c.isascii() and (c.isalnum() or c in " -_") else "_" for c in filename)
+        disposition = (
+            f"attachment; filename=\"{plain}.zip\"; filename*=UTF-8''{quote(filename)}.zip"
+        )
+        super().__init__(
+            source,
+            media_type="application/zip",
+            headers={**PUBLIC_HEADERS, "Content-Disposition": disposition},
+        )
+        self.source = source
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        try:
+            await super().__call__(scope, receive, send)
+        finally:
+            self.source.close()
+
+
+@router.get("/s/{token}/zip")
+def everything(request: Request, s: SessionDep, state: StateDep, token: str) -> Response:
+    link = _open(s, token)
+    if shares.state(link) != "active" or not _unlocked(request, link):
+        return _redirect(f"/s/{token}")
+    if not link.allow_download:
+        raise HTTPException(404)
+    shown = shares.photos(s, state.settings, link)
+    if not shown:
+        return _redirect(f"/s/{token}")
+    try:
+        source = share_zip.ShareZip(
+            state.session_factory,
+            state.storage,
+            state.settings,
+            link,
+            shown,
+            missing_note=_("These photos could not be included, by number:"),
+        )
+    except share_zip.Busy:
+        busy = _("Others are downloading right now. Try again in a few minutes.")
+        auth.flash(request, busy, "warning")
+        return _redirect(f"/s/{token}")
+    name = exports.safe_name(link.title)
+    s.commit()  # gives the connection back: sending can take long
+    return ZipResponse(source, name)
+
+
 @router.get("/s/{token}/{asset_id}/{kind}")
 def picture(
     request: Request, s: SessionDep, state: StateDep, token: str, asset_id: uuid.UUID, kind: str
@@ -269,7 +321,7 @@ def picture(
         return resp
     name = None
     if kind == "download":
-        name = (asset.original_filename.rsplit(".", 1)[0] or "photo") + ".jpg"
+        name = shares.download_name(asset)
     return FileResponse(
         drawn,
         media_type="image/jpeg",

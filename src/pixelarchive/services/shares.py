@@ -27,7 +27,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
 from pixelarchive.config import Settings
-from pixelarchive.db.models import Album, Asset, AssetStatus, FileRole, Role, ShareLink, User
+from pixelarchive.db.models import Album, Asset, AssetStatus, File, FileRole, Role, ShareLink, User
 from pixelarchive.i18n import N_
 from pixelarchive.media import redact, watermark
 from pixelarchive.services import albums, audit, sensitive
@@ -296,21 +296,51 @@ def _lock_for(key: str) -> threading.Lock:
         return _draw_locks.setdefault(key, threading.Lock())
 
 
+def _hidden(s: Session, link: ShareLink, asset: Asset) -> list[redact.Region]:
+    return sensitive.regions(s, asset.id, ids=True, faces=link.blur_faces)
+
+
+def _cached(
+    settings: Settings, link: ShareLink, asset: Asset, kind: str, hide: list[redact.Region]
+) -> Path:
+    f = _rendition(asset, kind)
+    recipe = repr((f.sha256, link.watermark, sorted((r.kind, r.bbox) for r in hide)))
+    digest = hashlib.sha256(recipe.encode()).hexdigest()[:16]
+    return _cache_root(settings) / str(link.id) / f"{asset.id}-{kind}-{digest}.jpg"
+
+
+def _rendition(asset: Asset, kind: str) -> File:
+    f = asset.file(KINDS[kind])
+    if f is None:
+        raise LookupError(f"no {KINDS[kind]} for {asset.id}")
+    return f
+
+
+def _draw(
+    storage: Storage, f: File, hide: list[redact.Region], text: str | None, work: Path, out: Path
+) -> None:
+    src = materialize(storage, f.storage_key, work, f"source.{f.format or 'avif'}")
+    img = pyvips.Image.new_from_file(str(src))
+    if img.hasalpha():
+        img = img.flatten(background=[255, 255, 255])
+    if img.interpretation != "srgb":
+        img = img.colourspace("srgb")
+    img = redact.apply(img, hide)
+    if text:
+        img = watermark.apply(img, text)
+    img.write_to_file(str(out), Q=JPEG_QUALITY, keep="none")
+
+
 def picture(
     s: Session, storage: Storage, settings: Settings, link: ShareLink, asset: Asset, kind: str
 ) -> Path | None:
     """A JPEG of `asset` as this link shows it, or None when the stored rendition can be
     sent unchanged (nothing to hide, no watermark, not a download)."""
-    role = KINDS[kind]
-    f = asset.file(role)
-    if f is None:
-        raise LookupError(f"no {role} for {asset.id}")
-    hide = sensitive.regions(s, asset.id, ids=True, faces=link.blur_faces)
+    f = _rendition(asset, kind)
+    hide = _hidden(s, link, asset)
     if not hide and not link.watermark and kind != "download":
         return None
-    recipe = repr((f.sha256, link.watermark, sorted((r.kind, r.bbox) for r in hide)))
-    digest = hashlib.sha256(recipe.encode()).hexdigest()[:16]
-    out = _cache_root(settings) / str(link.id) / f"{asset.id}-{kind}-{digest}.jpg"
+    out = _cached(settings, link, asset, kind, hide)
     if out.is_file():
         return out
     with _lock_for(str(out)):
@@ -321,21 +351,30 @@ def picture(
         work = out.parent / f".{asset.id}-{kind}"
         work.mkdir(exist_ok=True)
         try:
-            src = materialize(storage, f.storage_key, work, f"source.{f.format or 'avif'}")
-            img = pyvips.Image.new_from_file(str(src))
-            if img.hasalpha():
-                img = img.flatten(background=[255, 255, 255])
-            if img.interpretation != "srgb":
-                img = img.colourspace("srgb")
-            img = redact.apply(img, hide)
-            if link.watermark:
-                img = watermark.apply(img, link.watermark)
-            img.write_to_file(str(tmp), Q=JPEG_QUALITY, keep="none")
+            _draw(storage, f, hide, link.watermark, work, tmp)
             tmp.replace(out)
         finally:
             shutil.rmtree(work, ignore_errors=True)
             tmp.unlink(missing_ok=True)
     return out
+
+
+def draw_download(
+    s: Session, storage: Storage, settings: Settings, link: ShareLink, asset: Asset, out: Path
+) -> None:
+    """The same JPEG as `picture(..., "download")`, written to `out` and not kept in the cache:
+    a whole album of them would fill the disk."""
+    f = _rendition(asset, "download")
+    hide = _hidden(s, link, asset)
+    cached = _cached(settings, link, asset, "download", hide)
+    if cached.is_file():
+        shutil.copyfile(cached, out)
+        return
+    _draw(storage, f, hide, link.watermark, out.parent, out)
+
+
+def download_name(asset: Asset) -> str:
+    return (asset.original_filename.rsplit(".", 1)[0] or "photo") + ".jpg"
 
 
 def sweep(s: Session, settings: Settings) -> int:

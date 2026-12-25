@@ -370,9 +370,14 @@ def dublin_core_xml(records: list[Record]) -> bytes:
 _UNSAFE = re.compile(r"[^\w.\- ()]+", re.UNICODE)
 
 
+def safe_name(name: str) -> str:
+    """Without characters some systems do not allow in file names."""
+    return _UNSAFE.sub("_", name).strip(" .") or "photo"
+
+
 def _unique(name: str, taken: set[str]) -> str:
     """A safe file name not used yet in this export ("a.jpg", "a-2.jpg", …)."""
-    name = _UNSAFE.sub("_", name).strip(" .") or "photo"
+    name = safe_name(name)
     stem, dot, ext = name.rpartition(".")
     if not dot:
         stem, ext = name, ""
@@ -391,7 +396,7 @@ class _Hashing:
     """Writes into a zip member while hashing what went in (for the BagIt manifest)."""
 
     def __init__(self, z: zipfile.ZipFile, arcname: str, *, deflate: bool = False) -> None:
-        self.out = z.open(_info(arcname, deflate=deflate), "w", force_zip64=True)
+        self.out = z.open(zip_info(arcname, deflate=deflate), "w", force_zip64=True)
         self.sha = hashlib.sha256()
         self.size = 0
 
@@ -405,7 +410,7 @@ class _Hashing:
         return self.sha.hexdigest(), self.size
 
 
-def _info(arcname: str, *, deflate: bool) -> zipfile.ZipInfo:
+def zip_info(arcname: str, *, deflate: bool) -> zipfile.ZipInfo:
     t = utcnow()
     info = zipfile.ZipInfo(arcname, date_time=(t.year, t.month, t.day, t.hour, t.minute, t.second))
     # Photos are already compressed, so they are stored; text is deflated.
@@ -617,10 +622,10 @@ def _bag_tags(
     ]
     tag_sums = []
     for fname, data in tags:
-        z.writestr(_info(f"{root}/{fname}", deflate=True), data)
+        z.writestr(zip_info(f"{root}/{fname}", deflate=True), data)
         tag_sums.append((hashlib.sha256(data).hexdigest(), fname))
     manifest = "".join(f"{d}  {p}\n" for d, p in tag_sums).encode()
-    z.writestr(_info(f"{root}/tagmanifest-sha256.txt", deflate=True), manifest)
+    z.writestr(zip_info(f"{root}/tagmanifest-sha256.txt", deflate=True), manifest)
 
 
 @handler("export.build", queue="io")

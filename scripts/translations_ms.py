@@ -1163,6 +1163,13 @@ MS: dict[str, str] = {
     "Choose a new password for the photo archive": "Pilih kata laluan baharu untuk arkib gambar",
     "Your new password is saved.": "Kata laluan baharu anda sudah disimpan.",
     "Hello,\n\nSomeone, hopefully you, asked for a new password for the photo archive (PixelArchive). Choose it here:\n\n%(link)s\n\nThe link works once, for one hour. If it was not you, ignore this email: your password stays the same.\n": "Salam,\n\nSeseorang, mungkin anda, meminta kata laluan baharu untuk arkib gambar (PixelArchive). Pilih di sini:\n\n%(link)s\n\nPautan ini boleh digunakan sekali, selama satu jam. Jika bukan anda, abaikan e-mel ini: kata laluan anda tidak berubah.\n",
+    "Download all (ZIP)": "Muat turun semua (ZIP)",
+    "Others are downloading right now. Try again in a few minutes.": (
+        "Orang lain sedang memuat turun. Cuba lagi beberapa minit lagi."
+    ),
+    "These photos could not be included, by number:": (
+        "Gambar ini tidak dapat disertakan, mengikut nombor:"
+    ),
 }
 
 

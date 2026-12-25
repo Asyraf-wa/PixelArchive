@@ -700,6 +700,7 @@
 .pa-share-footer { padding: 16px 24px; text-align: center; border-top: 1px solid var(--border); }
 .pa-share-intro { margin-bottom: 20px; }
 .pa-share-message { white-space: pre-line; max-width: 60rem; margin: 8px 0; }
+.pa-share-all { margin: 12px 0 0; }
 .pa-share-gate { margin: 48px auto 0; }
 .pa-share-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
 .pa-share-grid a { display: block; border-radius: var(--radius); overflow: hidden; background: var(--muted); }

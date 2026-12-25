@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PixelArchive VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-25 03:17+0000\n"
+"POT-Creation-Date: 2026-12-25 05:37+0000\n"
 "PO-Revision-Date: 2026-12-09 06:04+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ms\n"
@@ -1112,6 +1112,9 @@ msgstr "Muat turun"
 
 msgid "Download CSV"
 msgstr "Muat turun CSV"
+
+msgid "Download all (ZIP)"
+msgstr "Muat turun semua (ZIP)"
 
 msgid "Download as"
 msgstr "Muat turun sebagai"
@@ -2407,6 +2410,9 @@ msgstr "Fail asal diterima"
 msgid "Originals kept"
 msgstr "Fail asal disimpan"
 
+msgid "Others are downloading right now. Try again in a few minutes."
+msgstr "Orang lain sedang memuat turun. Cuba lagi beberapa minit lagi."
+
 msgid "Overall quality"
 msgstr "Kualiti keseluruhan"
 
@@ -3333,6 +3339,9 @@ msgstr "Tema"
 
 msgid "There are no other photos to compare with yet."
 msgstr "Belum ada gambar lain untuk dibandingkan."
+
+msgid "These photos could not be included, by number:"
+msgstr "Gambar ini tidak dapat disertakan, mengikut nombor:"
 
 msgid ""
 "These photos have different shapes, so the two halves may not line up. Side by side may be "

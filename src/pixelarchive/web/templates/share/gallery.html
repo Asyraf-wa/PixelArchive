@@ -8,6 +8,9 @@
         {{ ngettext("%(num)s photo", "%(num)s photos", photos|length) }}
         {% if link.expires_at %} · {{ icon("clock", "icon icon-inline") }} {{ _("Available until %(date)s", date=link.expires_at|localtime("%d %b %Y")) }}{% endif %}
     </p>
+    {% if link.allow_download and photos|length > 1 %}
+    <p class="pa-share-all"><a class="btn btn-outline" href="{{ base }}/zip" rel="nofollow">{{ icon("download") }} {{ _("Download all (ZIP)") }}</a></p>
+    {% endif %}
 </div>
 {% if photos %}
 <ul class="pa-share-grid" role="list" data-share-gallery>

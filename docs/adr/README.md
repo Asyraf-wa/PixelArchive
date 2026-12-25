@@ -32,3 +32,4 @@ Short notes on decisions that are expensive to reverse. Copy `0000-template.md`,
 | [0026](0026-backup.md) | Backup: a portable database dump and checksummed files in a folder; restore into an empty archive | Accepted |
 | [0027](0027-password-reset.md) | Password reset with a signed one-time link, from an admin or by email | Accepted |
 | [0028](0028-login-limit.md) | Limit wrong passwords; browsers that signed in before keep their own count | Accepted |
+| [0029](0029-share-link-zip.md) | Share links: all photos as one zip, made while it is sent | Accepted |

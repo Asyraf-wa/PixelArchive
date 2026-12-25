@@ -3,6 +3,12 @@
 All notable changes to PixelArchive. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: minor versions may break things).
 
+## [Unreleased]
+
+### Added
+- **Download all photos of a share link as one ZIP**, when the link allows downloads. Same
+  protection as the single download: ID numbers hidden, watermark, no metadata (ADR 0029).
+
 ## [0.24.0] - 2026-12-25
 
 Guessing passwords is slowed down, without locking out the owner.

@@ -350,6 +350,7 @@ def test_public_pages(library: Library, browser: Any, scheme: str) -> None:
     }
     # The share viewer, opened on a photo.
     page.goto(f"{lib.base}/s/{lib.open_link}", wait_until="networkidle")
+    assert page.locator(".pa-share-all a").is_visible()
     page.click("[data-share-photo]")
     page.wait_for_selector("[data-share-viewer][open]")
     found["/s/<link> viewer"] = _scan(page)
