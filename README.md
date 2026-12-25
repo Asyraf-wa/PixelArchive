@@ -52,7 +52,11 @@ The first photos take longer to analyse, because the worker downloads about 2 GB
 
 By default every original can be rebuilt byte for byte. To save space instead, sign in as admin and open **Storage → No collection → Policy**: "Save space" takes roughly 40% less than a phone JPEG and looks the same to the eye.
 
-Before other people use it, put it behind a reverse proxy with HTTPS and set `PIXELARCHIVE_SECURE_COOKIES=true`. All settings are in [.env.example](https://github.com/Asyraf-wa/PixelArchive/blob/main/.env.example).
+Before other people use it, put it behind a reverse proxy with HTTPS and set `PIXELARCHIVE_SECURE_COOKIES=true`.
+
+Also tell PixelArchive which address the proxy connects from, or every visitor looks like the same one and they share one limit on wrong passwords. For a proxy on the same server as Docker, that is usually `FORWARDED_ALLOW_IPS=172.16.0.0/12` in `.env`. Then make sure port 8070 can be reached only through the proxy (for example `PIXELARCHIVE_PORT=127.0.0.1:8070`), because whoever connects from that range can claim any address. Never use `*`.
+
+All settings are in [.env.example](https://github.com/Asyraf-wa/PixelArchive/blob/main/.env.example).
 
 ### Update
 

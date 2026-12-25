@@ -246,6 +246,7 @@ query text ──┬─▶ text embedding ─▶ vector kNN (top 500)      ─�
 - Face module off by default; turning it off offers to delete all face data.
 - Sensitive data module: OCR regex for Malaysian IC (`\d{6}-\d{2}-\d{4}`), number plates (detector), faces of minors (age estimate, opt-in); used for redaction on export/share.
 - Share links: random 128-bit tokens, expiry, optional password, watermark.
+- Wrong passwords are limited per account and address, per account, and per address; known browsers have their own count (ADR 0028).
 - Passwords Argon2id; API keys stored hashed; CSRF on forms; strict CSP (no inline scripts).
 - Uploaded files are decoded by libvips in worker processes with size and pixel limits (decompression bomb guard).
 

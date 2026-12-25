@@ -14,6 +14,8 @@ from pixelarchive.config import Settings
 from pixelarchive.db.base import Base
 from pixelarchive.db.engine import make_engine, make_session_factory
 from pixelarchive.db.migrate import upgrade
+from pixelarchive.services import logins
+from pixelarchive.services.throttle import Throttle
 
 if not os.environ.get("PIXELARCHIVE_TEST_MODELS"):
     # Read once when huggingface_hub is imported, so set before any test runs: a test that
@@ -43,6 +45,12 @@ def _no_local_config(monkeypatch: pytest.MonkeyPatch) -> None:
         # (HF_HUB_OFFLINE, set below at import, makes any model that slips through fail fast.)
         for module in ("EMBED", "DETECT", "CAPTION", "OCR", "FACES", "TRANSLATE"):
             monkeypatch.setenv(f"PIXELARCHIVE_ANALYSIS__{module}_PROVIDER", "fake")
+
+
+@pytest.fixture(autouse=True)
+def _no_tries(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Wrong passwords are counted per process: one test must not use up another's tries."""
+    monkeypatch.setattr(logins, "tries", Throttle(logins.WINDOW))
 
 
 def _worker_url(url: str) -> str:

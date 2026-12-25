@@ -13,12 +13,14 @@ import uuid
 from collections.abc import Callable
 from typing import Annotated
 
-from fastapi import Depends, HTTPException, Request
+from fastapi import Depends, HTTPException, Request, Response
 
 from pixelarchive.api.deps import SessionDep
+from pixelarchive.config import Settings
 from pixelarchive.db.models import Role, User
-from pixelarchive.services import users
+from pixelarchive.services import logins, users
 
+DEVICE_COOKIE = "pixelarchive_device"
 ROLE_RANK = {Role.VIEWER: 0, Role.CONTRIBUTOR: 1, Role.CURATOR: 2, Role.ADMIN: 3}
 
 
@@ -49,6 +51,23 @@ def sign_in(request: Request, user: User) -> None:
     request.session["uid"] = str(user.id)
     request.session["key"] = user.session_key
     request.session["csrf"] = secrets.token_urlsafe(32)
+
+
+def client_address(request: Request) -> str:
+    """Behind a proxy this is the proxy's, unless FORWARDED_ALLOW_IPS names it (README)."""
+    return request.client.host if request.client else "unknown"
+
+
+def remember_device(response: Response, settings: Settings, user: User) -> None:
+    """Mark this browser as one the user signed in with (ADR 0028)."""
+    response.set_cookie(
+        DEVICE_COOKIE,
+        logins.device_token(settings, user),
+        max_age=365 * 86400,
+        httponly=True,
+        samesite="lax",
+        secure=settings.secure_cookies,
+    )
 
 
 def sign_out(request: Request) -> None:

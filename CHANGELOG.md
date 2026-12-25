@@ -3,6 +3,16 @@
 All notable changes to PixelArchive. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [Semantic Versioning](https://semver.org/) (pre-1.0: minor versions may break things).
 
+## [Unreleased]
+
+### Security
+- **Wrong passwords on the sign-in page are limited**: ten in ten minutes per account and
+  address, with wider limits against guessing from many addresses or over many accounts. A
+  browser that signed in to the account before has its own count, so guessing cannot keep the
+  owner out. Reaching a limit is in the audit log (ADR 0028).
+- The current password asked for when changing it is limited the same way.
+- Behind a reverse proxy, set `FORWARDED_ALLOW_IPS` so visitors are told apart (see the README).
+
 ## [0.23.0] - 2026-12-25
 
 A way back in for people who forgot their password.

@@ -13,7 +13,6 @@ import hashlib
 import secrets
 import shutil
 import threading
-import time
 import uuid
 from collections.abc import Iterable
 from dataclasses import dataclass
@@ -32,6 +31,7 @@ from pixelarchive.db.models import Album, Asset, AssetStatus, FileRole, Role, Sh
 from pixelarchive.i18n import N_
 from pixelarchive.media import redact, watermark
 from pixelarchive.services import albums, audit, sensitive
+from pixelarchive.services.throttle import Limit, Throttle
 from pixelarchive.storage.base import Storage, materialize
 from pixelarchive.timeutil import utcnow
 
@@ -50,8 +50,7 @@ JPEG_QUALITY = 85
 # Wrong passwords: at most this many per link and address in the window, then wait.
 TRIES = 5
 TRY_WINDOW = 600.0
-_tries: dict[tuple[uuid.UUID, str], list[float]] = {}
-_tries_lock = threading.Lock()
+_tries = Throttle(TRY_WINDOW)
 _draw_locks: dict[str, threading.Lock] = {}
 _draw_lock = threading.Lock()
 _hasher = PasswordHasher()
@@ -213,34 +212,27 @@ def by_token(s: Session, token: str) -> ShareLink | None:
     return s.scalar(select(ShareLink).where(ShareLink.token == token))
 
 
-def _client_tries(link_id: uuid.UUID, client: str) -> list[float]:
-    now = time.monotonic()
-    key = (link_id, client)
-    recent = [t for t in _tries.get(key, []) if now - t < TRY_WINDOW]
-    _tries[key] = recent
-    return recent
+def _limit(link: ShareLink, client: str) -> Limit:
+    return Limit(f"{link.id}:{client}", TRIES)
 
 
 def locked_out(link: ShareLink, client: str) -> bool:
-    with _tries_lock:
-        return len(_client_tries(link.id, client)) >= TRIES
+    return _tries.full(_limit(link, client))
 
 
 def check_password(link: ShareLink, password: str, client: str) -> bool:
     """True when `password` opens the link. Wrong tries are counted per address."""
     if link.password_hash is None:
         return True
-    with _tries_lock:
-        if len(_client_tries(link.id, client)) >= TRIES:
-            return False
+    ticket = _tries.take([_limit(link, client)])
+    if ticket is None:
+        return False
     try:
-        ok = bool(_hasher.verify(link.password_hash, password))
+        _hasher.verify(link.password_hash, password)
     except (VerificationError, InvalidHashError):
-        ok = False
-    if not ok:
-        with _tries_lock:
-            _client_tries(link.id, client).append(time.monotonic())
-    return ok
+        return False
+    _tries.give_back(ticket)
+    return True
 
 
 def record_view(link: ShareLink) -> None:

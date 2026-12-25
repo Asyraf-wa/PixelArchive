@@ -140,7 +140,9 @@ def invite_accept(
     s.commit()
     auth.sign_in(request, user)
     auth.flash(request, _("Your account is ready. Welcome!"))
-    return _to("/photos")
+    done = _to("/photos")
+    auth.remember_device(done, state.settings, user)
+    return done
 
 
 # ---------- Password reset ----------
@@ -226,4 +228,6 @@ def reset_save(
     s.commit()
     auth.sign_in(request, account)
     auth.flash(request, _("Your new password is saved."))
-    return _to("/photos")
+    done = _to("/photos")
+    auth.remember_device(done, state.settings, account)
+    return done

@@ -37,6 +37,7 @@ from pixelarchive.services import (
     invites,
     job_admin,
     library,
+    logins,
     mail,
     sensitive,
     users,
@@ -94,18 +95,34 @@ def login_form(request: Request, s: SessionDep, next: str | None = None) -> Resp
 def login(
     request: Request,
     s: SessionDep,
+    state: StateDep,
     email: Annotated[str, Form()] = "",
     password: Annotated[str, Form()] = "",
     next: Annotated[str, Form()] = "/photos",
 ) -> Response:
-    user = users.authenticate(s, email, password)
+    ctx = {"next": _safe_next(next), "email": email}
+    try:
+        user = logins.sign_in(
+            s,
+            state.settings,
+            email,
+            password,
+            address=auth.client_address(request),
+            device=request.cookies.get(auth.DEVICE_COOKIE),
+        )
+    except logins.TooManyTries as e:
+        r = render(request, "auth/login.html", {**ctx, "error": _(str(e))}, status_code=429)
+        r.headers["Retry-After"] = str(int(logins.WINDOW))
+        return r
+    s.commit()  # a password rehash, or a limit reached
     if user is None:
-        ctx = {"next": _safe_next(next), "email": email, "error": _("Wrong email or password.")}
+        ctx["error"] = _("Wrong email or password.")
         return render(request, "auth/login.html", ctx, status_code=401)
-    s.commit()  # a password rehash may have happened
     auth.sign_in(request, user)
     auth.flash(request, _("Welcome back, %(name)s!", name=user.display_name.split()[0]))
-    return _redirect(_safe_next(next))
+    done = _redirect(_safe_next(next))
+    auth.remember_device(done, state.settings, user)
+    return done
 
 
 @router.get("/setup", response_class=HTMLResponse)
@@ -960,7 +977,7 @@ def account_password(
     try:
         if new != confirm:
             raise ValueError(N_("The new passwords do not match."))
-        users.change_password(s, user, current, new)
+        logins.change_password(s, user, current, new)
     except ValueError as e:
         s.rollback()
         ctx = {"error": _(str(e))}

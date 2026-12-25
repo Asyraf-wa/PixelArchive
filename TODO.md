@@ -66,7 +66,7 @@ Split in two: **1a** media pipeline + CLI (merged), **1b** web UI. 1b landed in 
 - [x] P2 Sign out other sessions when a password changes; sign out all devices (user and admin, ADR 0024)
 - [x] P2 Invitations with a one-time link, by email or copied (ADR 0024)
 - [x] P2 Password reset link, from an admin or by email (ADR 0027)
-- [ ] P1 Limit wrong passwords on the sign-in page (share links already do)
+- [x] P1 Limit wrong passwords on the sign-in page (ADR 0028)
 - [x] P0 Upload page (drop zone, htmx progress, collection picker)
 - [x] P1 Phone upload (camera button with `capture`, 48 px touch targets on coarse pointers) on the upload page
 - [x] P0 Photo grid (justified rows, lazy, srcset, arrow keys, infinite scroll with Load more fallback) + sticky month headers

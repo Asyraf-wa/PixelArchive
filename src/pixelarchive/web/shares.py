@@ -191,10 +191,6 @@ def revoke(
 # ---- the public side -----------------------------------------------------------------------
 
 
-def _client(request: Request) -> str:
-    return request.client.host if request.client else "unknown"
-
-
 def _unlocked(request: Request, link: ShareLink) -> bool:
     return link.password_hash is None or str(link.id) in request.session.get(UNLOCKED, [])
 
@@ -233,7 +229,7 @@ async def unlock(request: Request, s: SessionDep, token: str) -> Response:
     if shares.state(link) != "active":
         return _redirect(f"/s/{token}")
     form = await request.form()
-    client = _client(request)
+    client = auth.client_address(request)
     if shares.locked_out(link, client):
         ctx = {
             "link": link,
